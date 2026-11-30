@@ -1,10 +1,16 @@
 name: Global CP qualification v3
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     branches: [main]
     paths:
       - '.github/workflows/bilateral-cp-global.yml'
   workflow_dispatch:
+    inputs:
+      players:
+        description: 'JSON array of player slugs for the next wave'
+        required: true
+        default: '["chiburdanidze","nepomniachtchi","vachier-lagrave","hou-yifan","judit-polgar","nakamura","kosteniuk","gaprindashvili"]'
 permissions:
   contents: read
   actions: read
@@ -29,7 +35,7 @@ jobs:
       fail-fast: false
       max-parallel: 4
       matrix:
-        player: [chiburdanidze, nepomniachtchi, vachier-lagrave, hou-yifan, judit-polgar, nakamura, kosteniuk, gaprindashvili]
+        player: ${{ fromJSON(inputs.players || '["chiburdanidze","nepomniachtchi","vachier-lagrave","hou-yifan","judit-polgar","nakamura","kosteniuk","gaprindashvili"]') }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
