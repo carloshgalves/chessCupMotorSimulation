@@ -12,7 +12,7 @@ import chess.pgn
 from .catalog import find_player
 from .competition_observer import publish
 from .matches import _open_engine
-from .qualified_runtime import MODE, NODE_CAP, resolve, headers, verify_openings
+from .qualified_runtime import MODE, node_caps, resolve, headers, search_limit, verify_openings
 from .opening_books import select_book_move
 
 
@@ -30,11 +30,13 @@ def play_cup_game(root, spec: dict, config: dict, resources: dict,
     black = find_player(spec["black"])
     books = None
     depths = None
+    caps = None
     if config.get("personality_mode") == MODE:
         root, players, books, depths, current = resolve(root, config["participants"])
         if current != resources:
             raise ValueError("Recursos homologados da Copa mudaram")
         white, black = players[white.slug], players[black.slug]
+        caps = node_caps(resources, (white.slug, black.slug))
     exe = root / "rodent-iv-plain.exe"
     clock = spec["clock"]
     if len(clock) == 3:
@@ -70,8 +72,7 @@ def play_cup_game(root, spec: dict, config: dict, resources: dict,
         })
         if books is not None:
             headers(game, white.slug, black.slug, resources, config["seed"], spec["round"])
-            game.headers["SearchLimit"] = (f"depth-white={depths[white.slug]};"
-                                           f"depth-black={depths[black.slug]};nodes={NODE_CAP}")
+            game.headers["SearchLimit"] = search_limit(resources, white.slug, black.slug)
         if spec.get("color_draw"):
             game.headers["ColorDrawSHA256"] = spec["color_draw"]["sha256"]
             game.headers["ColorDrawPolicy"] = spec["color_draw"]["policy"]
@@ -102,7 +103,7 @@ def play_cup_game(root, spec: dict, config: dict, resources: dict,
             idx = 0 if board.turn else 1
             limit = chess.engine.Limit(
                 depth=depths[white.slug if idx == 0 else black.slug] if depths else config["depth"],
-                nodes=NODE_CAP if books is not None else None,
+                nodes=caps[white.slug if idx == 0 else black.slug] if caps is not None else None,
                 white_clock=max(0.001, clocks[0]),
                 black_clock=max(0.001, clocks[1]),
                 white_inc=inc, black_inc=inc,
