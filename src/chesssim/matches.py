@@ -240,9 +240,12 @@ def _play_one(root: Path, exe: Path, white: Player, black: Player,
         if (not source_board.is_valid() or source_board.ply() != 12 or
                 source_board.is_game_over(claim_draw=True)):
             raise ValueError("Historic FIT starting board must be legal, live, after 12 plies")
+    individual_caps = None
     if qualified_resources is not None:
-        from .qualified_runtime import MODE, NODE_CAP
-        if (qualified_resources["personality_mode"] != MODE or node_cap != NODE_CAP
+        from .qualified_runtime import MODE, node_caps
+        individual_caps = node_caps(qualified_resources, (white.slug, black.slug))
+        if (qualified_resources["personality_mode"] != MODE
+                or (node_cap is not None and any(v != node_cap for v in individual_caps.values()))
                 or product_depths != {p.slug: qualified_resources["depths"][p.slug] for p in (white, black)}
                 or set(historical_openings or {}) != {white.slug, black.slug}
                 or use_books is not False or experimental_policy is not None):
@@ -312,7 +315,7 @@ def _play_one(root: Path, exe: Path, white: Player, black: Player,
             game.headers["OpeningSeed"] = str(opening_seed)
             game.headers["OpeningMinCount"] = str(opening_min_count)
         if qualified_resources is not None:
-            from .qualified_runtime import headers, VERSION, verify_headers, book_digest
+            from .qualified_runtime import headers, VERSION, verify_headers, book_digest, search_limit
             headers(game, white.slug, black.slug, qualified_resources, opening_seed, round_number)
             verify_headers(game, white.slug, black.slug, qualified_resources, opening_seed, round_number)
             for p in (white, black):
@@ -323,8 +326,7 @@ def _play_one(root: Path, exe: Path, white: Player, black: Player,
             game.headers["Event"] = "ChessSim - Personalidades homologadas"
             game.headers["ProtocolSHA256"] = VERSION
             game.headers["BookMode"] = VERSION
-            game.headers["SearchLimit"] = (f"depth-white={product_depths[white.slug]};"
-                                           f"depth-black={product_depths[black.slug]};nodes={node_cap}")
+            game.headers["SearchLimit"] = search_limit(qualified_resources, white.slug, black.slug)
         opening_trace = []
         policy_trace: list[dict] = []
         node = game
@@ -367,7 +369,9 @@ def _play_one(root: Path, exe: Path, white: Player, black: Player,
                          if experimental_depths is not None else limit)
             if product_depths is not None:
                 turn_limit.depth = product_depths[white.slug if board.turn else black.slug]
-            if node_cap is not None:
+            if individual_caps is not None:
+                turn_limit.nodes = individual_caps[white.slug if board.turn else black.slug]
+            elif node_cap is not None:
                 turn_limit.nodes = node_cap
             opening_move = None
             opening_source = None
@@ -575,13 +579,18 @@ def play_duel(root: Path, output_dir: Path, white: Player, black: Player,
               product_depths: dict[str, int] | None = None,
               qualified_resources: dict | None = None) -> Path:
     if product_depths is not None and (set(product_depths) != {white.slug, black.slug}
-            or any(type(v) is not int or not 1 <= v <= 20 for v in product_depths.values())
+            or any(type(v) is not int or not 1 <= v <= (24 if qualified_resources is not None else 20) for v in product_depths.values())
             or (clock is not None and qualified_resources is None)
             or movetime is not None or experimental_policy is not None
-            or use_books is not False or node_cap != 5_000_000):
+            or use_books is not False or (qualified_resources is None and node_cap != 5_000_000)):
         raise ValueError("Invalid product depth configuration")
     if node_cap is not None and (type(node_cap) is not int or node_cap < 1 or experimental_policy is not None):
         raise ValueError("Invalid standalone UCI node cap")
+    if qualified_resources is not None:
+        from .qualified_runtime import node_caps
+        caps = node_caps(qualified_resources, (white.slug, black.slug))
+        if node_cap is not None and any(v != node_cap for v in caps.values()):
+            raise ValueError("Standalone node cap conflicts with qualified recipe")
     root = root.expanduser().resolve()
     exe, profile_paths = validate(root, white, black)
     if (movetime is not None and (depth is not None or clock is not None)) or (
