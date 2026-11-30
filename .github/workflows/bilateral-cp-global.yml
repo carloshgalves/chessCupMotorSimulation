@@ -1,0 +1,77 @@
+name: Global CP qualification v3
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/bilateral-cp-global.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: cp-global-v3-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  protocol:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - run: python -m pip install -e '.[dev]'
+      - run: python -m pytest -q tests/test_cp_global_policy.py tests/test_cp_local.py tests/test_bilateral_cp_recovery.py tests/test_qualified_runtime.py
+  calibration:
+    needs: protocol
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        player: [chiburdanidze, nepomniachtchi, vachier-lagrave, hou-yifan, judit-polgar, nakamura, kosteniuk, gaprindashvili]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - run: python -m pip install -e '.[dev]'
+      - uses: actions/checkout@v5
+        with:
+          repository: nescitus/rodent-iv
+          ref: e8d84c8c8c189a1cf4eb27c578fc573af3b916d2
+          path: rodent-source
+          persist-credentials: false
+      - run: |
+          mkdir -p rodent-source/mac "$RUNNER_TEMP/rodent"
+          make -C rodent-source/sources build
+          cp rodent-source/mac/rodentIV "$RUNNER_TEMP/rodent/rodent-iv-plain.exe"
+          cp -R rodent-source/personalities rodent-source/books "$RUNNER_TEMP/rodent/"
+          sudo apt-get update
+          sudo apt-get install -y stockfish
+      - name: Retrieve previous verified FIT when available
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PLAYER: ${{ matrix.player }}
+        run: |
+          mkdir -p prior
+          for run in 45918461269 45913126242 45888949887; do
+            if gh run download "$run" --repo "$GITHUB_REPOSITORY" --name "cp-fit-$PLAYER" --dir prior; then
+              test -s prior/selection.json
+              break
+            fi
+          done
+      - name: Calibrate with individual budgets
+        env:
+          PLAYER: ${{ matrix.player }}
+        run: |
+          args=()
+          if test -s prior/selection.json; then args+=(--prior-fit prior/selection.json); fi
+          python -m chesssim.bilateral_cp_global --player "$PLAYER" --rodent "$RUNNER_TEMP/rodent" --stockfish /usr/games/stockfish --out results/report.json --checkpoint-dir results/checkpoints --stop-file results/STOP "${args[@]}"
+      - name: Archive evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cp-global-${{ matrix.player }}
+          path: results/
+          if-no-files-found: warn
