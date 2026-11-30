@@ -114,7 +114,8 @@ def run(slug, root, stockfish, out, checkpoint_dir, stop_file, prior_fit=None):
         return
     identity = [SCHEMA, slug, source_sha, cp.RODENT_HASHES, cp.STOCKFISH_SHA,
                 cp.file_hash(Path(__file__)), cp.file_hash(Path(cp.__file__)),
-                cp.file_hash(Path(recovery.__file__)), cp.file_hash(Path(__file__).with_name("cp_checkpoints.py")),
+                cp.file_hash(Path(recovery.__file__)), cp.file_hash(Path(policy.__file__)),
+                cp.file_hash(Path(__file__).with_name("cp_checkpoints.py")),
                 cp.file_hash(prior_fit) if prior_fit else None]
     chk = Checkpoints(checkpoint_dir, stop_file, identity)
     chk.install_signals()
