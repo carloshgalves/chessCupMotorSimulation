@@ -30,19 +30,42 @@ def development_ok(fit, tune):
             and abs(tune["delta_cp"]) <= TUNE_LIMIT)
 
 
-def select(fit, tune):
+def development_target(fit, tune):
+    result = summarize(fit, tune)
+    return (development_ok(fit, tune) and result is not None
+            and abs(result["global_delta_cp"]) <= GLOBAL_TARGET
+            and result["absolute_panel_delta_cp"] <= 3)
+
+
+def measured_cost(rows, key):
+    """Mean visited nodes; incomplete telemetry must not look cheaper."""
+    values = [row.get("telemetry", {}).get(key, {}).get("nodes") for row in rows]
+    if not values or any(type(v) is not int or v <= 0 for v in values):
+        return None
+    return sum(values) / len(values)
+
+
+def select(fit, tune, cases=None, costs=None):
     if not fit or set(fit) != set(tune):
         raise ValueError("Incomplete development evidence")
+
+    if cases is not None and set(cases) != set(fit):
+        raise ValueError("Incomplete recipe inventory")
+    costs = costs or {}
 
     def order(key):
         from .bilateral_cp_recovery import valid_shape
         f, t = fit[key], tune[key]
         result = summarize(f, t)
         if result is None or not valid_shape(f) or not valid_shape(t):
-            return (True, True, float("inf"), float("inf"), float("inf"), key)
-        return (False, not development_ok(f, t),
+            return (True, True, True, float("inf"), float("inf"), float("inf"), float("inf"), float("inf"), float("inf"), key)
+        cost = costs.get(key)
+        cap = cases[key][2] if cases is not None else float("inf")
+        depth = cases[key][1] if cases is not None else float("inf")
+        return (False, not development_ok(f, t), not development_target(f, t),
                 abs(result["global_delta_cp"]), result["absolute_panel_delta_cp"],
-                abs(f["delta_cp"]), key)
+                abs(f["delta_cp"]), cost if cost is not None else float("inf"),
+                cap, depth, key)
     return min(fit, key=order)
 
 
