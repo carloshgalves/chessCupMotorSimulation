@@ -35,7 +35,7 @@ from .event_journal import EventJournal
 from .live_events import MAX_EVENT_CLIENTS, same_origin, stream_events, stream_events_v2
 from .matches import _atomic_text, official_book_hashes, play_duel, validate
 from .peak_windows import CLOCK_PRESETS, PROVISIONAL_PEAKS
-from .qualified_runtime import MODE, NODE_CAP, SLUGS as QUALIFIED_SLUGS, resolve as resolve_qualified, validate_mode
+from .qualified_runtime import MODE, SLUGS as QUALIFIED_SLUGS, resolve as resolve_qualified, validate_mode
 
 MAX_JSON_BYTES = 4096
 PRESETS = {"official": (600, 2), **CLOCK_PRESETS}
@@ -496,7 +496,7 @@ class ArenaManager:
                     raise ValueError("Recursos homologados mudaram")
                 white, black = players[white.slug], players[black.slug]
                 kwargs.update(depth=max(depths.values()), historical_openings=books,
-                              opening_seed=config["seed"], node_cap=NODE_CAP,
+                              opening_seed=config["seed"], node_cap=resources.get("node_cap"),
                               product_depths=depths, qualified_resources=resources)
             output = self.runner(root, folder / "duels", white, black, **kwargs)
             if not output.resolve().is_relative_to(folder.resolve()):
