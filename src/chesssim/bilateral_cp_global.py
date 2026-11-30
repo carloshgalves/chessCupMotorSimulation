@@ -89,7 +89,7 @@ def bounded_fine(coarse, anchor, extra):
 
 
 def needs_refinement(prior_refined, fit, tune, key):
-    return not prior_refined and not in_band(fit, tune, key)
+    return not prior_refined and not policy.development_target(fit[key], tune[key])
 
 
 def in_band(fit, tune, key):
@@ -153,9 +153,10 @@ def run(slug, root, stockfish, out, checkpoint_dir, stop_file, prior_fit=None):
         fit_stats = {k: coarse_stats[k] for k in finalists}
         tune_rows = measure("pass1-tune", finalists, tune)
         tune_stats = {k: cp.stats(tune_rows, k) for k in finalists}
-        selected = policy.select(fit_stats, tune_stats)
+        costs = {k: policy.measured_cost(coarse_rows + tune_rows, k) for k in finalists}
+        selected = policy.select(fit_stats, tune_stats, finalists, costs)
         passes = [{"cases": finalists, "fit": fit_stats, "tune": tune_stats,
-                   "tune_rows": tune_rows, "selected": selected}]
+                   "tune_rows": tune_rows, "selected": selected, "mean_nodes": costs}]
         if needs_refinement(prior_refined, fit_stats, tune_stats, selected):
             extra = cp.intermediate_profiles(dest, players, baseline, finalists[selected][0])
             players.update(extra)
@@ -166,10 +167,11 @@ def run(slug, root, stockfish, out, checkpoint_dir, stop_file, prior_fit=None):
             fit_stats = {k: screening[k] for k in finalists}
             tune_rows = measure("pass2-tune", finalists, tune)
             tune_stats = {k: cp.stats(tune_rows, k) for k in finalists}
-            selected = policy.select(fit_stats, tune_stats)
+            costs = {k: policy.measured_cost(fine_rows + tune_rows, k) for k in finalists}
+            selected = policy.select(fit_stats, tune_stats, finalists, costs)
             passes.append({"cases": finalists, "fit": fit_stats, "tune": tune_stats,
                            "fine_cases": fine, "fine_rows": fine_rows,
-                           "tune_rows": tune_rows, "selected": selected})
+                           "tune_rows": tune_rows, "selected": selected, "mean_nodes": costs})
         recipe = finalists[selected]
         dev_ok = in_band(fit_stats, tune_stats, selected)
         # Do not spend reserved CPU on development failures. Prior TEST evidence
@@ -193,6 +195,7 @@ def run(slug, root, stockfish, out, checkpoint_dir, stop_file, prior_fit=None):
                   "profile_base64": base64.b64encode(profile).decode(),
                   "alias": players[recipe[0]].rodent_alias, "book": book, "book_info": book_info,
                   "global_policy": policy.classify(fit_stats[selected], tune_stats[selected], test),
+                  "mean_development_nodes": costs[selected],
                   "attempts": 2 if prior_refined else len(passes), "activation": False,
                   "status": "FRESH_VALIDATION_REQUIRED" if dev_ok else "DEVELOPMENT_TARGET_NOT_ESTABLISHED"}
         cp.save(out, report)
