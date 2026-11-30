@@ -131,3 +131,40 @@ def test_real_qualified_three_execution_paths(tmp_path, monkeypatch):
     verify_openings(game, "marshall", "nimzowitsch", books, cfg["seed"], 1)
     assert meta["plies"] > 16
     assert game.headers["TimeControl"] == "+".join(map(str, cfg["clock"]))
+
+
+def test_individual_node_caps_and_headers(monkeypatch):
+    import chesssim.qualified_runtime as runtime
+    frozen = assets()
+    frozen["fischer"]["uci_node_cap"] = 1600000
+    monkeypatch.setattr(runtime, "assets", lambda: frozen)
+    pair = ("fischer", "kasparov")
+    resources = {"engine_sha256": frozen["fischer"]["hashes"]["rodent"],
+                 "profile_sha256": {s: frozen[s]["hashes"][PROFILE_KEYS[s]] for s in pair},
+                 "book_sha256": {s: BOOKS[s][0] for s in pair},
+                 "depths": {s: frozen[s]["depth"] for s in pair},
+                 "personality_mode": MODE, "version": VERSION,
+                 "node_caps": {"fischer": 1600000, "kasparov": NODE_CAP}}
+    game = chess.pgn.Game()
+    headers(game, *pair, resources, 2029, 1)
+    verify_headers(game, *pair, resources, 2029, 1)
+    assert game.headers["NodeCapWhite"] == "1600000"
+    assert game.headers["NodeCapBlack"] == str(NODE_CAP)
+    assert "NodeCap" not in game.headers
+    assert runtime.search_limit(resources, *pair).endswith("nodes-white=1600000;nodes-black=5000000")
+    headers(game, *reversed(pair), resources, 2029, 2)
+    assert game.headers["NodeCapBlack"] == "1600000"
+    verify_headers(game, *reversed(pair), resources, 2029, 2)
+    game.headers["NodeCapBlack"] = str(NODE_CAP)
+    with pytest.raises(ValueError):
+        verify_headers(game, *reversed(pair), resources, 2029, 2)
+    resources["node_caps"]["fischer"] = NODE_CAP
+    with pytest.raises(ValueError):
+        runtime.node_caps(resources, pair)
+
+
+@pytest.mark.parametrize("cap", [True, 0, -1, 5000001, 1.6, "1600000"])
+def test_invalid_individual_budget(cap):
+    from chesssim.qualified_runtime import asset_node_cap
+    with pytest.raises(ValueError):
+        asset_node_cap({"uci_node_cap": cap})
