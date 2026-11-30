@@ -27,11 +27,45 @@ PROFILE_KEYS = {"fischer": "fischer_profile", "tal": "tal_balanced_profile",
                 "karpov": "karpov_profile", "kasparov": "kasparov_profile"}
 
 
+def asset_node_cap(asset):
+    cap = asset.get("uci_node_cap", NODE_CAP)
+    if type(cap) is not int or not 10_000 <= cap <= NODE_CAP:
+        raise ValueError("Invalid qualified individual node cap")
+    return cap
+
+
+def node_caps(resources, slugs):
+    """Validate frozen per-player budgets, including legacy uniform snapshots."""
+    registry = assets()
+    expected = {slug: asset_node_cap(registry[slug]) for slug in slugs}
+    recorded = resources.get("node_caps")
+    if recorded is None:
+        if resources.get("node_cap") != NODE_CAP or any(v != NODE_CAP for v in expected.values()):
+            raise ValueError("Missing individual node caps")
+    elif (not isinstance(recorded, dict)
+          or any(type(recorded.get(s)) is not int or recorded[s] != v for s, v in expected.items())
+          or ("node_cap" in resources and
+              (resources["node_cap"] != NODE_CAP or any(v != NODE_CAP for v in expected.values())))):
+        raise ValueError("Qualified node caps mismatch")
+    return expected
+
+
+def search_limit(resources, white, black):
+    caps = node_caps(resources, (white, black))
+    depths = resources["depths"]
+    prefix = f"depth-white={depths[white]};depth-black={depths[black]};"
+    if caps[white] == caps[black]:
+        return prefix + f"nodes={caps[white]}"
+    return prefix + f"nodes-white={caps[white]};nodes-black={caps[black]}"
+
+
 def assets():
     doc = json.loads(files("chesssim.data").joinpath("qualified_game_assets.json").read_text())
     result = doc["players"]
     if not LEGACY_SLUGS <= set(result) or any(a["status"] != "FROZEN_GAME_ASSET" for a in result.values()):
         raise ValueError("Qualified roster is not frozen")
+    for asset in result.values():
+        asset_node_cap(asset)
     for slug in set(result) - LEGACY_SLUGS:
         a = result[slug]
         if (a.get("partition_version") != "product-development-v2"
@@ -195,8 +229,7 @@ def resolve_bundle(folder, slugs):
         exe, paths = validate(folder, p, p)
         profile = file_hash(paths[slug])
         if (file_hash(exe) != engine_hash or engine_hash != asset["hashes"]["rodent"]
-                or profile != asset["hashes"][PROFILE_KEYS[slug]]
-                or asset.get("uci_node_cap", NODE_CAP) != NODE_CAP):
+                or profile != asset["hashes"][PROFILE_KEYS[slug]]):
             raise ValueError("Motor ou perfil homologado divergente: " + slug)
         book = load_opening_book(folder / "qualified-books" / (slug + ".json"), slug)
         book_hashes[slug] = book_digest(book, slug)
@@ -204,7 +237,12 @@ def resolve_bundle(folder, slugs):
         players[slug], books[slug], depths[slug] = p, book, asset["depth"]
     resources = {"engine_sha256": engine_hash, "profile_sha256": profiles,
                  "book_sha256": book_hashes, "depths": depths,
-                 "personality_mode": MODE, "version": VERSION, "node_cap": NODE_CAP}
+                 "personality_mode": MODE, "version": VERSION}
+    caps = {slug: asset_node_cap(registry[slug]) for slug in slugs}
+    if all(v == NODE_CAP for v in caps.values()):
+        resources["node_cap"] = NODE_CAP
+    else:
+        resources["node_caps"] = caps
     return players, books, depths, resources
 
 
@@ -217,20 +255,29 @@ def resolve(root, slugs):
 
 
 def headers(game, white, black, resources, seed, number):
+    caps = node_caps(resources, (white, black))
     game.headers.update({
         "PersonalityMode": VERSION, "WhiteBookSHA256": resources["book_sha256"][white],
         "BlackBookSHA256": resources["book_sha256"][black],
         "ProductDepthWhite": str(resources["depths"][white]),
         "ProductDepthBlack": str(resources["depths"][black]),
-        "NodeCap": str(NODE_CAP), "OpeningSeed": str(seed), "OpeningGameNumber": str(number),
+        "OpeningSeed": str(seed), "OpeningGameNumber": str(number),
     })
+    if caps[white] == caps[black] == NODE_CAP:
+        game.headers["NodeCap"] = str(NODE_CAP)
+        game.headers.pop("NodeCapWhite", None)
+        game.headers.pop("NodeCapBlack", None)
+    else:
+        game.headers.pop("NodeCap", None)
+        game.headers["NodeCapWhite"] = str(caps[white])
+        game.headers["NodeCapBlack"] = str(caps[black])
 
 
 def verify_headers(game, white, black, resources, seed, number):
     import chess.pgn
     registry = assets()
-    if (resources.get("personality_mode") != MODE or resources.get("version") != VERSION
-            or resources.get("node_cap") != NODE_CAP):
+    node_caps(resources, (white, black))
+    if (resources.get("personality_mode") != MODE or resources.get("version") != VERSION):
         raise ValueError("Snapshot homologado inválido")
     for slug in (white, black):
         asset = registry[slug]
@@ -242,9 +289,9 @@ def verify_headers(game, white, black, resources, seed, number):
     expected = chess.pgn.Game()
     headers(expected, white, black, resources, seed, number)
     for key in ("PersonalityMode", "WhiteBookSHA256", "BlackBookSHA256",
-                "ProductDepthWhite", "ProductDepthBlack", "NodeCap", "OpeningSeed",
+                "ProductDepthWhite", "ProductDepthBlack", "NodeCap", "NodeCapWhite", "NodeCapBlack", "OpeningSeed",
                 "OpeningGameNumber"):
-        if game.headers.get(key) != expected.headers[key]:
+        if game.headers.get(key) != expected.headers.get(key):
             raise ValueError("Proveniência homologada divergente: " + key)
 
 
