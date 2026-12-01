@@ -57,8 +57,16 @@ def select(fit, tune, cases=None, costs=None):
         from .bilateral_cp_recovery import valid_shape
         f, t = fit[key], tune[key]
         result = summarize(f, t)
-        if result is None or not valid_shape(f) or not valid_shape(t):
+        if result is None:
             return (True, True, True, float("inf"), float("inf"), float("inf"), float("inf"), float("inf"), float("inf"), key)
+        if not valid_shape(f) or not valid_shape(t):
+            from . import bilateral_cp as cp
+            phase = max((abs(v) if v is not None else float("inf"))
+                        for p in (f, t) for v in p["phase_delta"].values())
+            # Diagnostic ranking only: never grant development eligibility.
+            return (True, True, True, max(0, phase - cp.PHASE_MARGIN),
+                    abs(result["global_delta_cp"]), result["absolute_panel_delta_cp"],
+                    abs(f["delta_cp"]), float("inf"), float("inf"), key)
         cost = costs.get(key)
         cap = cases[key][2] if cases is not None else float("inf")
         depth = cases[key][1] if cases is not None else float("inf")
