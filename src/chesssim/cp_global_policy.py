@@ -6,6 +6,7 @@ TUNE_LIMIT = 5.0
 TEST_LIMIT = 5.0
 GLOBAL_TARGET = 1.0
 GLOBAL_TOLERANCE = 3.0
+PHASE_LIMIT = 10.0
 
 
 def summarize(*panels):
@@ -23,11 +24,62 @@ def summarize(*panels):
     }
 
 
+def phase_risk(*panels):
+    """Worst phase excess, total excess and worst absolute phase gap."""
+    from .bilateral_cp import PHASES
+    gaps = []
+    for panel in panels:
+        for phase in PHASES:
+            v = panel.get("phase_delta", {}).get(phase)
+            if v is None or not isfinite(v):
+                return (float("inf"),) * 3
+            gaps.append(abs(v))
+    if not gaps:
+        return (float("inf"),) * 3
+    excess = [max(0.0, v - PHASE_LIMIT) for v in gaps]
+    return max(excess), sum(excess), max(gaps)
+
+
+def shortlist(summary, cases, limit=6):
+    """Reserve places for balanced FIT and diverse near-boundary candidates."""
+    from .bilateral_cp_recovery import valid_shape
+    if set(summary) != set(cases) or not summary or limit < 1:
+        raise ValueError("Incomplete FIT inventory")
+    def gap(k):
+        v = summary[k].get("delta_cp")
+        return abs(v) if v is not None and isfinite(v) else float("inf")
+    def order(k):
+        p = summary[k]
+        return (not valid_shape(p), *phase_risk(p)[:2],
+                gap(k) > FIT_LIMIT, gap(k), phase_risk(p)[2], k)
+    ranked = sorted(summary, key=order)
+    result = {}
+    if "baseline" in cases:
+        result["baseline"] = cases["baseline"]
+    # Keep three strongest phase-aware candidates, then cover different
+    # personality families where available rather than only adjacent depths.
+    for k in ranked:
+        if len(result) >= min(limit, 4):
+            break
+        result[k] = cases[k]
+    for k in ranked:
+        if len(result) >= limit:
+            break
+        if cases[k][0] not in {v[0] for v in result.values()}:
+            result[k] = cases[k]
+    for k in ranked:
+        if len(result) >= limit:
+            break
+        result[k] = cases[k]
+    return result
+
+
 def development_ok(fit, tune):
     from .bilateral_cp_recovery import valid_shape
     return (valid_shape(fit) and valid_shape(tune)
             and abs(fit["delta_cp"]) <= FIT_LIMIT
-            and abs(tune["delta_cp"]) <= TUNE_LIMIT)
+            and abs(tune["delta_cp"]) <= TUNE_LIMIT
+            and phase_risk(fit, tune)[0] == 0)
 
 
 def development_target(fit, tune):
@@ -60,13 +112,11 @@ def select(fit, tune, cases=None, costs=None):
         if result is None:
             return (True, True, True, float("inf"), float("inf"), float("inf"), float("inf"), float("inf"), float("inf"), key)
         if not valid_shape(f) or not valid_shape(t):
-            from . import bilateral_cp as cp
-            phase = max((abs(v) if v is not None else float("inf"))
-                        for p in (f, t) for v in p["phase_delta"].values())
+            risk = phase_risk(f, t)
             # Diagnostic ranking only: never grant development eligibility.
-            return (True, True, True, max(0, phase - cp.PHASE_MARGIN),
+            return (True, True, True, risk[0], risk[1],
                     abs(result["global_delta_cp"]), result["absolute_panel_delta_cp"],
-                    abs(f["delta_cp"]), float("inf"), float("inf"), key)
+                    risk[2], float("inf"), key)
         cost = costs.get(key)
         cap = cases[key][2] if cases is not None else float("inf")
         depth = cases[key][1] if cases is not None else float("inf")
@@ -90,6 +140,10 @@ def classify(fit, tune=None, test=None):
     category = ("A" if bounded and g <= GLOBAL_TARGET and a <= 3 else
                 "B" if bounded and g <= GLOBAL_TOLERANCE and a <= 4 else
                 "C" if g <= 5 and peak <= 10 else "D")
+    risk = phase_risk(*panels)
     return {**result, "category": category, "complete": tune is not None and test is not None,
+            "phase_limit_cp": PHASE_LIMIT,
+            "phase_balance_ok": risk[0] == 0,
+            "max_phase_gap_cp": risk[2] if isfinite(risk[2]) else None,
             "activation": False,
             "scope": "descriptive; independent evidence and runtime review required"}
