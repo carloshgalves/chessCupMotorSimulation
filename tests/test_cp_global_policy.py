@@ -51,3 +51,22 @@ def test_measured_cost_requires_complete_telemetry():
     assert p.measured_cost(rows, "a") == 200
     assert p.measured_cost(rows, "b") is None
     assert p.measured_cost(rows + [{}], "a") is None
+
+
+def test_invalid_candidates_rank_by_phase_without_passing_gate():
+    a, b = summary(12), summary(.5)
+    a["phase_delta"] = dict.fromkeys(PHASES, 30)
+    b["phase_delta"] = dict.fromkeys(PHASES, 15)
+    assert p.select({"baseline": a, "better": b}, {"baseline": a, "better": b}) == "better"
+    assert not p.development_ok(b, b)
+
+
+def test_retry_grid_excludes_previous_recipes():
+    from chesssim.bilateral_cp_global import recovery_cases
+    baseline = ("individual", 20, 5000000)
+    old = {"slug": "chiburdanidze", "coarse_cases": {"old": ["individual", 15, 1200000]},
+           "passes": [{"cases": {"baseline": baseline}}]}
+    cases, seen = recovery_cases(dict.fromkeys(("individual", "toward", "away", "restriction")), baseline, old)
+    assert cases["baseline"] == baseline
+    assert all(v not in seen for k, v in cases.items() if k != "baseline")
+    assert 1 < len(cases) <= 13
