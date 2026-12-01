@@ -188,7 +188,7 @@ def run(slug, root, stockfish, out, checkpoint_dir, stop_file, prior_fit=None, r
         else:
             coarse_rows = measure("coarse-fit", coarse, original["fit"])
             coarse_stats = {k: cp.stats(coarse_rows, k) for k in coarse}
-        finalists = recovery.shortlist(coarse_stats, initial_cases)
+        finalists = policy.shortlist(coarse_stats, initial_cases)
         fit_stats = {k: coarse_stats[k] for k in finalists}
         tune_rows = measure("pass1-tune", finalists, tune)
         tune_stats = {k: cp.stats(tune_rows, k) for k in finalists}
@@ -203,7 +203,7 @@ def run(slug, root, stockfish, out, checkpoint_dir, stop_file, prior_fit=None, r
                                      if tuple(v) not in previously_seen}}
             fine_rows = measure("pass2-fit", fine, original["fit"])
             screening = {k: cp.stats(fine_rows, k) for k in fine}
-            finalists = recovery.shortlist(screening, fine)
+            finalists = policy.shortlist(screening, fine)
             fit_stats = {k: screening[k] for k in finalists}
             tune_rows = measure("pass2-tune", finalists, tune)
             tune_stats = {k: cp.stats(tune_rows, k) for k in finalists}
