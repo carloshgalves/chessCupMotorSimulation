@@ -5,6 +5,7 @@ from importlib.resources import files
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import argparse
+import base64
 import json
 import shutil
 
@@ -68,6 +69,17 @@ def assets():
         asset_node_cap(asset)
     for slug in set(result) - LEGACY_SLUGS:
         a = result[slug]
+        if a.get("partition_version") == "cp-global-recovery-v3":
+            if (a.get("release_scope") != "MAINTAINER_APPROVED_PRODUCT"
+                    or not a.get("qualification_run_id") or not a.get("qualification_artifact_id")
+                    or not a.get("qualification_report_sha256") or not a.get("historical_source_sha256")
+                    or not a.get("historical_book_digest") or not a.get("alias")
+                    or not a.get("profile_base64") or not a.get("hashes", {}).get("profile")
+                    or a.get("test_gate") != "NOT_RUN_DEVELOPMENT_FAILED"):
+                raise ValueError("Incomplete explicit product release: " + slug)
+            if sha256(base64.b64decode(a["profile_base64"], validate=True)).hexdigest() != a["hashes"]["profile"]:
+                raise ValueError("Frozen profile bytes mismatch: " + slug)
+            continue
         if (a.get("partition_version") != "product-development-v2"
                 or a.get("release_scope") != "FULL_PRODUCT"
                 or not a.get("qualification_run_id")
@@ -156,7 +168,20 @@ def prepare(root):
         for slug, asset in registry.items():
             original = find_player(slug)
             p = player_for(slug, asset)
-            if slug not in LEGACY_SLUGS:
+            if asset.get("partition_version") == "cp-global-recovery-v3":
+                from .roster_product_wave import source as wave_source, product_book
+                data = wave_source(slug)
+                if sha256(data[0]).hexdigest() != asset["historical_source_sha256"]:
+                    raise ValueError("Reviewed source changed: " + slug)
+                book = product_book(slug, data)
+                raw = base64.b64decode(asset["profile_base64"], validate=True)
+                if sha256(raw).hexdigest() != asset["hashes"]["profile"]:
+                    raise ValueError("Frozen profile bytes mismatch: " + slug)
+                path = directory / p.profile_filename
+                if path.exists() and path.read_bytes() != raw:
+                    raise ValueError("Frozen profile filename collision: " + slug)
+                path.write_bytes(raw)
+            elif slug not in LEGACY_SLUGS:
                 from .roster_product_wave import overlay, source as wave_source, product_book, repair_blank_search
                 if slug == "topalov" and asset["wave_variant"] == "balanced":
                     # Freeze the recovered recipe independently of experimental
