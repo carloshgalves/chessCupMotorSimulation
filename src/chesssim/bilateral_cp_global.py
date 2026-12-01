@@ -88,6 +88,32 @@ def bounded_fine(coarse, anchor, extra):
     return result
 
 
+def recovery_cases(players, baseline, previous):
+    """New fixed recipes around observed gaps, without duplicating prior probes."""
+    slug = previous["slug"]
+    grids = {
+        "chiburdanidze": (("individual", "toward", "away", "restriction"), (15, 16, 17), (1_200_000, 1_800_000)),
+        "nepomniachtchi": (("individual", "initiative", "restriction", "toward"), (18, 20, 22), (350_000, 600_000)),
+        "vachier-lagrave": (("away", "individual", "initiative", "restriction"), (9, 10, 11), (350_000, 900_000)),
+        "kosteniuk": (("individual", "toward", "away", "restriction"), (6, 7, 9), (50_000, 150_000)),
+    }
+    names, depths, caps = grids[slug]
+    seen = {tuple(v) for v in previous["coarse_cases"].values()}
+    for stage in previous["passes"]:
+        seen.update(tuple(v) for v in stage.get("fine_cases", {}).values())
+        seen.update(tuple(v) for v in stage["cases"].values())
+    result = {"baseline": baseline}
+    # Round-robin styles; use twelve distinct combinations in pass one.
+    for i, depth in enumerate(depths):
+        for j, name in enumerate(names):
+            recipe = (name, depth, caps[(i+j) % len(caps)])
+            if name in players and recipe not in seen:
+                result[f"retry-{name}-{depth}-{recipe[2]}"] = recipe
+    if len(result) < 2:
+        raise ValueError("No new recovery recipes")
+    return result, seen
+
+
 def needs_refinement(prior_refined, fit, tune, key):
     return not prior_refined and not policy.development_target(fit[key], tune[key])
 
@@ -96,7 +122,7 @@ def in_band(fit, tune, key):
     return policy.development_ok(fit[key], tune[key])
 
 
-def run(slug, root, stockfish, out, checkpoint_dir, stop_file, prior_fit=None):
+def run(slug, root, stockfish, out, checkpoint_dir, stop_file, prior_fit=None, retry_report=None):
     if slug in recovery.verify_locks():
         raise ValueError("Retained active baseline")
     prior = cp.baseline_inventory().get(slug, {})
@@ -104,6 +130,13 @@ def run(slug, root, stockfish, out, checkpoint_dir, stop_file, prior_fit=None):
     original, _ = cp.panel(slug, data)
     tune = tune_panel(slug, data, original)
     source_sha = sha256(data[0]).hexdigest()
+    previous = cp.load(retry_report) if retry_report else None
+    if previous is not None and (prior_fit or previous.get("schema") != SCHEMA
+            or previous.get("slug") != slug or previous.get("source_sha256") != source_sha
+            or previous.get("engine_sha256") != cp.RODENT_HASHES["rodent"]
+            or previous.get("stockfish_sha256") != cp.STOCKFISH_SHA
+            or previous.get("status") != "DEVELOPMENT_TARGET_NOT_ESTABLISHED"):
+        raise ValueError("Recovery report identity mismatch")
     counts = {name: {phase: sum(r["phase"] == phase for r in panel) for phase in cp.PHASES}
               for name, panel in (("fit", original["fit"]), ("tune", tune))}
     if any(n < 12 for cells in counts.values() for n in cells.values()):
@@ -116,14 +149,20 @@ def run(slug, root, stockfish, out, checkpoint_dir, stop_file, prior_fit=None):
                 cp.file_hash(Path(__file__)), cp.file_hash(Path(cp.__file__)),
                 cp.file_hash(Path(recovery.__file__)), cp.file_hash(Path(policy.__file__)),
                 cp.file_hash(Path(__file__).with_name("cp_checkpoints.py")),
-                cp.file_hash(prior_fit) if prior_fit else None]
+                cp.file_hash(prior_fit) if prior_fit else None,
+                cp.file_hash(retry_report) if retry_report else None]
     chk = Checkpoints(checkpoint_dir, stop_file, identity)
     chk.install_signals()
     with TemporaryDirectory() as tmp, ExitStack() as stack:
         dest = Path(tmp) / "rodent"
         players, baseline = cp.prepare(root, dest, slug, prior)
         coarse = cp.recipes(players, baseline)
+        previously_seen = set()
+        if previous is not None:
+            coarse, previously_seen = recovery_cases(players, baseline, previous)
         book, book_info = cp.historical_book(slug, data, prior)
+        if previous is not None and (previous.get("book") != book or previous.get("book_info") != book_info):
+            raise ValueError("Recovery repertoire changed")
         def profiles(cases):
             return {k: sha256(cp.profile_bytes(dest, players[v[0]])).hexdigest() for k, v in cases.items()}
         engines = {}
@@ -160,7 +199,8 @@ def run(slug, root, stockfish, out, checkpoint_dir, stop_file, prior_fit=None):
         if needs_refinement(prior_refined, fit_stats, tune_stats, selected):
             extra = cp.intermediate_profiles(dest, players, baseline, finalists[selected][0])
             players.update(extra)
-            fine = {**finalists, **bounded_fine(initial_cases, selected, extra)}
+            fine = {**finalists, **{k: v for k, v in bounded_fine(initial_cases, selected, extra).items()
+                                     if tuple(v) not in previously_seen}}
             fine_rows = measure("pass2-fit", fine, original["fit"])
             screening = {k: cp.stats(fine_rows, k) for k in fine}
             finalists = recovery.shortlist(screening, fine)
@@ -188,6 +228,7 @@ def run(slug, root, stockfish, out, checkpoint_dir, stop_file, prior_fit=None):
                   "engine_sha256": cp.RODENT_HASHES["rodent"], "stockfish_sha256": cp.STOCKFISH_SHA,
                   "coarse_cases": initial_cases, "coarse_rows": coarse_rows, "passes": passes,
                   "reused_refined_fit": prior_refined,
+                  "retry_report_sha256": cp.file_hash(retry_report) if retry_report else None,
                   "prior_fit_sha256": cp.file_hash(prior_fit) if prior_fit else None,
                   "fit": fit_stats, "tune": tune_stats, "test": test, "test_baseline": test_base,
                   "test_rows": test_rows, "test_gate": cp.gate(test, strict=False) if test else "NOT_RUN_DEVELOPMENT_FAILED",
@@ -213,6 +254,7 @@ def main():
     p.add_argument("--checkpoint-dir", type=Path, required=True)
     p.add_argument("--stop-file", type=Path, required=True)
     p.add_argument("--prior-fit", type=Path)
+    p.add_argument("--retry-report", type=Path)
     a = p.parse_args()
     a.checkpoint_dir.mkdir(parents=True, exist_ok=True)
     a.out.parent.mkdir(parents=True, exist_ok=True)
@@ -221,7 +263,7 @@ def main():
         if a.out.exists():
             raise ValueError("Existing report; do not overwrite evidence")
         try:
-            run(a.player, a.rodent, a.stockfish, a.out, a.checkpoint_dir, a.stop_file, a.prior_fit)
+            run(a.player, a.rodent, a.stockfish, a.out, a.checkpoint_dir, a.stop_file, a.prior_fit, a.retry_report)
         except Paused:
             raise SystemExit(75) from None
 
