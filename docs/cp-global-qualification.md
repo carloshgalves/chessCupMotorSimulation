@@ -1,0 +1,21 @@
+# Historical motor qualification v3
+
+Goal: historically representative engines, comparable peak strength, strategic and tactical characteristics and historical opening repertoire, not deterministic imitation.
+
+The ideal global signed CP gap is ±1. FIT tolerance is ±3; TUNE and TEST tolerance are ±5. A signed global descriptive score uses numeric-position weights and is accompanied by the weighted absolute panel gap to expose cancellation. Existing phase balance, severe-error, mate and coverage checks remain in force. A/B/C/D are descriptive categories, not activation decisions. Missing TUNE or TEST is incomplete evidence. TEST never enters candidate selection; previously inspected reserved data is diagnostic, and a fresh independent sample is required for confirmatory claims.
+
+Do not merge a profile merely because an aggregate CP score is in range. Verify identical source, recipe, profile, engine and book hashes; independent evidence, legal UCI, reproducibility, competitive sanity and historical style/repertoire are required. Runtime currently enforces a fixed node cap and reviewed product assets; do not silently substitute a CP candidate.
+
+Existing workflow runs use their original commit and must finish unchanged. Reclassify their artifacts without overwriting them. The new executor is isolated from legacy checkpoint identities; finish or archive old local runs with the old image. No automatic third development pass. New runs should avoid overlapping existing jobs and preserve the five locked active baselines.
+
+## Adaptive search
+
+Use a fixed per-player recipe (personality, depth, node cap); do not introduce position-dependent budgets to imitate human cognition. First pass screens broad depth, profile and node choices, with verified FIT reuse. A second pass is permitted only when the development target is missed and a previous refinement has not consumed the budget. Explore at most twelve additional recipes. Development eligibility and early stopping are separate: FIT ±3 and TUNE ±5 permit TEST, while a weighted signed development gap of ±1 and weighted absolute panel gap ≤3 permit early stopping. TEST never selects recipes. Equivalent development scores prefer complete measured mean-node telemetry, then lower nominal node cap and depth. Missing telemetry cannot imply zero cost. Existing refined FIT counts as a consumed refinement. Legacy checkpoints remain untouched.
+
+## Wave-two follow-up
+
+Wave-two run 46726425752 is frozen by `docs/evidence/cp-wave2-manifest.json`. Archive the full reports and checkpoints off-tree in a draft release; retain the original artifacts. The four explicitly authorized recovery searches use the previous exact selected profile as a new anchor and conservative fixed evaluation perturbations, excluding measured search recipes when identifiable. The new cycle has at most two passes and twelve additional fine recipes. Keres uses the same frozen recipe and a fresh subset of excluded-test trajectories, excluding games and four-field FENs of the original CP panels. Insufficient independent support is reported, never repaired by sampling inspected games. No test feedback enters recipe selection; no automatic activation.
+
+Two explicitly approved product exceptions, Chiburdanidze and Vachier-Lagrave, are frozen by exact profile bytes and book hashes; these are not scientific qualifications, and future runs must not recalibrate them. The ±10 cp phase limit remains mandatory for every new ordinary qualification.
+
+The third wave is Aronian, Gelfand, Grischuk, Ding Liren, Bronstein, Gligoric, Mamedyarov and Mequinho. The follow-up has a global calibration matrix concurrency limit of four; no duplicate push/PR launch of the prior global matrix.

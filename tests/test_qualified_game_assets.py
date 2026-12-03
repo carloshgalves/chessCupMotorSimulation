@@ -15,7 +15,8 @@ def test_explicitly_qualified_motor_bases_are_frozen():
                                       "alekhine", "botvinnik", "smyslov", "petrosian",
                                       "spassky", "lasker", "rubinstein", "anand",
                                       "steinitz", "anderssen", "tarrasch", "marshall",
-                                      "nimzowitsch", "reti", "larsen", "topalov"}
+                                      "nimzowitsch", "reti", "larsen", "topalov",
+                                      "chiburdanidze", "vachier-lagrave"}
     f=manifest["players"]["fischer"]
     assert f["status"]=="FROZEN_GAME_ASSET"
     assert f["depth"]==FOCAL_DEPTH==16

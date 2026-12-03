@@ -19,7 +19,7 @@ import chess.pgn
 
 from .catalog import find_player, load_roster
 from .matches import _play_one, _atomic_text, file_hash, validate
-from .qualified_runtime import MODE, NODE_CAP, resolve as resolve_qualified, validate_mode, verify_headers, verify_openings
+from .qualified_runtime import MODE, resolve as resolve_qualified, validate_mode, verify_headers, verify_openings
 from .peak_windows import CLOCK_PRESETS
 
 SCHEMA = "chesssim-league-v1"
@@ -224,7 +224,7 @@ def default_engine_runner(root: Path, match: dict, config: dict,
     if config.get("personality_mode") == MODE:
         root, players, books, depths, resources = resolve_qualified(root, (white.slug, black.slug))
         white, black = players[white.slug], players[black.slug]
-        kwargs.update(historical_openings=books, opening_seed=config["seed"], node_cap=NODE_CAP,
+        kwargs.update(historical_openings=books, opening_seed=config["seed"], node_cap=resources.get("node_cap"),
                       product_depths=depths, qualified_resources=resources)
     exe, paths = validate(root, white, black)
     hashes = {"exe": file_hash(exe), white.slug: file_hash(paths[white.slug]),

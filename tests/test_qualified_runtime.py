@@ -71,15 +71,17 @@ def test_real_qualified_three_execution_paths(tmp_path, monkeypatch):
                       "alekhine": 16, "botvinnik": 20, "smyslov": 20, "petrosian": 16,
                       "spassky": 20, "lasker": 20, "rubinstein": 20, "anand": 20,
                       "steinitz": 20, "anderssen": 16, "tarrasch": 20, "marshall": 16,
-                      "nimzowitsch": 20, "reti": 20, "larsen": 16, "topalov": 20}
-    pair = ("topalov", "steinitz")
+                      "nimzowitsch": 20, "reti": 20, "larsen": 16, "topalov": 20,
+                      "chiburdanidze": 16, "vachier-lagrave": 10}
+    pair = ("chiburdanidze", "vachier-lagrave")
     _, p, b, d, res = resolve(root, pair)
     output = play_duel(folder, tmp_path, p[pair[0]], p[pair[1]], depth=20,
                        reverse=False, max_plies=24, use_books=False,
-                       historical_openings=b, node_cap=NODE_CAP,
+                       historical_openings=b, node_cap=res.get("node_cap"),
                        product_depths=d, qualified_resources=res, opening_seed=2029)
     report = json.loads((output / "summary.json").read_text())
     assert report["qualified_resources"] == res
+    assert res["node_caps"] == {"chiburdanidze": 5000000, "vachier-lagrave": 1125000}
     with (output / "jogo_1.pgn").open() as stream:
         game = chess.pgn.read_game(stream)
     assert game is not None and not game.errors
@@ -107,7 +109,7 @@ def test_real_qualified_three_execution_paths(tmp_path, monkeypatch):
 
     cfg = normalize({"name": "Copa homologada", "preset": "custom",
                      "participants": sorted(SLUGS), "personality_mode": MODE})
-    spec = stage_game({"id": "r01-m01", "round": 1, "players": ["anderssen", "larsen"]}, cfg, 0, 0)
+    spec = stage_game({"id": "r01-m01", "round": 1, "players": ["anderssen", "vachier-lagrave"]}, cfg, 0, 0)
     game, meta = play_cup_game(root, spec, cfg, resources, lambda: False, max_plies=24)
     verify_headers(game, spec["white"], spec["black"], resources, cfg["seed"], spec["round"])
     verify_openings(game, spec["white"], spec["black"], books, cfg["seed"], spec["round"])
@@ -125,9 +127,63 @@ def test_real_qualified_three_execution_paths(tmp_path, monkeypatch):
     monkeypatch.setattr(leagues, "_play_one", bounded)
     cfg = league_config({"name": "Liga homologada", "participants": sorted(SLUGS),
                          "personality_mode": MODE})
-    match = {"white": "marshall", "black": "nimzowitsch", "round": 1}
+    match = {"white": "vachier-lagrave", "black": "nimzowitsch", "round": 1}
     game, meta = default_engine_runner(root, match, cfg, lambda: False)
     verify_headers(game, "marshall", "nimzowitsch", resources, cfg["seed"], 1)
     verify_openings(game, "marshall", "nimzowitsch", books, cfg["seed"], 1)
     assert meta["plies"] > 16
     assert game.headers["TimeControl"] == "+".join(map(str, cfg["clock"]))
+
+
+def test_individual_node_caps_and_headers(monkeypatch):
+    import chesssim.qualified_runtime as runtime
+    frozen = assets()
+    frozen["fischer"]["uci_node_cap"] = 1600000
+    monkeypatch.setattr(runtime, "assets", lambda: frozen)
+    pair = ("fischer", "kasparov")
+    resources = {"engine_sha256": frozen["fischer"]["hashes"]["rodent"],
+                 "profile_sha256": {s: frozen[s]["hashes"][PROFILE_KEYS[s]] for s in pair},
+                 "book_sha256": {s: BOOKS[s][0] for s in pair},
+                 "depths": {s: frozen[s]["depth"] for s in pair},
+                 "personality_mode": MODE, "version": VERSION,
+                 "node_caps": {"fischer": 1600000, "kasparov": NODE_CAP}}
+    game = chess.pgn.Game()
+    headers(game, *pair, resources, 2029, 1)
+    verify_headers(game, *pair, resources, 2029, 1)
+    assert game.headers["NodeCapWhite"] == "1600000"
+    assert game.headers["NodeCapBlack"] == str(NODE_CAP)
+    assert "NodeCap" not in game.headers
+    assert runtime.search_limit(resources, *pair).endswith("nodes-white=1600000;nodes-black=5000000")
+    headers(game, *reversed(pair), resources, 2029, 2)
+    assert game.headers["NodeCapBlack"] == "1600000"
+    verify_headers(game, *reversed(pair), resources, 2029, 2)
+    game.headers["NodeCapBlack"] = str(NODE_CAP)
+    with pytest.raises(ValueError):
+        verify_headers(game, *reversed(pair), resources, 2029, 2)
+    resources["node_caps"]["fischer"] = NODE_CAP
+    with pytest.raises(ValueError):
+        runtime.node_caps(resources, pair)
+
+
+@pytest.mark.parametrize("cap", [True, 0, -1, 5000001, 1.6, "1600000"])
+def test_invalid_individual_budget(cap):
+    from chesssim.qualified_runtime import asset_node_cap
+    with pytest.raises(ValueError):
+        asset_node_cap({"uci_node_cap": cap})
+
+
+def test_explicit_product_exceptions_preserve_calibration_and_limits():
+    import base64
+    from hashlib import sha256
+    from chesssim.qualified_runtime import asset_node_cap
+    frozen = assets()
+    expected = {"chiburdanidze": (16, 5000000, 15453916053),
+                "vachier-lagrave": (10, 1125000, 15452919562)}
+    for slug, (depth, nodes, artifact) in expected.items():
+        a = frozen[slug]
+        assert a["release_scope"] == "MAINTAINER_APPROVED_PRODUCT"
+        assert a["depth"] == depth and asset_node_cap(a) == nodes
+        assert a["qualification_artifact_id"] == artifact
+        assert sha256(base64.b64decode(a["profile_base64"], validate=True)).hexdigest() == a["hashes"]["profile"]
+        assert a["test_gate"] == "NOT_RUN_DEVELOPMENT_FAILED"
+        assert not a["gates"]["phase_balance"] and a["evidence"]["test"] is None
