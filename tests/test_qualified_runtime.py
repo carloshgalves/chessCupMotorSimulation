@@ -71,7 +71,8 @@ def test_real_qualified_three_execution_paths(tmp_path, monkeypatch):
                       "alekhine": 16, "botvinnik": 20, "smyslov": 20, "petrosian": 16,
                       "spassky": 20, "lasker": 20, "rubinstein": 20, "anand": 20,
                       "steinitz": 20, "anderssen": 16, "tarrasch": 20, "marshall": 16,
-                      "nimzowitsch": 20, "reti": 20, "larsen": 16, "topalov": 20}
+                      "nimzowitsch": 20, "reti": 20, "larsen": 16, "topalov": 20,
+                      "chiburdanidze": 16, "vachier-lagrave": 10}
     pair = ("topalov", "steinitz")
     _, p, b, d, res = resolve(root, pair)
     output = play_duel(folder, tmp_path, p[pair[0]], p[pair[1]], depth=20,
@@ -168,3 +169,20 @@ def test_invalid_individual_budget(cap):
     from chesssim.qualified_runtime import asset_node_cap
     with pytest.raises(ValueError):
         asset_node_cap({"uci_node_cap": cap})
+
+
+def test_explicit_product_exceptions_preserve_calibration_and_limits():
+    import base64
+    from hashlib import sha256
+    from chesssim.qualified_runtime import asset_node_cap
+    frozen = assets()
+    expected = {"chiburdanidze": (16, 5000000, 15453916053),
+                "vachier-lagrave": (10, 1125000, 15452919562)}
+    for slug, (depth, nodes, artifact) in expected.items():
+        a = frozen[slug]
+        assert a["release_scope"] == "MAINTAINER_APPROVED_PRODUCT"
+        assert a["depth"] == depth and asset_node_cap(a) == nodes
+        assert a["qualification_artifact_id"] == artifact
+        assert sha256(base64.b64decode(a["profile_base64"], validate=True)).hexdigest() == a["hashes"]["profile"]
+        assert a["test_gate"] == "NOT_RUN_DEVELOPMENT_FAILED"
+        assert not a["gates"]["phase_balance"] and a["evidence"]["test"] is None
