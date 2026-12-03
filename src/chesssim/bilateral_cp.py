@@ -234,7 +234,24 @@ def prepare(root, dest, slug, prior):
         if file_hash(path) != RODENT_HASHES[name]:
             raise ValueError("Unpinned Rodent assets")
     asset = assets().get(slug)
-    if slug in LEGACY_SLUGS:
+    if asset and asset.get("partition_version") == "cp-global-recovery-v3":
+        shutil.copytree(root, dest)
+        p = player_for(slug, asset)
+        directory = dest / "personalities"
+        raw = base64.b64decode(asset["profile_base64"], validate=True)
+        path = directory / p.profile_filename
+        if path.exists() and path.read_bytes() != raw:
+            raise ValueError("Frozen profile filename collision")
+        path.write_bytes(raw)
+        ini = directory / "basic.ini"
+        registered = registered_aliases(ini)
+        if p.rodent_alias in registered and registered[p.rodent_alias] != p.profile_filename:
+            raise ValueError("Frozen profile alias collision")
+        if p.rodent_alias not in registered:
+            ini.write_text(add_to_first_set(ini.read_text(), {p.rodent_alias: p.profile_filename}))
+        players = {"frozen": p}
+        baseline = ("frozen", asset["depth"], asset["uci_node_cap"])
+    elif slug in LEGACY_SLUGS:
         shutil.copytree(root, dest)
         original = find_player(slug)
         p = player_for(slug, asset)

@@ -73,14 +73,15 @@ def test_real_qualified_three_execution_paths(tmp_path, monkeypatch):
                       "steinitz": 20, "anderssen": 16, "tarrasch": 20, "marshall": 16,
                       "nimzowitsch": 20, "reti": 20, "larsen": 16, "topalov": 20,
                       "chiburdanidze": 16, "vachier-lagrave": 10}
-    pair = ("topalov", "steinitz")
+    pair = ("chiburdanidze", "vachier-lagrave")
     _, p, b, d, res = resolve(root, pair)
     output = play_duel(folder, tmp_path, p[pair[0]], p[pair[1]], depth=20,
                        reverse=False, max_plies=24, use_books=False,
-                       historical_openings=b, node_cap=NODE_CAP,
+                       historical_openings=b, node_cap=res.get("node_cap"),
                        product_depths=d, qualified_resources=res, opening_seed=2029)
     report = json.loads((output / "summary.json").read_text())
     assert report["qualified_resources"] == res
+    assert res["node_caps"] == {"chiburdanidze": 5000000, "vachier-lagrave": 1125000}
     with (output / "jogo_1.pgn").open() as stream:
         game = chess.pgn.read_game(stream)
     assert game is not None and not game.errors
@@ -108,7 +109,7 @@ def test_real_qualified_three_execution_paths(tmp_path, monkeypatch):
 
     cfg = normalize({"name": "Copa homologada", "preset": "custom",
                      "participants": sorted(SLUGS), "personality_mode": MODE})
-    spec = stage_game({"id": "r01-m01", "round": 1, "players": ["anderssen", "larsen"]}, cfg, 0, 0)
+    spec = stage_game({"id": "r01-m01", "round": 1, "players": ["anderssen", "vachier-lagrave"]}, cfg, 0, 0)
     game, meta = play_cup_game(root, spec, cfg, resources, lambda: False, max_plies=24)
     verify_headers(game, spec["white"], spec["black"], resources, cfg["seed"], spec["round"])
     verify_openings(game, spec["white"], spec["black"], books, cfg["seed"], spec["round"])
@@ -126,7 +127,7 @@ def test_real_qualified_three_execution_paths(tmp_path, monkeypatch):
     monkeypatch.setattr(leagues, "_play_one", bounded)
     cfg = league_config({"name": "Liga homologada", "participants": sorted(SLUGS),
                          "personality_mode": MODE})
-    match = {"white": "marshall", "black": "nimzowitsch", "round": 1}
+    match = {"white": "vachier-lagrave", "black": "nimzowitsch", "round": 1}
     game, meta = default_engine_runner(root, match, cfg, lambda: False)
     verify_headers(game, "marshall", "nimzowitsch", resources, cfg["seed"], 1)
     verify_openings(game, "marshall", "nimzowitsch", books, cfg["seed"], 1)

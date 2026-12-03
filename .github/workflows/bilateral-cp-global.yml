@@ -1,16 +1,11 @@
 name: Global CP qualification v3
 on:
-  pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
-    branches: [main]
-    paths:
-      - '.github/workflows/bilateral-cp-global.yml'
   workflow_dispatch:
     inputs:
       players:
         description: 'JSON array of player slugs for the next wave'
         required: true
-        default: '["carlsen","caruana","karjakin","wesley-so","kamsky","keres","leko","svidler"]'
+        default: '["aronian","gelfand","grischuk","ding-liren","bronstein","gligoric","mamedyarov","mequinho"]'
 permissions:
   contents: read
   actions: read
