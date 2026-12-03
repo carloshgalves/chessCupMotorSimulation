@@ -1,0 +1,43 @@
+name: CP 24h resumable remaining roster
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/cp-24h-roster.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: cp-followup-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  protocol:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - run: python -m pip install -e '.[dev]'
+      - run: bash -n scripts/cp24-prepare.sh && bash -n scripts/cp24-run.sh
+      - run: python -m pytest -q tests/test_cp_global_policy.py tests/test_bilateral_cp.py tests/test_bilateral_cp_recovery.py tests/test_cp_local.py tests/test_qualified_runtime.py
+      - name: Assert complete non-frozen roster
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          roster = {p["slug"] for p in json.loads(Path("src/chesssim/data/roster.json").read_text())["players"]}
+          frozen = set(json.loads(Path("src/chesssim/data/qualified_game_assets.json").read_text())["players"])
+          planned = set(json.loads(Path("docs/evidence/cp24-roster.json").read_text())["players"])
+          assert planned == roster - frozen - {"keres"}
+          PY
+  calibration:
+    needs: protocol
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        player: ["carlsen","leko","svidler","kamsky","nepomniachtchi","gaprindashvili","judit-polgar","aronian","gelfand","grischuk","ding-liren","bronstein","gligoric","mamedyarov","mequinho","nakamura","hou-yifan","kosteniuk","caruana","karjakin","wesley-so","taimanov","shirov","portisch","ivanchuk","capablanca","kramnik","euwe","morphy","philidor","staunton","zukertort","chigorin","pillsbury","reshevsky","najdorf","geller","korchnoi","polugaevsky","timman","short"]
+    uses: ./.github/workflows/cp-24h-player.yml
+    with:
+      player: ${{ matrix.player }}

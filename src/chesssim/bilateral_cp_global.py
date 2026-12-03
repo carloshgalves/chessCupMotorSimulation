@@ -20,7 +20,8 @@ from .matches import _open_engine
 
 SCHEMA = "cp-global-recovery-v3"
 MAX_NEW_RECIPES = 12
-RETRY_WAVE2 = frozenset(("leko", "carlsen", "svidler", "kamsky"))
+RETRY_WAVE2 = frozenset(("leko", "carlsen", "svidler", "kamsky",
+                         "hou-yifan", "kosteniuk", "caruana", "karjakin", "wesley-so"))
 
 
 def fit_from_artifact(path, slug, data, panels, cases, hashes, book, book_info):

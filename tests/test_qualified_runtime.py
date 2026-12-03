@@ -129,8 +129,8 @@ def test_real_qualified_three_execution_paths(tmp_path, monkeypatch):
                          "personality_mode": MODE})
     match = {"white": "vachier-lagrave", "black": "nimzowitsch", "round": 1}
     game, meta = default_engine_runner(root, match, cfg, lambda: False)
-    verify_headers(game, "marshall", "nimzowitsch", resources, cfg["seed"], 1)
-    verify_openings(game, "marshall", "nimzowitsch", books, cfg["seed"], 1)
+    verify_headers(game, match["white"], match["black"], resources, cfg["seed"], 1)
+    verify_openings(game, match["white"], match["black"], books, cfg["seed"], 1)
     assert meta["plies"] > 16
     assert game.headers["TimeControl"] == "+".join(map(str, cfg["clock"]))
 

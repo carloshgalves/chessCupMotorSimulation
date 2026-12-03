@@ -19,3 +19,7 @@ Wave-two run 46726425752 is frozen by `docs/evidence/cp-wave2-manifest.json`. Ar
 Two explicitly approved product exceptions, Chiburdanidze and Vachier-Lagrave, are frozen by exact profile bytes and book hashes; these are not scientific qualifications, and future runs must not recalibrate them. The ±10 cp phase limit remains mandatory for every new ordinary qualification.
 
 The third wave is Aronian, Gelfand, Grischuk, Ding Liren, Bronstein, Gligoric, Mamedyarov and Mequinho. The follow-up has a global calibration matrix concurrency limit of four; no duplicate push/PR launch of the prior global matrix.
+
+## 24-hour resumable execution
+
+GitHub-hosted jobs are hard-limited to six hours. The remaining-roster workflow uses cooperative slices of up to 315 calibration minutes, retaining a 45-minute runner margin, with a total allocated calibration budget of 1440 minutes (five slices maximum). Interrupted six-hour jobs receive the remaining 1080 minutes. State includes original prior evidence, exact code revision, checkpoint rows and remaining budget. Every resumed stage must pass the original checkpoint binding and replay verification. A completed report is retained, not re-run. No new pass is counted on continuation. The new workflow shares the previous follow-up concurrency group and never cancels it. The matrix covers all non-frozen players except Keres, whose independent corpus is insufficient and needs expansion. Calibration results are not automatically activated.

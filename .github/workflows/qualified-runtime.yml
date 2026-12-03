@@ -1,5 +1,12 @@
 name: Qualified product runtime
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/chesssim/qualified_runtime.py'
+      - 'src/chesssim/data/qualified_game_assets.json'
+      - 'tests/test_qualified_runtime.py'
+      - '.github/workflows/qualified-runtime.yml'
   pull_request:
     paths:
       - 'src/chesssim/qualified_runtime.py'

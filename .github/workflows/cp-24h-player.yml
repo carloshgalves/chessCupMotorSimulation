@@ -1,0 +1,44 @@
+name: CP 24h player chain
+on:
+  workflow_call:
+    inputs:
+      player:
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+jobs:
+  s1:
+    uses: ./.github/workflows/cp-24h-slice.yml
+    with:
+      player: ${{ inputs.player }}
+      segment: 1
+  s2:
+    needs: s1
+    if: needs.s1.outputs.more == 'true'
+    uses: ./.github/workflows/cp-24h-slice.yml
+    with:
+      player: ${{ inputs.player }}
+      segment: 2
+  s3:
+    needs: s2
+    if: needs.s2.outputs.more == 'true'
+    uses: ./.github/workflows/cp-24h-slice.yml
+    with:
+      player: ${{ inputs.player }}
+      segment: 3
+  s4:
+    needs: s3
+    if: needs.s3.outputs.more == 'true'
+    uses: ./.github/workflows/cp-24h-slice.yml
+    with:
+      player: ${{ inputs.player }}
+      segment: 4
+  s5:
+    needs: s4
+    if: needs.s4.outputs.more == 'true'
+    uses: ./.github/workflows/cp-24h-slice.yml
+    with:
+      player: ${{ inputs.player }}
+      segment: 5

@@ -1,0 +1,81 @@
+name: CP checkpoint slice
+on:
+  workflow_call:
+    inputs:
+      player:
+        required: true
+        type: string
+      segment:
+        required: true
+        type: number
+    outputs:
+      more:
+        value: ${{ jobs.segment.outputs.more }}
+permissions:
+  contents: read
+  actions: read
+jobs:
+  segment:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    name: ${{ inputs.player }} segment ${{ inputs.segment }}
+    outputs:
+      more: ${{ steps.calibrate.outputs.more || steps.prepare.outputs.more }}
+    env:
+      PLAYER: ${{ inputs.player }}
+      SEGMENT: ${{ inputs.segment }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: control
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Identify previous segment
+        id: previous
+        if: inputs.segment > 1
+        run: echo "number=$((SEGMENT - 1))" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        if: inputs.segment > 1
+        with:
+          name: cp24-${{ inputs.player }}-s${{ steps.previous.outputs.number }}
+          path: state
+      - name: Restore and bind previous checkpoint
+        id: prepare
+        run: bash control/scripts/cp24-prepare.sh
+      - uses: actions/checkout@v5
+        if: steps.prepare.outputs.more == 'true'
+        with:
+          ref: ${{ steps.prepare.outputs.ref }}
+          path: runtime
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        if: steps.prepare.outputs.more == 'true'
+        with:
+          repository: nescitus/rodent-iv
+          ref: e8d84c8c8c189a1cf4eb27c578fc573af3b916d2
+          path: rodent-source
+          persist-credentials: false
+      - name: Build pinned engines and environment
+        if: steps.prepare.outputs.more == 'true'
+        run: |
+          python -m pip install -e './runtime'
+          mkdir -p rodent-source/mac "$RUNNER_TEMP/rodent"
+          make -C rodent-source/sources build
+          cp rodent-source/mac/rodentIV "$RUNNER_TEMP/rodent/rodent-iv-plain.exe"
+          cp -R rodent-source/personalities rodent-source/books "$RUNNER_TEMP/rodent/"
+          sudo apt-get update
+          sudo apt-get install -y stockfish
+      - name: Resume until completion or cooperative stop
+        id: calibrate
+        if: steps.prepare.outputs.more == 'true'
+        run: bash control/scripts/cp24-run.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cp24-${{ inputs.player }}-s${{ inputs.segment }}
+          path: state/
+          if-no-files-found: error
+          retention-days: 90
