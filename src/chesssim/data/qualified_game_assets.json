@@ -1410,6 +1410,120 @@
       "restrictions": [
         "Any profile, depth, binary or book change requires a new qualification"
       ]
+    },
+    "chiburdanidze": {
+      "status": "FROZEN_GAME_ASSET",
+      "profile": "ChiburdanidzeWaveIndividual",
+      "alias": "ChiburdanidzeWaveIndividual",
+      "wave_variant": "individual",
+      "depth": 16,
+      "period": [
+        1978,
+        1991
+      ],
+      "uci_node_cap": 5000000,
+      "internal_opening_book": false,
+      "phase_adaptive_depth": false,
+      "neural_override": false,
+      "release_scope": "MAINTAINER_APPROVED_PRODUCT",
+      "partition_version": "cp-global-recovery-v3",
+      "hashes": {
+        "rodent": "c2ccc7a99b442dcaa2aa2dc06e020f0182fe7a198c6f080f45f555c126cdcd95",
+        "profile": "7151b919dae94c2b805af026fe03e5a3672166f28ae1ef6c090ef0df2a9e4d9f"
+      },
+      "profile_base64": "OyBTaW1wbGUgcGVyc29uYWxpdHkgZm9yIFJvZGVudCBJViBjaGVzcyBlbmdpbmUKOyBGcnVpdCBwaWVjZS9zcXVhcmUgdGFibGVzLCBzb21lIGFkdmFuY2VkIGZlYXR1cmVzIHN3aXRjaGVkIG9mZgpzZXRvcHRpb24gbmFtZSBQYXduVmFsdWVNZyB2YWx1ZSA5MApzZXRvcHRpb24gbmFtZSBLbmlnaHRWYWx1ZU1nIHZhbHVlIDMyNQpzZXRvcHRpb24gbmFtZSBCaXNob3BWYWx1ZU1nIHZhbHVlIDMyNQpzZXRvcHRpb24gbmFtZSBSb29rVmFsdWVNZyB2YWx1ZSA1MDAKc2V0b3B0aW9uIG5hbWUgUXVlZW5WYWx1ZU1nIHZhbHVlIDk3NQpzZXRvcHRpb24gbmFtZSBQYXduVmFsdWVFZyB2YWx1ZSAxMDAKc2V0b3B0aW9uIG5hbWUgS25pZ2h0VmFsdWVFZyB2YWx1ZSAzMzUKc2V0b3B0aW9uIG5hbWUgQmlzaG9wVmFsdWVFZyB2YWx1ZSAzMzUKc2V0b3B0aW9uIG5hbWUgUm9va1ZhbHVlRWcgdmFsdWUgNTEwCnNldG9wdGlvbiBuYW1lIFF1ZWVuVmFsdWVFZyB2YWx1ZSA5ODUKc2V0b3B0aW9uIG5hbWUgS2VlcFBhd24gdmFsdWUgMApzZXRvcHRpb24gbmFtZSBLZWVwS25pZ2h0IHZhbHVlIDAKc2V0b3B0aW9uIG5hbWUgS2VlcEJpc2hvcCB2YWx1ZSAwCnNldG9wdGlvbiBuYW1lIEtlZXBSb29rIHZhbHVlIDAKc2V0b3B0aW9uIG5hbWUgS2VlcFF1ZWVuIHZhbHVlIC0xMApzZXRvcHRpb24gbmFtZSBCaXNob3BQYWlyTWcgdmFsdWUgNTAKc2V0b3B0aW9uIG5hbWUgQmlzaG9wUGFpckVnIHZhbHVlIDUwCnNldG9wdGlvbiBuYW1lIEtuaWdodFBhaXIgdmFsdWUgMApzZXRvcHRpb24gbmFtZSBSb29rUGFpciB2YWx1ZSAwCnNldG9wdGlvbiBuYW1lIEtuaWdodExpa2VzQ2xvc2VkIHZhbHVlIDAKc2V0b3B0aW9uIG5hbWUgUm9va0xpa2VzT3BlbiB2YWx1ZSAwCnNldG9wdGlvbiBuYW1lIEV4Y2hhbmdlSW1iYWxhbmNlIHZhbHVlIDAKc2V0b3B0aW9uIG5hbWUgTWlub3JWc1F1ZWVuIHZhbHVlIDAKc2V0b3B0aW9uIG5hbWUgTWF0ZXJpYWwgdmFsdWUgMTA1CnNldG9wdGlvbiBuYW1lIE93bkF0dGFjayB2YWx1ZSAxMTUKc2V0b3B0aW9uIG5hbWUgT3BwQXR0YWNrIHZhbHVlIDEwMApzZXRvcHRpb24gbmFtZSBPd25Nb2JpbGl0eSB2YWx1ZSA5MApzZXRvcHRpb24gbmFtZSBPcHBNb2JpbGl0eSB2YWx1ZSAxMTAKc2V0b3B0aW9uIG5hbWUgRmxhdE1vYmlsaXR5IHZhbHVlIDEwMApzZXRvcHRpb24gbmFtZSBLaW5nVHJvcGlzbSB2YWx1ZSAwCnNldG9wdGlvbiBuYW1lIFByaW1hcnlQc3RXZWlnaHQgdmFsdWUgNTAKc2V0b3B0aW9uIG5hbWUgU2Vjb25kYXJ5UHN0V2VpZ2h0IHZhbHVlIDUwCnNldG9wdGlvbiBuYW1lIFBpZWNlUHJlc3N1cmUgdmFsdWUgMTIwCnNldG9wdGlvbiBuYW1lIFBhc3NlZFBhd25zIHZhbHVlIDE0MApzZXRvcHRpb24gbmFtZSBQYXduU3RydWN0dXJlIHZhbHVlIDE0MApzZXRvcHRpb24gbmFtZSBMaW5lcyB2YWx1ZSAxMDAKc2V0b3B0aW9uIG5hbWUgT3V0cG9zdHMgdmFsdWUgMTEwCnNldG9wdGlvbiBuYW1lIFNwYWNlIHZhbHVlIDAKc2V0b3B0aW9uIG5hbWUgUGF3blNoaWVsZCB2YWx1ZSAxMjAKc2V0b3B0aW9uIG5hbWUgUGF3blN0b3JtIHZhbHVlIDEwMApzZXRvcHRpb24gbmFtZSBEb3VibGVkUGF3bk1nIHZhbHVlIC0xMApzZXRvcHRpb24gbmFtZSBEb3VibGVkUGF3bkVnIHZhbHVlIC0yMApzZXRvcHRpb24gbmFtZSBJc29sYXRlZFBhd25NZyB2YWx1ZSAtMTAKc2V0b3B0aW9uIG5hbWUgSXNvbGF0ZWRQYXduRWcgdmFsdWUgLTIwCnNldG9wdGlvbiBuYW1lIElzb2xhdGVkT25PcGVuTWcgdmFsdWUgLTEwCnNldG9wdGlvbiBuYW1lIEJhY2t3YXJkUGF3bk1nIHZhbHVlIC04CnNldG9wdGlvbiBuYW1lIEJhY2t3YXJkUGF3bkVnIHZhbHVlIC0xMApzZXRvcHRpb24gbmFtZSBCYWNrd2FyZE9uT3Blbk1nIHZhbHVlIC04CnNldG9wdGlvbiBuYW1lIEZpYW5jaEJhc2UgdmFsdWUgNwpzZXRvcHRpb24gbmFtZSBGaWFuY2hLaW5nIHZhbHVlIDEwCnNldG9wdGlvbiBuYW1lIFJldHVybmluZ0IgdmFsdWUgNQpzZXRvcHRpb24gbmFtZSBQYXduTWFzcyB2YWx1ZSAwCnNldG9wdGlvbiBuYW1lIFBhd25DaGFpbnMgdmFsdWUgMTAwCnNldG9wdGlvbiBuYW1lIFByaW1hcnlQc3RTdHlsZSB2YWx1ZSAxCnNldG9wdGlvbiBuYW1lIFNlY29uZGFyeVBzdFN0eWxlIHZhbHVlIDEKOyBsaXR0bGUgdGhpbmdzLCBub3QgYWNjZXNzaWJsZSB2aWEgVUNJIG9wdGlvbnMKc2V0b3B0aW9uIG5hbWUgYmxvY2tlZGNwYXduIHZhbHVlIC0xNwo7IG5vbi1ldmFsIHN0dWZmCnNldG9wdGlvbiBuYW1lIENvbnRlbXB0IHZhbHVlIC01CnNldG9wdGlvbiBuYW1lIFNsb3dNb3ZlciB2YWx1ZSAxMDAKc2V0b3B0aW9uIG5hbWUgU2VsZWN0aXZpdHkgdmFsdWUgMTc1CnNldG9wdGlvbiBuYW1lIFNlYXJjaFNraWxsIHZhbHVlIDEwCnNldG9wdGlvbiBuYW1lIEJvb2tGaWx0ZXIgdmFsdWUgMjAKc2V0b3B0aW9uIG5hbWUgR3VpZGVCb29rRmlsZSB2YWx1ZSBndWlkZS9zaW1wbGUuYmluCnNldG9wdGlvbiBuYW1lIE1haW5Cb29rRmlsZSB2YWx1ZSByb2RlbnQuYmluCg==",
+      "historical_source_sha256": "370596d66cca5d354a594ae77f846625f95f7676bf3aa2363c9c3b118644a2c4",
+      "historical_book_digest": "fb809f2a229b1e63d6220c3f072322d71a1734789f751b7b8e516d9392f2cf26",
+      "qualification_run_id": 46548503640,
+      "qualification_artifact_id": 15453916053,
+      "qualification_report_sha256": "1f4bba58421a2b1a7fc77502c618f2c32cfa4ba2c3e07d251cad9e922c6e8d91",
+      "test_gate": "NOT_RUN_DEVELOPMENT_FAILED",
+      "evidence": {
+        "fit_delta_cp": 0.38803418803418777,
+        "tune_delta_cp": -0.6308404558404561,
+        "global_partial_cp": -0.20076271671749085,
+        "fit_phase_delta": {
+          "opening": -1.0666666666666667,
+          "middlegame": 17,
+          "endgame": -14.76923076923077
+        },
+        "tune_phase_delta": {
+          "opening": 4.475,
+          "middlegame": 9.076923076923077,
+          "endgame": -15.444444444444445
+        },
+        "test": null
+      },
+      "gates": {
+        "phase_balance": false,
+        "independent_test": false
+      },
+      "decision": "Explicit maintainer-approved product exception; not scientific qualification.",
+      "limitations": [
+        "TEST not run",
+        "Phase balance exceeds ±10 cp",
+        "Historical style fidelity is not independently confirmed"
+      ],
+      "restrictions": [
+        "No automatic recalibration or promotion; exact frozen profile, depth, cap and book only"
+      ]
+    },
+    "vachier-lagrave": {
+      "status": "FROZEN_GAME_ASSET",
+      "profile": "Cp7f67ed1e816b3fb618f030f3",
+      "alias": "Cp7f67ed1e816b3fb618f030f3",
+      "wave_variant": "away",
+      "depth": 10,
+      "period": [
+        2014,
+        2021
+      ],
+      "uci_node_cap": 1125000,
+      "internal_opening_book": false,
+      "phase_adaptive_depth": false,
+      "neural_override": false,
+      "release_scope": "MAINTAINER_APPROVED_PRODUCT",
+      "partition_version": "cp-global-recovery-v3",
+      "hashes": {
+        "rodent": "c2ccc7a99b442dcaa2aa2dc06e020f0182fe7a198c6f080f45f555c126cdcd95",
+        "profile": "89a37bcb73523365928e7c0baafa9e58542c9706e873572c77ec3fc7afb53bbc"
+      },
+      "profile_base64": "OyBTaW1wbGUgcGVyc29uYWxpdHkgZm9yIFJvZGVudCBJViBjaGVzcyBlbmdpbmUKOyBGcnVpdCBwaWVjZS9zcXVhcmUgdGFibGVzLCBzb21lIGFkdmFuY2VkIGZlYXR1cmVzIHN3aXRjaGVkIG9mZgpzZXRvcHRpb24gbmFtZSBQYXduVmFsdWVNZyB2YWx1ZSA5MApzZXRvcHRpb24gbmFtZSBLbmlnaHRWYWx1ZU1nIHZhbHVlIDMyNQpzZXRvcHRpb24gbmFtZSBCaXNob3BWYWx1ZU1nIHZhbHVlIDMyNQpzZXRvcHRpb24gbmFtZSBSb29rVmFsdWVNZyB2YWx1ZSA1MDAKc2V0b3B0aW9uIG5hbWUgUXVlZW5WYWx1ZU1nIHZhbHVlIDk3NQpzZXRvcHRpb24gbmFtZSBQYXduVmFsdWVFZyB2YWx1ZSAxMDAKc2V0b3B0aW9uIG5hbWUgS25pZ2h0VmFsdWVFZyB2YWx1ZSAzMzUKc2V0b3B0aW9uIG5hbWUgQmlzaG9wVmFsdWVFZyB2YWx1ZSAzMzUKc2V0b3B0aW9uIG5hbWUgUm9va1ZhbHVlRWcgdmFsdWUgNTEwCnNldG9wdGlvbiBuYW1lIFF1ZWVuVmFsdWVFZyB2YWx1ZSA5ODUKc2V0b3B0aW9uIG5hbWUgS2VlcFBhd24gdmFsdWUgMApzZXRvcHRpb24gbmFtZSBLZWVwS25pZ2h0IHZhbHVlIDAKc2V0b3B0aW9uIG5hbWUgS2VlcEJpc2hvcCB2YWx1ZSAwCnNldG9wdGlvbiBuYW1lIEtlZXBSb29rIHZhbHVlIDAKc2V0b3B0aW9uIG5hbWUgS2VlcFF1ZWVuIHZhbHVlIC0xMApzZXRvcHRpb24gbmFtZSBCaXNob3BQYWlyTWcgdmFsdWUgNTAKc2V0b3B0aW9uIG5hbWUgQmlzaG9wUGFpckVnIHZhbHVlIDUwCnNldG9wdGlvbiBuYW1lIEtuaWdodFBhaXIgdmFsdWUgMApzZXRvcHRpb24gbmFtZSBSb29rUGFpciB2YWx1ZSAwCnNldG9wdGlvbiBuYW1lIEtuaWdodExpa2VzQ2xvc2VkIHZhbHVlIDAKc2V0b3B0aW9uIG5hbWUgUm9va0xpa2VzT3BlbiB2YWx1ZSAwCnNldG9wdGlvbiBuYW1lIEV4Y2hhbmdlSW1iYWxhbmNlIHZhbHVlIDAKc2V0b3B0aW9uIG5hbWUgTWlub3JWc1F1ZWVuIHZhbHVlIDAKc2V0b3B0aW9uIG5hbWUgTWF0ZXJpYWwgdmFsdWUgMTAwCnNldG9wdGlvbiBuYW1lIE93bkF0dGFjayB2YWx1ZSAxNTYKc2V0b3B0aW9uIG5hbWUgT3BwQXR0YWNrIHZhbHVlIDEwMApzZXRvcHRpb24gbmFtZSBPd25Nb2JpbGl0eSB2YWx1ZSAxMzEKc2V0b3B0aW9uIG5hbWUgT3BwTW9iaWxpdHkgdmFsdWUgMTE5CnNldG9wdGlvbiBuYW1lIEZsYXRNb2JpbGl0eSB2YWx1ZSAxMDAKc2V0b3B0aW9uIG5hbWUgS2luZ1Ryb3Bpc20gdmFsdWUgMApzZXRvcHRpb24gbmFtZSBQcmltYXJ5UHN0V2VpZ2h0IHZhbHVlIDUwCnNldG9wdGlvbiBuYW1lIFNlY29uZGFyeVBzdFdlaWdodCB2YWx1ZSA1MApzZXRvcHRpb24gbmFtZSBQaWVjZVByZXNzdXJlIHZhbHVlIDE2MgpzZXRvcHRpb24gbmFtZSBQYXNzZWRQYXducyB2YWx1ZSAxMzgKc2V0b3B0aW9uIG5hbWUgUGF3blN0cnVjdHVyZSB2YWx1ZSAxMjUKc2V0b3B0aW9uIG5hbWUgTGluZXMgdmFsdWUgMTAwCnNldG9wdGlvbiBuYW1lIE91dHBvc3RzIHZhbHVlIDExOQpzZXRvcHRpb24gbmFtZSBTcGFjZSB2YWx1ZSAwCnNldG9wdGlvbiBuYW1lIFBhd25TaGllbGQgdmFsdWUgMTIwCnNldG9wdGlvbiBuYW1lIFBhd25TdG9ybSB2YWx1ZSAxMDAKc2V0b3B0aW9uIG5hbWUgRG91YmxlZFBhd25NZyB2YWx1ZSAtMTAKc2V0b3B0aW9uIG5hbWUgRG91YmxlZFBhd25FZyB2YWx1ZSAtMjAKc2V0b3B0aW9uIG5hbWUgSXNvbGF0ZWRQYXduTWcgdmFsdWUgLTEwCnNldG9wdGlvbiBuYW1lIElzb2xhdGVkUGF3bkVnIHZhbHVlIC0yMApzZXRvcHRpb24gbmFtZSBJc29sYXRlZE9uT3Blbk1nIHZhbHVlIC0xMApzZXRvcHRpb24gbmFtZSBCYWNrd2FyZFBhd25NZyB2YWx1ZSAtOApzZXRvcHRpb24gbmFtZSBCYWNrd2FyZFBhd25FZyB2YWx1ZSAtMTAKc2V0b3B0aW9uIG5hbWUgQmFja3dhcmRPbk9wZW5NZyB2YWx1ZSAtOApzZXRvcHRpb24gbmFtZSBGaWFuY2hCYXNlIHZhbHVlIDcKc2V0b3B0aW9uIG5hbWUgRmlhbmNoS2luZyB2YWx1ZSAxMApzZXRvcHRpb24gbmFtZSBSZXR1cm5pbmdCIHZhbHVlIDUKc2V0b3B0aW9uIG5hbWUgUGF3bk1hc3MgdmFsdWUgMApzZXRvcHRpb24gbmFtZSBQYXduQ2hhaW5zIHZhbHVlIDEwMApzZXRvcHRpb24gbmFtZSBQcmltYXJ5UHN0U3R5bGUgdmFsdWUgMQpzZXRvcHRpb24gbmFtZSBTZWNvbmRhcnlQc3RTdHlsZSB2YWx1ZSAxCjsgbGl0dGxlIHRoaW5ncywgbm90IGFjY2Vzc2libGUgdmlhIFVDSSBvcHRpb25zCnNldG9wdGlvbiBuYW1lIGJsb2NrZWRjcGF3biB2YWx1ZSAtMTcKOyBub24tZXZhbCBzdHVmZgpzZXRvcHRpb24gbmFtZSBDb250ZW1wdCB2YWx1ZSAtNQpzZXRvcHRpb24gbmFtZSBTbG93TW92ZXIgdmFsdWUgMTAwCnNldG9wdGlvbiBuYW1lIFNlbGVjdGl2aXR5IHZhbHVlIDE3NQpzZXRvcHRpb24gbmFtZSBTZWFyY2hTa2lsbCB2YWx1ZSAxMApzZXRvcHRpb24gbmFtZSBCb29rRmlsdGVyIHZhbHVlIDIwCnNldG9wdGlvbiBuYW1lIEd1aWRlQm9va0ZpbGUgdmFsdWUgZ3VpZGUvc2ltcGxlLmJpbgpzZXRvcHRpb24gbmFtZSBNYWluQm9va0ZpbGUgdmFsdWUgcm9kZW50LmJpbgo=",
+      "historical_source_sha256": "0535ad92a2b4e39d8dfcadb00d97106ab14776e1391b807a52e087364d9e0184",
+      "historical_book_digest": "f53871953ef263767bcb7d78c52e659d9020fafc9c368b401b76834d23c745fb",
+      "qualification_run_id": 46548497340,
+      "qualification_artifact_id": 15452919562,
+      "qualification_report_sha256": "5ba7117ef523e4bce566efc2da09b9f1c8ab8ef6ed812a92967d5f48c4378193",
+      "test_gate": "NOT_RUN_DEVELOPMENT_FAILED",
+      "evidence": {
+        "fit_delta_cp": -0.6935422602089267,
+        "tune_delta_cp": -1.922792022792023,
+        "global_partial_cp": -1.407500455648604,
+        "fit_phase_delta": {
+          "opening": -3.1333333333333333,
+          "middlegame": 17.62962962962963,
+          "endgame": -16.576923076923077
+        },
+        "tune_phase_delta": {
+          "opening": -4.45,
+          "middlegame": 5.82051282051282,
+          "endgame": -7.138888888888889
+        },
+        "test": null
+      },
+      "gates": {
+        "phase_balance": false,
+        "independent_test": false
+      },
+      "decision": "Explicit maintainer-approved product exception; not scientific qualification.",
+      "limitations": [
+        "TEST not run",
+        "Phase balance exceeds ±10 cp",
+        "Historical style fidelity is not independently confirmed"
+      ],
+      "restrictions": [
+        "No automatic recalibration or promotion; exact frozen profile, depth, cap and book only"
+      ]
     }
   }
 }
