@@ -11,3 +11,11 @@ Existing workflow runs use their original commit and must finish unchanged. Recl
 ## Adaptive search
 
 Use a fixed per-player recipe (personality, depth, node cap); do not introduce position-dependent budgets to imitate human cognition. First pass screens broad depth, profile and node choices, with verified FIT reuse. A second pass is permitted only when the development target is missed and a previous refinement has not consumed the budget. Explore at most twelve additional recipes. Development eligibility and early stopping are separate: FIT ±3 and TUNE ±5 permit TEST, while a weighted signed development gap of ±1 and weighted absolute panel gap ≤3 permit early stopping. TEST never selects recipes. Equivalent development scores prefer complete measured mean-node telemetry, then lower nominal node cap and depth. Missing telemetry cannot imply zero cost. Existing refined FIT counts as a consumed refinement. Legacy checkpoints remain untouched.
+
+## Wave-two follow-up
+
+Wave-two run 46726425752 is frozen by `docs/evidence/cp-wave2-manifest.json`. Archive the full reports and checkpoints off-tree in a draft release; retain the original artifacts. The four explicitly authorized recovery searches use the previous exact selected profile as a new anchor and conservative fixed evaluation perturbations, excluding measured search recipes when identifiable. The new cycle has at most two passes and twelve additional fine recipes. Keres uses the same frozen recipe and a fresh subset of excluded-test trajectories, excluding games and four-field FENs of the original CP panels. Insufficient independent support is reported, never repaired by sampling inspected games. No test feedback enters recipe selection; no automatic activation.
+
+Two explicitly approved product exceptions, Chiburdanidze and Vachier-Lagrave, are frozen by exact profile bytes and book hashes; these are not scientific qualifications, and future runs must not recalibrate them. The ±10 cp phase limit remains mandatory for every new ordinary qualification.
+
+The third wave is Aronian, Gelfand, Grischuk, Ding Liren, Bronstein, Gligoric, Mamedyarov and Mequinho. The follow-up has a global calibration matrix concurrency limit of four; no duplicate push/PR launch of the prior global matrix.

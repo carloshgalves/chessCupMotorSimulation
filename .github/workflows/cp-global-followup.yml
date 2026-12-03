@@ -1,0 +1,139 @@
+name: CP follow-up wave 2 recovery and wave 3
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/cp-global-followup.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: cp-followup-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  protocol:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - run: python -m pip install -e '.[dev]'
+      - run: python -m ruff check src/chesssim/cp_global_followup.py src/chesssim/bilateral_cp_global.py tests/test_cp_global_policy.py
+      - run: python -m pytest -q tests/test_cp_global_policy.py tests/test_bilateral_cp.py tests/test_bilateral_cp_recovery.py tests/test_qualified_game_assets.py tests/test_qualified_runtime.py
+  archive-wave2:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Download and verify complete wave-two evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python -m pip install -e .
+          mkdir -p evidence
+          cp docs/evidence/cp-wave2-manifest.json evidence/manifest.json
+          for player in keres leko svidler kamsky karjakin wesley-so carlsen caruana; do
+            gh run download 46726425752 --repo "$GITHUB_REPOSITORY" --name "cp-global-$player" --dir "evidence/$player"
+            python -m chesssim.cp_global_followup verify --manifest evidence/manifest.json --player "$player" --report "evidence/$player/report.json"
+          done
+          python -m zipfile -c "$RUNNER_TEMP/cp-wave2-46726425752.zip" evidence
+          sha256sum "$RUNNER_TEMP/cp-wave2-46726425752.zip"
+      - name: Preserve archive without placing raw evidence in Git
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=cp-evidence-wave2-46726425752
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$tag" "$RUNNER_TEMP/cp-wave2-46726425752.zip" --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "$tag" "$RUNNER_TEMP/cp-wave2-46726425752.zip" --repo "$GITHUB_REPOSITORY" --draft --target "$GITHUB_SHA" --title "CP wave 2 evidence (archived)" --notes "Immutable wave-two measurement reports, checkpoints and SHA-256 manifest. No activation."
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: preserved-cp-wave2-46726425752
+          path: ${{ runner.temp }}/cp-wave2-46726425752.zip
+          if-no-files-found: warn
+          retention-days: 90
+  calibration:
+    needs: protocol
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - {player: leko, stage: recovery}
+          - {player: carlsen, stage: recovery}
+          - {player: svidler, stage: recovery}
+          - {player: kamsky, stage: recovery}
+          - {player: keres, stage: independent}
+          - {player: aronian, stage: wave3}
+          - {player: gelfand, stage: wave3}
+          - {player: grischuk, stage: wave3}
+          - {player: ding-liren, stage: wave3}
+          - {player: bronstein, stage: wave3}
+          - {player: gligoric, stage: wave3}
+          - {player: mamedyarov, stage: wave3}
+          - {player: mequinho, stage: wave3}
+    name: ${{ matrix.stage }} (${{ matrix.player }})
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - run: python -m pip install -e '.[dev]'
+      - uses: actions/checkout@v5
+        with:
+          repository: nescitus/rodent-iv
+          ref: e8d84c8c8c189a1cf4eb27c578fc573af3b916d2
+          path: rodent-source
+          persist-credentials: false
+      - run: |
+          mkdir -p rodent-source/mac "$RUNNER_TEMP/rodent"
+          make -C rodent-source/sources build
+          cp rodent-source/mac/rodentIV "$RUNNER_TEMP/rodent/rodent-iv-plain.exe"
+          cp -R rodent-source/personalities rodent-source/books "$RUNNER_TEMP/rodent/"
+          sudo apt-get update
+          sudo apt-get install -y stockfish
+      - name: Retrieve verified previous evidence and run bounded protocol
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PLAYER: ${{ matrix.player }}
+          STAGE: ${{ matrix.stage }}
+        run: |
+          mkdir -p prior results/checkpoints
+          manifest=docs/evidence/cp-wave2-manifest.json
+          args=()
+          if [[ "$STAGE" == recovery || "$STAGE" == independent ]]; then
+            gh run download 46726425752 --repo "$GITHUB_REPOSITORY" --name "cp-global-$PLAYER" --dir prior
+            python -m chesssim.cp_global_followup verify --manifest "$manifest" --player "$PLAYER" --report prior/report.json
+            if [[ "$STAGE" == independent ]]; then
+              python -m chesssim.cp_global_followup keres --manifest "$manifest" --player "$PLAYER" --report prior/report.json --rodent "$RUNNER_TEMP/rodent" --stockfish /usr/games/stockfish --out results/report.json --checkpoint-dir results/checkpoints
+              exit
+            fi
+            args+=(--retry-report prior/report.json)
+          else
+            for run in 45918461269 45913126242 45888949887; do
+              if gh run download "$run" --repo "$GITHUB_REPOSITORY" --name "cp-fit-$PLAYER" --dir prior; then
+                test -s prior/selection.json
+                args+=(--prior-fit prior/selection.json)
+                break
+              fi
+            done
+          fi
+          python -m chesssim.bilateral_cp_global --player "$PLAYER" --rodent "$RUNNER_TEMP/rodent" --stockfish /usr/games/stockfish --out results/report.json --checkpoint-dir results/checkpoints --stop-file results/STOP "${args[@]}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cp-followup-${{ matrix.stage }}-${{ matrix.player }}
+          path: results/
+          if-no-files-found: warn
+          retention-days: 90

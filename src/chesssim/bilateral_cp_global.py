@@ -3,11 +3,13 @@ import argparse
 import base64
 from collections import defaultdict
 from contextlib import ExitStack
+from dataclasses import replace
 from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import fcntl
 import json
+import re
 import chess
 
 from . import bilateral_cp as cp
@@ -18,6 +20,7 @@ from .matches import _open_engine
 
 SCHEMA = "cp-global-recovery-v3"
 MAX_NEW_RECIPES = 12
+RETRY_WAVE2 = frozenset(("leko", "carlsen", "svidler", "kamsky"))
 
 
 def fit_from_artifact(path, slug, data, panels, cases, hashes, book, book_info):
@@ -88,6 +91,58 @@ def bounded_fine(coarse, anchor, extra):
     return result
 
 
+def install_retry_profiles(dest, players, baseline, previous):
+    """Use the exact previous recipe as an anchor, not phase-dependent search."""
+    raw = base64.b64decode(previous["profile_base64"], validate=True)
+    if sha256(raw).hexdigest() != previous["profile_sha256"]:
+        raise ValueError("Previous selected profile hash mismatch")
+    directory = dest / "personalities"
+    ini = directory / "basic.ini"
+    additions = {}
+    seen = set()
+
+    def install(label, content):
+        digest = sha256(content).hexdigest()
+        if digest in seen:
+            return
+        seen.add(digest)
+        alias = cp.safe_alias("CpRetry" + digest[:20])
+        filename = alias.lower() + ".txt"
+        path = directory / filename
+        if path.exists() and path.read_bytes() != content:
+            raise ValueError("Retry profile filename collision")
+        path.write_bytes(content)
+        players[label] = replace(players[baseline[0]], rodent_alias=alias, rodent_file=filename)
+        additions[alias] = filename
+
+    install("retry-anchor", raw)
+    original = raw.decode("utf-8-sig")
+    # Conservative static evaluation perturbations. Their effect is measured,
+    # not assumed; search and book options remain identical to the anchor.
+    groups = {"final": ("PassedPawns", "PawnStructure", "Material"),
+              "mid": ("OwnAttack", "PiecePressure", "OwnMobility")}
+    for name, keys in groups.items():
+        for label, factor in (("down", .90), ("up", 1.10)):
+            params = {}
+            for key in keys:
+                match = re.search(rf"(?m)^setoption name {key} value (-?\d+)[ \t]*$", original)
+                if match:
+                    value = int(match[1])
+                    params[key] = max(0, round(value * factor))
+            if params:
+                install(f"retry-{name}-{label}", cp.render(original, params).encode("utf-8"))
+    registered = cp.registered_aliases(ini)
+    if any(alias in registered and registered[alias] != filename
+           for alias, filename in additions.items()):
+        raise ValueError("Retry alias collision")
+    new = {alias: filename for alias, filename in additions.items() if alias not in registered}
+    if new:
+        ini.write_text(cp.add_to_first_set(ini.read_text(), new), encoding="utf-8")
+    for label in players:
+        if label.startswith("retry-"):
+            cp.validate(dest, players[label], players[label])
+
+
 def recovery_cases(players, baseline, previous):
     """New fixed recipes around observed gaps, without duplicating prior probes."""
     slug = previous["slug"]
@@ -97,12 +152,33 @@ def recovery_cases(players, baseline, previous):
         "vachier-lagrave": (("away", "individual", "initiative", "restriction"), (9, 10, 11), (350_000, 900_000)),
         "kosteniuk": (("individual", "toward", "away", "restriction"), (6, 7, 9), (50_000, 150_000)),
     }
-    names, depths, caps = grids[slug]
     seen = {tuple(v) for v in previous["coarse_cases"].values()}
     for stage in previous["passes"]:
         seen.update(tuple(v) for v in stage.get("fine_cases", {}).values())
         seen.update(tuple(v) for v in stage["cases"].values())
     result = {"baseline": baseline}
+    if slug in RETRY_WAVE2:
+        old_name, depth, cap = previous["recipe"]
+        if "retry-anchor" not in players:
+            raise ValueError("Exact recovery anchor missing")
+        seen.update(("retry-anchor", d, n) for name, d, n in list(seen) if name == old_name)
+        def node(value):
+            return max(50_000, min(cp.CAP, round(value / 5_000) * 5_000))
+        probes = [("retry-anchor", depth, node(cap * .85)),
+                  ("retry-anchor", max(6, depth - 1), cap),
+                  ("retry-anchor", min(24, depth + 1), cap),
+                  ("retry-anchor", depth, node(cap * 1.10))]
+        for name in ("retry-final-down", "retry-final-up", "retry-mid-down", "retry-mid-up"):
+            if name in players:
+                probes += [(name, depth, cap), (name, depth, node(cap * .90))]
+        for name, d, n in probes:
+            recipe = (name, d, n)
+            if recipe not in seen and recipe not in result.values():
+                result[f"{name}-{d}-{n}"] = recipe
+        if len(result) < 2:
+            raise ValueError("No new recovery recipes")
+        return result, seen
+    names, depths, caps = grids[slug]
     # Round-robin styles; use twelve distinct combinations in pass one.
     for i, depth in enumerate(depths):
         for j, name in enumerate(names):
@@ -123,6 +199,9 @@ def in_band(fit, tune, key):
 
 
 def run(slug, root, stockfish, out, checkpoint_dir, stop_file, prior_fit=None, retry_report=None):
+    asset = cp.assets().get(slug, {})
+    if asset.get("release_scope") == "MAINTAINER_APPROVED_PRODUCT":
+        raise ValueError("Explicitly frozen product exception; do not recalibrate")
     if slug in recovery.verify_locks():
         raise ValueError("Retained active baseline")
     prior = cp.baseline_inventory().get(slug, {})
@@ -159,6 +238,8 @@ def run(slug, root, stockfish, out, checkpoint_dir, stop_file, prior_fit=None, r
         coarse = cp.recipes(players, baseline)
         previously_seen = set()
         if previous is not None:
+            if slug in RETRY_WAVE2:
+                install_retry_profiles(dest, players, baseline, previous)
             coarse, previously_seen = recovery_cases(players, baseline, previous)
         book, book_info = cp.historical_book(slug, data, prior)
         if previous is not None and (previous.get("book") != book or previous.get("book_info") != book_info):
@@ -200,7 +281,7 @@ def run(slug, root, stockfish, out, checkpoint_dir, stop_file, prior_fit=None, r
             extra = cp.intermediate_profiles(dest, players, baseline, finalists[selected][0])
             players.update(extra)
             fine = {**finalists, **{k: v for k, v in bounded_fine(initial_cases, selected, extra).items()
-                                     if tuple(v) not in previously_seen}}
+                                     if tuple(v) not in previously_seen and v[2] >= 50_000}}
             fine_rows = measure("pass2-fit", fine, original["fit"])
             screening = {k: cp.stats(fine_rows, k) for k in fine}
             finalists = policy.shortlist(screening, fine)

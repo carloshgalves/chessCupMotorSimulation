@@ -1,0 +1,134 @@
+{
+  "schema": "cp-wave2-evidence-v1",
+  "run_id": 46726425752,
+  "players": {
+    "keres": {
+      "artifact_id": 15594617925,
+      "report_sha256": "660bc03a41a43e84815b0633a94a4ba45adacb1a87e69e85a701efb29c6ad34e",
+      "recipe": [
+        "restriction",
+        20,
+        5000000
+      ],
+      "profile_sha256": "32305182cd1e4b0d06a6e7b4d94aa26227e3f5a48d8e69fc6ba7ea2a5c329191",
+      "fit": 2.663239808667095,
+      "tune": -2.240118965118965,
+      "test": 4.942951015531661,
+      "global": 2.650370847801102,
+      "phase_max": 14.277777777777779,
+      "activation": false
+    },
+    "leko": {
+      "artifact_id": 15586519003,
+      "report_sha256": "13a7e6ec3ee4f5699f1c0c9e1ade8da5f98d92494dd96408d7c559e461b78575",
+      "recipe": [
+        "restriction",
+        22,
+        5000000
+      ],
+      "profile_sha256": "fb5064d31db5a0eb96b7515e27bd1e9351dbf6efd11d69c1344753de402c2a2c",
+      "fit": -1.318253968253968,
+      "tune": 2.918817204301075,
+      "test": null,
+      "global": 1.0451374898043726,
+      "phase_max": 10.95,
+      "activation": false
+    },
+    "svidler": {
+      "artifact_id": 15584068298,
+      "report_sha256": "1cc17b834a874cf59aedf99b43e6a52cbe7363f9070beb11e6817b0e64486574",
+      "recipe": [
+        "mid-toward-25",
+        20,
+        2000000
+      ],
+      "profile_sha256": "0d6eaacf679ceceed7202c2bf1a06ada6b748034a780afd522c7a98dca98a1aa",
+      "fit": 3.2000499750124938,
+      "tune": -2.300328947368421,
+      "test": null,
+      "global": 0.04879121739842803,
+      "phase_max": 13.217391304347826,
+      "activation": false
+    },
+    "kamsky": {
+      "artifact_id": 15579410781,
+      "report_sha256": "dbe080f1b4a1d8b77fbf5e192aa2f8946d98760c7ad01a023f1007626254b1ef",
+      "recipe": [
+        "mid-individual-75",
+        20,
+        5000000
+      ],
+      "profile_sha256": "fc67c44b7df14834205ee2f1beaa3cedbdbf7b3e92e3e6749f87c6969f6f7d62",
+      "fit": -2.8565217391304345,
+      "tune": -3.573737373737374,
+      "test": null,
+      "global": -3.2790974373583066,
+      "phase_max": 10.91304347826087,
+      "activation": false
+    },
+    "karjakin": {
+      "artifact_id": 15578918781,
+      "report_sha256": "3d6b7e2287e813a37b704de5f7c49b11fd5fbda863bc6340f029208707a49530",
+      "recipe": [
+        "mid-away-75",
+        16,
+        5000000
+      ],
+      "profile_sha256": "d28236b8967059d9009b4bfb2510f1046e378d480a748d3242da26f21744b05f",
+      "fit": -0.4826777087646655,
+      "tune": -11.677627627627627,
+      "test": null,
+      "global": -7.074627914795649,
+      "phase_max": 21.216216216216218,
+      "activation": false
+    },
+    "wesley-so": {
+      "artifact_id": 15577212001,
+      "report_sha256": "19b3d360dccc789d3e445e32880c0deb60074b2f7b8141f28641dc6503855b6c",
+      "recipe": [
+        "mid-away-50",
+        20,
+        5000000
+      ],
+      "profile_sha256": "e50015b2ab53dcd269fd1b9ded68dba01ab44eeff30d4b9faf4e5c9a793d08ab",
+      "fit": -4.059058565955118,
+      "tune": 5.878472222222222,
+      "test": null,
+      "global": 1.44480463980464,
+      "phase_max": 19.17241379310345,
+      "activation": false
+    },
+    "carlsen": {
+      "artifact_id": 15572371230,
+      "report_sha256": "1eb645ef7ad856b4801623a983afca6664a361e6cb2f724a7dcaee4ca73bb9e2",
+      "recipe": [
+        "individual",
+        17,
+        2000000
+      ],
+      "profile_sha256": "75b79aef11ab945366bf5331999021c3de20360a4747fe7a0dca2e2399289267",
+      "fit": -2.2214285714285715,
+      "tune": -2.723873873873874,
+      "test": null,
+      "global": -2.507822393822394,
+      "phase_max": 12,
+      "activation": false
+    },
+    "caruana": {
+      "artifact_id": 15570999364,
+      "report_sha256": "67d4231528859b6bdd3415f4a621ee1eb2b13c412b37431b7550820484e8558d",
+      "recipe": [
+        "mid-toward-50",
+        16,
+        25000
+      ],
+      "profile_sha256": "4cca05d59f0f3b59f3b5e1101a0097c70c1683e46e7cd1fb7f8641b9d0226b5b",
+      "fit": 0.10493827160493867,
+      "tune": -5.436119013750593,
+      "test": null,
+      "global": -3.0496240443152898,
+      "phase_max": 14.425,
+      "activation": false
+    }
+  }
+}

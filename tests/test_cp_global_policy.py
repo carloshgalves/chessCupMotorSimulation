@@ -70,3 +70,27 @@ def test_retry_grid_excludes_previous_recipes():
     assert cases["baseline"] == baseline
     assert all(v not in seen for k, v in cases.items() if k != "baseline")
     assert 1 < len(cases) <= 13
+
+def test_wave_two_targeted_grid_is_bounded_and_excludes_old_anchor_recipe():
+    from chesssim.bilateral_cp_global import recovery_cases
+    baseline = ("individual", 20, 5000000)
+    old = {"slug": "leko", "recipe": ["restriction", 22, 5000000],
+           "coarse_cases": {"seen": ["restriction", 21, 5000000]},
+           "passes": [{"cases": {"old": ["restriction", 22, 5000000]}}]}
+    players = dict.fromkeys(("individual", "retry-anchor", "retry-final-down", "retry-final-up",
+                             "retry-mid-down", "retry-mid-up"))
+    cases, seen = recovery_cases(players, baseline, old)
+    assert ("retry-anchor", 21, 5000000) in seen
+    assert all(v not in seen for k, v in cases.items() if k != "baseline")
+    assert 1 < len(cases) <= 13
+
+
+def test_fresh_confirmation_excludes_game_and_position_overlap():
+    from collections import defaultdict
+    from chesssim.cp_global_followup import pick_fresh
+    old = [{"game": "old", "fen": "a b c d 0 1"}]
+    group = defaultdict(list, {"opening": [
+        {"game": "old", "fen": "e f g h 0 1", "id": "a"},
+        {"game": "other", "fen": "a b c d 1 2", "id": "b"},
+        {"game": "new", "fen": "i j k l 0 1", "id": "c"}]})
+    assert [r["game"] for r in pick_fresh(group, old)] == ["new"]
