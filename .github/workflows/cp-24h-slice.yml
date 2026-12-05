@@ -5,6 +5,9 @@ on:
       player:
         required: true
         type: string
+      directional:
+        type: boolean
+        default: false
       segment:
         required: true
         type: number
@@ -24,6 +27,7 @@ jobs:
     env:
       PLAYER: ${{ inputs.player }}
       SEGMENT: ${{ inputs.segment }}
+      DIRECTIONAL: ${{ inputs.directional }}
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v5

@@ -15,6 +15,20 @@ if [[ "$SEGMENT" == 1 ]]; then
   ref="$GITHUB_SHA"
   mode=fit
   remaining=1440
+  if [[ "${DIRECTIONAL:-false}" == true ]]; then
+    read -r run segment expected < <(python - "$GITHUB_WORKSPACE/control/docs/evidence/cp-directional-recovery.json" "$PLAYER" <<'PY'
+import json, sys
+m = json.load(open(sys.argv[1], encoding="utf-8"))
+a = m["players"][sys.argv[2]]
+print(m["run_id"], a["segment"], a["report_sha256"])
+PY
+)
+    fetch "$run" "cp24-$PLAYER-s$segment" "$state/recovery-evidence"
+    cp "$state/recovery-evidence/results/report.json" "$state/prior/report.json"
+    printf '%s  %s\n' "$expected" "$state/prior/report.json" | sha256sum -c -
+    rm -rf "$state/recovery-evidence"
+    mode=retry
+  else
   case "$PLAYER" in
     carlsen|leko|svidler|kamsky)
       ref=ba37648468789a6d93c1e7061e50d024c1c91f3d
@@ -60,6 +74,7 @@ if [[ "$SEGMENT" == 1 ]]; then
       ;;
     *) fit ;;
   esac
+  fi
   if [[ "$mode" == retry ]]; then test -s "$state/prior/report.json"; fi
   if [[ "$remaining" == 1080 && ! -s "$state/results/report.json" ]]; then
     # Refuse to silently discard a published partial trajectory.

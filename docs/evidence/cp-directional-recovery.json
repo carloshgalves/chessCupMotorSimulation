@@ -1,0 +1,46 @@
+{
+  "schema": "cp-directional-recovery-v1",
+  "run_id": 47092941519,
+  "players": {
+    "capablanca": {
+      "segment": 2,
+      "artifact_id": 15892646231,
+      "report_sha256": "2480e5c6cb30c0b7935290e7d3e0b7137ae86211aac2eb3c2c3715e357066640"
+    },
+    "leko": {
+      "segment": 1,
+      "artifact_id": 15789223550,
+      "report_sha256": "da5aee927e49be1e23ea0b5536dafa6663e81242d2013edf679f351df808f795"
+    },
+    "carlsen": {
+      "segment": 1,
+      "artifact_id": 15773714606,
+      "report_sha256": "d1ad08108bc214d350a9d4e4cd25a84cbcfcbc4b2714759fd08acf8b44274edd"
+    },
+    "kamsky": {
+      "segment": 2,
+      "artifact_id": 15795481416,
+      "report_sha256": "1f30d097915572dadca888d6e5d1ea735844b5611271d503d8b2c8991c89057e"
+    },
+    "shirov": {
+      "segment": 2,
+      "artifact_id": 15859505399,
+      "report_sha256": "6d071ff2228742179ef0fef0abd5e8d9b9b88e1d570655464af20f9866524ef8"
+    },
+    "aronian": {
+      "segment": 1,
+      "artifact_id": 15788797244,
+      "report_sha256": "95f3b1e65aab35bd628a367694b41d15f633286fdfac61fb79016c336b316574"
+    },
+    "svidler": {
+      "segment": 1,
+      "artifact_id": 15775489252,
+      "report_sha256": "883edaefa7c2d3847d0c796ba9f5ccdb5f6623900d38e76b85cb51b74a0af88a"
+    },
+    "caruana": {
+      "segment": 1,
+      "artifact_id": 15821288931,
+      "report_sha256": "d756a0bcf589be5a226fc521c35109983add1505099a68d9cd69c2e41a1c8a52"
+    }
+  }
+}

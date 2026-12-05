@@ -5,6 +5,9 @@ on:
       player:
         required: true
         type: string
+      directional:
+        type: boolean
+        default: false
 permissions:
   contents: read
   actions: read
@@ -13,6 +16,7 @@ jobs:
     uses: ./.github/workflows/cp-24h-slice.yml
     with:
       player: ${{ inputs.player }}
+      directional: ${{ inputs.directional }}
       segment: 1
   s2:
     needs: s1
@@ -20,6 +24,7 @@ jobs:
     uses: ./.github/workflows/cp-24h-slice.yml
     with:
       player: ${{ inputs.player }}
+      directional: ${{ inputs.directional }}
       segment: 2
   s3:
     needs: s2
@@ -27,6 +32,7 @@ jobs:
     uses: ./.github/workflows/cp-24h-slice.yml
     with:
       player: ${{ inputs.player }}
+      directional: ${{ inputs.directional }}
       segment: 3
   s4:
     needs: s3
@@ -34,6 +40,7 @@ jobs:
     uses: ./.github/workflows/cp-24h-slice.yml
     with:
       player: ${{ inputs.player }}
+      directional: ${{ inputs.directional }}
       segment: 4
   s5:
     needs: s4
@@ -41,4 +48,5 @@ jobs:
     uses: ./.github/workflows/cp-24h-slice.yml
     with:
       player: ${{ inputs.player }}
+      directional: ${{ inputs.directional }}
       segment: 5
