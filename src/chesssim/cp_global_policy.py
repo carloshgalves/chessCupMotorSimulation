@@ -42,7 +42,7 @@ def phase_risk(*panels):
 
 def shortlist(summary, cases, limit=6):
     """Reserve places for balanced FIT and diverse near-boundary candidates."""
-    from .bilateral_cp_recovery import valid_shape
+    from .cp_product_policy import panel_shape as valid_shape
     if set(summary) != set(cases) or not summary or limit < 1:
         raise ValueError("Incomplete FIT inventory")
     def gap(k):

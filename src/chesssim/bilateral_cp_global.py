@@ -15,6 +15,8 @@ import chess
 from . import bilateral_cp as cp
 from . import bilateral_cp_recovery as recovery
 from . import cp_global_policy as policy
+from . import cp_directional as directional
+from . import cp_product_policy as product
 from .cp_checkpoints import Checkpoints, Paused
 from .matches import _open_engine
 
@@ -72,7 +74,13 @@ def tune_panel(slug, data, original):
     return recovery.choose_panels(grouped, original["fit"] + original["excluded_test"])["tune"]
 
 
-def bounded_fine(coarse, anchor, extra):
+def bounded_fine(coarse, anchor, extra, fit=None, tune=None, measured=(), already=()):
+    if fit is not None and tune is not None:
+        candidates = directional.probes(coarse[anchor], fit, tune, measured,
+                                         sorted(extra), [*coarse.values(), *already],
+                                         MAX_NEW_RECIPES)
+        return {f"direct-{name}-{depth}-{cap}": (name, depth, cap)
+                for name, depth, cap in candidates}
     all_cases = cp.refine_cases(coarse, anchor, extra)
     name, depth, cap = coarse[anchor]
     new = [(k, v) for k, v in all_cases.items() if k not in coarse]
@@ -158,6 +166,30 @@ def recovery_cases(players, baseline, previous):
         seen.update(tuple(v) for v in stage.get("fine_cases", {}).values())
         seen.update(tuple(v) for v in stage["cases"].values())
     result = {"baseline": baseline}
+    # The exact selected previous profile is the anchor. A single unchanged
+    # control is intentionally retained, never the whole old candidate grid.
+    if "retry-anchor" in players and "fit" in previous and "tune" in previous:
+        key = previous["selected"]
+        old_name, old_depth, old_cap = previous["recipe"]
+        anchor = ("retry-anchor", old_depth, old_cap)
+        seen.update(("retry-anchor", d, n) for name, d, n in list(seen) if name == old_name)
+        if anchor != baseline:
+            result["previous-anchor"] = anchor
+        observations = []
+        for stage in previous["passes"]:
+            for label, recipe in stage["cases"].items():
+                if recipe[0] == old_name and label in stage["fit"] and label in stage["tune"]:
+                    observations.append((("retry-anchor", recipe[1], recipe[2]),
+                                         directional.error_signal(stage["fit"][label], stage["tune"][label])))
+        candidates = directional.probes(anchor, previous["fit"][key], previous["tune"][key],
+                                         observations,
+                                         [k for k in players if k.startswith("retry-") and k != "retry-anchor"],
+                                         [*seen, *result.values()], MAX_NEW_RECIPES)
+        for name, d, n in candidates:
+            result[f"retry-{name}-{d}-{n}"] = (name, d, n)
+        if len(result) < 2:
+            raise ValueError("No new recovery recipes")
+        return result, seen
     if slug in RETRY_WAVE2:
         old_name, depth, cap = previous["recipe"]
         if "retry-anchor" not in players:
@@ -200,9 +232,8 @@ def in_band(fit, tune, key):
 
 
 def run(slug, root, stockfish, out, checkpoint_dir, stop_file, prior_fit=None, retry_report=None):
-    asset = cp.assets().get(slug, {})
-    if asset.get("release_scope") == "MAINTAINER_APPROVED_PRODUCT":
-        raise ValueError("Explicitly frozen product exception; do not recalibrate")
+    if slug in cp.assets():
+        raise ValueError("Frozen product asset; do not recalibrate")
     if slug in recovery.verify_locks():
         raise ValueError("Retained active baseline")
     prior = cp.baseline_inventory().get(slug, {})
@@ -215,11 +246,15 @@ def run(slug, root, stockfish, out, checkpoint_dir, stop_file, prior_fit=None, r
             or previous.get("slug") != slug or previous.get("source_sha256") != source_sha
             or previous.get("engine_sha256") != cp.RODENT_HASHES["rodent"]
             or previous.get("stockfish_sha256") != cp.STOCKFISH_SHA
-            or previous.get("status") != "DEVELOPMENT_TARGET_NOT_ESTABLISHED"):
+            or previous.get("status") not in ("DEVELOPMENT_TARGET_NOT_ESTABLISHED", "FRESH_VALIDATION_REQUIRED")):
         raise ValueError("Recovery report identity mismatch")
+    if previous is not None:
+        key = previous["selected"]
+        if product.assess(previous["fit"][key], previous["tune"][key], previous.get("test"))["eligible"]:
+            raise ValueError("Previous recipe already meets numerical product criteria")
     counts = {name: {phase: sum(r["phase"] == phase for r in panel) for phase in cp.PHASES}
               for name, panel in (("fit", original["fit"]), ("tune", tune))}
-    if any(n < 12 for cells in counts.values() for n in cells.values()):
+    if any(n < product.MIN_PHASE for cells in counts.values() for n in cells.values()):
         cp.save(out, {"schema": SCHEMA, "slug": slug, "source_sha256": source_sha,
                       "status": "INSUFFICIENT_DEVELOPMENT_EVIDENCE", "support": counts,
                       "attempts": 0, "activation": False})
@@ -239,8 +274,7 @@ def run(slug, root, stockfish, out, checkpoint_dir, stop_file, prior_fit=None, r
         coarse = cp.recipes(players, baseline)
         previously_seen = set()
         if previous is not None:
-            if slug in RETRY_WAVE2:
-                install_retry_profiles(dest, players, baseline, previous)
+            install_retry_profiles(dest, players, baseline, previous)
             coarse, previously_seen = recovery_cases(players, baseline, previous)
         book, book_info = cp.historical_book(slug, data, prior)
         if previous is not None and (previous.get("book") != book or previous.get("book_info") != book_info):
@@ -281,8 +315,11 @@ def run(slug, root, stockfish, out, checkpoint_dir, stop_file, prior_fit=None, r
         if needs_refinement(prior_refined, fit_stats, tune_stats, selected):
             extra = cp.intermediate_profiles(dest, players, baseline, finalists[selected][0])
             players.update(extra)
-            fine = {**finalists, **{k: v for k, v in bounded_fine(initial_cases, selected, extra).items()
-                                     if tuple(v) not in previously_seen and v[2] >= 50_000}}
+            observed = [(finalists[k], directional.error_signal(fit_stats[k], tune_stats[k]))
+                        for k in finalists]
+            fine = {**finalists, **bounded_fine(initial_cases, selected, extra,
+                                                fit_stats[selected], tune_stats[selected],
+                                                observed, previously_seen)}
             fine_rows = measure("pass2-fit", fine, original["fit"])
             screening = {k: cp.stats(fine_rows, k) for k in fine}
             finalists = policy.shortlist(screening, fine)
@@ -318,6 +355,11 @@ def run(slug, root, stockfish, out, checkpoint_dir, stop_file, prior_fit=None, r
                   "profile_base64": base64.b64encode(profile).decode(),
                   "alias": players[recipe[0]].rodent_alias, "book": book, "book_info": book_info,
                   "global_policy": policy.classify(fit_stats[selected], tune_stats[selected], test),
+                  "product_assessment": product.assess(fit_stats[selected], tune_stats[selected], test),
+                  "test_scope": ("REUSED_RESERVED_DIAGNOSTIC"
+                                 if previous is not None and previous.get("test") is not None
+                                 else "RESERVED"),
+                  "strategy": "signed-development-response-v1",
                   "mean_development_nodes": costs[selected],
                   "attempts": 2 if prior_refined else len(passes), "activation": False,
                   "status": "FRESH_VALIDATION_REQUIRED" if dev_ok else "DEVELOPMENT_TARGET_NOT_ESTABLISHED"}
