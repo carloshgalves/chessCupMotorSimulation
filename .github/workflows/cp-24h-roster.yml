@@ -1,8 +1,5 @@
 name: CP 24h resumable remaining roster
 on:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/cp-24h-roster.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -37,7 +34,7 @@ jobs:
       fail-fast: false
       max-parallel: 4
       matrix:
-        player: ["carlsen","leko","svidler","kamsky","nepomniachtchi","gaprindashvili","judit-polgar","aronian","gelfand","grischuk","ding-liren","bronstein","gligoric","mamedyarov","mequinho","nakamura","hou-yifan","kosteniuk","caruana","karjakin","wesley-so","taimanov","shirov","portisch","ivanchuk","capablanca","kramnik","euwe","morphy","philidor","staunton","zukertort","chigorin","pillsbury","reshevsky","najdorf","geller","korchnoi","polugaevsky","timman","short"]
+        player: ["carlsen","leko","svidler","kamsky","nepomniachtchi","gaprindashvili","judit-polgar","aronian","gelfand","ding-liren","bronstein","mequinho","nakamura","hou-yifan","kosteniuk","caruana","karjakin","wesley-so","shirov","capablanca","kramnik","euwe","morphy","philidor","staunton","zukertort","chigorin","pillsbury","reshevsky","najdorf","geller","korchnoi","polugaevsky","timman","short"]
     uses: ./.github/workflows/cp-24h-player.yml
     with:
       player: ${{ matrix.player }}

@@ -72,7 +72,9 @@ def test_real_qualified_three_execution_paths(tmp_path, monkeypatch):
                       "spassky": 20, "lasker": 20, "rubinstein": 20, "anand": 20,
                       "steinitz": 20, "anderssen": 16, "tarrasch": 20, "marshall": 16,
                       "nimzowitsch": 20, "reti": 20, "larsen": 16, "topalov": 20,
-                      "chiburdanidze": 16, "vachier-lagrave": 10}
+                      "chiburdanidze": 16, "vachier-lagrave": 10,
+                      "taimanov": 16, "gligoric": 16, "grischuk": 15,
+                      "mamedyarov": 18, "portisch": 20, "ivanchuk": 14}
     pair = ("chiburdanidze", "vachier-lagrave")
     _, p, b, d, res = resolve(root, pair)
     output = play_duel(folder, tmp_path, p[pair[0]], p[pair[1]], depth=20,
@@ -187,3 +189,33 @@ def test_explicit_product_exceptions_preserve_calibration_and_limits():
         assert sha256(base64.b64decode(a["profile_base64"], validate=True)).hexdigest() == a["hashes"]["profile"]
         assert a["test_gate"] == "NOT_RUN_DEVELOPMENT_FAILED"
         assert not a["gates"]["phase_balance"] and a["evidence"]["test"] is None
+
+
+def test_numeric_product_profiles_and_deferred_confirmation():
+    from chesssim.cp_product_policy import assess
+    frozen = assets()
+    for slug in ("taimanov", "gligoric", "grischuk", "mamedyarov", "portisch", "ivanchuk"):
+        asset = frozen[slug]
+        ev = asset["evidence"]
+        assert assess(ev["fit"], ev["tune"], ev["test"])["eligible"]
+        assert asset["test_gate"] == "UNCERTAIN_EQUIVALENCE"
+        assert ev["confirmation"] == "PENDING"
+        assert not asset["gates"]["independent_confirmation"]
+
+
+@pytest.mark.skipif(not os.getenv("CHESSSIM_QUALIFIED_RODENT"), reason="Requires pinned real Rodent bundle")
+@pytest.mark.parametrize("pair", [("taimanov", "gligoric"), ("grischuk", "mamedyarov"),
+                                 ("portisch", "ivanchuk")])
+def test_real_numeric_product_pairs(tmp_path, pair):
+    root = Path(os.environ["CHESSSIM_QUALIFIED_RODENT"])
+    folder, p, books, depths, resources = resolve(root, pair)
+    output = play_duel(folder, tmp_path, p[pair[0]], p[pair[1]], depth=20,
+                       reverse=False, max_plies=24, use_books=False,
+                       historical_openings=books, node_cap=resources.get("node_cap"),
+                       product_depths=depths, qualified_resources=resources)
+    with (output / "jogo_1.pgn").open() as stream:
+        game = chess.pgn.read_game(stream)
+    assert game is not None and not game.errors
+    verify_headers(game, *pair, resources, 2029, 1)
+    verify_openings(game, *pair, books, 2029, 1)
+    assert len(list(game.mainline_moves())) > 16

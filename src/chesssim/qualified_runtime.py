@@ -75,10 +75,23 @@ def assets():
                     or not a.get("qualification_report_sha256") or not a.get("historical_source_sha256")
                     or not a.get("historical_book_digest") or not a.get("alias")
                     or not a.get("profile_base64") or not a.get("hashes", {}).get("profile")
-                    or a.get("test_gate") != "NOT_RUN_DEVELOPMENT_FAILED"):
+                    or not a.get("test_gate")):
                 raise ValueError("Incomplete explicit product release: " + slug)
             if sha256(base64.b64decode(a["profile_base64"], validate=True)).hexdigest() != a["hashes"]["profile"]:
                 raise ValueError("Frozen profile bytes mismatch: " + slug)
+            if a.get("evidence_policy") == "cp-numeric-product-v1":
+                from .cp_product_policy import assess
+                ev = a["evidence"]
+                numeric = assess(ev["fit"], ev["tune"], ev["test"])
+                if (not numeric["eligible"]
+                        or abs(numeric["global_delta_cp"] - ev["global_delta_cp"]) > 1e-9
+                        or abs(numeric["absolute_panel_delta_cp"] - ev["absolute_panel_delta_cp"]) > 1e-9
+                        or numeric["category"] != ev["category"]
+                        or a["test_gate"] not in ("EXCELLENT", "COMPATIBLE",
+                                                  "UNCERTAIN_EQUIVALENCE", "INSUFFICIENT_RESERVED_EVIDENCE")):
+                    raise ValueError("Numeric product evidence invalid: " + slug)
+            elif slug not in ("chiburdanidze", "vachier-lagrave") or a["test_gate"] != "NOT_RUN_DEVELOPMENT_FAILED":
+                raise ValueError("Unknown explicit product exception: " + slug)
             continue
         if (a.get("partition_version") != "product-development-v2"
                 or a.get("release_scope") != "FULL_PRODUCT"

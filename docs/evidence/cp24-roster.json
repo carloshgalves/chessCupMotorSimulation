@@ -10,11 +10,8 @@
     "judit-polgar",
     "aronian",
     "gelfand",
-    "grischuk",
     "ding-liren",
     "bronstein",
-    "gligoric",
-    "mamedyarov",
     "mequinho",
     "nakamura",
     "hou-yifan",
@@ -22,10 +19,7 @@
     "caruana",
     "karjakin",
     "wesley-so",
-    "taimanov",
     "shirov",
-    "portisch",
-    "ivanchuk",
     "capablanca",
     "kramnik",
     "euwe",
@@ -65,7 +59,13 @@
     "reti",
     "larsen",
     "chiburdanidze",
-    "vachier-lagrave"
+    "vachier-lagrave",
+    "taimanov",
+    "gligoric",
+    "grischuk",
+    "mamedyarov",
+    "portisch",
+    "ivanchuk"
   ],
   "excluded_independent_corpus": [
     "keres"
