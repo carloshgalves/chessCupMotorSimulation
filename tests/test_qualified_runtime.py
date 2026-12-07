@@ -74,7 +74,7 @@ def test_real_qualified_three_execution_paths(tmp_path, monkeypatch):
                       "nimzowitsch": 20, "reti": 20, "larsen": 16, "topalov": 20,
                       "chiburdanidze": 16, "vachier-lagrave": 10,
                       "taimanov": 16, "gligoric": 16, "grischuk": 15,
-                      "mamedyarov": 18, "portisch": 20, "ivanchuk": 14}
+                      "mamedyarov": 18, "portisch": 20, "ivanchuk": 14, "kamsky": 20}
     pair = ("chiburdanidze", "vachier-lagrave")
     _, p, b, d, res = resolve(root, pair)
     output = play_duel(folder, tmp_path, p[pair[0]], p[pair[1]], depth=20,
@@ -194,7 +194,7 @@ def test_explicit_product_exceptions_preserve_calibration_and_limits():
 def test_numeric_product_profiles_and_deferred_confirmation():
     from chesssim.cp_product_policy import assess
     frozen = assets()
-    for slug in ("taimanov", "gligoric", "grischuk", "mamedyarov", "portisch", "ivanchuk"):
+    for slug in ("taimanov", "gligoric", "grischuk", "mamedyarov", "portisch", "ivanchuk", "kamsky"):
         asset = frozen[slug]
         ev = asset["evidence"]
         assert assess(ev["fit"], ev["tune"], ev["test"])["eligible"]
@@ -205,7 +205,7 @@ def test_numeric_product_profiles_and_deferred_confirmation():
 
 @pytest.mark.skipif(not os.getenv("CHESSSIM_QUALIFIED_RODENT"), reason="Requires pinned real Rodent bundle")
 @pytest.mark.parametrize("pair", [("taimanov", "gligoric"), ("grischuk", "mamedyarov"),
-                                 ("portisch", "ivanchuk")])
+                                 ("portisch", "ivanchuk"), ("kamsky", "gligoric")])
 def test_real_numeric_product_pairs(tmp_path, pair):
     root = Path(os.environ["CHESSSIM_QUALIFIED_RODENT"])
     folder, p, books, depths, resources = resolve(root, pair)
