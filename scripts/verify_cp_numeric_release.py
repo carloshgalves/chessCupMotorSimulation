@@ -11,7 +11,7 @@ from chesssim.qualified_runtime import assets
 def main():
     root = Path(sys.argv[1])
     registry = assets()
-    for slug in ("taimanov", "gligoric", "grischuk", "mamedyarov", "portisch", "ivanchuk"):
+    for slug in ("taimanov", "gligoric", "grischuk", "mamedyarov", "portisch", "ivanchuk", "kamsky"):
         raw = (root / slug / "results" / "report.json").read_bytes()
         r = json.loads(raw)
         a = registry[slug]

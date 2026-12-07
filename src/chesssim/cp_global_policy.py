@@ -40,7 +40,7 @@ def phase_risk(*panels):
     return max(excess), sum(excess), max(gaps)
 
 
-def shortlist(summary, cases, limit=6):
+def shortlist(summary, cases, limit=6, retain=()):
     """Reserve places for balanced FIT and diverse near-boundary candidates."""
     from .cp_product_policy import panel_shape as valid_shape
     if set(summary) != set(cases) or not summary or limit < 1:
@@ -56,10 +56,13 @@ def shortlist(summary, cases, limit=6):
     result = {}
     if "baseline" in cases:
         result["baseline"] = cases["baseline"]
-    # Keep three strongest phase-aware candidates, then cover different
+    for key in ("previous-anchor", *retain):
+        if key in cases and len(result) < limit:
+            result[key] = cases[key]
+    # Keep strongest phase-aware candidates, then cover different
     # personality families where available rather than only adjacent depths.
     for k in ranked:
-        if len(result) >= min(limit, 4):
+        if len(result) >= min(limit, max(4, limit - 2)):
             break
         result[k] = cases[k]
     for k in ranked:
@@ -114,7 +117,12 @@ def select(fit, tune, cases=None, costs=None):
         if not valid_shape(f) or not valid_shape(t):
             risk = phase_risk(f, t)
             # Diagnostic ranking only: never grant development eligibility.
-            return (True, True, True, risk[0], risk[1],
+            # Compare normalized excess of both phase and panel limits, rather
+            # than selecting a gross panel failure just for a tiny phase gain.
+            margins = (risk[0] / PHASE_LIMIT,
+                       max(0, abs(f["delta_cp"]) - FIT_LIMIT) / FIT_LIMIT,
+                       max(0, abs(t["delta_cp"]) - TUNE_LIMIT) / TUNE_LIMIT)
+            return (True, True, True, max(margins), sum(margins),
                     abs(result["global_delta_cp"]), result["absolute_panel_delta_cp"],
                     risk[2], float("inf"), key)
         cost = costs.get(key)

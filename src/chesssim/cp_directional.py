@@ -37,11 +37,11 @@ def profile_order(fit, tune, variants):
         vals = [x.get("phase_delta", {}).get(p) for x in (fit, tune)]
         vals = [x for x in vals if isinstance(x, (int, float)) and isfinite(x)]
         worst[p] = max(vals, key=abs) if vals else 0
-    group = "final" if abs(worst["endgame"]) >= max(abs(worst["middlegame"]), abs(worst["opening"])) else "mid"
-    gap = worst["endgame"] if group == "final" else max((worst["opening"], worst["middlegame"]), key=abs)
-    preferred = "down" if gap > 0 else "up"
+    phase = max(PHASES, key=lambda p: abs(worst[p]))
+    group = {"opening": "open", "middlegame": "mid", "endgame": "final"}[phase]
+    preferred = "down" if worst[phase] > 0 else "up"
     return sorted(variants, key=lambda name: (not name.startswith("retry-" + group),
-                                              not name.endswith("-" + preferred), name))
+                                              preferred not in name, not name.endswith("5"), name))
 
 
 def probes(anchor, fit, tune, observations=(), alternatives=(), seen=(), limit=12):
@@ -88,6 +88,15 @@ def probes(anchor, fit, tune, observations=(), alternatives=(), seen=(), limit=1
         for _, r in sorted(candidates)[:1]:
             add(r)
 
+    # If search strength is already close, prioritize static phase corrections.
+    # Five-percent probes target near-boundary failures before broad changes.
+    phase_first = abs(error) <= 3 and any(
+        abs(v) >= 8 for p in (fit, tune) for v in p.get("phase_delta", {}).values()
+        if isinstance(v, (int, float)) and isfinite(v))
+    ordered = profile_order(fit, tune, alternatives)
+    if phase_first:
+        for alt in ordered[:4]:
+            add((alt, d, node(cap)))
     if direction:
         add((name, depth(d + direction*step), cap))
         add((name, d, node(cap*(1 + direction*fraction))))
@@ -100,11 +109,11 @@ def probes(anchor, fit, tune, observations=(), alternatives=(), seen=(), limit=1
         add((name, depth(d+1), cap))
         add((name, d, node(cap*.9)))
         add((name, d, node(cap*1.1)))
-    for alt in profile_order(fit, tune, alternatives)[:5]:
+    for alt in ordered[:5]:
         add((alt, d, node(cap)))
     if direction:
         add((name, depth(d-direction), cap))
         add((name, d, node(cap*(1-direction*.1))))
-    for alt in profile_order(fit, tune, alternatives):
+    for alt in ordered:
         add((alt, depth(d+direction), node(cap*(1+direction*fraction))))
     return result

@@ -35,3 +35,7 @@ The delta is human loss minus engine loss: positive means stronger, negative wea
 ## Kamsky product release
 
 Run 47472604485 artifact 15945499982: exact mid-toward-50 recipe, depth 20, 4,250,000 nodes; FIT -1.8944, TUNE -1.6453, TEST +3.0525, global +0.5721 cp, max phase 8.7361 cp. Numeric product eligibility is established; confidence interval is inconclusive and scientific confirmation remains pending. Freeze exact profile and book hashes.
+
+## Fine recovery v2
+
+Use latest report SHA-bound anchors for Capablanca, Leko, Carlsen, Shirov. Prioritize small static opening/middle/endgame perturbations (5% and 10%) when phase balance is near the boundary; expand TUNE shortlist to eight and retain the previous anchor and first-pass winner. Reuse validated engine moves/telemetry only for the exact profile SHA, depth, node limit and historical position; recompute adaptive Stockfish reference and scores for the full new candidate set. The old report only proves the selected profile bytes, so do not reuse other historical recipes by name. No prior TEST rows are reused for tuning. Capablanca and Shirov's repeated reserved panel remains diagnostic, not independent confirmation. Checkpoint identity includes the new strategy, product policy and cache code. Preserve all old run artifacts; no frozen engine is recalibrated.

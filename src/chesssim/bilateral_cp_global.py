@@ -18,6 +18,7 @@ from . import cp_global_policy as policy
 from . import cp_directional as directional
 from . import cp_product_policy as product
 from .cp_checkpoints import Checkpoints, Paused
+from . import cp_measure_reuse as reuse
 from .matches import _open_engine
 
 SCHEMA = "cp-global-recovery-v3"
@@ -129,9 +130,10 @@ def install_retry_profiles(dest, players, baseline, previous):
     # Conservative static evaluation perturbations. Their effect is measured,
     # not assumed; search and book options remain identical to the anchor.
     groups = {"final": ("PassedPawns", "PawnStructure", "Material"),
-              "mid": ("OwnAttack", "PiecePressure", "OwnMobility")}
+              "mid": ("OwnAttack", "PiecePressure", "OwnMobility"),
+              "open": ("OwnMobility", "PawnShield", "Outposts")}
     for name, keys in groups.items():
-        for label, factor in (("down", .90), ("up", 1.10)):
+        for label, factor in (("down5", .95), ("up5", 1.05), ("down", .90), ("up", 1.10)):
             params = {}
             for key in keys:
                 match = re.search(rf"(?m)^setoption name {key} value (-?\d+)[ \t]*$", original)
@@ -264,6 +266,8 @@ def run(slug, root, stockfish, out, checkpoint_dir, stop_file, prior_fit=None, r
                 cp.file_hash(Path(__file__)), cp.file_hash(Path(cp.__file__)),
                 cp.file_hash(Path(recovery.__file__)), cp.file_hash(Path(policy.__file__)),
                 cp.file_hash(Path(__file__).with_name("cp_checkpoints.py")),
+                cp.file_hash(Path(directional.__file__)), cp.file_hash(Path(product.__file__)),
+                cp.file_hash(Path(reuse.__file__)),
                 cp.file_hash(prior_fit) if prior_fit else None,
                 cp.file_hash(retry_report) if retry_report else None]
     chk = Checkpoints(checkpoint_dir, stop_file, identity)
@@ -282,12 +286,22 @@ def run(slug, root, stockfish, out, checkpoint_dir, stop_file, prior_fit=None, r
         def profiles(cases):
             return {k: sha256(cp.profile_bytes(dest, players[v[0]])).hexdigest() for k, v in cases.items()}
         engines = {}
+        cache = reuse.MoveCache()
+        if previous is not None:
+            reuse.seed_previous(cache, previous, original["fit"], tune)
         ref = cp.reference_engine(stack, stockfish)
         def measure(stage, cases, panel):
             for name in sorted({v[0] for v in cases.values()} - set(engines)):
                 engines[name] = stack.enter_context(_open_engine(
                     dest, dest / "rodent-iv-plain.exe", players[name], book=False))
-            return chk.measure(stage, ref, engines, cases, panel, profiles(cases))
+            hashes = profiles(cases)
+            if stage == "reserved":
+                return chk.measure(stage, ref, engines, cases, panel, hashes)
+            def cached_measure(reference, active, recipes, rows):
+                return cache.measure(reference, active, recipes, rows, hashes)
+            rows = chk.measure(stage, ref, engines, cases, panel, hashes, measure=cached_measure)
+            cache.ingest(rows, panel, cases, hashes)
+            return rows
 
         prior_refined = False
         initial_cases = coarse
@@ -304,7 +318,7 @@ def run(slug, root, stockfish, out, checkpoint_dir, stop_file, prior_fit=None, r
         else:
             coarse_rows = measure("coarse-fit", coarse, original["fit"])
             coarse_stats = {k: cp.stats(coarse_rows, k) for k in coarse}
-        finalists = policy.shortlist(coarse_stats, initial_cases)
+        finalists = policy.shortlist(coarse_stats, initial_cases, limit=8)
         fit_stats = {k: coarse_stats[k] for k in finalists}
         tune_rows = measure("pass1-tune", finalists, tune)
         tune_stats = {k: cp.stats(tune_rows, k) for k in finalists}
@@ -322,7 +336,7 @@ def run(slug, root, stockfish, out, checkpoint_dir, stop_file, prior_fit=None, r
                                                 observed, previously_seen)}
             fine_rows = measure("pass2-fit", fine, original["fit"])
             screening = {k: cp.stats(fine_rows, k) for k in fine}
-            finalists = policy.shortlist(screening, fine)
+            finalists = policy.shortlist(screening, fine, limit=8, retain=(selected,))
             fit_stats = {k: screening[k] for k in finalists}
             tune_rows = measure("pass2-tune", finalists, tune)
             tune_stats = {k: cp.stats(tune_rows, k) for k in finalists}
@@ -357,9 +371,12 @@ def run(slug, root, stockfish, out, checkpoint_dir, stop_file, prior_fit=None, r
                   "global_policy": policy.classify(fit_stats[selected], tune_stats[selected], test),
                   "product_assessment": product.assess(fit_stats[selected], tune_stats[selected], test),
                   "test_scope": ("REUSED_RESERVED_DIAGNOSTIC"
-                                 if previous is not None and previous.get("test") is not None
+                                 if previous is not None and (previous.get("test") is not None
+                                                              or previous.get("test_scope") == "REUSED_RESERVED_DIAGNOSTIC")
                                  else "RESERVED"),
-                  "strategy": "signed-development-response-v1",
+                  "strategy": "phase-directed-move-reuse-v2",
+                  "development_move_cache": {"hits": cache.hits, "misses": cache.misses,
+                                             "conflicts": len(cache.conflicts)},
                   "mean_development_nodes": costs[selected],
                   "attempts": 2 if prior_refined else len(passes), "activation": False,
                   "status": "FRESH_VALIDATION_REQUIRED" if dev_ok else "DEVELOPMENT_TARGET_NOT_ESTABLISHED"}
