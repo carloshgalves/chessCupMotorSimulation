@@ -2296,6 +2296,10 @@
       ],
       "restrictions": [
         "Frozen exact profile, depth, node cap and repertoire; no automatic recalibration"
+      ],
+      "period": [
+        1990,
+        1996
       ]
     }
   }

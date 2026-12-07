@@ -30,7 +30,9 @@ def test_legacy_shape_preserved_and_qualified_is_explicit():
 
 @pytest.mark.parametrize("factory", [normalize, league_config])
 def test_only_real_qualified_participants(factory):
-    raw = {"name": "Teste homologado", "participants": sorted(SLUGS),
+    # An odd-sized frozen inventory is valid; a league lineup must be even.
+    participants = sorted(SLUGS)[:len(SLUGS) - len(SLUGS) % 2]
+    raw = {"name": "Teste homologado", "participants": participants,
            "personality_mode": MODE, "execution_mode": "engine_full"}
     assert factory(raw)["personality_mode"] == MODE
     with pytest.raises(ValueError):
@@ -127,7 +129,7 @@ def test_real_qualified_three_execution_paths(tmp_path, monkeypatch):
         return original(*args, **kwargs)
 
     monkeypatch.setattr(leagues, "_play_one", bounded)
-    cfg = league_config({"name": "Liga homologada", "participants": sorted(SLUGS),
+    cfg = league_config({"name": "Liga homologada", "participants": sorted(SLUGS)[:len(SLUGS) - len(SLUGS) % 2],
                          "personality_mode": MODE})
     match = {"white": "vachier-lagrave", "black": "nimzowitsch", "round": 1}
     game, meta = default_engine_runner(root, match, cfg, lambda: False)
