@@ -11,7 +11,8 @@ from chesssim.qualified_runtime import assets
 def main():
     root = Path(sys.argv[1])
     registry = assets()
-    for slug in ("taimanov", "gligoric", "grischuk", "mamedyarov", "portisch", "ivanchuk", "kamsky"):
+    for slug in (sys.argv[2:] or ("taimanov", "gligoric", "grischuk", "mamedyarov",
+                                   "portisch", "ivanchuk", "kamsky")):
         raw = (root / slug / "results" / "report.json").read_bytes()
         r = json.loads(raw)
         a = registry[slug]
@@ -24,6 +25,8 @@ def main():
         assert r["book_info"]["sha256"] == a["historical_book_digest"]
         assert r["alias"] == a["alias"] and r["test_gate"] == a["test_gate"]
         assert r["recipe"] == [a["wave_variant"], a["depth"], a["uci_node_cap"]]
+        if "test_scope" in a:
+            assert r["test_scope"] == a["test_scope"]
         for panel, stats in (("fit", r["fit"][r["selected"]]),
                              ("tune", r["tune"][r["selected"]]), ("test", r["test"])):
             assert all(stats[k] == v for k, v in ev[panel].items()), (slug, panel)
