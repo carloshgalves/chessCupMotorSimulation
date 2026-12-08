@@ -100,7 +100,7 @@ def measured_cost(rows, key):
     return sum(values) / len(values)
 
 
-def select(fit, tune, cases=None, costs=None):
+def select(fit, tune, cases=None, costs=None, robust=False):
     if not fit or set(fit) != set(tune):
         raise ValueError("Incomplete development evidence")
 
@@ -125,6 +125,17 @@ def select(fit, tune, cases=None, costs=None):
             return (True, True, True, max(margins), sum(margins),
                     abs(result["global_delta_cp"]), result["absolute_panel_delta_cp"],
                     risk[2], float("inf"), key)
+        if robust and development_ok(f, t):
+            # All candidates here pass FIT/TUNE. Prefer a safety buffer against
+            # phase drift; do not consult the reserved panel.
+            phase_gap = phase_risk(f, t)[2]
+            g = abs(result["global_delta_cp"])
+            a = result["absolute_panel_delta_cp"]
+            return (False, False, g > GLOBAL_TOLERANCE or a > 4,
+                    max(phase_gap / PHASE_LIMIT, g / GLOBAL_TOLERANCE, a / 4),
+                    phase_gap, g, a,
+                    costs.get(key) if costs.get(key) is not None else float("inf"),
+                    cases[key][2] if cases else float("inf"), key)
         cost = costs.get(key)
         cap = cases[key][2] if cases is not None else float("inf")
         depth = cases[key][1] if cases is not None else float("inf")

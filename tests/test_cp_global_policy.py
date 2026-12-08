@@ -94,3 +94,10 @@ def test_fresh_confirmation_excludes_game_and_position_overlap():
         {"game": "other", "fen": "a b c d 1 2", "id": "b"},
         {"game": "new", "fen": "i j k l 0 1", "id": "c"}]})
     assert [r["game"] for r in pick_fresh(group, old)] == ["new"]
+
+
+def test_robust_development_selection_prefers_phase_headroom():
+    a, b = summary(0), summary(1)
+    a["phase_delta"] = dict(zip(PHASES, (9, -9, 0)))
+    b["phase_delta"] = dict(zip(PHASES, (3, -2, 2)))
+    assert p.select({"a": a, "b": b}, {"a": a, "b": b}, robust=True) == "b"

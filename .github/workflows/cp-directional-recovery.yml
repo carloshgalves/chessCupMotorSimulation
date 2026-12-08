@@ -1,4 +1,4 @@
-name: CP directional fine recovery four players
+name: CP directional V3 nine-player recovery
 on:
   push:
     branches: [main]
@@ -35,13 +35,15 @@ jobs:
           done
           gh run download 47472604485 --repo "$GITHUB_REPOSITORY" --name cp24-kamsky-s2 --dir evidence/kamsky
           python scripts/verify_cp_numeric_release.py evidence
+          gh run download 47846132011 --repo "$GITHUB_REPOSITORY" --name cp24-capablanca-s2 --dir evidence/capablanca
+          python scripts/verify_cp_numeric_release.py evidence capablanca
   recovery:
     needs: protocol
     strategy:
       fail-fast: false
       max-parallel: 4
       matrix:
-        player: ["capablanca","leko","carlsen","shirov"]
+        player: ["leko","carlsen","bronstein","pillsbury","mequinho","kramnik","gelfand","shirov","chigorin"]
     uses: ./.github/workflows/cp-24h-player.yml
     with:
       player: ${{ matrix.player }}

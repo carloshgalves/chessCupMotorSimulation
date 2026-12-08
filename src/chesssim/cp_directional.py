@@ -117,3 +117,56 @@ def probes(anchor, fit, tune, observations=(), alternatives=(), seen=(), limit=1
     for alt in ordered:
         add((alt, depth(d+direction), node(cap*(1+direction*fraction))))
     return result
+
+
+def targeted_probes(anchor, fit, tune, alternatives=(), seen=(), effective_nodes=None, limit=12):
+    """Allocate distinct probes to phase corrections and effective search limits.
+
+    Only FIT/TUNE determine directions. A phase correction is a hypothesis,
+    not a guaranteed increase/decrease in measured strength.
+    """
+    name, d, cap = anchor
+    existing = {tuple(x) for x in seen} | {tuple(anchor)}
+    result = []
+
+    def add(recipe):
+        if (recipe not in existing and recipe not in result and len(result) < limit
+                and MIN_DEPTH <= recipe[1] <= MAX_DEPTH
+                and MIN_NODES <= recipe[2] <= MAX_NODES):
+            result.append(recipe)
+
+    # Rank phase-specific families by observed development risk. Take one
+    # positive and one negative probe per family before consuming the budget.
+    groups = {"opening": "open", "middlegame": "mid", "endgame": "final"}
+    def risk(phase):
+        vals = [p["phase_delta"].get(phase, 0) for p in (fit, tune)]
+        return max((v for v in vals if isinstance(v, (int, float)) and isfinite(v)),
+                   key=abs, default=0)
+    ordered = sorted(PHASES, key=lambda p: -abs(risk(p)))
+    for phase in ordered:
+        group = groups[phase]
+        preferred = "down" if risk(phase) > 0 else "up"
+        for direction in (preferred, "up" if preferred == "down" else "down"):
+            names = sorted(k for k in alternatives if k.startswith("retry-" + group + "-v3-")
+                           and k.endswith("-" + direction))
+            for alt in names:
+                before = len(result)
+                add((alt, d, cap))
+                if len(result) > before:
+                    break
+
+    # A cap far above visited nodes is often inactive. Try a meaningful
+    # reduction rather than merely adjusting an already inactive cap by 5%.
+    error = error_signal(fit, tune)
+    sign = -1 if error > 1 else 1 if error < -1 else 0
+    if sign <= 0 and isinstance(effective_nodes, (int, float)) and effective_nodes > 0:
+        add((name, d, node(min(cap * .75, effective_nodes * .9))))
+    if sign >= 0:
+        add((name, depth(d + 2), node(max(cap * 1.35, cap))))
+        add((name, depth(d + 1), node(cap * 1.2)))
+    if sign <= 0:
+        add((name, depth(d - 2), cap))
+        add((name, depth(d - 1), node(cap * .7)))
+    for recipe in probes(anchor, fit, tune, alternatives=alternatives, seen=seen, limit=limit):
+        add(recipe)
+    return result

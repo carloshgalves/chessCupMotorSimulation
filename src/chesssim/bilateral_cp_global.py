@@ -23,6 +23,8 @@ from .matches import _open_engine
 
 SCHEMA = "cp-global-recovery-v3"
 MAX_NEW_RECIPES = 12
+TARGETED_V3 = frozenset(("leko", "carlsen", "bronstein", "pillsbury", "mequinho",
+                         "kramnik", "gelfand", "shirov", "chigorin"))
 RETRY_WAVE2 = frozenset(("leko", "carlsen", "svidler", "kamsky",
                          "hou-yifan", "kosteniuk", "caruana", "karjakin", "wesley-so"))
 
@@ -142,6 +144,26 @@ def install_retry_profiles(dest, players, baseline, previous):
                     params[key] = max(0, round(value * factor))
             if params:
                 install(f"retry-{name}-{label}", cp.render(original, params).encode("utf-8"))
+    # New static, independently varied parameters. No runtime phase switching.
+    if previous["slug"] in TARGETED_V3:
+        v3 = {"open": (("mobility", ("OwnMobility", "OppMobility"), .15),
+                       ("shield", ("PawnShield", "PawnStorm"), .15)),
+              "mid": (("pressure", ("PiecePressure",), .15),
+                      ("attack", ("OwnAttack",), .15)),
+              "final": (("passed", ("PassedPawns",), .15),
+                        ("structure", ("PawnStructure",), .15))}
+        for group, variants in v3.items():
+            for name, keys, fraction in variants:
+                for direction, sign in (("down", -1), ("up", 1)):
+                    params = {}
+                    for key in keys:
+                        match = re.search(rf"(?m)^setoption name {key} value (-?\d+)[ \t]*$", original)
+                        if match:
+                            value = int(match[1])
+                            params[key] = max(0, round(value * (1 + sign * fraction)))
+                    if params:
+                        install(f"retry-{group}-v3-{name}-{direction}",
+                                cp.render(original, params).encode("utf-8"))
     registered = cp.registered_aliases(ini)
     if any(alias in registered and registered[alias] != filename
            for alias, filename in additions.items()):
@@ -183,10 +205,16 @@ def recovery_cases(players, baseline, previous):
                 if recipe[0] == old_name and label in stage["fit"] and label in stage["tune"]:
                     observations.append((("retry-anchor", recipe[1], recipe[2]),
                                          directional.error_signal(stage["fit"][label], stage["tune"][label])))
-        candidates = directional.probes(anchor, previous["fit"][key], previous["tune"][key],
-                                         observations,
-                                         [k for k in players if k.startswith("retry-") and k != "retry-anchor"],
-                                         [*seen, *result.values()], MAX_NEW_RECIPES)
+        alternatives = [k for k in players if k.startswith("retry-") and k != "retry-anchor"]
+        if slug in TARGETED_V3:
+            candidates = directional.targeted_probes(
+                anchor, previous["fit"][key], previous["tune"][key],
+                alternatives, [*seen, *result.values()],
+                previous.get("mean_development_nodes"), MAX_NEW_RECIPES)
+        else:
+            candidates = directional.probes(anchor, previous["fit"][key], previous["tune"][key],
+                                             observations, alternatives,
+                                             [*seen, *result.values()], MAX_NEW_RECIPES)
         for name, d, n in candidates:
             result[f"retry-{name}-{d}-{n}"] = (name, d, n)
         if len(result) < 2:
@@ -323,17 +351,27 @@ def run(slug, root, stockfish, out, checkpoint_dir, stop_file, prior_fit=None, r
         tune_rows = measure("pass1-tune", finalists, tune)
         tune_stats = {k: cp.stats(tune_rows, k) for k in finalists}
         costs = {k: policy.measured_cost(coarse_rows + tune_rows, k) for k in finalists}
-        selected = policy.select(fit_stats, tune_stats, finalists, costs)
+        robust = slug in TARGETED_V3
+        selected = policy.select(fit_stats, tune_stats, finalists, costs, robust=robust)
         passes = [{"cases": finalists, "fit": fit_stats, "tune": tune_stats,
                    "tune_rows": tune_rows, "selected": selected, "mean_nodes": costs}]
-        if needs_refinement(prior_refined, fit_stats, tune_stats, selected):
+        inspected = previous is not None and (previous.get("test") is not None
+                                             or previous.get("test_scope") == "REUSED_RESERVED_DIAGNOSTIC")
+        if needs_refinement(prior_refined, fit_stats, tune_stats, selected) or (robust and inspected and not prior_refined):
             extra = cp.intermediate_profiles(dest, players, baseline, finalists[selected][0])
             players.update(extra)
             observed = [(finalists[k], directional.error_signal(fit_stats[k], tune_stats[k]))
                         for k in finalists]
-            fine = {**finalists, **bounded_fine(initial_cases, selected, extra,
-                                                fit_stats[selected], tune_stats[selected],
-                                                observed, previously_seen)}
+            if robust:
+                proposals = directional.targeted_probes(
+                    finalists[selected], fit_stats[selected], tune_stats[selected],
+                    [k for k in players if "-v3-" in k] + list(extra),
+                    [*initial_cases.values(), *previously_seen], costs[selected], MAX_NEW_RECIPES)
+                fine = {**finalists, **{f"v3-{n}-{d}-{c}": (n, d, c) for n, d, c in proposals}}
+            else:
+                fine = {**finalists, **bounded_fine(initial_cases, selected, extra,
+                                                    fit_stats[selected], tune_stats[selected],
+                                                    observed, previously_seen)}
             fine_rows = measure("pass2-fit", fine, original["fit"])
             screening = {k: cp.stats(fine_rows, k) for k in fine}
             finalists = policy.shortlist(screening, fine, limit=8, retain=(selected,))
@@ -341,7 +379,7 @@ def run(slug, root, stockfish, out, checkpoint_dir, stop_file, prior_fit=None, r
             tune_rows = measure("pass2-tune", finalists, tune)
             tune_stats = {k: cp.stats(tune_rows, k) for k in finalists}
             costs = {k: policy.measured_cost(fine_rows + tune_rows, k) for k in finalists}
-            selected = policy.select(fit_stats, tune_stats, finalists, costs)
+            selected = policy.select(fit_stats, tune_stats, finalists, costs, robust=robust)
             passes.append({"cases": finalists, "fit": fit_stats, "tune": tune_stats,
                            "fine_cases": fine, "fine_rows": fine_rows,
                            "tune_rows": tune_rows, "selected": selected, "mean_nodes": costs})
@@ -374,7 +412,7 @@ def run(slug, root, stockfish, out, checkpoint_dir, stop_file, prior_fit=None, r
                                  if previous is not None and (previous.get("test") is not None
                                                               or previous.get("test_scope") == "REUSED_RESERVED_DIAGNOSTIC")
                                  else "RESERVED"),
-                  "strategy": "phase-directed-move-reuse-v2",
+                  "strategy": "phase-directed-effective-search-v3" if robust else "phase-directed-move-reuse-v2",
                   "development_move_cache": {"hits": cache.hits, "misses": cache.misses,
                                              "conflicts": len(cache.conflicts)},
                   "mean_development_nodes": costs[selected],

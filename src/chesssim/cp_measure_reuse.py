@@ -58,7 +58,7 @@ class MoveCache:
 
 
 def seed_previous(cache, previous, fit_panel, tune_panel):
-    """Only the selected prior profile has proven bytes in older reports."""
+    """Reuse the proven selected profile across measured depths/caps, within a report."""
     key = previous["selected"]
     last = previous["passes"][-1]
     fit_rows = last.get("fine_rows", previous["coarse_rows"])
@@ -71,4 +71,7 @@ def seed_previous(cache, previous, fit_panel, tune_panel):
             (tune_rows, tune_panel, tune_cases, previous["tune"][key])):
         if cp.stats(rows, key) != stats:
             raise ValueError("Previous selected statistics mismatch")
-        cache.ingest(rows, panel, cases, {key: previous["profile_sha256"]}, labels=(key,))
+        labels = tuple(label for label, recipe in cases.items()
+                       if recipe[0] == previous["recipe"][0])
+        cache.ingest(rows, panel, cases,
+                     dict.fromkeys(labels, previous["profile_sha256"]), labels=labels)

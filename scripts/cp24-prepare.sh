@@ -20,7 +20,7 @@ if [[ "$SEGMENT" == 1 ]]; then
 import json, sys
 m = json.load(open(sys.argv[1], encoding="utf-8"))
 a = m["players"][sys.argv[2]]
-print(m["run_id"], a["segment"], a["report_sha256"])
+print(a.get("run_id", m.get("run_id")), a["segment"], a["report_sha256"])
 PY
 )
     fetch "$run" "cp24-$PLAYER-s$segment" "$state/recovery-evidence"

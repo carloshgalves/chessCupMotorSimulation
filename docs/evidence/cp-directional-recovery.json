@@ -1,26 +1,68 @@
 {
-  "schema": "cp-directional-recovery-v2",
-  "run_id": 47472604485,
+  "schema": "cp-directional-recovery-v3",
   "players": {
-    "capablanca": {
-      "segment": 2,
-      "artifact_id": 15940005447,
-      "report_sha256": "bab5e8adc9682931f7de9549b666ab7d324cee6202df3c74cf23e580f672c1f5"
-    },
     "leko": {
+      "run_id": 47846132011,
       "segment": 2,
-      "artifact_id": 15941122701,
-      "report_sha256": "c1cbf461cf80f41aad4b11d26cd78e7c410a7607c501ad5bd664ede8448ba795"
+      "artifact_id": 16106473857,
+      "report_sha256": "63d2c6914a0bd2fe4d1e953c8ed8dff6a5432f89b24f8d806ecb30d0f9aa2b4f",
+      "profile_sha256": "fb5064d31db5a0eb96b7515e27bd1e9351dbf6efd11d69c1344753de402c2a2c"
     },
     "carlsen": {
+      "run_id": 47846132011,
+      "segment": 1,
+      "artifact_id": 16096729318,
+      "report_sha256": "381a348706dc09d1b59b41d903951ff927f67de4c5e8c859eb24e04e6f4de173",
+      "profile_sha256": "75b79aef11ab945366bf5331999021c3de20360a4747fe7a0dca2e2399289267"
+    },
+    "bronstein": {
+      "run_id": 47092941519,
+      "segment": 1,
+      "artifact_id": 15787584336,
+      "report_sha256": "a4812c5ff4cc13168984aba1a202741aa5ef88dcc862bda2ec3cc59462c9bfea",
+      "profile_sha256": "48bef89dc5cc99ee2d94e0a242554bddb98c0b5698b5e178ae4105db994d1beb"
+    },
+    "pillsbury": {
+      "run_id": 47092941519,
       "segment": 2,
-      "artifact_id": 15936285392,
-      "report_sha256": "12d1162ffefa373b9d607c464ca8f06a24819e007432556f8f4b805246c8e1c6"
+      "artifact_id": 15913623333,
+      "report_sha256": "3a29bac32778ff7fc87b08449ea46214f7b0b09909474c7ac4989ffd952df262",
+      "profile_sha256": "f681fd553b5fdc9c63bd5029937a7cc773da08a0e992e0d00bbe766ed226ce1f"
+    },
+    "mequinho": {
+      "run_id": 47092941519,
+      "segment": 1,
+      "artifact_id": 15792549500,
+      "report_sha256": "9f5c3bb4782eb0a3314808d08363b7c6982fc204702d81f78f63606adf8c4860",
+      "profile_sha256": "4a1613815ca0c4782686b1beb79b78c2211382eb594389dd273e1ffad8a4b452"
+    },
+    "kramnik": {
+      "run_id": 47092941519,
+      "segment": 1,
+      "artifact_id": 15868897560,
+      "report_sha256": "19e81ed5746c63a2273a7957f81f5a04b7a457b4d370b042460838a6dbbb33bd",
+      "profile_sha256": "60e75aa994cee3ccf8209ebdd061e3ab9a9b2459b66732c5060510c0c7aae184"
+    },
+    "gelfand": {
+      "run_id": 47092941519,
+      "segment": 1,
+      "artifact_id": 15787853281,
+      "report_sha256": "3e027e63fa2353de5393e1c0c54cc25eb33e79824e254f67c7223418420e7c3b",
+      "profile_sha256": "734eb7494c2939884ac9abe7aa63efbc90b099211781c45d4754c5ff170cf7d7"
     },
     "shirov": {
-      "segment": 3,
-      "artifact_id": 15962572194,
-      "report_sha256": "604d1abbd5b81a5f796efab4df51c1b5d9062dda90967a3a73df6a7bf1a59528"
+      "run_id": 47846132011,
+      "segment": 2,
+      "artifact_id": 16106664980,
+      "report_sha256": "3466d4bfe987f67392c00dfc70622f08fda1097d9ea283a8ae342e06764c201a",
+      "profile_sha256": "a961e08acdf6f78ae6ec5e279f3aa757a50036b4888e4dd09b4ccc36de8261f5"
+    },
+    "chigorin": {
+      "run_id": 47092941519,
+      "segment": 1,
+      "artifact_id": 15904476100,
+      "report_sha256": "026032e813b366c2f72b2461060be77b5c482061ecfb85ffea2f6d4274f3c45a",
+      "profile_sha256": "c7f5d44a655bed0bfbc207d3f94e2fd66073eaeb2004d2bf5d606230d977a78e"
     }
   }
 }
