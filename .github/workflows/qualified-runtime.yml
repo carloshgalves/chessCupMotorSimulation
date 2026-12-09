@@ -35,14 +35,15 @@ jobs:
           ref: e8d84c8c8c189a1cf4eb27c578fc573af3b916d2
           path: rodent-source
           persist-credentials: false
-      - name: Verify Capablanca against the original report
+      - name: Verify Capablanca and Kramnik against original reports
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           python -m pip install -e '.[dev]'
           mkdir -p evidence/capablanca
           gh run download 47846132011 --repo "$GITHUB_REPOSITORY" --name cp24-capablanca-s2 --dir evidence/capablanca
-          python scripts/verify_cp_numeric_release.py evidence capablanca
+          gh run download 48103699859 --repo "$GITHUB_REPOSITORY" --name cp24-kramnik-s2 --dir evidence/kramnik
+          python scripts/verify_cp_numeric_release.py evidence capablanca kramnik
       - run: |
           python -m ruff check src/chesssim/qualified_runtime.py tests/test_qualified_runtime.py
           python -m pytest -q tests/test_qualified_runtime.py tests/test_qualified_game_assets.py tests/test_product_karpov_repair.py tests/test_arena.py tests/test_cup_games.py tests/test_cups.py tests/test_leagues.py

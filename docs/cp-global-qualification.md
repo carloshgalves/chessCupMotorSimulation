@@ -47,3 +47,7 @@ Run 47846132011 artifact 16106329790, exact retry-anchor depth 18 and 1,470,000 
 ## Nine-player V3 recovery
 
 Exact prior report and profile hashes are recorded per player in docs/evidence/cp-directional-recovery.json. Leko, Carlsen, Bronstein, Pillsbury, Mequinho, Kramnik, Gelfand, Shirov and Chigorin only. Static individual evaluation perturbations of 15% complement smaller previous probes; no adaptive runtime strength. Prioritize paired signs in each phase, direction from FIT/TUNE only, and meaningful search-cap changes informed by measured visited nodes. Prefer phase headroom among eligible development candidates. If a reserved panel has been inspected, allow the bounded second development pass even when the first reaches the nominal target; numerical TEST feedback never ranks recipes. Reused TEST remains diagnostic. Reuse verified moves at identical profile bytes, position, depth and cap; recompute reference scores. Two passes, at most twelve new fine probes, 24-hour sliced budget, four parallel players. Frozen inventory remains unchanged.
+
+## Kramnik product release — 2026-12-09
+
+Run 48103699859 artifact 16251359602, exact retry-open-v3-mobility-down, depth 19 and 3,500,000 nodes, period 2000–2007. FIT -2.2263942, TUNE +2.4879630, TEST +2.5066667, global +1.4547056, max phase 6.925 cp. TEST 187 numeric positions in 86 games, coverage 96.89%. UNCERTAIN_EQUIVALENCE, product approved, independent confirmation deferred. All previously frozen profiles remain unchanged.

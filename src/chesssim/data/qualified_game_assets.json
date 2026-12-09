@@ -2414,6 +2414,124 @@
       "restrictions": [
         "Frozen exact profile, depth, node cap and repertoire; no automatic recalibration"
       ]
+    },
+    "kramnik": {
+      "status": "FROZEN_GAME_ASSET",
+      "profile": "CpRetry9b2210fb4f055a51e991",
+      "alias": "CpRetry9b2210fb4f055a51e991",
+      "wave_variant": "retry-open-v3-mobility-down",
+      "depth": 19,
+      "period": [
+        2000,
+        2007
+      ],
+      "uci_node_cap": 3500000,
+      "internal_opening_book": false,
+      "phase_adaptive_depth": false,
+      "neural_override": false,
+      "release_scope": "MAINTAINER_APPROVED_PRODUCT",
+      "partition_version": "cp-global-recovery-v3",
+      "evidence_policy": "cp-numeric-product-v1",
+      "hashes": {
+        "rodent": "c2ccc7a99b442dcaa2aa2dc06e020f0182fe7a198c6f080f45f555c126cdcd95",
+        "profile": "9b2210fb4f055a51e991d5cdfb2dcc870d433f857c03eaa10c3fef20e10679f0"
+      },
+      "profile_base64": "OyBTaW1wbGUgcGVyc29uYWxpdHkgZm9yIFJvZGVudCBJViBjaGVzcyBlbmdpbmUKOyBGcnVpdCBwaWVjZS9zcXVhcmUgdGFibGVzLCBzb21lIGFkdmFuY2VkIGZlYXR1cmVzIHN3aXRjaGVkIG9mZgpzZXRvcHRpb24gbmFtZSBQYXduVmFsdWVNZyB2YWx1ZSA5MApzZXRvcHRpb24gbmFtZSBLbmlnaHRWYWx1ZU1nIHZhbHVlIDMyNQpzZXRvcHRpb24gbmFtZSBCaXNob3BWYWx1ZU1nIHZhbHVlIDMyNQpzZXRvcHRpb24gbmFtZSBSb29rVmFsdWVNZyB2YWx1ZSA1MDAKc2V0b3B0aW9uIG5hbWUgUXVlZW5WYWx1ZU1nIHZhbHVlIDk3NQpzZXRvcHRpb24gbmFtZSBQYXduVmFsdWVFZyB2YWx1ZSAxMDAKc2V0b3B0aW9uIG5hbWUgS25pZ2h0VmFsdWVFZyB2YWx1ZSAzMzUKc2V0b3B0aW9uIG5hbWUgQmlzaG9wVmFsdWVFZyB2YWx1ZSAzMzUKc2V0b3B0aW9uIG5hbWUgUm9va1ZhbHVlRWcgdmFsdWUgNTEwCnNldG9wdGlvbiBuYW1lIFF1ZWVuVmFsdWVFZyB2YWx1ZSA5ODUKc2V0b3B0aW9uIG5hbWUgS2VlcFBhd24gdmFsdWUgMApzZXRvcHRpb24gbmFtZSBLZWVwS25pZ2h0IHZhbHVlIDAKc2V0b3B0aW9uIG5hbWUgS2VlcEJpc2hvcCB2YWx1ZSAwCnNldG9wdGlvbiBuYW1lIEtlZXBSb29rIHZhbHVlIDAKc2V0b3B0aW9uIG5hbWUgS2VlcFF1ZWVuIHZhbHVlIC0xMApzZXRvcHRpb24gbmFtZSBCaXNob3BQYWlyTWcgdmFsdWUgNTAKc2V0b3B0aW9uIG5hbWUgQmlzaG9wUGFpckVnIHZhbHVlIDUwCnNldG9wdGlvbiBuYW1lIEtuaWdodFBhaXIgdmFsdWUgMApzZXRvcHRpb24gbmFtZSBSb29rUGFpciB2YWx1ZSAwCnNldG9wdGlvbiBuYW1lIEtuaWdodExpa2VzQ2xvc2VkIHZhbHVlIDAKc2V0b3B0aW9uIG5hbWUgUm9va0xpa2VzT3BlbiB2YWx1ZSAwCnNldG9wdGlvbiBuYW1lIEV4Y2hhbmdlSW1iYWxhbmNlIHZhbHVlIDAKc2V0b3B0aW9uIG5hbWUgTWlub3JWc1F1ZWVuIHZhbHVlIDAKc2V0b3B0aW9uIG5hbWUgTWF0ZXJpYWwgdmFsdWUgMTA1CnNldG9wdGlvbiBuYW1lIE93bkF0dGFjayB2YWx1ZSAxMTAKc2V0b3B0aW9uIG5hbWUgT3BwQXR0YWNrIHZhbHVlIDEwMApzZXRvcHRpb24gbmFtZSBPd25Nb2JpbGl0eSB2YWx1ZSA4NQpzZXRvcHRpb24gbmFtZSBPcHBNb2JpbGl0eSB2YWx1ZSA5NApzZXRvcHRpb24gbmFtZSBGbGF0TW9iaWxpdHkgdmFsdWUgMTAwCnNldG9wdGlvbiBuYW1lIEtpbmdUcm9waXNtIHZhbHVlIDAKc2V0b3B0aW9uIG5hbWUgUHJpbWFyeVBzdFdlaWdodCB2YWx1ZSA1MApzZXRvcHRpb24gbmFtZSBTZWNvbmRhcnlQc3RXZWlnaHQgdmFsdWUgNTAKc2V0b3B0aW9uIG5hbWUgUGllY2VQcmVzc3VyZSB2YWx1ZSAxMjUKc2V0b3B0aW9uIG5hbWUgUGFzc2VkUGF3bnMgdmFsdWUgMTI1CnNldG9wdGlvbiBuYW1lIFBhd25TdHJ1Y3R1cmUgdmFsdWUgMTUwCnNldG9wdGlvbiBuYW1lIExpbmVzIHZhbHVlIDEwMApzZXRvcHRpb24gbmFtZSBPdXRwb3N0cyB2YWx1ZSAxMTUKc2V0b3B0aW9uIG5hbWUgU3BhY2UgdmFsdWUgMApzZXRvcHRpb24gbmFtZSBQYXduU2hpZWxkIHZhbHVlIDEyMApzZXRvcHRpb24gbmFtZSBQYXduU3Rvcm0gdmFsdWUgMTAwCnNldG9wdGlvbiBuYW1lIERvdWJsZWRQYXduTWcgdmFsdWUgLTEwCnNldG9wdGlvbiBuYW1lIERvdWJsZWRQYXduRWcgdmFsdWUgLTIwCnNldG9wdGlvbiBuYW1lIElzb2xhdGVkUGF3bk1nIHZhbHVlIC0xMApzZXRvcHRpb24gbmFtZSBJc29sYXRlZFBhd25FZyB2YWx1ZSAtMjAKc2V0b3B0aW9uIG5hbWUgSXNvbGF0ZWRPbk9wZW5NZyB2YWx1ZSAtMTAKc2V0b3B0aW9uIG5hbWUgQmFja3dhcmRQYXduTWcgdmFsdWUgLTgKc2V0b3B0aW9uIG5hbWUgQmFja3dhcmRQYXduRWcgdmFsdWUgLTEwCnNldG9wdGlvbiBuYW1lIEJhY2t3YXJkT25PcGVuTWcgdmFsdWUgLTgKc2V0b3B0aW9uIG5hbWUgRmlhbmNoQmFzZSB2YWx1ZSA3CnNldG9wdGlvbiBuYW1lIEZpYW5jaEtpbmcgdmFsdWUgMTAKc2V0b3B0aW9uIG5hbWUgUmV0dXJuaW5nQiB2YWx1ZSA1CnNldG9wdGlvbiBuYW1lIFBhd25NYXNzIHZhbHVlIDAKc2V0b3B0aW9uIG5hbWUgUGF3bkNoYWlucyB2YWx1ZSAxMDAKc2V0b3B0aW9uIG5hbWUgUHJpbWFyeVBzdFN0eWxlIHZhbHVlIDEKc2V0b3B0aW9uIG5hbWUgU2Vjb25kYXJ5UHN0U3R5bGUgdmFsdWUgMQo7IGxpdHRsZSB0aGluZ3MsIG5vdCBhY2Nlc3NpYmxlIHZpYSBVQ0kgb3B0aW9ucwpzZXRvcHRpb24gbmFtZSBibG9ja2VkY3Bhd24gdmFsdWUgLTE3Cjsgbm9uLWV2YWwgc3R1ZmYKc2V0b3B0aW9uIG5hbWUgQ29udGVtcHQgdmFsdWUgLTUKc2V0b3B0aW9uIG5hbWUgU2xvd01vdmVyIHZhbHVlIDEwMApzZXRvcHRpb24gbmFtZSBTZWxlY3Rpdml0eSB2YWx1ZSAxNzUKc2V0b3B0aW9uIG5hbWUgU2VhcmNoU2tpbGwgdmFsdWUgMTAKc2V0b3B0aW9uIG5hbWUgQm9va0ZpbHRlciB2YWx1ZSAyMApzZXRvcHRpb24gbmFtZSBHdWlkZUJvb2tGaWxlIHZhbHVlIGd1aWRlL3NpbXBsZS5iaW4Kc2V0b3B0aW9uIG5hbWUgTWFpbkJvb2tGaWxlIHZhbHVlIHJvZGVudC5iaW4K",
+      "historical_source_sha256": "189b922119919d18786b2990e7326dc323d128b583a387b3d9f7071a90bc4899",
+      "historical_book_digest": "3e58b3bd7ab6ad5375d702cf86473d7a3271a4b703303599f790503b741484c3",
+      "qualification_run_id": 48103699859,
+      "qualification_artifact_id": 16251359602,
+      "qualification_report_sha256": "fa278d94fcd84f7c9d3f2ca14f94020df7cb40ea9dafef809f0b4b4839b02185",
+      "test_gate": "UNCERTAIN_EQUIVALENCE",
+      "test_scope": "RESERVED",
+      "evidence": {
+        "fit": {
+          "delta_cp": -2.226394210302256,
+          "numeric": 86,
+          "positions": 90,
+          "games": 81,
+          "coverage": 0.9555555555555556,
+          "phase_support": {
+            "opening": 30,
+            "middlegame": 29,
+            "endgame": 27
+          },
+          "phase_delta": {
+            "opening": -5.6,
+            "middlegame": 0.06896551724137931,
+            "endgame": -1.1481481481481481
+          },
+          "severe_gap": 0,
+          "mate_gap": 0,
+          "human_cp": 5.4180502341421874,
+          "motor_cp": 7.644444444444445,
+          "ci95": null
+        },
+        "tune": {
+          "delta_cp": 2.487962962962963,
+          "numeric": 116,
+          "positions": 120,
+          "games": 88,
+          "coverage": 0.9666666666666667,
+          "phase_support": {
+            "opening": 40,
+            "middlegame": 40,
+            "endgame": 36
+          },
+          "phase_delta": {
+            "opening": -3.85,
+            "middlegame": 6.925,
+            "endgame": 4.388888888888889
+          },
+          "severe_gap": -0.008620689655172414,
+          "mate_gap": 0,
+          "human_cp": 18.007407407407406,
+          "motor_cp": 15.519444444444446,
+          "ci95": null
+        },
+        "test": {
+          "delta_cp": 2.5066666666666664,
+          "numeric": 187,
+          "positions": 193,
+          "games": 86,
+          "coverage": 0.9689119170984456,
+          "phase_support": {
+            "opening": 85,
+            "middlegame": 75,
+            "endgame": 27
+          },
+          "phase_delta": {
+            "opening": -0.4,
+            "middlegame": 5.253333333333333,
+            "endgame": 2.6666666666666665
+          },
+          "severe_gap": 0,
+          "mate_gap": 0,
+          "human_cp": 12.616354393609296,
+          "motor_cp": 10.10968772694263,
+          "ci95": [
+            -1.9841269841269842,
+            7.245391029975209
+          ]
+        },
+        "global_delta_cp": 1.4547055739958261,
+        "absolute_panel_delta_cp": 2.439126664412248,
+        "category": "B",
+        "confirmation": "PENDING"
+      },
+      "gates": {
+        "numeric_product": true,
+        "phase_balance": true,
+        "independent_confirmation": false
+      },
+      "decision": "Maintainer authorized numerical product qualification; statistical confirmation deferred.",
+      "limitations": [
+        "TEST confidence interval does not establish equivalence",
+        "Independent confirmation and deeper style validation remain pending"
+      ],
+      "restrictions": [
+        "Frozen exact profile, depth, node cap and repertoire; no automatic recalibration"
+      ]
     }
   }
 }

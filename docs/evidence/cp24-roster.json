@@ -19,7 +19,6 @@
     "karjakin",
     "wesley-so",
     "shirov",
-    "kramnik",
     "euwe",
     "morphy",
     "philidor",
@@ -65,7 +64,8 @@
     "portisch",
     "ivanchuk",
     "kamsky",
-    "capablanca"
+    "capablanca",
+    "kramnik"
   ],
   "excluded_independent_corpus": [
     "keres"
