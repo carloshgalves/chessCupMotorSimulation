@@ -24,8 +24,8 @@ print(a.get("run_id", m.get("run_id")), a["segment"], a["report_sha256"])
 PY
 )
     fetch "$run" "cp24-$PLAYER-s$segment" "$state/recovery-evidence"
-    cp "$state/recovery-evidence/results/report.json" "$state/prior/report.json"
-    printf '%s  %s\n' "$expected" "$state/prior/report.json" | sha256sum -c -
+    printf '%s  %s\n' "$expected" "$state/recovery-evidence/results/report.json" | sha256sum -c -
+    python "$GITHUB_WORKSPACE/control/scripts/prepare_cp_v4_anchor.py" "$state/recovery-evidence" "$state/prior" "$GITHUB_WORKSPACE/control/docs/evidence/cp-directional-recovery.json" "$PLAYER"
     rm -rf "$state/recovery-evidence"
     mode=retry
   else
