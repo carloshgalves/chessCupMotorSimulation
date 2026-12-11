@@ -15,7 +15,11 @@ if [[ "$SEGMENT" == 1 ]]; then
   ref="$GITHUB_SHA"
   mode=fit
   remaining=1440
-  if [[ "${DIRECTIONAL:-false}" == true ]]; then
+  if [[ "${PREFERENCE:-false}" == true ]]; then
+    test "${DIRECTIONAL:-false}" == false
+    case "$PLAYER" in mequinho|leko) ;; *) exit 2 ;; esac
+    mode=preference
+  elif [[ "${DIRECTIONAL:-false}" == true ]]; then
     read -r run segment expected < <(python - "$GITHUB_WORKSPACE/control/docs/evidence/cp-directional-recovery.json" "$PLAYER" <<'PY'
 import json, sys
 m = json.load(open(sys.argv[1], encoding="utf-8"))

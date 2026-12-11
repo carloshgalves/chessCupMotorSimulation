@@ -8,6 +8,9 @@ on:
       directional:
         type: boolean
         default: false
+      preference:
+        type: boolean
+        default: false
       segment:
         required: true
         type: number
@@ -28,6 +31,7 @@ jobs:
       PLAYER: ${{ inputs.player }}
       SEGMENT: ${{ inputs.segment }}
       DIRECTIONAL: ${{ inputs.directional }}
+      PREFERENCE: ${{ inputs.preference }}
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v5
@@ -75,6 +79,9 @@ jobs:
           cp -R rodent-source/personalities rodent-source/books "$RUNNER_TEMP/rodent/"
           sudo apt-get update
           sudo apt-get install -y stockfish
+      - name: Verify and extract immutable preference anchors
+        if: steps.prepare.outputs.more == 'true' && inputs.preference
+        run: bash control/scripts/cp-preference-anchors.sh "$RUNNER_TEMP/cp-preference-anchors"
       - name: Resume until completion or cooperative stop
         id: calibrate
         if: steps.prepare.outputs.more == 'true'
