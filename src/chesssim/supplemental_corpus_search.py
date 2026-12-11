@@ -28,7 +28,11 @@ UNSUITABLE = ("analyse", "analysis", "back game", "blindfold", "composition", "h
 
 def source_urls(slug):
     if slug == "morphy":
-        return (MORPHY_ARCHIVE,)
+        first, last = cp.PERIOD[slug]
+        master = tuple(f"{CLASSIC}/games/export/?" + urlencode({
+            "q": f"Paul Morphy {year}", "format": "pgn",
+        }) for year in range(first, last + 1))
+        return (MORPHY_ARCHIVE, *master)
     if slug == "philidor":
         return (f"{CLASSIC}/games/export/?" + urlencode({"q": "Philidor", "format": "pgn"}),)
     first, last = cp.PERIOD[slug]
@@ -42,7 +46,7 @@ def download(url):
     with urlopen(Request(url, headers={"User-Agent": "ChessSimHistoricalAudit/1.0"}), timeout=20) as response:
         target = urlsplit(response.url)
         if target.scheme != "https" or target.hostname != urlsplit(url).hostname:
-            raise ValueError("Source redirected outside its HTTPS origin")
+            raise ValueError(f"Source redirected outside its HTTPS origin: {target.hostname}")
         blob = response.read(MAX_BYTES + 1)
     if not 0 < len(blob) <= MAX_BYTES:
         raise ValueError("Missing or oversized source")

@@ -2,7 +2,9 @@ name: Supplemental historical game acquisition
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/historical-supplemental-search.yml']
+    paths:
+      - '.github/workflows/historical-supplemental-search.yml'
+      - 'src/chesssim/supplemental_corpus_search.py'
   workflow_dispatch:
 permissions:
   contents: read
