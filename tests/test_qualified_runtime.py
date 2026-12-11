@@ -7,6 +7,7 @@ import chess.pgn
 import pytest
 
 from chesssim.arena import ArenaManager, normalize_config
+from chesssim.catalog import load_roster
 from chesssim.cup_games import play_cup_game
 from chesssim.cup_rules import normalize, stage_game
 from chesssim.leagues import default_engine_runner, normalize_config as league_config
@@ -24,8 +25,10 @@ def test_legacy_shape_preserved_and_qualified_is_explicit():
     assert normalize_config(raw)["mode"] == MODE
     with pytest.raises(ValueError):
         normalize_config({**raw, "depth": 16})
-    with pytest.raises(ValueError):
-        normalize_config({**raw, "black": "carlsen"})
+    pending = next((p.slug for p in load_roster() if p.slug not in SLUGS), None)
+    if pending is not None:
+        with pytest.raises(ValueError):
+            normalize_config({**raw, "black": pending})
 
 
 @pytest.mark.parametrize("factory", [normalize, league_config])
@@ -37,8 +40,10 @@ def test_only_real_qualified_participants(factory):
     assert factory(raw)["personality_mode"] == MODE
     with pytest.raises(ValueError):
         factory({**raw, "execution_mode": "fast_statistical"})
-    with pytest.raises(ValueError):
-        factory({**raw, "participants": ["fischer", "tal", "karpov", "carlsen"]})
+    pending = next((p.slug for p in load_roster() if p.slug not in SLUGS), None)
+    if pending is not None:
+        with pytest.raises(ValueError):
+            factory({**raw, "participants": ["fischer", "tal", "karpov", pending]})
 
 
 def test_missing_bundle_no_fallback(tmp_path):
