@@ -8,6 +8,9 @@ on:
       directional:
         type: boolean
         default: false
+      preference:
+        type: boolean
+        default: false
 permissions:
   contents: read
   actions: read
@@ -17,6 +20,7 @@ jobs:
     with:
       player: ${{ inputs.player }}
       directional: ${{ inputs.directional }}
+      preference: ${{ inputs.preference }}
       segment: 1
   s2:
     needs: s1
@@ -25,6 +29,7 @@ jobs:
     with:
       player: ${{ inputs.player }}
       directional: ${{ inputs.directional }}
+      preference: ${{ inputs.preference }}
       segment: 2
   s3:
     needs: s2
@@ -33,6 +38,7 @@ jobs:
     with:
       player: ${{ inputs.player }}
       directional: ${{ inputs.directional }}
+      preference: ${{ inputs.preference }}
       segment: 3
   s4:
     needs: s3
@@ -41,6 +47,7 @@ jobs:
     with:
       player: ${{ inputs.player }}
       directional: ${{ inputs.directional }}
+      preference: ${{ inputs.preference }}
       segment: 4
   s5:
     needs: s4
@@ -49,4 +56,5 @@ jobs:
     with:
       player: ${{ inputs.player }}
       directional: ${{ inputs.directional }}
+      preference: ${{ inputs.preference }}
       segment: 5

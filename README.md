@@ -114,6 +114,11 @@ Consulte `python3 -m chesssim <comando> --help` para argumentos específicos.
 
 ## Regras de pesquisa
 
+Consulte a [estratégia de calibração histórica](docs/HISTORICAL_ENGINE_CALIBRATION.md)
+para decidir entre ajuste do Rodent, aprendizado de preferências e ampliação de
+corpus. O [registro de produto](src/chesssim/data/qualified_game_assets.json)
+é a fonte para os motores homologados.
+
 - Dados de treino, validação e teste final devem ser separados por partida. Um teste final reservado não pode orientar seleção de modelos, repertórios ou parâmetros.
 - Repetições da mesma partida não constituem observações independentes.
 - Decisões em posições equivalentes fornecem evidência mais robusta de diferenciação de estilo que estatísticas brutas de partidas distintas.

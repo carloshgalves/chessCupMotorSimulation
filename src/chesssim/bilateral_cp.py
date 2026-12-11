@@ -136,7 +136,7 @@ def board_for(row):
     return board
 
 
-def panel(slug, data):
+def panel(slug, data, *, fit_limit=FIT_LIMIT):
     pgn, rows, _, _, surname = data
     groups = defaultdict(list)
     roots = defaultdict(dict)
@@ -166,7 +166,7 @@ def panel(slug, data):
         for stage, item in choices.items():
             groups[arm, stage].append(item)
     result, used = {}, set()
-    for arm, limit in (("fit", FIT_LIMIT), ("excluded_test", TEST_LIMIT)):
+    for arm, limit in (("fit", fit_limit), ("excluded_test", TEST_LIMIT)):
         result[arm] = []
         for stage in PHASES:
             chosen = []

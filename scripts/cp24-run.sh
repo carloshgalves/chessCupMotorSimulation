@@ -7,7 +7,12 @@ remaining=$(cat "$state/remaining")
 # position, and artifact publication. At most five slices of a 1440-min budget.
 slice=$(( remaining < 315 ? remaining : 315 ))
 args=()
-if [[ "$(cat "$state/mode")" == retry ]]; then
+module=chesssim.bilateral_cp_global
+mode=$(cat "$state/mode")
+if [[ "$mode" == preference ]]; then
+  module=chesssim.cp_preference_pilot
+  args+=(--anchors "$RUNNER_TEMP/cp-preference-anchors")
+elif [[ "$mode" == retry ]]; then
   args+=(--retry-report "$state/prior/report.json")
 elif [[ -s "$state/prior/selection.json" ]]; then
   args+=(--prior-fit "$state/prior/selection.json")
@@ -16,7 +21,7 @@ python -c 'import sys,time,pathlib; time.sleep(int(sys.argv[1])); pathlib.Path(s
 timer=$!
 trap 'kill "$timer" 2>/dev/null || true; wait "$timer" 2>/dev/null || true' EXIT
 set +e
-python -m chesssim.bilateral_cp_global --player "$PLAYER" --rodent "$RUNNER_TEMP/rodent" --stockfish /usr/games/stockfish --out "$state/results/report.json" --checkpoint-dir "$state/results/checkpoints" --stop-file "$state/results/STOP" "${args[@]}"
+python -m "$module" --player "$PLAYER" --rodent "$RUNNER_TEMP/rodent" --stockfish /usr/games/stockfish --out "$state/results/report.json" --checkpoint-dir "$state/results/checkpoints" --stop-file "$state/results/STOP" "${args[@]}"
 rc=$?
 set -e
 if [[ "$rc" == 0 ]]; then
