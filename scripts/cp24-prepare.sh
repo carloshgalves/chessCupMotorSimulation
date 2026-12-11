@@ -25,7 +25,7 @@ PY
 )
     fetch "$run" "cp24-$PLAYER-s$segment" "$state/recovery-evidence"
     printf '%s  %s\n' "$expected" "$state/recovery-evidence/results/report.json" | sha256sum -c -
-    python "$GITHUB_WORKSPACE/control/scripts/prepare_cp_v4_anchor.py" "$state/recovery-evidence" "$state/prior" "$GITHUB_WORKSPACE/control/docs/evidence/cp-directional-recovery.json" "$PLAYER"
+    PYTHONPATH="$GITHUB_WORKSPACE/control/src${PYTHONPATH:+:$PYTHONPATH}" python "$GITHUB_WORKSPACE/control/scripts/prepare_cp_v5_anchor.py" "$state/recovery-evidence" "$state/prior" "$GITHUB_WORKSPACE/control/docs/evidence/cp-directional-recovery.json" "$PLAYER"
     rm -rf "$state/recovery-evidence"
     mode=retry
   else

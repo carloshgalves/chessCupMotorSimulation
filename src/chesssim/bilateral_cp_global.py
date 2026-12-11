@@ -20,6 +20,7 @@ from . import cp_product_policy as product
 from .cp_checkpoints import Checkpoints, Paused
 from . import cp_measure_reuse as reuse
 from . import cp_sensitivity as sensitivity
+from . import cp_v5 as v5_strategy
 from .matches import _open_engine
 
 SCHEMA = "cp-global-recovery-v3"
@@ -273,6 +274,7 @@ def run(slug, root, stockfish, out, checkpoint_dir, stop_file, prior_fit=None, r
     original, _ = cp.panel(slug, data)
     tune = tune_panel(slug, data, original)
     v4 = slug in sensitivity.PLAYERS and retry_report is not None
+    v5 = v4 and slug in v5_strategy.PLAYERS
     extra_panel = (sensitivity.sample(tune_panel(slug, data, original, excluded=tune))
                    if v4 and slug in sensitivity.SUPPLEMENT else [])
     extra_support = {p: sum(r["phase"] == p for r in extra_panel) for p in cp.PHASES}
@@ -315,6 +317,7 @@ def run(slug, root, stockfish, out, checkpoint_dir, stop_file, prior_fit=None, r
                 cp.file_hash(Path(__file__).with_name("cp_checkpoints.py")),
                 cp.file_hash(Path(directional.__file__)), cp.file_hash(Path(product.__file__)),
                 cp.file_hash(Path(reuse.__file__)), cp.file_hash(Path(sensitivity.__file__)),
+                cp.file_hash(Path(v5_strategy.__file__)),
                 [cp.file_hash(path) for path, _ in histories],
                 cp.file_hash(prior_fit) if prior_fit else None,
                 cp.file_hash(retry_report) if retry_report else None]
@@ -325,9 +328,23 @@ def run(slug, root, stockfish, out, checkpoint_dir, stop_file, prior_fit=None, r
         players, baseline = cp.prepare(root, dest, slug, prior)
         coarse = cp.recipes(players, baseline)
         previously_seen = set()
+        v5_screened = set()
+        v5_inventory = []
+        v5_exhausted = False
         if previous is not None:
             install_retry_profiles(dest, players, baseline, previous)
-            if v4:
+            if v5:
+                key = previous["selected"]
+                anchor = ("retry-anchor", *previous["recipe"][1:])
+                known = set().union(*(v5_strategy.measured_identities(r) for r in
+                                      [previous, *(r for _, r in histories)]))
+                fresh, metadata = v5_strategy.install(dest, players, anchor, slug,
+                    previous["fit"][key], previous["tune"][key],
+                    previous.get("mean_development_nodes"), known, v5_screened, 1)
+                coarse = {"baseline": baseline, "previous-anchor": anchor, **fresh}
+                if not fresh:
+                    raise ValueError("V5 initial exploration exhausted; no repeat authorized")
+            elif v4:
                 key = previous["selected"]
                 anchor = ("retry-anchor", *previous["recipe"][1:])
                 known = set().union(*(sensitivity.known_recipes(r) for r in
@@ -371,7 +388,12 @@ def run(slug, root, stockfish, out, checkpoint_dir, stop_file, prior_fit=None, r
         screening_audit = []
         if v4:
             pilot = measure("sensitivity1", coarse, sensitivity.sample(original["fit"]))
-            coarse, audit = sensitivity.screen(coarse, pilot, limit=8)
+            if v5:
+                v5_screened.update((m["profile_sha256"], m["depth"], m["nodes"]) for m in metadata.values())
+                coarse, audit = v5_strategy.pilot_screen(coarse, pilot, fresh, limit=8)
+                v5_inventory.append({"pass": 1, "recipes": metadata})
+            else:
+                coarse, audit = sensitivity.screen(coarse, pilot, limit=8)
             screening_audit.append(audit)
             initial_cases = coarse
         if prior_fit:
@@ -387,7 +409,8 @@ def run(slug, root, stockfish, out, checkpoint_dir, stop_file, prior_fit=None, r
         else:
             coarse_rows = measure("coarse-fit", coarse, original["fit"])
             coarse_stats = {k: cp.stats(coarse_rows, k) for k in coarse}
-        finalists = policy.shortlist(coarse_stats, initial_cases, limit=8)
+        finalists = (v5_strategy.full_shortlist(coarse_stats, initial_cases, fresh, limit=8)
+                     if v5 else policy.shortlist(coarse_stats, initial_cases, limit=8))
         fit_stats = {k: coarse_stats[k] for k in finalists}
         tune_rows = measure("pass1-tune", finalists, tune)
         tune_stats = {k: cp.stats(tune_rows, k) for k in finalists}
@@ -402,6 +425,11 @@ def run(slug, root, stockfish, out, checkpoint_dir, stop_file, prior_fit=None, r
         passes = [{"cases": finalists, "fit": fit_stats, "tune": tune_stats,
                    "tune_rows": tune_rows, "selected": selected, "mean_nodes": costs,
                    "supplement": supplement_stats}]
+        if v5:
+            for k, m in metadata.items():
+                m.update(screened=True, full_fit=k in initial_cases, full_tune=k in finalists)
+                if m["full_fit"] and m["full_tune"]:
+                    known.add((m["profile_sha256"], m["depth"], m["nodes"]))
         inspected = previous is not None and (previous.get("test") is not None
                                              or previous.get("test_scope") == "REUSED_RESERVED_DIAGNOSTIC")
         if needs_refinement(prior_refined, fit_stats, tune_stats, selected) or (robust and inspected and not prior_refined):
@@ -409,7 +437,21 @@ def run(slug, root, stockfish, out, checkpoint_dir, stop_file, prior_fit=None, r
             players.update(extra)
             observed = [(finalists[k], directional.error_signal(fit_stats[k], tune_stats[k]))
                         for k in finalists]
-            if v4:
+            if v5:
+                anchor = finalists[selected]
+                fresh, metadata = v5_strategy.install(dest, players, anchor, slug, fit_stats[selected],
+                    tune_stats[selected], costs[selected], known, v5_screened, 2)
+                fine = {**finalists, **fresh}
+                if fresh:
+                    pilot = measure("sensitivity2", fine, sensitivity.sample(original["fit"]))
+                    v5_screened.update((m["profile_sha256"], m["depth"], m["nodes"]) for m in metadata.values())
+                    fine, audit = v5_strategy.pilot_screen(fine, pilot, fresh, retain=(selected,), limit=10)
+                    screening_audit.append(audit)
+                    v5_inventory.append({"pass": 2, "recipes": metadata})
+                else:
+                    v5_exhausted = True
+                    print("CP_V5_EXHAUSTED", slug, "no distinct second-pass recipes", flush=True)
+            elif v4:
                 anchor = finalists[selected]
                 variants = sensitivity.install_profiles(dest, players, anchor[0], slug, "v4b")
                 proposals = sensitivity.proposals(dest, players, anchor, fit_stats[selected],
@@ -428,23 +470,30 @@ def run(slug, root, stockfish, out, checkpoint_dir, stop_file, prior_fit=None, r
                 fine = {**finalists, **bounded_fine(initial_cases, selected, extra,
                                                     fit_stats[selected], tune_stats[selected],
                                                     observed, previously_seen)}
-            fine_rows = measure("pass2-fit", fine, original["fit"])
-            screening = {k: cp.stats(fine_rows, k) for k in fine}
-            finalists = policy.shortlist(screening, fine, limit=8, retain=(selected,))
-            fit_stats = {k: screening[k] for k in finalists}
-            tune_rows = measure("pass2-tune", finalists, tune)
-            tune_stats = {k: cp.stats(tune_rows, k) for k in finalists}
-            costs = {k: policy.measured_cost(fine_rows + tune_rows, k) for k in finalists}
-            supplement_stats = {}
-            if extra_panel:
-                extra_rows = measure("pass2-supplement", finalists, extra_panel)
-                supplement_stats = {k: cp.stats(extra_rows, k) for k in finalists}
-            selected = (sensitivity.select(fit_stats, tune_stats, finalists, costs, supplement_stats)
-                        if v4 else policy.select(fit_stats, tune_stats, finalists, costs, robust=robust))
-            passes.append({"cases": finalists, "fit": fit_stats, "tune": tune_stats,
-                           "fine_cases": fine, "fine_rows": fine_rows,
-                           "tune_rows": tune_rows, "selected": selected, "mean_nodes": costs,
-                           "supplement": supplement_stats})
+            if not v5_exhausted:
+                fine_rows = measure("pass2-fit", fine, original["fit"])
+                screening = {k: cp.stats(fine_rows, k) for k in fine}
+                finalists = (v5_strategy.full_shortlist(screening, fine, fresh, retain=(selected,), limit=8)
+                             if v5 else policy.shortlist(screening, fine, limit=8, retain=(selected,)))
+                fit_stats = {k: screening[k] for k in finalists}
+                tune_rows = measure("pass2-tune", finalists, tune)
+                tune_stats = {k: cp.stats(tune_rows, k) for k in finalists}
+                costs = {k: policy.measured_cost(fine_rows + tune_rows, k) for k in finalists}
+                supplement_stats = {}
+                if extra_panel:
+                    extra_rows = measure("pass2-supplement", finalists, extra_panel)
+                    supplement_stats = {k: cp.stats(extra_rows, k) for k in finalists}
+                selected = (sensitivity.select(fit_stats, tune_stats, finalists, costs, supplement_stats)
+                            if v4 else policy.select(fit_stats, tune_stats, finalists, costs, robust=robust))
+                passes.append({"cases": finalists, "fit": fit_stats, "tune": tune_stats,
+                               "fine_cases": fine, "fine_rows": fine_rows,
+                               "tune_rows": tune_rows, "selected": selected, "mean_nodes": costs,
+                               "supplement": supplement_stats})
+                if v5:
+                    for k, m in metadata.items():
+                        m.update(screened=True, full_fit=k in fine, full_tune=k in finalists)
+                        if m["full_fit"] and m["full_tune"]:
+                            known.add((m["profile_sha256"], m["depth"], m["nodes"]))
         recipe = finalists[selected]
         dev_ok = in_band(fit_stats, tune_stats, selected)
         # Do not spend reserved CPU on development failures. Prior TEST evidence
@@ -474,9 +523,11 @@ def run(slug, root, stockfish, out, checkpoint_dir, stop_file, prior_fit=None, r
                                  if previous is not None and (previous.get("test") is not None
                                                               or previous.get("test_scope") == "REUSED_RESERVED_DIAGNOSTIC")
                                  else "RESERVED"),
-                  "strategy": ("behavioral-sensitivity-v4" if v4 else
+                  "strategy": ("individual-sensitivity-v5" if v5 else
+                               "behavioral-sensitivity-v4" if v4 else
                                "phase-directed-effective-search-v3" if robust else "phase-directed-move-reuse-v2"),
                   "sensitivity": screening_audit, "supplement_support": extra_support,
+                  "development_inventory": v5_inventory, "exploration_exhausted": v5_exhausted,
                   "supplement_used": bool(extra_panel),
                   "history_report_sha256": [cp.file_hash(path) for path, _ in histories],
                   "profile_inventory": {k: profiles({k: v})[k] for k, v in finalists.items()},

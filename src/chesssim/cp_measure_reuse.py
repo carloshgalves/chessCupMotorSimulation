@@ -71,7 +71,12 @@ def seed_previous(cache, previous, fit_panel, tune_panel):
             (tune_rows, tune_panel, tune_cases, previous["tune"][key])):
         if cp.stats(rows, key) != stats:
             raise ValueError("Previous selected statistics mismatch")
-        labels = tuple(label for label, recipe in cases.items()
-                       if recipe[0] == previous["recipe"][0])
-        cache.ingest(rows, panel, cases,
-                     dict.fromkeys(labels, previous["profile_sha256"]), labels=labels)
+        inventory = previous.get("profile_inventory", {})
+        hashes = {label: previous["profile_sha256"] for label, recipe in cases.items()
+                  if recipe[0] == previous["recipe"][0]}
+        # Only final-pass labels have a profile inventory in V4; verify
+        # their recipes are identical before importing engine choices.
+        for label in cases.keys() & last["cases"].keys() & inventory.keys():
+            if tuple(cases[label]) == tuple(last["cases"][label]):
+                hashes[label] = inventory[label]
+        cache.ingest(rows, panel, cases, hashes, labels=tuple(hashes))

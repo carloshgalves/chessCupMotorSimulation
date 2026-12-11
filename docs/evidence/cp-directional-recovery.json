@@ -1,78 +1,61 @@
 {
-  "schema": "cp-directional-recovery-v4",
+  "schema": "cp-directional-recovery-v5",
   "players": {
     "mequinho": {
-      "run_id": 48103699859,
+      "run_id": 48322995182,
       "segment": 2,
-      "artifact_id": 16242629807,
-      "report_sha256": "69c2871435730c8c9978e4bda13ec4710c9d94f66a938c0aed5c2c5889e9c2bc",
-      "profile_sha256": "9ece14e51a0dce00e96fc389c4967cb9be3f3ad1f0ce091d7e27fb6e043f5da4",
-      "parent_sha256": "9f5c3bb4782eb0a3314808d08363b7c6982fc204702d81f78f63606adf8c4860",
-      "anchor": "alternate",
-      "alternate": "retry-retry-anchor-15-3500000"
+      "artifact_id": 16332643505,
+      "report_sha256": "d4d5f5b9c52c4247a61ba6314394ce9c5ae24e2caf4446c787dc4a4a11a0157d",
+      "profile_sha256": "4a1613815ca0c4782686b1beb79b78c2211382eb594389dd273e1ffad8a4b452",
+      "parent_sha256": "cc9ec9ff7098ab23bb2cab475ee80e0c45ee357c46762d51b1bd86ef3d65c317",
+      "history_v3_sha256": "69c2871435730c8c9978e4bda13ec4710c9d94f66a938c0aed5c2c5889e9c2bc",
+      "history_older_sha256": "9f5c3bb4782eb0a3314808d08363b7c6982fc204702d81f78f63606adf8c4860",
+      "anchor_recipe": [
+        15,
+        3500000
+      ]
     },
     "leko": {
-      "run_id": 48103699859,
+      "run_id": 48322995182,
       "segment": 2,
-      "artifact_id": 16233491042,
-      "report_sha256": "e09f2648dc8e9f47710118aa7a08a5ff270d40f3a109dd0f4d459fc0aaa1a733",
+      "artifact_id": 16338672098,
+      "report_sha256": "dfb28b3d9eda1037abfbc22aac62f279b96dcd8d8f583dc55f8117e8a2e305a0",
       "profile_sha256": "fb5064d31db5a0eb96b7515e27bd1e9351dbf6efd11d69c1344753de402c2a2c",
-      "parent_sha256": "63d2c6914a0bd2fe4d1e953c8ed8dff6a5432f89b24f8d806ecb30d0f9aa2b4f",
-      "anchor": "latest"
+      "parent_sha256": "e09f2648dc8e9f47710118aa7a08a5ff270d40f3a109dd0f4d459fc0aaa1a733",
+      "history_v3_sha256": "e09f2648dc8e9f47710118aa7a08a5ff270d40f3a109dd0f4d459fc0aaa1a733",
+      "history_older_sha256": "63d2c6914a0bd2fe4d1e953c8ed8dff6a5432f89b24f8d806ecb30d0f9aa2b4f",
+      "anchor_recipe": [
+        21,
+        4210000
+      ]
     },
     "bronstein": {
-      "run_id": 48103699859,
-      "segment": 1,
-      "artifact_id": 16209357661,
-      "report_sha256": "65568652a46c66c8f048d75e954d114c8b2dec370329690e19c94b9777187d25",
+      "run_id": 48322995182,
+      "segment": 2,
+      "artifact_id": 16331572128,
+      "report_sha256": "2cd8e7889b694e3ed7caece26f63d32a874df1c63ca10d6b91e1016bdf6a59ce",
       "profile_sha256": "48bef89dc5cc99ee2d94e0a242554bddb98c0b5698b5e178ae4105db994d1beb",
-      "parent_sha256": "a4812c5ff4cc13168984aba1a202741aa5ef88dcc862bda2ec3cc59462c9bfea",
-      "anchor": "latest"
+      "parent_sha256": "65568652a46c66c8f048d75e954d114c8b2dec370329690e19c94b9777187d25",
+      "history_v3_sha256": "65568652a46c66c8f048d75e954d114c8b2dec370329690e19c94b9777187d25",
+      "history_older_sha256": "a4812c5ff4cc13168984aba1a202741aa5ef88dcc862bda2ec3cc59462c9bfea",
+      "anchor_recipe": [
+        16,
+        5000000
+      ]
     },
     "pillsbury": {
-      "run_id": 48103699859,
+      "run_id": 48322995182,
       "segment": 2,
-      "artifact_id": 16221750527,
-      "report_sha256": "c75dbef6823c9fda7b395f2c2c73258274bf0cfa8cd7176f92e1b95454852a3b",
+      "artifact_id": 16337187389,
+      "report_sha256": "73708fa7b4e0fa4dc7850654eb787ea6dc7afabf6ce7ed1c5d07ea57987f84bf",
       "profile_sha256": "f681fd553b5fdc9c63bd5029937a7cc773da08a0e992e0d00bbe766ed226ce1f",
-      "parent_sha256": "3a29bac32778ff7fc87b08449ea46214f7b0b09909474c7ac4989ffd952df262",
-      "anchor": "latest"
-    },
-    "carlsen": {
-      "run_id": 48103699859,
-      "segment": 2,
-      "artifact_id": 16222511488,
-      "report_sha256": "c48c3734f671531cd6d6904ca7ffec73d91069037cd9622bfbfec31c14276d49",
-      "profile_sha256": "75b79aef11ab945366bf5331999021c3de20360a4747fe7a0dca2e2399289267",
-      "parent_sha256": "381a348706dc09d1b59b41d903951ff927f67de4c5e8c859eb24e04e6f4de173",
-      "anchor": "latest"
-    },
-    "shirov": {
-      "run_id": 48103699859,
-      "segment": 2,
-      "artifact_id": 16271313715,
-      "report_sha256": "09049a8546705c2aadc1480f9eafff803dd79714947201321586ff7f77b06dbb",
-      "profile_sha256": "a961e08acdf6f78ae6ec5e279f3aa757a50036b4888e4dd09b4ccc36de8261f5",
-      "parent_sha256": "3466d4bfe987f67392c00dfc70622f08fda1097d9ea283a8ae342e06764c201a",
-      "anchor": "latest"
-    },
-    "gelfand": {
-      "run_id": 48103699859,
-      "segment": 2,
-      "artifact_id": 16259725357,
-      "report_sha256": "3c4b85a310c680b11cffc5adb03864cb71811af1fb8b6ce2d32f0ee41deb583c",
-      "profile_sha256": "534200ea2f45d85c1353987236f6ffdbabe7ae3efb04fad2062e3b170ab75b36",
-      "parent_sha256": "3e027e63fa2353de5393e1c0c54cc25eb33e79824e254f67c7223418420e7c3b",
-      "anchor": "parent"
-    },
-    "chigorin": {
-      "run_id": 48103699859,
-      "segment": 2,
-      "artifact_id": 16270974935,
-      "report_sha256": "ea9bfdded060bc5d3b85e5d85c6e7e8b46efeb559197e3e3ad0a28521b2eab9c",
-      "profile_sha256": "8893962fb0c245579d1790656ccd13c40128fa043a96a243da77a403003d501a",
-      "parent_sha256": "026032e813b366c2f72b2461060be77b5c482061ecfb85ffea2f6d4274f3c45a",
-      "anchor": "parent"
+      "parent_sha256": "c75dbef6823c9fda7b395f2c2c73258274bf0cfa8cd7176f92e1b95454852a3b",
+      "history_v3_sha256": "c75dbef6823c9fda7b395f2c2c73258274bf0cfa8cd7176f92e1b95454852a3b",
+      "history_older_sha256": "3a29bac32778ff7fc87b08449ea46214f7b0b09909474c7ac4989ffd952df262",
+      "anchor_recipe": [
+        20,
+        2500000
+      ]
     }
   }
 }

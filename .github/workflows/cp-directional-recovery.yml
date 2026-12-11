@@ -1,4 +1,4 @@
-name: CP behavioral sensitivity V4 eight-player recovery
+name: CP V5 individual fine recovery four players
 on:
   push:
     branches: [main]
@@ -20,8 +20,8 @@ jobs:
           python-version: '3.13'
       - run: python -m pip install -e '.[dev]'
       - run: bash -n scripts/cp24-prepare.sh && bash -n scripts/cp24-run.sh
-      - run: python -m ruff check src/chesssim/cp_directional.py src/chesssim/cp_product_policy.py src/chesssim/cp_global_policy.py src/chesssim/bilateral_cp_global.py src/chesssim/cp_measure_reuse.py src/chesssim/cp_sensitivity.py
-      - run: python -m pytest -q tests/test_cp_sensitivity.py tests/test_cp_directional.py tests/test_cp_measure_reuse.py tests/test_cp_product_policy.py tests/test_cp_global_policy.py tests/test_cp_local.py tests/test_qualified_runtime.py tests/test_qualified_game_assets.py
+      - run: python -m ruff check src/chesssim/cp_directional.py src/chesssim/cp_product_policy.py src/chesssim/cp_global_policy.py src/chesssim/bilateral_cp_global.py src/chesssim/cp_measure_reuse.py src/chesssim/cp_sensitivity.py src/chesssim/cp_v5.py
+      - run: python -m pytest -q tests/test_cp_v5.py tests/test_cp_sensitivity.py tests/test_cp_directional.py tests/test_cp_measure_reuse.py tests/test_cp_product_policy.py tests/test_cp_global_policy.py tests/test_cp_local.py tests/test_qualified_runtime.py tests/test_qualified_game_assets.py
       # Accept any frozen inventory size; normalize only valid competition lineups.
       - name: Verify frozen product report bindings against actual artifacts
         env:
@@ -37,16 +37,15 @@ jobs:
           python scripts/verify_cp_numeric_release.py evidence
           gh run download 47846132011 --repo "$GITHUB_REPOSITORY" --name cp24-capablanca-s2 --dir evidence/capablanca
           gh run download 48103699859 --repo "$GITHUB_REPOSITORY" --name cp24-kramnik-s2 --dir evidence/kramnik
-          python scripts/verify_cp_numeric_release.py evidence capablanca kramnik
-      - name: Validate eight V4 anchors before starting runners
+          gh run download 48322995182 --repo "$GITHUB_REPOSITORY" --name cp24-carlsen-s1 --dir evidence/carlsen
+          python scripts/verify_cp_numeric_release.py evidence capablanca kramnik carlsen
+      - name: Validate four V5 anchors and distinct individual plans before starting runners
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          for player in mequinho leko bronstein pillsbury carlsen shirov gelfand chigorin; do
-            segment=2
-            if [[ "$player" == bronstein ]]; then segment=1; fi
-            gh run download 48103699859 --repo "$GITHUB_REPOSITORY" --name "cp24-$player-s$segment" --dir "evidence/v4-$player"
-            python scripts/prepare_cp_v4_anchor.py "evidence/v4-$player" "evidence/anchor-$player" docs/evidence/cp-directional-recovery.json "$player"
+          for player in mequinho leko bronstein pillsbury; do
+            gh run download 48322995182 --repo "$GITHUB_REPOSITORY" --name "cp24-$player-s2" --dir "evidence/v5-$player"
+            python scripts/prepare_cp_v5_anchor.py "evidence/v5-$player" "evidence/anchor-$player" docs/evidence/cp-directional-recovery.json "$player"
           done
   recovery:
     needs: protocol
@@ -54,7 +53,7 @@ jobs:
       fail-fast: false
       max-parallel: 4
       matrix:
-        player: ["mequinho","leko","bronstein","pillsbury","carlsen","shirov","gelfand","chigorin"]
+        player: ["mequinho","leko","bronstein","pillsbury"]
     uses: ./.github/workflows/cp-24h-player.yml
     with:
       player: ${{ matrix.player }}
