@@ -20,6 +20,7 @@ jobs:
           python-version: '3.13'
       - run: python -m pip install -e '.[dev]'
       - run: bash -n scripts/cp24-prepare.sh && bash -n scripts/cp24-run.sh
+      # The slice installs the control package before the V5 provenance preflight.
       - run: python -m ruff check src/chesssim/cp_directional.py src/chesssim/cp_product_policy.py src/chesssim/cp_global_policy.py src/chesssim/bilateral_cp_global.py src/chesssim/cp_measure_reuse.py src/chesssim/cp_sensitivity.py src/chesssim/cp_v5.py
       - run: python -m pytest -q tests/test_cp_v5.py tests/test_cp_sensitivity.py tests/test_cp_directional.py tests/test_cp_measure_reuse.py tests/test_cp_product_policy.py tests/test_cp_global_policy.py tests/test_cp_local.py tests/test_qualified_runtime.py tests/test_qualified_game_assets.py
       # Accept any frozen inventory size; normalize only valid competition lineups.
