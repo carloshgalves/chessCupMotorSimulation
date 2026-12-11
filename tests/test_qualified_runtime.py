@@ -76,7 +76,7 @@ def test_real_qualified_three_execution_paths(tmp_path, monkeypatch):
                       "nimzowitsch": 20, "reti": 20, "larsen": 16, "topalov": 20,
                       "chiburdanidze": 16, "vachier-lagrave": 10,
                       "taimanov": 16, "gligoric": 16, "grischuk": 15,
-                      "mamedyarov": 18, "portisch": 20, "ivanchuk": 14, "kamsky": 20, "capablanca": 18, "kramnik": 19}
+                      "mamedyarov": 18, "portisch": 20, "ivanchuk": 14, "kamsky": 20, "capablanca": 18, "kramnik": 19, "carlsen": 17}
     pair = ("chiburdanidze", "vachier-lagrave")
     _, p, b, d, res = resolve(root, pair)
     output = play_duel(folder, tmp_path, p[pair[0]], p[pair[1]], depth=20,
@@ -208,7 +208,7 @@ def test_numeric_product_profiles_and_deferred_confirmation():
 @pytest.mark.skipif(not os.getenv("CHESSSIM_QUALIFIED_RODENT"), reason="Requires pinned real Rodent bundle")
 @pytest.mark.parametrize("pair", [("taimanov", "gligoric"), ("grischuk", "mamedyarov"),
                                  ("portisch", "ivanchuk"), ("kamsky", "gligoric"),
-                                 ("capablanca", "kamsky"), ("kramnik", "capablanca")])
+                                 ("capablanca", "kamsky"), ("kramnik", "capablanca"), ("carlsen", "kramnik")])
 def test_real_numeric_product_pairs(tmp_path, pair):
     root = Path(os.environ["CHESSSIM_QUALIFIED_RODENT"])
     folder, p, books, depths, resources = resolve(root, pair)
@@ -233,5 +233,17 @@ def test_capablanca_product_release_is_diagnostic_not_independent():
     assert a["depth"] == 18 and a["uci_node_cap"] == 1470000
     assert a["test_scope"] == "REUSED_RESERVED_DIAGNOSTIC"
     assert a["test_gate"] == "INSUFFICIENT_RESERVED_EVIDENCE"
+    assert ev["confirmation"] == "PENDING"
+    assert not a["gates"]["independent_confirmation"]
+
+
+def test_carlsen_reserved_product_release():
+    from chesssim.cp_product_policy import assess
+    a = assets()["carlsen"]
+    ev = a["evidence"]
+    assert assess(ev["fit"], ev["tune"], ev["test"])["eligible"]
+    assert a["qualification_artifact_id"] == 16354172942
+    assert a["depth"] == 17 and a["uci_node_cap"] == 1870000
+    assert a["test_scope"] == "RESERVED" and a["test_gate"] == "EXCELLENT"
     assert ev["confirmation"] == "PENDING"
     assert not a["gates"]["independent_confirmation"]

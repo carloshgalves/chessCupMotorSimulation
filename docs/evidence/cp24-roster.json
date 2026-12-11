@@ -1,7 +1,6 @@
 {
   "schema": "cp24-roster-v1",
   "players": [
-    "carlsen",
     "leko",
     "svidler",
     "nepomniachtchi",
@@ -65,7 +64,8 @@
     "ivanchuk",
     "kamsky",
     "capablanca",
-    "kramnik"
+    "kramnik",
+    "carlsen"
   ],
   "excluded_independent_corpus": [
     "keres"
