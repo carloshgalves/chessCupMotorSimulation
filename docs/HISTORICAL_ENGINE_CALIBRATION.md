@@ -2,6 +2,8 @@
 
 O objetivo é aproximar 64 jogadores diferentes em força prática, decisões características por fase e comportamento em partidas completas. Cada motor deve ter um período de referência explícito. O [registro de produto](../src/chesssim/data/qualified_game_assets.json) preserva receitas exatas e decisões de aceite, incluindo exceções e confirmações pendentes.
 
+A [matriz dos 32 pendentes](ROSTER32.md) detalha a estratégia e os limites de evidência para cada jogador.
+
 ## Escolha da estratégia
 
 | Evidência em desenvolvimento | Estratégia aplicável |

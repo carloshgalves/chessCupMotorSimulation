@@ -1,0 +1,72 @@
+name: Two independent historical calibrations
+on:
+  workflow_call:
+    inputs:
+      pair:
+        required: true
+        type: string
+      smoke:
+        required: true
+        type: boolean
+      segment:
+        required: true
+        type: number
+    outputs:
+      more:
+        value: ${{ jobs.pair.outputs.more }}
+permissions:
+  contents: read
+  actions: read
+jobs:
+  pair:
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ inputs.smoke && 30 || 360 }}
+    outputs:
+      more: ${{ steps.collect.outputs.more }}
+    env:
+      PAIR: ${{ inputs.pair }}
+      SEGMENT: ${{ inputs.segment }}
+      SMOKE: ${{ inputs.smoke }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - uses: actions/checkout@v5
+        with:
+          repository: nescitus/rodent-iv
+          ref: e8d84c8c8c189a1cf4eb27c578fc573af3b916d2
+          path: rodent-source
+          persist-credentials: false
+      - name: Build and install pinned runtime
+        id: setup
+        run: |
+          echo "previous=$((SEGMENT-1))" >> "$GITHUB_OUTPUT"
+          python -m pip install -e .
+          mkdir -p rodent-source/mac "$RUNNER_TEMP/rodent"
+          make -C rodent-source/sources build
+          cp rodent-source/mac/rodentIV "$RUNNER_TEMP/rodent/rodent-iv-plain.exe"
+          cp -R rodent-source/personalities rodent-source/books "$RUNNER_TEMP/rodent/"
+          sudo apt-get update
+          sudo apt-get install -y stockfish
+      - uses: actions/download-artifact@v4
+        if: inputs.segment > 1
+        with:
+          name: roster32-${{ inputs.pair }}-s${{ steps.setup.outputs.previous }}
+          path: state
+      - name: Verify sources and start both workers
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/roster32.sh start
+      - name: ${{ inputs.smoke && 'Check real UCI probes' || 'Calibrating verified profiles' }}
+        id: collect
+        run: bash scripts/roster32.sh collect
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: roster32-${{ inputs.pair }}-s${{ inputs.segment }}
+          path: state/
+          if-no-files-found: error
+          retention-days: 90

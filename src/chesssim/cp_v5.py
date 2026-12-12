@@ -112,6 +112,13 @@ def install(dest, players, anchor, slug, fit, tune, effective, measured, screene
     raw = cp.profile_bytes(dest, parent)
     recipes = plan(slug, raw, anchor[1], anchor[2], fit, tune, effective,
                    measured, screened, stage)
+    return install_recipes(dest, players, anchor, recipes, stage)
+
+
+def install_recipes(dest, players, anchor, recipes, stage):
+    """Install a batch with byte-addressed profiles and verify the registry."""
+    parent = players[anchor[0]]
+    raw = cp.profile_bytes(dest, parent)
     directory = dest / "personalities"
     ini = directory / "basic.ini"
     registered = cp.registered_aliases(ini)

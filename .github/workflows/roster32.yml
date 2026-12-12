@@ -1,0 +1,68 @@
+name: Histórico · Calibração individual dos pendentes
+run-name: ${{ inputs.preflight && 'Calibration' || 'Preflight' }} · 15 pairs
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/roster32*.yml'
+      - 'src/chesssim/roster_calibration.py'
+      - 'src/chesssim/roster_strategy.py'
+      - 'scripts/roster32.sh'
+      - 'docs/evidence/roster32-calibration.json'
+  workflow_dispatch:
+    inputs:
+      preflight:
+        description: 'ID do preflight aprovado neste commit. Vazio executa só o preflight.'
+        type: string
+        default: ''
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: roster32-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  protocol:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      pairs: ${{ steps.plan.outputs.pairs }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - run: |
+          python -m pip install -e '.[dev]'
+          bash -n scripts/roster32.sh
+          python -m pytest -q tests/test_roster_strategy.py tests/test_cp*.py
+      - name: Validate roster and prior preflight on this commit
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PROOF: ${{ inputs.preflight }}
+        run: |
+          if [[ -n "$PROOF" ]]; then
+            [[ "$PROOF" =~ ^[0-9]+$ ]]
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$PROOF" | jq -e --arg sha "$GITHUB_SHA" '
+              .head_sha == $sha and .head_branch == "main" and .conclusion == "success" and
+              .path == ".github/workflows/roster32.yml" and .display_title == "Preflight · 15 pairs"'
+          fi
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          from chesssim.roster_strategy import manifest
+          print("pairs=" + json.dumps([" ".join(p) for p in manifest()["pairs"]]))
+          PY
+  roster:
+    needs: protocol
+    strategy:
+      fail-fast: false
+      max-parallel: 15
+      matrix:
+        pair: ${{ fromJSON(needs.protocol.outputs.pairs) }}
+    uses: ./.github/workflows/roster32-chain.yml
+    with:
+      pair: ${{ matrix.pair }}
+      smoke: ${{ !inputs.preflight }}

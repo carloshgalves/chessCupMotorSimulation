@@ -1,0 +1,1670 @@
+{
+  "schema": "roster-calibration-v1",
+  "pairs": [
+    [
+      "aronian",
+      "short"
+    ],
+    [
+      "bronstein",
+      "philidor"
+    ],
+    [
+      "caruana",
+      "korchnoi"
+    ],
+    [
+      "chigorin",
+      "ding-liren"
+    ],
+    [
+      "euwe",
+      "judit-polgar"
+    ],
+    [
+      "gaprindashvili",
+      "pillsbury"
+    ],
+    [
+      "gelfand",
+      "geller"
+    ],
+    [
+      "hou-yifan",
+      "karjakin"
+    ],
+    [
+      "keres",
+      "nakamura"
+    ],
+    [
+      "kosteniuk",
+      "staunton"
+    ],
+    [
+      "morphy",
+      "nepomniachtchi"
+    ],
+    [
+      "najdorf",
+      "polugaevsky"
+    ],
+    [
+      "reshevsky",
+      "zukertort"
+    ],
+    [
+      "shirov",
+      "timman"
+    ],
+    [
+      "svidler",
+      "wesley-so"
+    ]
+  ],
+  "existing_run": 48900632387,
+  "players": {
+    "aronian": {
+      "family": "phase",
+      "phase": "middlegame",
+      "axes": [
+        [
+          "PiecePressure",
+          "OwnMobility"
+        ],
+        [
+          "PassedPawns",
+          "PawnStructure"
+        ]
+      ],
+      "direction": 0,
+      "period": [
+        2005,
+        2017
+      ],
+      "anchor": {
+        "artifact": 15953894102,
+        "run": 47472604485,
+        "zip_sha256": "40f61796e4cfad74d41dfe0726a46d6b978c70587739dfc0748877cab0f2d568",
+        "path": "results/report.json",
+        "report_sha256": "2451f6c64198e4374a86ccaa081dc2e2bcd6b5848ba5bb43f16e29bd396b30cb",
+        "recipe": [
+          "retry-final-down",
+          20,
+          5000000
+        ],
+        "profile_sha256": "5b372ca54e2d7ae1c878950284effd235c3d1f5cf4d3c12dbbb9f6fd5462bbc9"
+      },
+      "why": "Meio-jogo acima do alvo e finais abaixo no TUNE. Ajustar os pesos em direções independentes antes de mexer no orçamento.",
+      "development": {
+        "fit": {
+          "delta": -0.1622,
+          "phase": {
+            "endgame": -0.12,
+            "middlegame": 4.133333333333334,
+            "opening": -4.5
+          }
+        },
+        "tune": {
+          "delta": 4.1243,
+          "phase": {
+            "endgame": -12.794117647058824,
+            "middlegame": 20.89189189189189,
+            "opening": 4.275
+          }
+        }
+      },
+      "mean_nodes": 2847981.0476190476
+    },
+    "bronstein": {
+      "family": "search",
+      "phase": "middlegame",
+      "axes": [
+        [
+          "PiecePressure",
+          "OwnAttack"
+        ],
+        [
+          "PassedPawns",
+          "PawnStructure"
+        ]
+      ],
+      "direction": -1,
+      "period": [
+        1948,
+        1960
+      ],
+      "anchor": {
+        "artifact": 16544744394,
+        "run": 48779001522,
+        "zip_sha256": "af4de59646ff3592da0a67403fee8e77bcdbe594dfba564c0fdfbb96edada19e",
+        "path": "results/report.json",
+        "report_sha256": "b42aaf6b6a69527a010d26a10e9ded97b8de090db3ba6e7283b8336a617b907f",
+        "recipe": [
+          "individual",
+          16,
+          5000000
+        ],
+        "profile_sha256": "48bef89dc5cc99ee2d94e0a242554bddb98c0b5698b5e178ae4105db994d1beb"
+      },
+      "why": "TUNE +5,87 cp e meio-jogo +10,6. Usar o consumo efetivo para reduzir o teto, com um controle no sentido oposto.",
+      "development": {
+        "fit": {
+          "delta": -2.1467,
+          "phase": {
+            "endgame": -2.24,
+            "middlegame": -3,
+            "opening": -1.2
+          }
+        },
+        "tune": {
+          "delta": 5.8696,
+          "phase": {
+            "endgame": 8.28125,
+            "middlegame": 10.552631578947368,
+            "opening": -1.225
+          }
+        }
+      },
+      "mean_nodes": 1156442.5952380951
+    },
+    "caruana": {
+      "family": "phase",
+      "phase": "opening",
+      "axes": [
+        [
+          "OwnMobility",
+          "PawnShield"
+        ],
+        [
+          "OppMobility",
+          "Outposts"
+        ]
+      ],
+      "direction": 0,
+      "period": [
+        2014,
+        2022
+      ],
+      "anchor": {
+        "artifact": 15953220118,
+        "run": 47472604485,
+        "zip_sha256": "a23b572084cb4576d29be8a202f2f96e6a9a278f9a9b5b10df211ef97bf5ec0e",
+        "path": "results/report.json",
+        "report_sha256": "7d2bcfd60f9e831caf8845ea535c18aec7f818094d2924c97b8c8be5863e3237",
+        "recipe": [
+          "retry-anchor",
+          15,
+          25000
+        ],
+        "profile_sha256": "4cca05d59f0f3b59f3b5e1101a0097c70c1683e46e7cd1fb7f8641b9d0226b5b"
+      },
+      "why": "Abertura −14,4 cp em TUNE. Preservar a faixa de nós da âncora ao testar mobilidade e segurança.",
+      "development": {
+        "fit": {
+          "delta": 0.1049,
+          "phase": {
+            "endgame": -0.8518518518518519,
+            "middlegame": 10.866666666666667,
+            "opening": -9.7
+          }
+        },
+        "tune": {
+          "delta": -5.4361,
+          "phase": {
+            "endgame": -0.5675675675675675,
+            "middlegame": -1.3157894736842106,
+            "opening": -14.425
+          }
+        }
+      },
+      "mean_nodes": 19366.657142857144
+    },
+    "chigorin": {
+      "family": "phase",
+      "phase": "opening",
+      "axes": [
+        [
+          "OwnMobility",
+          "OppMobility"
+        ],
+        [
+          "PiecePressure",
+          "OwnAttack"
+        ]
+      ],
+      "direction": 0,
+      "period": [
+        1889,
+        1904
+      ],
+      "anchor": {
+        "artifact": 16375114586,
+        "run": 48322995182,
+        "zip_sha256": "ba090bd0dc7fb720ec0f9ad93f297164a5e47dca87e583f43349005d5d4e4645",
+        "path": "results/report.json",
+        "report_sha256": "5efd056be500c921e9ed84f7d386ebfeb66cda5067df946582437cce78177f26",
+        "recipe": [
+          "retry-anchor",
+          11,
+          60000
+        ],
+        "profile_sha256": "c7f5d44a655bed0bfbc207d3f94e2fd66073eaeb2004d2bf5d606230d977a78e"
+      },
+      "why": "FIT/TUNE globais próximos do alvo. Testar pequenas alterações de abertura com controle de pressão no meio-jogo.",
+      "development": {
+        "fit": {
+          "delta": 1.2043,
+          "phase": {
+            "endgame": 4.473684210526316,
+            "middlegame": 3.1724137931034484,
+            "opening": -4.033333333333333
+          }
+        },
+        "tune": {
+          "delta": 0.4348,
+          "phase": {
+            "endgame": -3.5161290322580645,
+            "middlegame": 1.2307692307692308,
+            "opening": 3.58974358974359
+          }
+        }
+      },
+      "mean_nodes": 43401.01904761905
+    },
+    "ding-liren": {
+      "family": "search",
+      "phase": "middlegame",
+      "axes": [
+        [
+          "PiecePressure",
+          "OwnMobility"
+        ],
+        [
+          "PawnStructure",
+          "PawnShield"
+        ]
+      ],
+      "direction": -1,
+      "period": [
+        2017,
+        2019
+      ],
+      "anchor": {
+        "artifact": 15787783900,
+        "run": 47092941519,
+        "zip_sha256": "5da06b5871fa25852c5ebfc64833fb28cf4b44025491479ba1439d50f95b52ab",
+        "path": "results/report.json",
+        "report_sha256": "2276ea85c7ec09081f56f5e18ce78cd3d37eebba4495699f83515bf09af187c6",
+        "recipe": [
+          "mid-away-75",
+          16,
+          5000000
+        ],
+        "profile_sha256": "b066a1a57466c20c597d870a6d8d91e91f9498e2cfc428c68d029a2e88b28ba7"
+      },
+      "why": "TUNE +9,1 cp e maior excesso no meio-jogo. Cruzar o teto realmente atingido e testar menor pressão.",
+      "development": {
+        "fit": {
+          "delta": -2.0667,
+          "phase": {
+            "endgame": -4.666666666666667,
+            "middlegame": 5.233333333333333,
+            "opening": -6.766666666666667
+          }
+        },
+        "tune": {
+          "delta": 9.0958,
+          "phase": {
+            "endgame": 6.611111111111111,
+            "middlegame": 12.35135135135135,
+            "opening": 8.325
+          }
+        }
+      },
+      "mean_nodes": 997016.5809523809
+    },
+    "euwe": {
+      "family": "search",
+      "phase": "middlegame",
+      "axes": [
+        [
+          "OwnMobility",
+          "PiecePressure"
+        ],
+        [
+          "PawnStructure",
+          "OppMobility"
+        ]
+      ],
+      "direction": 1,
+      "period": [
+        1934,
+        1939
+      ],
+      "anchor": {
+        "artifact": 15878592028,
+        "run": 47092941519,
+        "zip_sha256": "4c3430fbd21c180ef17659f6e0cd620a69c5aa2201ce0e771bc476b704ed302d",
+        "path": "results/report.json",
+        "report_sha256": "3d50b0d43a237ffb4e20d65c85e1e34f4b6b04b12d1f2814296822a5ae301f53",
+        "recipe": [
+          "restriction",
+          20,
+          50000
+        ],
+        "profile_sha256": "6684aee107452f73d13602776eacf33e154afee5aad6b6a03a6e5790e830dcd7"
+      },
+      "why": "TUNE −9,03 cp e meio-jogo −15,2. Aumentar o teto baixo e controlar o efeito da mobilidade.",
+      "development": {
+        "fit": {
+          "delta": 0.3337,
+          "phase": {
+            "endgame": -15,
+            "middlegame": 13.03448275862069,
+            "opening": 2.966666666666667
+          }
+        },
+        "tune": {
+          "delta": -9.0322,
+          "phase": {
+            "endgame": -4.478260869565218,
+            "middlegame": -15.243243243243244,
+            "opening": -7.375
+          }
+        }
+      },
+      "mean_nodes": 39908.43147208122
+    },
+    "gaprindashvili": {
+      "family": "phase",
+      "phase": "endgame",
+      "axes": [
+        [
+          "PassedPawns",
+          "PawnStructure"
+        ],
+        [
+          "PiecePressure",
+          "OwnAttack"
+        ]
+      ],
+      "direction": 0,
+      "period": [
+        1962,
+        1985
+      ],
+      "anchor": {
+        "artifact": 15787588548,
+        "run": 47092941519,
+        "zip_sha256": "2ad08e144df62d91d872c55f95069c97755df6534d3cbf1e6f70c686eae4e100",
+        "path": "results/report.json",
+        "report_sha256": "a2ef249cef331f4c3ea25d818ab45ece2a036e0bbd9078a33d851af1c33cae3a",
+        "recipe": [
+          "individual",
+          20,
+          4500000
+        ],
+        "profile_sha256": "445188e5bd8921e84da2e808c4f52205a9a3355491f061164a8adee51be872ab"
+      },
+      "why": "Médias compatíveis em desenvolvimento e maior distância nos finais de TUNE. Comparar conversão e atividade sem subir a força geral.",
+      "development": {
+        "fit": {
+          "delta": -1.5852,
+          "phase": {
+            "endgame": 8.777777777777779,
+            "middlegame": -6.466666666666667,
+            "opening": -7.066666666666666
+          }
+        },
+        "tune": {
+          "delta": 3.1525,
+          "phase": {
+            "endgame": 8.36111111111111,
+            "middlegame": 2.3783783783783785,
+            "opening": -1.2820512820512822
+          }
+        }
+      },
+      "mean_nodes": 2791304.066666667
+    },
+    "gelfand": {
+      "family": "phase",
+      "phase": "endgame",
+      "axes": [
+        [
+          "PassedPawns",
+          "PawnStructure"
+        ],
+        [
+          "OppMobility",
+          "Outposts"
+        ]
+      ],
+      "direction": 0,
+      "period": [
+        2004,
+        2013
+      ],
+      "anchor": {
+        "artifact": 16376058203,
+        "run": 48322995182,
+        "zip_sha256": "6179ec5fb777c2b2df0522edf3dc200d2293051c2e80dfedebca04e9b87ae5bf",
+        "path": "results/report.json",
+        "report_sha256": "b61ca6bdbd9e87cd197f106413a4b23a82ab7f9ec0fe6e6e7d10293ef06de391",
+        "recipe": [
+          "v4a-mid-pressure-down",
+          16,
+          5000000
+        ],
+        "profile_sha256": "ab5064d6ea12fc90c1306106a1a72588e9cb76cf2ac4b9309cb8948cd2ef751f"
+      },
+      "why": "Âncora com médias de desenvolvimento próximas. Ajustar finais de forma conservadora e confirmar a estabilidade em outro painel de desenvolvimento.",
+      "development": {
+        "fit": {
+          "delta": -0.1754,
+          "phase": {
+            "endgame": -6.444444444444445,
+            "middlegame": 8.551724137931034,
+            "opening": -2.6333333333333333
+          }
+        },
+        "tune": {
+          "delta": 1.7663,
+          "phase": {
+            "endgame": 4.676470588235294,
+            "middlegame": 0.8974358974358975,
+            "opening": -0.275
+          }
+        }
+      },
+      "mean_nodes": 973802.2238095239
+    },
+    "geller": {
+      "family": "search",
+      "phase": "middlegame",
+      "axes": [
+        [
+          "PiecePressure",
+          "OwnAttack"
+        ],
+        [
+          "OwnMobility",
+          "PawnShield"
+        ]
+      ],
+      "direction": 1,
+      "period": [
+        1952,
+        1972
+      ],
+      "anchor": {
+        "artifact": 15905242116,
+        "run": 47092941519,
+        "zip_sha256": "5b3eef1a8283f3123dd29bae014cc382e5dcb342f0486e37c99dc36e33dc77ba",
+        "path": "results/report.json",
+        "report_sha256": "a7036224a0c1bb0a3408094848f227a2e9c438a75f971e3c790f408c0af6afc1",
+        "recipe": [
+          "restriction",
+          20,
+          40000
+        ],
+        "profile_sha256": "a7ec6a7d941bf198312b77896038f67fb75c8ac610b7a70e2779c1c880facff7"
+      },
+      "why": "TUNE −6,87 cp e maior perda no meio-jogo. Explorar aumentos pequenos em torno de um teto de 40 mil nós.",
+      "development": {
+        "fit": {
+          "delta": 1.6024,
+          "phase": {
+            "endgame": 13,
+            "middlegame": -7.392857142857143,
+            "opening": -0.8
+          }
+        },
+        "tune": {
+          "delta": -6.8738,
+          "phase": {
+            "endgame": -2.4473684210526314,
+            "middlegame": -10.789473684210526,
+            "opening": -7.384615384615385
+          }
+        }
+      },
+      "mean_nodes": 32298.9
+    },
+    "hou-yifan": {
+      "family": "search",
+      "phase": "endgame",
+      "axes": [
+        [
+          "PassedPawns",
+          "PawnStructure"
+        ],
+        [
+          "OwnMobility",
+          "PiecePressure"
+        ]
+      ],
+      "direction": 1,
+      "period": [
+        2010,
+        2017
+      ],
+      "anchor": {
+        "artifact": 15826371430,
+        "run": 47092941519,
+        "zip_sha256": "e1cf58a9dedc376fbffa67a17114ab80bda4f51b6c717ed32cb5495e17ac17f2",
+        "path": "results/report.json",
+        "report_sha256": "d86be4ed406517765f02dc4fbc83d5c73aaaa26263d83f044e5780c87da123cc",
+        "recipe": [
+          "retry-anchor",
+          8,
+          3400000
+        ],
+        "profile_sha256": "cbc25dccf246091ce7f63ce349e2596e3a2b3aa44c1b44d6cdd9d30aed08e477"
+      },
+      "why": "TUNE −7,52 cp, déficit em meio-jogo e finais. Priorizar profundidade, pois a âncora visita poucos nós frente ao teto nominal.",
+      "development": {
+        "fit": {
+          "delta": -0.653,
+          "phase": {
+            "endgame": 5.8076923076923075,
+            "middlegame": -1,
+            "opening": -6.766666666666667
+          }
+        },
+        "tune": {
+          "delta": -7.5204,
+          "phase": {
+            "endgame": -11.0625,
+            "middlegame": -10.973684210526315,
+            "opening": -0.525
+          }
+        }
+      },
+      "mean_nodes": 22414.02380952381
+    },
+    "judit-polgar": {
+      "family": "stratified",
+      "phase": "endgame",
+      "axes": [
+        [
+          "PassedPawns",
+          "PawnStructure"
+        ],
+        [
+          "PiecePressure",
+          "OwnAttack"
+        ]
+      ],
+      "direction": 0,
+      "period": [
+        2000,
+        2005
+      ],
+      "anchor": {
+        "artifact": 15804783287,
+        "run": 47092941519,
+        "zip_sha256": "a00798edef057530ced1c17905b39ac33621d5559ae00b6deff9e1e9a8e56da1",
+        "path": "results/report.json",
+        "report_sha256": "1d61b047b47e3fa153e8ac67ce926cc4f90ab4e13d9d52ae4290d6bf9406fcf4",
+        "recipe": [
+          "away",
+          20,
+          2500000
+        ],
+        "profile_sha256": "8d3ad572d689cd48766a08156daf13127ec9867c5b4c7542e30535fceb0f7fc2"
+      },
+      "why": "FIT −6,37 e TUNE +9,83 cp. Comparar ambas as direções em posições balanceadas antes de alterar a força global.",
+      "development": {
+        "fit": {
+          "delta": -6.3714,
+          "phase": {
+            "endgame": -1.5,
+            "middlegame": -14.714285714285714,
+            "opening": -2.9
+          }
+        },
+        "tune": {
+          "delta": 9.828,
+          "phase": {
+            "endgame": 14.379310344827585,
+            "middlegame": 9.72972972972973,
+            "opening": 5.375
+          }
+        }
+      },
+      "mean_nodes": 1770609.9142857143
+    },
+    "karjakin": {
+      "family": "search",
+      "phase": "endgame",
+      "axes": [
+        [
+          "PassedPawns",
+          "PawnStructure"
+        ],
+        [
+          "OppMobility",
+          "PawnShield"
+        ]
+      ],
+      "direction": 1,
+      "period": [
+        2009,
+        2016
+      ],
+      "anchor": {
+        "artifact": 15850292950,
+        "run": 47092941519,
+        "zip_sha256": "41238f5ec594c2fcf7939b1fafd80ef1b2de79b90214e165839784a67c1a2144",
+        "path": "results/report.json",
+        "report_sha256": "a2d1c63ae2031423c8333e343b700f7293f1da058155ae9bd6751cfe51d03135",
+        "recipe": [
+          "retry-anchor",
+          17,
+          4500000
+        ],
+        "profile_sha256": "d28236b8967059d9009b4bfb2510f1046e378d480a748d3242da26f21744b05f"
+      },
+      "why": "TUNE −10,14 cp, com −17,7 nos finais. Combinar maior profundidade com peões passados e defesa para sair da grade já medida.",
+      "development": {
+        "fit": {
+          "delta": 0.1798,
+          "phase": {
+            "endgame": 6.260869565217392,
+            "middlegame": 2.1785714285714284,
+            "opening": -7.9
+          }
+        },
+        "tune": {
+          "delta": -10.1392,
+          "phase": {
+            "endgame": -17.736842105263158,
+            "middlegame": -9.23076923076923,
+            "opening": -3.45
+          }
+        }
+      },
+      "mean_nodes": 1466496.0095238094
+    },
+    "keres": {
+      "family": "limited",
+      "phase": "endgame",
+      "axes": [
+        [
+          "PassedPawns",
+          "PawnStructure"
+        ],
+        [
+          "OwnMobility",
+          "PiecePressure"
+        ]
+      ],
+      "direction": 0,
+      "period": [
+        1937,
+        1962
+      ],
+      "anchor": {
+        "artifact": 15594617925,
+        "run": 46726425752,
+        "zip_sha256": "29a827dc471b8fe75e812b6d2462a501907f1f68e05e39bee5d367c232ce5090",
+        "path": "report.json",
+        "report_sha256": "660bc03a41a43e84815b0633a94a4ba45adacb1a87e69e85a701efb29c6ad34e",
+        "recipe": [
+          "restriction",
+          20,
+          5000000
+        ],
+        "profile_sha256": "32305182cd1e4b0d06a6e7b4d94aa26227e3f5a48d8e69fc6ba7ea2a5c329191"
+      },
+      "why": "A âncora recente tem médias compatíveis, mas confirmação independente dos finais é escassa. Tratar o ajuste e os confrontos como provisórios.",
+      "development": {
+        "fit": {
+          "delta": 2.6632,
+          "phase": {
+            "endgame": -2.4782608695652173,
+            "middlegame": 1.5714285714285714,
+            "opening": 8.89655172413793
+          }
+        },
+        "tune": {
+          "delta": -2.2401,
+          "phase": {
+            "endgame": -1.4594594594594594,
+            "middlegame": -2.4358974358974357,
+            "opening": -2.825
+          }
+        }
+      },
+      "mean_nodes": 3143551.814285714
+    },
+    "korchnoi": {
+      "family": "stratified",
+      "phase": "middlegame",
+      "axes": [
+        [
+          "OppMobility",
+          "PiecePressure"
+        ],
+        [
+          "PassedPawns",
+          "PawnStructure"
+        ]
+      ],
+      "direction": 0,
+      "period": [
+        1974,
+        1981
+      ],
+      "anchor": {
+        "artifact": 15918604416,
+        "run": 47092941519,
+        "zip_sha256": "78b23587c17d187a923d6988f8410520697460b0628291f9231669dc738c0f79",
+        "path": "results/report.json",
+        "report_sha256": "5160bb8044b70254e48d7eb3707a1af2e6470384937b7b485b0b6512954404d1",
+        "recipe": [
+          "away",
+          24,
+          5000000
+        ],
+        "profile_sha256": "14713e04bcf2a627c357d9ce81b439c08772a6dccefb05684593ee0b20f132f0"
+      },
+      "why": "FIT −7,23 e TUNE +6,06 cp. No teto 24/5M, comparar menos busca e alterações estáticas no teto, com controle por cor e tática.",
+      "development": {
+        "fit": {
+          "delta": -7.2343,
+          "phase": {
+            "endgame": -6.24,
+            "middlegame": -6.62962962962963,
+            "opening": -8.833333333333334
+          }
+        },
+        "tune": {
+          "delta": 6.0595,
+          "phase": {
+            "endgame": 7.378378378378378,
+            "middlegame": 8.425,
+            "opening": 2.375
+          }
+        }
+      },
+      "mean_nodes": 3731721.4238095237
+    },
+    "kosteniuk": {
+      "family": "stratified",
+      "phase": "opening",
+      "axes": [
+        [
+          "OwnMobility",
+          "PawnShield"
+        ],
+        [
+          "PiecePressure",
+          "OwnAttack"
+        ]
+      ],
+      "direction": 0,
+      "period": [
+        2008,
+        2010
+      ],
+      "anchor": {
+        "artifact": 15830637328,
+        "run": 47092941519,
+        "zip_sha256": "4de6f52703f5fa019573d17a2729002941a9d417b3636a3cf256edf318b148d6",
+        "path": "results/report.json",
+        "report_sha256": "a624fad3a51166abb8d73ce87161a72669ef8d04dcb1e2692e9702bf9119a2c4",
+        "recipe": [
+          "retry-mid-up",
+          6,
+          30000
+        ],
+        "profile_sha256": "a64373be08fb4bc6984620d61344d8fac56e625870b9a441f972200c1f422fe5"
+      },
+      "why": "FIT +11,98 e TUNE −4,33 cp, com abertura −11,7 no TUNE. Testar ambos os sentidos com poucos nós e reamostrar TUNE por cor e tática quando faltarem finais suplementares.",
+      "development": {
+        "fit": {
+          "delta": 11.9808,
+          "phase": {
+            "endgame": 20.666666666666668,
+            "middlegame": 8.620689655172415,
+            "opening": 6.655172413793103
+          }
+        },
+        "tune": {
+          "delta": -4.3286,
+          "phase": {
+            "endgame": 2.739130434782609,
+            "middlegame": -4,
+            "opening": -11.725
+          }
+        }
+      },
+      "mean_nodes": 7370.577669902913
+    },
+    "leko": {
+      "family": "preference",
+      "phase": "middlegame",
+      "axes": [
+        [
+          "OppMobility",
+          "Outposts"
+        ],
+        [
+          "PawnStructure",
+          "PassedPawns"
+        ]
+      ],
+      "direction": 0,
+      "period": [
+        2000,
+        2009
+      ],
+      "anchor": {
+        "artifact": 16569125143,
+        "run": 48779001522,
+        "zip_sha256": "9c5eda256131cbc1a971ef8104cabcfd32e70a8c7c3e9dd5c145fcd3e5a725d6",
+        "path": "results/report.json",
+        "report_sha256": "47fb6dbbff07097ed80209570003a3de90aaaa1394636be4923a68de432761d3",
+        "recipe": [
+          "retry-anchor",
+          21,
+          4210000
+        ],
+        "profile_sha256": "fb5064d31db5a0eb96b7515e27bd1e9351dbf6efd11d69c1344753de402c2a2c"
+      },
+      "why": "Médias V5 na faixa, mas meio-jogo fora dela. Manter o piloto de preferências guardadas já em execução.",
+      "development": {
+        "fit": {
+          "delta": -1.5405,
+          "phase": {
+            "endgame": -6.766666666666667,
+            "middlegame": 8.178571428571429,
+            "opening": -6.033333333333333
+          }
+        },
+        "tune": {
+          "delta": 2.9411,
+          "phase": {
+            "endgame": 0.5483870967741935,
+            "middlegame": 10.95,
+            "opening": -2.675
+          }
+        }
+      },
+      "mean_nodes": 2910556.2952380953
+    },
+    "mequinho": {
+      "family": "preference",
+      "phase": "middlegame",
+      "axes": [
+        [
+          "PiecePressure",
+          "OwnMobility"
+        ],
+        [
+          "PassedPawns",
+          "PawnStructure"
+        ]
+      ],
+      "direction": 0,
+      "period": [
+        1970,
+        1978
+      ],
+      "anchor": {
+        "artifact": 16552806949,
+        "run": 48779001522,
+        "zip_sha256": "b6e5ae98c325fecfa05bfa13daf55a08f12c2d1c9b1d4b5e7e570700f8534e25",
+        "path": "results/report.json",
+        "report_sha256": "b70b5e2cddb044c916aaac035c6e65b94ff389107fc94285381d9d20721713a6",
+        "recipe": [
+          "retry-anchor",
+          15,
+          3500000
+        ],
+        "profile_sha256": "4a1613815ca0c4782686b1beb79b78c2211382eb594389dd273e1ffad8a4b452"
+      },
+      "why": "Médias V5 próximas de zero sem atingir o gate completo. Priorizar comparação cega do piloto já em execução.",
+      "development": {
+        "fit": {
+          "delta": 0.6162,
+          "phase": {
+            "endgame": -10.884615384615385,
+            "middlegame": 10.833333333333334,
+            "opening": 1.9
+          }
+        },
+        "tune": {
+          "delta": -0.3483,
+          "phase": {
+            "endgame": -5.34375,
+            "middlegame": 5.948717948717949,
+            "opening": -1.65
+          }
+        }
+      },
+      "mean_nodes": 756992.5804878048
+    },
+    "morphy": {
+      "family": "limited",
+      "phase": "opening",
+      "axes": [
+        [
+          "OwnMobility",
+          "PiecePressure"
+        ],
+        [
+          "PawnShield",
+          "PassedPawns"
+        ]
+      ],
+      "direction": 0,
+      "period": [
+        1857,
+        1863
+      ],
+      "anchor": {
+        "artifact": 15884936568,
+        "run": 47092941519,
+        "zip_sha256": "48c95689868c447d98bdc4234fb7d92d9a0a1afdb1437568dd138b08a0b45c14",
+        "path": "results/report.json",
+        "report_sha256": "fd2fb06115367f9ea33faf7afd9cf1eb816251cbc8572e3d64b7f27f5c3669a4",
+        "recipe": [
+          "mid-away-25",
+          16,
+          100000
+        ],
+        "profile_sha256": "3f3f97ddf9b31b560d03e0d1cf1bc68e3ec0f1ac4c802d970e99f9b6f89ebf03"
+      },
+      "why": "FIT e TUNE divergentes, abertura abaixo e meio-jogo acima no TUNE. Tratar a evidência de finais e as novas partidas como provisórias.",
+      "development": {
+        "fit": {
+          "delta": 7.8569,
+          "phase": {
+            "endgame": -2.269230769230769,
+            "middlegame": 10.84,
+            "opening": 15
+          }
+        },
+        "tune": {
+          "delta": -2.6166,
+          "phase": {
+            "endgame": -0.7333333333333333,
+            "middlegame": 10.575757575757576,
+            "opening": -17.692307692307693
+          }
+        }
+      },
+      "mean_nodes": 78022.92670157069
+    },
+    "najdorf": {
+      "family": "search",
+      "phase": "middlegame",
+      "axes": [
+        [
+          "OwnAttack",
+          "PiecePressure"
+        ],
+        [
+          "PassedPawns",
+          "PawnStructure"
+        ]
+      ],
+      "direction": -1,
+      "period": [
+        1946,
+        1956
+      ],
+      "anchor": {
+        "artifact": 15906815949,
+        "run": 47092941519,
+        "zip_sha256": "a2763eda2e051d9c9c8d538a323c5d388e729f29e46194e3f6b8e6469f61fb39",
+        "path": "results/report.json",
+        "report_sha256": "65a60b2bb0f951a7f97d33639d07dce907f6826fed33cc8121241a9a9a273f35",
+        "recipe": [
+          "mid-away-75",
+          20,
+          2500000
+        ],
+        "profile_sha256": "25af86d67242ed2461af2c0d8ce2a5a1aa0b401c06c26aee5876fe6747dd7387"
+      },
+      "why": "TUNE +5,92 cp, com meio-jogo +17,9 e final abaixo. Testar menos busca e efeitos distintos por fase.",
+      "development": {
+        "fit": {
+          "delta": -2.1003,
+          "phase": {
+            "endgame": 0.6538461538461539,
+            "middlegame": -8.321428571428571,
+            "opening": 1.3666666666666667
+          }
+        },
+        "tune": {
+          "delta": 5.9171,
+          "phase": {
+            "endgame": -7.205882352941177,
+            "middlegame": 17.857142857142858,
+            "opening": 7.1
+          }
+        }
+      },
+      "mean_nodes": 1838122.0285714285
+    },
+    "nakamura": {
+      "family": "broad",
+      "phase": "middlegame",
+      "axes": [
+        [
+          "OwnAttack",
+          "PiecePressure"
+        ],
+        [
+          "OwnMobility",
+          "OppMobility"
+        ]
+      ],
+      "direction": 0,
+      "period": [
+        2011,
+        2019
+      ],
+      "anchor": null,
+      "why": "Sem relatório final de FIT/TUNE reutilizável. Começar com a receita histórica fixada e variar busca/regras táticas antes de refinar."
+    },
+    "nepomniachtchi": {
+      "family": "search",
+      "phase": "endgame",
+      "axes": [
+        [
+          "PassedPawns",
+          "PawnStructure"
+        ],
+        [
+          "OwnAttack",
+          "OwnMobility"
+        ]
+      ],
+      "direction": 1,
+      "period": [
+        2016,
+        2022
+      ],
+      "anchor": {
+        "artifact": 15782425781,
+        "run": 47092941519,
+        "zip_sha256": "c856fa26c09681132729206a4f56c004991b6c233816a1b0c44a72e7130d6a47",
+        "path": "results/report.json",
+        "report_sha256": "f798189443c9f9bd40435d7eff26903f67a5d8e43a6486ad752afb944d150efe",
+        "recipe": [
+          "toward",
+          20,
+          600000
+        ],
+        "profile_sha256": "e1294a446311bda9be39443f665de1a854dbd477df1e0d994cb3d67b9bbfb49c"
+      },
+      "why": "TUNE −5,92 cp, com final −11,3. Testar aumento verificável de busca antes de alterar iniciativa.",
+      "development": {
+        "fit": {
+          "delta": 0.5071,
+          "phase": {
+            "endgame": -16.8,
+            "middlegame": 17.321428571428573,
+            "opening": 1
+          }
+        },
+        "tune": {
+          "delta": -5.9227,
+          "phase": {
+            "endgame": -11.3,
+            "middlegame": -1.2432432432432432,
+            "opening": -5.225
+          }
+        }
+      },
+      "mean_nodes": 449373.36666666664
+    },
+    "philidor": {
+      "family": "limited",
+      "phase": "endgame",
+      "axes": [
+        [
+          "PawnStructure",
+          "PassedPawns"
+        ],
+        [
+          "OppMobility",
+          "PawnShield"
+        ]
+      ],
+      "direction": 0,
+      "period": [
+        1749,
+        1795
+      ],
+      "anchor": null,
+      "why": "Amostra mínima e material didático misturado. Filtrar contexto e medir um perfil provisório conservador de peões em partidas técnicas."
+    },
+    "pillsbury": {
+      "family": "search",
+      "phase": "middlegame",
+      "axes": [
+        [
+          "OwnAttack",
+          "PiecePressure"
+        ],
+        [
+          "PassedPawns",
+          "Outposts"
+        ]
+      ],
+      "direction": -1,
+      "period": [
+        1895,
+        1904
+      ],
+      "anchor": {
+        "artifact": 16557004383,
+        "run": 48779001522,
+        "zip_sha256": "b4298861c84857978c4468c02d7a4f1854baa4517d33dcae3c7969cd3e2f8385",
+        "path": "results/report.json",
+        "report_sha256": "8c81ec6adc0b6fbc8a47e6a00400e4020f1a76b18e417d639d86bb48e7c481f2",
+        "recipe": [
+          "retry-anchor",
+          20,
+          2500000
+        ],
+        "profile_sha256": "f681fd553b5fdc9c63bd5029937a7cc773da08a0e992e0d00bbe766ed226ce1f"
+      },
+      "why": "TUNE +5,54 cp, meio-jogo +11,3. Reduzir nós efetivos ao redor da âncora V5, sem desmontar a técnica de finais.",
+      "development": {
+        "fit": {
+          "delta": 0.3936,
+          "phase": {
+            "endgame": 6.592592592592593,
+            "middlegame": -2.1785714285714284,
+            "opening": -3.2333333333333334
+          }
+        },
+        "tune": {
+          "delta": 5.5408,
+          "phase": {
+            "endgame": -1.5769230769230769,
+            "middlegame": 11.324324324324325,
+            "opening": 6.875
+          }
+        }
+      },
+      "mean_nodes": 1739080.7714285713
+    },
+    "polugaevsky": {
+      "family": "phase",
+      "phase": "opening",
+      "axes": [
+        [
+          "OwnMobility",
+          "PawnShield"
+        ],
+        [
+          "OwnAttack",
+          "PiecePressure"
+        ]
+      ],
+      "direction": 0,
+      "period": [
+        1967,
+        1981
+      ],
+      "anchor": {
+        "artifact": 15917576333,
+        "run": 47092941519,
+        "zip_sha256": "a159614490f9e4ad64c89a2df142a3612eaf3ba559fdef0870757c60f0b59fba",
+        "path": "results/report.json",
+        "report_sha256": "3e5d7bdd8f58d0dc27db2e2929845500d27dac4775922e0a46b74c513ee16a7b",
+        "recipe": [
+          "mid-toward-75",
+          8,
+          2500000
+        ],
+        "profile_sha256": "364472eedc5aee05bc4e1f8bb2e7cf1536dceba9df14fec15543499968bc47c5"
+      },
+      "why": "Médias já próximas no desenvolvimento. Comparar pequenas correções de abertura e preservar a iniciativa do perfil.",
+      "development": {
+        "fit": {
+          "delta": 2.5716,
+          "phase": {
+            "endgame": -7.448275862068965,
+            "middlegame": 8.89655172413793,
+            "opening": 6.266666666666667
+          }
+        },
+        "tune": {
+          "delta": 0.3375,
+          "phase": {
+            "endgame": 0.5151515151515151,
+            "middlegame": -2.2777777777777777,
+            "opening": 2.775
+          }
+        }
+      },
+      "mean_nodes": 23912.338095238094
+    },
+    "reshevsky": {
+      "family": "stratified",
+      "phase": "middlegame",
+      "axes": [
+        [
+          "OppMobility",
+          "PawnStructure"
+        ],
+        [
+          "PiecePressure",
+          "OwnMobility"
+        ]
+      ],
+      "direction": 0,
+      "period": [
+        1935,
+        1960
+      ],
+      "anchor": {
+        "artifact": 15898422567,
+        "run": 47092941519,
+        "zip_sha256": "8d7ed19378060668f65ee955c57cfb3442fe00099bef2233dffdd110d2ee92cf",
+        "path": "results/report.json",
+        "report_sha256": "a13db83fbdcb70a6e53a23f0741a16399b7608cc9fb27a8e05412d4f8a3e1f12",
+        "recipe": [
+          "individual",
+          16,
+          5000000
+        ],
+        "profile_sha256": "cdc8cae5b6f6883ce2e83d82ae6de043a98d934839636892de83d0ea54c68d17"
+      },
+      "why": "FIT +9,92 e meio-jogo TUNE −18,3. Explorar ambos os sinais e controlar a mistura de posições.",
+      "development": {
+        "fit": {
+          "delta": 9.9209,
+          "phase": {
+            "endgame": 24.076923076923077,
+            "middlegame": 8.785714285714286,
+            "opening": -3.1
+          }
+        },
+        "tune": {
+          "delta": -3.2553,
+          "phase": {
+            "endgame": 4.433333333333334,
+            "middlegame": -18.324324324324323,
+            "opening": 4.125
+          }
+        }
+      },
+      "mean_nodes": 1132976.761904762
+    },
+    "shirov": {
+      "family": "phase",
+      "phase": "opening",
+      "axes": [
+        [
+          "OwnAttack",
+          "OwnMobility"
+        ],
+        [
+          "PiecePressure",
+          "PawnShield"
+        ]
+      ],
+      "direction": 0,
+      "period": [
+        1992,
+        2002
+      ],
+      "anchor": {
+        "artifact": 16370961076,
+        "run": 48322995182,
+        "zip_sha256": "c7d69d2f132d504f721e431aa8bf258d99663659d705794c789af508b9ea716d",
+        "path": "results/report.json",
+        "report_sha256": "7399df1f469086366aaa15d78c5569f7116d2856d20ae065c24121fe214bc1b6",
+        "recipe": [
+          "retry-anchor",
+          12,
+          200000
+        ],
+        "profile_sha256": "a961e08acdf6f78ae6ec5e279f3aa757a50036b4888e4dd09b4ccc36de8261f5"
+      },
+      "why": "Âncora com médias próximas. Testar no desenvolvimento se a atividade na abertura se mantém com segurança tática.",
+      "development": {
+        "fit": {
+          "delta": -0.8267,
+          "phase": {
+            "endgame": 1.92,
+            "middlegame": 1,
+            "opening": -5.4
+          }
+        },
+        "tune": {
+          "delta": 0.9283,
+          "phase": {
+            "endgame": 4.484848484848484,
+            "middlegame": -1.25,
+            "opening": -0.45
+          }
+        }
+      },
+      "mean_nodes": 113092.71904761904
+    },
+    "short": {
+      "family": "phase",
+      "phase": "opening",
+      "axes": [
+        [
+          "OwnMobility",
+          "OwnAttack"
+        ],
+        [
+          "PawnShield",
+          "PiecePressure"
+        ]
+      ],
+      "direction": 0,
+      "period": [
+        1987,
+        1995
+      ],
+      "anchor": {
+        "artifact": 15922542730,
+        "run": 47092941519,
+        "zip_sha256": "7c73f738bade5a8e03684fa19c5468017a9a52e480e4073b6a13c64b6d68e831",
+        "path": "results/report.json",
+        "report_sha256": "bb7a19422aa41cf391fdb417c24f1d279256212c4f1add7806c92f935fa21657",
+        "recipe": [
+          "initiative",
+          12,
+          2500000
+        ],
+        "profile_sha256": "48210277628a40a48e1943020757e13df1fc0033fd4f9f3fb19bebf3fdb2b601"
+      },
+      "why": "Médias levemente abaixo e abertura mais distante. Testar iniciativa da abertura antes de aumentar orçamento.",
+      "development": {
+        "fit": {
+          "delta": -2.9476,
+          "phase": {
+            "endgame": -9.304347826086957,
+            "middlegame": 4.461538461538462,
+            "opening": -4
+          }
+        },
+        "tune": {
+          "delta": -2.8664,
+          "phase": {
+            "endgame": -0.5,
+            "middlegame": -1.3243243243243243,
+            "opening": -6.775
+          }
+        }
+      },
+      "mean_nodes": 188705.54761904763
+    },
+    "staunton": {
+      "family": "search",
+      "phase": "opening",
+      "axes": [
+        [
+          "OppMobility",
+          "PawnShield"
+        ],
+        [
+          "PawnStructure",
+          "PassedPawns"
+        ]
+      ],
+      "direction": -1,
+      "period": [
+        1840,
+        1851
+      ],
+      "anchor": {
+        "artifact": 15886181285,
+        "run": 47092941519,
+        "zip_sha256": "06d1d1736c6d1f83c358f082994eca48f5b0ae67acafdf6c868fcc58e7eb59ed",
+        "path": "results/report.json",
+        "report_sha256": "3fa745fe34cc0707ed65991a03475a417385db0dd0167c1446579c2df7315588",
+        "recipe": [
+          "restriction",
+          16,
+          490000
+        ],
+        "profile_sha256": "2d89d04d7201c1d899cd0bbf81c3d4012e805bacc040da3b38ef41bc6abde014"
+      },
+      "why": "FIT +16,67 e TUNE +12,21 cp. Enfraquecer a busca em passos amplos e conservar estrutura e restrição.",
+      "development": {
+        "fit": {
+          "delta": 16.6698,
+          "phase": {
+            "endgame": 21.904761904761905,
+            "middlegame": 12.346153846153847,
+            "opening": 15.758620689655173
+          }
+        },
+        "tune": {
+          "delta": 12.2108,
+          "phase": {
+            "endgame": 9.727272727272727,
+            "middlegame": 12.64864864864865,
+            "opening": 14.256410256410257
+          }
+        }
+      },
+      "mean_nodes": 334751.66161616164
+    },
+    "svidler": {
+      "family": "stratified",
+      "phase": "opening",
+      "axes": [
+        [
+          "OwnMobility",
+          "PawnShield"
+        ],
+        [
+          "PiecePressure",
+          "PassedPawns"
+        ]
+      ],
+      "direction": 0,
+      "period": [
+        1997,
+        2017
+      ],
+      "anchor": {
+        "artifact": 15958705184,
+        "run": 47472604485,
+        "zip_sha256": "2425ee8fb0508124a829ae956221c489b894e370cd98358b3e955448d927178e",
+        "path": "results/report.json",
+        "report_sha256": "0121db1e71223bdbd23af2b6c3e2d97605b08c2f4c04fb5fca43e6470ac91c76",
+        "recipe": [
+          "retry-final-down",
+          19,
+          1610000
+        ],
+        "profile_sha256": "fa6a79ae32c51d8c3f37f8660448e89bec4a08535ae24fe3d14906ff99ef1ec4"
+      },
+      "why": "FIT +3,39 e TUNE −10,17 cp. Medir abertura e segurança nos dois sentidos usando painel estratificado.",
+      "development": {
+        "fit": {
+          "delta": 3.3924,
+          "phase": {
+            "endgame": 11.478260869565217,
+            "middlegame": -9.03448275862069,
+            "opening": 7.733333333333333
+          }
+        },
+        "tune": {
+          "delta": -10.1657,
+          "phase": {
+            "endgame": -8.03125,
+            "middlegame": -9.31578947368421,
+            "opening": -13.15
+          }
+        }
+      },
+      "mean_nodes": 1130850.638095238
+    },
+    "timman": {
+      "family": "search",
+      "phase": "middlegame",
+      "axes": [
+        [
+          "PiecePressure",
+          "OwnMobility"
+        ],
+        [
+          "PawnShield",
+          "PassedPawns"
+        ]
+      ],
+      "direction": 1,
+      "period": [
+        1981,
+        1993
+      ],
+      "anchor": {
+        "artifact": 15913185638,
+        "run": 47092941519,
+        "zip_sha256": "c8e5526b1ddc482b7238f1b0e0816abe7a98b9ff14b3ad27b046c1eebe4675df",
+        "path": "results/report.json",
+        "report_sha256": "75df89d619f4d4cc3e5cc018702a1b9e94086b630e9367254f72a2273be73b34",
+        "recipe": [
+          "individual",
+          10,
+          5000000
+        ],
+        "profile_sha256": "9cc89e6d7dc6d0149456b03ac0f2e6975ea85ced372b7ac62f3c2c78fa341998"
+      },
+      "why": "FIT −5,95 e TUNE −9,54 cp. Aumentar profundidade efetiva em abertura e meio-jogo.",
+      "development": {
+        "fit": {
+          "delta": -5.9455,
+          "phase": {
+            "endgame": -4.222222222222222,
+            "middlegame": 1.2857142857142858,
+            "opening": -14.9
+          }
+        },
+        "tune": {
+          "delta": -9.5422,
+          "phase": {
+            "endgame": -0.25806451612903225,
+            "middlegame": -14.868421052631579,
+            "opening": -13.5
+          }
+        }
+      },
+      "mean_nodes": 65310.171428571426
+    },
+    "wesley-so": {
+      "family": "stratified",
+      "phase": "middlegame",
+      "axes": [
+        [
+          "OppMobility",
+          "Outposts"
+        ],
+        [
+          "PawnStructure",
+          "PiecePressure"
+        ]
+      ],
+      "direction": 0,
+      "period": [
+        2015,
+        2022
+      ],
+      "anchor": {
+        "artifact": 15858487202,
+        "run": 47092941519,
+        "zip_sha256": "2e00f2b0de3fcaf58a885a63adbafb358d5944feaf0adccfa213fae64d27c304",
+        "path": "results/report.json",
+        "report_sha256": "30b382487fb557dc54a13944bd9fe705e4322b852cdee1e404c1dbd1985fcb2d",
+        "recipe": [
+          "retry-anchor",
+          19,
+          4000000
+        ],
+        "profile_sha256": "e50015b2ab53dcd269fd1b9ded68dba01ab44eeff30d4b9faf4e5c9a793d08ab"
+      },
+      "why": "FIT −3,74, TUNE +6,14 e meio-jogo +18,4. Controlar diferenças dos painéis antes de alterar a força.",
+      "development": {
+        "fit": {
+          "delta": -3.7368,
+          "phase": {
+            "endgame": -19.17241379310345,
+            "middlegame": 11.928571428571429,
+            "opening": -3.966666666666667
+          }
+        },
+        "tune": {
+          "delta": 6.1359,
+          "phase": {
+            "endgame": 3.84375,
+            "middlegame": 18.38888888888889,
+            "opening": -3.825
+          }
+        }
+      },
+      "mean_nodes": 2182236.8238095236
+    },
+    "zukertort": {
+      "family": "phase",
+      "phase": "opening",
+      "axes": [
+        [
+          "OwnAttack",
+          "OwnMobility"
+        ],
+        [
+          "PiecePressure",
+          "PawnShield"
+        ]
+      ],
+      "direction": 0,
+      "period": [
+        1871,
+        1887
+      ],
+      "anchor": {
+        "artifact": 15899073454,
+        "run": 47092941519,
+        "zip_sha256": "2e6caf81115c71e05b45ff1d8d332fcac2a733cb833dd0c655a6b79c453f4749",
+        "path": "results/report.json",
+        "report_sha256": "ce9a66976f9fb14d9c59b396ef348f280ed4985c8c43b48d1581683cec689c01",
+        "recipe": [
+          "toward",
+          20,
+          50000
+        ],
+        "profile_sha256": "3263f3e54587fbc1cba17a4e041ac8c14d403290d845310844e99f1fa6a576bf"
+      },
+      "why": "Médias dentro da faixa, teto de 50 mil nós e abertura com maior desvio. Comparar estabilidade antes de aumentar busca.",
+      "development": {
+        "fit": {
+          "delta": -2.6002,
+          "phase": {
+            "endgame": -9.5,
+            "middlegame": 7.285714285714286,
+            "opening": -5.586206896551724
+          }
+        },
+        "tune": {
+          "delta": 3.2306,
+          "phase": {
+            "endgame": -0.43478260869565216,
+            "middlegame": 5.151515151515151,
+            "opening": 4.975
+          }
+        }
+      },
+      "mean_nodes": 39383.96428571428
+    }
+  }
+}
