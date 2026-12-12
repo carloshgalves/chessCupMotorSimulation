@@ -66,7 +66,7 @@ def screen(cases, rows, retain=(), limit=8):
     return chosen, audit
 
 
-def select(fit, tune, cases, costs, supplement=None):
+def select(fit, tune, cases, costs, supplement=None, *, style_penalty=None):
     """Minimize joint violations before optimizing headroom or global error."""
     supplement = supplement or {}
 
@@ -97,7 +97,7 @@ def select(fit, tune, cases, costs, supplement=None):
                         policy.phase_risk(extra)[2] / 10)
         headroom = max(phase / 10, g / 3, a / 4)
         return (not valid, max(violations), sum(violations),
-                headroom + .20 * min(drift, 3), g, a,
+                headroom + .20 * min(drift, 3) + (style_penalty or {}).get(k, 0), g, a,
                 costs.get(k) if costs.get(k) is not None else float("inf"), k)
 
     return min(cases, key=rank)

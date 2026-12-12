@@ -1,0 +1,52 @@
+name: Paired resumable calibration
+on:
+  workflow_call:
+    inputs:
+      pair:
+        required: true
+        type: string
+      smoke:
+        required: true
+        type: boolean
+permissions:
+  contents: read
+  actions: read
+jobs:
+  s1:
+    uses: ./.github/workflows/roster32-slice.yml
+    with:
+      pair: ${{ inputs.pair }}
+      smoke: ${{ inputs.smoke }}
+      segment: 1
+  s2:
+    needs: s1
+    if: needs.s1.outputs.more == 'true'
+    uses: ./.github/workflows/roster32-slice.yml
+    with:
+      pair: ${{ inputs.pair }}
+      smoke: ${{ inputs.smoke }}
+      segment: 2
+  s3:
+    needs: s2
+    if: needs.s2.outputs.more == 'true'
+    uses: ./.github/workflows/roster32-slice.yml
+    with:
+      pair: ${{ inputs.pair }}
+      smoke: ${{ inputs.smoke }}
+      segment: 3
+  s4:
+    needs: s3
+    if: needs.s3.outputs.more == 'true'
+    uses: ./.github/workflows/roster32-slice.yml
+    with:
+      pair: ${{ inputs.pair }}
+      smoke: ${{ inputs.smoke }}
+      segment: 4
+  s5:
+    needs: s4
+    if: needs.s4.outputs.more == 'true'
+    uses: ./.github/workflows/roster32-slice.yml
+    with:
+      pair: ${{ inputs.pair }}
+      smoke: ${{ inputs.smoke }}
+      segment: 5
