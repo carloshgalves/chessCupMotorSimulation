@@ -18,8 +18,9 @@ def manifest():
     pending = {p.slug for p in cp.load_roster()} - set(cp.assets())
     pairs = doc["pairs"]
     scheduled = [s for pair in pairs for s in pair]
-    if (doc["schema"] != "roster-calibration-v1" or len(pending) != 32
-            or set(doc["players"]) != pending or len(pairs) != 15 or any(len(p) != 2 for p in pairs)
+    if (doc["schema"] != "roster-calibration-v1"
+            or set(doc["players"]) != pending or any(len(p) not in (1, 2) for p in pairs)
+            or len(scheduled) != len(set(scheduled))
             or set(scheduled) != pending - set(PLAYERS)):
         raise ValueError("Frozen, duplicated or missing player")
     for slug, spec in doc["players"].items():

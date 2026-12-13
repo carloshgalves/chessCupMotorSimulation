@@ -2650,6 +2650,324 @@
       "restrictions": [
         "Frozen exact profile, depth, node cap and repertoire; no automatic recalibration"
       ]
+    },
+    "korchnoi": {
+      "status": "FROZEN_GAME_ASSET",
+      "profile": "CpV517f36c89aa7752128723",
+      "alias": "CpV517f36c89aa7752128723",
+      "wave_variant": "v5-profile-17f36c89aa7752128723",
+      "depth": 24,
+      "period": [
+        1974,
+        1981
+      ],
+      "uci_node_cap": 5000000,
+      "internal_opening_book": false,
+      "phase_adaptive_depth": false,
+      "neural_override": false,
+      "release_scope": "MAINTAINER_APPROVED_PRODUCT",
+      "partition_version": "cp-global-recovery-v3",
+      "evidence_policy": "cp-numeric-product-v1",
+      "hashes": {
+        "rodent": "c2ccc7a99b442dcaa2aa2dc06e020f0182fe7a198c6f080f45f555c126cdcd95",
+        "profile": "17f36c89aa7752128723ab61081be2c467f9726e9666cb73d360107e15e3463a"
+      },
+      "profile_base64": "OyBLb3J0Y2hub2kgcGVyc29uYWxpdHkgZm9yIFJvZGVudCBJViBjaGVzcyBlbmdpbmUKOyBhdXRob3I6IFJvYiBSb2JpbnNvbiAocm9iaW5zb24tc3BlY2lhbC1qZXV4LmZyYW5jZXNlcnYuY29tKQo7IGNvbnZlcnRlZCBieSBCZXJuaGFyZCBDLiBNYWVyeiAtIG5lZWRzIHNvbWUgZWRpdGluZyEKOwo7CjsKc2V0b3B0aW9uIG5hbWUgUGF3blZhbHVlTWcgdmFsdWUgOTUKc2V0b3B0aW9uIG5hbWUgS25pZ2h0VmFsdWVNZyB2YWx1ZSAzNDAKc2V0b3B0aW9uIG5hbWUgQmlzaG9wVmFsdWVNZyB2YWx1ZSAzMjIKc2V0b3B0aW9uIG5hbWUgUm9va1ZhbHVlTWcgdmFsdWUgNTE0CnNldG9wdGlvbiBuYW1lIFF1ZWVuVmFsdWVNZyB2YWx1ZSAxMDAwCnNldG9wdGlvbiBuYW1lIFBhd25WYWx1ZUVnIHZhbHVlIDExMApzZXRvcHRpb24gbmFtZSBLbmlnaHRWYWx1ZUVnIHZhbHVlIDMwNQpzZXRvcHRpb24gbmFtZSBCaXNob3BWYWx1ZUVnIHZhbHVlIDMyMApzZXRvcHRpb24gbmFtZSBSb29rVmFsdWVFZyB2YWx1ZSA1MjkKc2V0b3B0aW9uIG5hbWUgUXVlZW5WYWx1ZUVnIHZhbHVlIDEwMTMKc2V0b3B0aW9uIG5hbWUgS2VlcFBhd24gdmFsdWUgMApzZXRvcHRpb24gbmFtZSBLZWVwS25pZ2h0IHZhbHVlIDUKc2V0b3B0aW9uIG5hbWUgS2VlcEJpc2hvcCB2YWx1ZSAtNQpzZXRvcHRpb24gbmFtZSBLZWVwUm9vayB2YWx1ZSAwCnNldG9wdGlvbiBuYW1lIEtlZXBRdWVlbiB2YWx1ZSAwCnNldG9wdGlvbiBuYW1lIEJpc2hvcFBhaXJNZyB2YWx1ZSA0MApzZXRvcHRpb24gbmFtZSBCaXNob3BQYWlyRWcgdmFsdWUgNDAKc2V0b3B0aW9uIG5hbWUgS25pZ2h0UGFpciB2YWx1ZSAtMTAKOyBzZXRvcHRpb24gbmFtZSBSb29rUGFpciB2YWx1ZSA/Pz8Kc2V0b3B0aW9uIG5hbWUgS25pZ2h0TGlrZXNDbG9zZWQgdmFsdWUgOApzZXRvcHRpb24gbmFtZSBSb29rTGlrZXNPcGVuIHZhbHVlIDIKc2V0b3B0aW9uIG5hbWUgRXhjaGFuZ2VJbWJhbGFuY2UgdmFsdWUgMTUKOyBzZXRvcHRpb24gbmFtZSBNaW5vclZzUXVlZW4gdmFsdWUgPz8/CnNldG9wdGlvbiBuYW1lIE1hdGVyaWFsIHZhbHVlIDEwNgpzZXRvcHRpb24gbmFtZSBPd25BdHRhY2sgdmFsdWUgMTAwCnNldG9wdGlvbiBuYW1lIE9wcEF0dGFjayB2YWx1ZSAxMzgKc2V0b3B0aW9uIG5hbWUgT3duTW9iaWxpdHkgdmFsdWUgMTI1CnNldG9wdGlvbiBuYW1lIE9wcE1vYmlsaXR5IHZhbHVlIDEzMwo7IHNldG9wdGlvbiBuYW1lIEZsYXRNb2JpbGl0eSB2YWx1ZSA/Pz8Kc2V0b3B0aW9uIG5hbWUgS2luZ1Ryb3Bpc20gdmFsdWUgMzAKOyBzZXRvcHRpb24gbmFtZSBQcmltYXJ5UHN0V2VpZ2h0IHZhbHVlID8/Pwo7IHNldG9wdGlvbiBuYW1lIFNlY29uZGFyeVBzdFdlaWdodCB2YWx1ZSA/Pz8Kc2V0b3B0aW9uIG5hbWUgUGllY2VQcmVzc3VyZSB2YWx1ZSAxMDgKc2V0b3B0aW9uIG5hbWUgUGFzc2VkUGF3bnMgdmFsdWUgMTAwCnNldG9wdGlvbiBuYW1lIFBhd25TdHJ1Y3R1cmUgdmFsdWUgMTEyCnNldG9wdGlvbiBuYW1lIExpbmVzIHZhbHVlIDExMApzZXRvcHRpb24gbmFtZSBPdXRwb3N0cyB2YWx1ZSAxMjUKOyBzZXRvcHRpb24gbmFtZSBTcGFjZSB2YWx1ZSA/Pz8Kc2V0b3B0aW9uIG5hbWUgUGF3blNoaWVsZCB2YWx1ZSAxMjAKc2V0b3B0aW9uIG5hbWUgUGF3blN0b3JtIHZhbHVlIDEwNgpzZXRvcHRpb24gbmFtZSBEb3VibGVkUGF3bk1nIHZhbHVlIC0xMgpzZXRvcHRpb24gbmFtZSBEb3VibGVkUGF3bkVnIHZhbHVlIC0yNApzZXRvcHRpb24gbmFtZSBJc29sYXRlZFBhd25NZyB2YWx1ZSAtMTAKc2V0b3B0aW9uIG5hbWUgSXNvbGF0ZWRQYXduRWcgdmFsdWUgLTIwCnNldG9wdGlvbiBuYW1lIElzb2xhdGVkT25PcGVuTWcgdmFsdWUgLTEwCnNldG9wdGlvbiBuYW1lIEJhY2t3YXJkUGF3bk1nIHZhbHVlIC04CnNldG9wdGlvbiBuYW1lIEJhY2t3YXJkUGF3bkVnIHZhbHVlIC0xMApzZXRvcHRpb24gbmFtZSBCYWNrd2FyZE9uT3Blbk1nIHZhbHVlIC04CnNldG9wdGlvbiBuYW1lIEZpYW5jaEJhc2UgdmFsdWUgNApzZXRvcHRpb24gbmFtZSBGaWFuY2hLaW5nIHZhbHVlIDYKOyBzZXRvcHRpb24gbmFtZSBSZXR1cm5pbmdCIHZhbHVlID8/Pwo7IHNldG9wdGlvbiBuYW1lIFBhd25NYXNzIHZhbHVlID8/Pwo7IHNldG9wdGlvbiBuYW1lIFBhd25DaGFpbnMgdmFsdWUgPz8/CnNldG9wdGlvbiBuYW1lIFByaW1hcnlQc3RTdHlsZSB2YWx1ZSAwCnNldG9wdGlvbiBuYW1lIFNlY29uZGFyeVBzdFN0eWxlIHZhbHVlIDAKOyBsaXR0bGUgdGhpbmdzLCBub3QgYWNjZXNzaWJsZSB2aWEgVUNJIG9wdGlvbnMKc2V0b3B0aW9uIG5hbWUgYmxvY2tlZGNwYXduIHZhbHVlIC0xNwo7IG5vbi1ldmFsIHN0dWZmCnNldG9wdGlvbiBuYW1lIENvbnRlbXB0IHZhbHVlIDAKc2V0b3B0aW9uIG5hbWUgU2xvd01vdmVyIHZhbHVlIDEwMApzZXRvcHRpb24gbmFtZSBTZWxlY3Rpdml0eSB2YWx1ZSAxNzUKc2V0b3B0aW9uIG5hbWUgU2VhcmNoU2tpbGwgdmFsdWUgMTAKc2V0b3B0aW9uIG5hbWUgQm9va0ZpbHRlciB2YWx1ZSAyMApzZXRvcHRpb24gbmFtZSBHdWlkZUJvb2tGaWxlIHZhbHVlIHBsYXllcnMvcmota29ydGNobm9pLmJpbgpzZXRvcHRpb24gbmFtZSBNYWluQm9va0ZpbGUgdmFsdWUgaGlzdC9fMzF0bzgwLmJpbgo7CjsgVG9Ebwo7IGFkanVzdCBCaXNob3BQYWlyTWcsIHBsZWFzZQo7IGFkanVzdCBCaXNob3BQYWlyRWcsIHBsZWFzZQo7IGFkZCBSb29rUGFpciwgcGxlYXNlCjsgYWRkIE1pbm9yVnNRdWVlbiwgcGxlYXNlCjsgYWRkIEZsYXRNb2JpbGl0eSwgcGxlYXNlCjsgYWRkIFByaW1hcnlQc3RXZWlnaHQsIHBsZWFzZQo7IGFkZCBTZWNvbmRhcnlQc3RXZWlnaHQsIHBsZWFzZQo7IGFkZCBTcGFjZSwgcGxlYXNlCjsgYWRqdXN0IEZpYW5jaEtpbmcsIHBsZWFzZQo7IGFkZCBSZXR1cm5pbmdCLCBwbGVhc2UKOyBhZGQgUGF3bk1hc3MsIHBsZWFzZQo7IGFkZCBQYXduQ2hhaW5zLCBwbGVhc2UKOyBhZGp1c3QgUHJpbWFyeVBzdFN0eWxlLCBwbGVhc2UKOyBhZGp1c3QgU2Vjb25kYXJ5UHN0U3R5bGUsIHBsZWFzZQo7IGFkanVzdCBHdWlkZUJvb2tGaWxlLCBwbGVhc2UKOyBhZGp1c3QgTWFpbkJvb2tGaWxlLCBwbGVhc2UK",
+      "historical_source_sha256": "5aeee505d935f86ffb70601f7fd501127dc71ba6ffc3d9945fd27649e9883f34",
+      "historical_book_digest": "06c09d4bd4d3b70c784ee832fe24d362ff6afa3df59bad4ab66a8afc03298169",
+      "qualification_run_id": 48904429562,
+      "qualification_artifact_id": 16616311046,
+      "qualification_report_sha256": "f5b7f988c7be14a07ed89dbc0c756f09b77eaa3fccaf46e6ffdc50c2f3a4601f",
+      "test_gate": "EXCELLENT",
+      "test_scope": "RESERVED_DIAGNOSTIC",
+      "evidence": {
+        "absolute_panel_delta_cp": 2.2178514145930417,
+        "category": "A",
+        "global_delta_cp": 0.9733268423155521,
+        "fit": {
+          "ci95": null,
+          "coverage": 0.9111111111111111,
+          "delta_cp": -2.2111111111111112,
+          "games": 74,
+          "human_cp": 2.4237037037037035,
+          "mate_gap": 0,
+          "motor_cp": 4.634814814814814,
+          "numeric": 82,
+          "phase_delta": {
+            "endgame": -0.4,
+            "middlegame": -4,
+            "opening": -2.2333333333333334
+          },
+          "phase_support": {
+            "endgame": 25,
+            "middlegame": 27,
+            "opening": 30
+          },
+          "positions": 90,
+          "severe_gap": 0
+        },
+        "tune": {
+          "ci95": null,
+          "coverage": 0.975,
+          "delta_cp": 4.854954954954955,
+          "games": 71,
+          "human_cp": 13.053153153153152,
+          "mate_gap": 0,
+          "motor_cp": 8.198198198198199,
+          "numeric": 117,
+          "phase_delta": {
+            "endgame": 3.864864864864865,
+            "middlegame": 7.05,
+            "opening": 3.65
+          },
+          "phase_support": {
+            "endgame": 37,
+            "middlegame": 40,
+            "opening": 40
+          },
+          "positions": 120,
+          "severe_gap": -0.02564102564102564
+        },
+        "test": {
+          "ci95": [
+            -3.107846616043337,
+            2.559742993242495
+          ],
+          "coverage": 0.98125,
+          "delta_cp": -0.25614180098268813,
+          "games": 69,
+          "human_cp": 7.297929007668641,
+          "mate_gap": 0,
+          "motor_cp": 7.554070808651329,
+          "numeric": 157,
+          "phase_delta": {
+            "endgame": -3.607142857142857,
+            "middlegame": 5.147540983606557,
+            "opening": -2.3088235294117645
+          },
+          "phase_support": {
+            "endgame": 28,
+            "middlegame": 61,
+            "opening": 68
+          },
+          "positions": 160,
+          "severe_gap": -0.012738853503184714
+        },
+        "confirmation": "PENDING"
+      },
+      "gates": {
+        "numeric_product": true,
+        "phase_balance": true,
+        "independent_confirmation": false
+      },
+      "decision": "Maintainer explicitly authorized Korchnoi product homologation on 2026-12-13; exact roster calibration recipe frozen. Independent historical and style confirmation remains pending.",
+      "limitations": [
+        "Reserved TEST was previously inspected and is diagnostic; EXCELLENT does not establish independent historical or stylistic equivalence",
+        "Four wins against Simple establish clocked playability; broader common-opponent and shared-position series remain pending"
+      ],
+      "restrictions": [
+        "Frozen exact profile, depth, node cap and repertoire; no automatic recalibration"
+      ],
+      "qualification_report_path": "korchnoi/report.json",
+      "qualification_revision": "89fa273943e3c0a5a217715306086394c5737377",
+      "qualification_selected": "v5p2-10",
+      "practical_evidence": {
+        "clock": "10+2",
+        "opponent": "Simple",
+        "opponent_depths": [
+          10,
+          10,
+          16,
+          16
+        ],
+        "wdl": [
+          4,
+          0,
+          0
+        ],
+        "games": [
+          {
+            "black": "control-simple",
+            "clock_left": [
+              532.2983572620069,
+              688.0856403720063
+            ],
+            "color_order": "korchnoi|control-simple",
+            "elapsed_seconds": [
+              159.7016427379931,
+              1.91435962799369
+            ],
+            "opening_mode": "historical-v09-exploratory",
+            "opening_moves": {
+              "black": 0,
+              "white": 1
+            },
+            "opening_seed": 2029,
+            "opening_trace": [
+              {
+                "book_source_sha256": "5aeee505d935f86ffb70601f7fd501127dc71ba6ffc3d9945fd27649e9883f34",
+                "move": "c2c4",
+                "player": "korchnoi",
+                "ply": 1,
+                "round": 1,
+                "seed": 2029
+              }
+            ],
+            "plies": 91,
+            "policy_counts": {},
+            "policy_trace": [],
+            "result": "1-0",
+            "round": 1,
+            "status": "COMPLETED",
+            "termination": "CHECKMATE",
+            "usable": true,
+            "white": "korchnoi"
+          },
+          {
+            "black": "korchnoi",
+            "clock_left": [
+              707.0313758589982,
+              519.288012647994
+            ],
+            "color_order": "control-simple|korchnoi",
+            "elapsed_seconds": [
+              2.968624141001783,
+              190.71198735200596
+            ],
+            "opening_mode": "historical-v09-exploratory",
+            "opening_moves": {
+              "black": 2,
+              "white": 0
+            },
+            "opening_seed": 2029,
+            "opening_trace": [
+              {
+                "book_source_sha256": "5aeee505d935f86ffb70601f7fd501127dc71ba6ffc3d9945fd27649e9883f34",
+                "move": "e7e6",
+                "player": "korchnoi",
+                "ply": 2,
+                "round": 2,
+                "seed": 2029
+              },
+              {
+                "book_source_sha256": "5aeee505d935f86ffb70601f7fd501127dc71ba6ffc3d9945fd27649e9883f34",
+                "move": "f8b4",
+                "player": "korchnoi",
+                "ply": 6,
+                "round": 2,
+                "seed": 2029
+              }
+            ],
+            "plies": 110,
+            "policy_counts": {},
+            "policy_trace": [],
+            "result": "0-1",
+            "round": 2,
+            "status": "COMPLETED",
+            "termination": "CHECKMATE",
+            "usable": true,
+            "white": "control-simple"
+          },
+          {
+            "black": "control-simple",
+            "clock_left": [
+              478.5947562779984,
+              710.8919034699757
+            ],
+            "color_order": "korchnoi|control-simple",
+            "elapsed_seconds": [
+              291.4052437220016,
+              57.10809653002434
+            ],
+            "opening_mode": "historical-v09-exploratory",
+            "opening_moves": {
+              "black": 0,
+              "white": 3
+            },
+            "opening_seed": 2029,
+            "opening_trace": [
+              {
+                "book_source_sha256": "5aeee505d935f86ffb70601f7fd501127dc71ba6ffc3d9945fd27649e9883f34",
+                "move": "d2d4",
+                "player": "korchnoi",
+                "ply": 1,
+                "round": 3,
+                "seed": 2029
+              },
+              {
+                "book_source_sha256": "5aeee505d935f86ffb70601f7fd501127dc71ba6ffc3d9945fd27649e9883f34",
+                "move": "c2c4",
+                "player": "korchnoi",
+                "ply": 3,
+                "round": 3,
+                "seed": 2029
+              },
+              {
+                "book_source_sha256": "5aeee505d935f86ffb70601f7fd501127dc71ba6ffc3d9945fd27649e9883f34",
+                "move": "b1c3",
+                "player": "korchnoi",
+                "ply": 5,
+                "round": 3,
+                "seed": 2029
+              }
+            ],
+            "plies": 169,
+            "policy_counts": {},
+            "policy_trace": [],
+            "result": "1-0",
+            "round": 3,
+            "status": "COMPLETED",
+            "termination": "CHECKMATE",
+            "usable": true,
+            "white": "korchnoi"
+          },
+          {
+            "black": "korchnoi",
+            "clock_left": [
+              702.3101882930277,
+              435.06882327799394
+            ],
+            "color_order": "control-simple|korchnoi",
+            "elapsed_seconds": [
+              83.68981170697225,
+              350.93117672200606
+            ],
+            "opening_mode": "historical-v09-exploratory",
+            "opening_moves": {
+              "black": 2,
+              "white": 0
+            },
+            "opening_seed": 2029,
+            "opening_trace": [
+              {
+                "book_source_sha256": "5aeee505d935f86ffb70601f7fd501127dc71ba6ffc3d9945fd27649e9883f34",
+                "move": "g8f6",
+                "player": "korchnoi",
+                "ply": 2,
+                "round": 4,
+                "seed": 2029
+              },
+              {
+                "book_source_sha256": "5aeee505d935f86ffb70601f7fd501127dc71ba6ffc3d9945fd27649e9883f34",
+                "move": "d7d5",
+                "player": "korchnoi",
+                "ply": 4,
+                "round": 4,
+                "seed": 2029
+              }
+            ],
+            "plies": 186,
+            "policy_counts": {},
+            "policy_trace": [],
+            "result": "0-1",
+            "round": 4,
+            "status": "COMPLETED",
+            "termination": "CHECKMATE",
+            "usable": true,
+            "white": "control-simple"
+          }
+        ]
+      }
     }
   }
 }

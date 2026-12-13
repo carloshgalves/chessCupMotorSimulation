@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 read -r -a players <<< "$PAIR"
-[[ ${#players[@]} == 2 && "$SEGMENT" =~ ^[1-5]$ ]]
+[[ ${#players[@]} -ge 1 && ${#players[@]} -le 2 && "$SEGMENT" =~ ^[1-5]$ ]]
 work="$RUNNER_TEMP/roster32"
 mkdir -p "$work" state
 if [[ "$1" == start ]]; then

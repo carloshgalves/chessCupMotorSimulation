@@ -14,7 +14,10 @@ RAW = "".join(f"setoption name {k} value 100\n" for k in cp.EVAL_KEYS).encode()
 def test_complete_pending_roster_and_two_running_pilots():
     doc = plan.manifest()
     scheduled = [s for pair in doc["pairs"] for s in pair]
-    assert len(scheduled) == len(set(scheduled)) == 30
+    assert len(scheduled) == len(set(scheduled)) == 29
+    assert len(doc["players"]) == 31
+    assert ["caruana"] in doc["pairs"]
+    assert "korchnoi" not in doc["players"]
     assert set(scheduled).isdisjoint(cp.assets())
     assert set(doc["players"]) - set(scheduled) == {"leko", "mequinho"}
     assert doc["existing_run"] == 48900632387

@@ -2,7 +2,7 @@
 
 O objetivo é aproximar 64 jogadores diferentes em força prática, decisões características por fase e comportamento em partidas completas. Cada motor deve ter um período de referência explícito. O [registro de produto](../src/chesssim/data/qualified_game_assets.json) preserva receitas exatas e decisões de aceite, incluindo exceções e confirmações pendentes.
 
-A [matriz dos 32 pendentes](ROSTER32.md) detalha a estratégia e os limites de evidência para cada jogador.
+A [matriz do grupo original de 32 jogadores](ROSTER32.md) detalha a estratégia e os limites de evidência para cada jogador. Após a homologação de Korchnoi em 13/12/2026, restam 31 pendentes. Consulte a [auditoria individual](ELIGIBILITY_AUDIT_2026-12-13.md) antes de escolher novos ajustes.
 
 ## Escolha da estratégia
 
@@ -28,4 +28,4 @@ A [V5](https://github.com/carloshgalves/chessCupMotorSimulation/actions/runs/487
 
 Confirme a receita selecionada com partidas históricas novas. Avalie repertório, tendências e qualidade por abertura, meio-jogo e finais. Compare partidas completas com cores invertidas contra adversários comuns, em duas séries. A primeira começa da posição inicial com o livro histórico. A segunda parte de posições compartilhadas fora do livro. Registre resultados, conversão, defesa de posições inferiores, mudanças de estrutura e erros por fase. Use o [protocolo de adversários graduados](REAL85_GRADED_PHASE_ATTRIBUTION.md) para montar o painel competitivo.
 
-O relatório de cada jogador deve separar evidência histórica, desempenho prático, identidade e decisão de produto. Revisite os 32 congelados com a mesma matriz de evidência quando houver cobertura. Para as lacunas de Morphy, Keres e Philidor, siga a [aquisição suplementar](HISTORICAL_CORPUS_ACQUISITION.md).
+O relatório de cada jogador deve separar evidência histórica, desempenho prático, identidade e decisão de produto. Revisite os 33 congelados com a mesma matriz de evidência quando houver cobertura. Para as lacunas de Morphy, Keres e Philidor, siga a [aquisição suplementar](HISTORICAL_CORPUS_ACQUISITION.md).

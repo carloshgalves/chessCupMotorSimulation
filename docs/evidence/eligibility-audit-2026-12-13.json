@@ -1,0 +1,4925 @@
+{
+  "schema": "chesssim-eligibility-audit-v1",
+  "date": "2026-12-13",
+  "baseline_revision": "89fa273943e3c0a5a217715306086394c5737377",
+  "scope": "32 players pending before Korchnoi product approval",
+  "policy": {
+    "product_min_coverage": 0.8,
+    "product_min_phase": 8,
+    "product_min_games": 20,
+    "panel_limits_cp": [
+      3,
+      5,
+      5
+    ],
+    "phase_limit_cp": 10,
+    "global_limit_cp": 3,
+    "absolute_panel_limit_cp": 4,
+    "severe_and_mate_gap_limit": 0.05,
+    "development_min_coverage": 0.85,
+    "development_min_phase": 12
+  },
+  "interpretation": {
+    "signed_delta": "human_loss_minus_engine_loss; positive engine stronger, negative weaker",
+    "missing_test": "For completed ordinary reports TEST is not run when development fails. It does not prove that historical games are absent.",
+    "statistical_uncertainty": "Confidence interval alone does not veto numeric product policy. No completed rejected report failed solely because of statistical uncertainty.",
+    "inspected_reserved": "Reserved panels are diagnostic, cannot be used to tune the next recipe or asserted to be fresh confirmation."
+  },
+  "players": {
+    "aronian": {
+      "name": "Aronian",
+      "source": {
+        "run_id": 48904429562,
+        "artifact_id": 16609828356,
+        "artifact_zip_sha256": "39671cbee1228e67dc266be18ddae301b370072c689f0a86972083b5e9260084",
+        "path": "aronian/report.json",
+        "file_sha256": "cdfc42b9b7cbbc7cafab06d6e324c85d3d2effaa1873f225a174d323802ccf41",
+        "url": "https://github.com/carloshgalves/chessCupMotorSimulation/actions/runs/48904429562/artifacts/16609828356"
+      },
+      "status": "completed",
+      "selected": "v5p1-02",
+      "development_failures": [
+        {
+          "panel": "TUNE",
+          "criterion": "phase_margin_cp",
+          "value": 17.7027027027027,
+          "limit": 10,
+          "phase": "middlegame"
+        },
+        {
+          "panel": "TUNE",
+          "criterion": "phase_margin_cp",
+          "value": -10.147058823529411,
+          "limit": 10,
+          "phase": "endgame"
+        }
+      ],
+      "panels": {
+        "FIT": {
+          "delta_cp": 0.017777777777777653,
+          "numeric": 85,
+          "positions": 90,
+          "games": 84,
+          "coverage": 0.9444444444444444,
+          "phase_support": {
+            "endgame": 25,
+            "middlegame": 30,
+            "opening": 30
+          },
+          "phase_delta": {
+            "endgame": 0.32,
+            "middlegame": 2.3,
+            "opening": -2.566666666666667
+          },
+          "severe_gap": 0,
+          "mate_gap": 0,
+          "ci95": null
+        },
+        "TUNE": {
+          "delta_cp": 2.1268812930577634,
+          "numeric": 111,
+          "positions": 120,
+          "games": 102,
+          "coverage": 0.925,
+          "phase_support": {
+            "endgame": 34,
+            "middlegame": 37,
+            "opening": 40
+          },
+          "phase_delta": {
+            "endgame": -10.147058823529411,
+            "middlegame": 17.7027027027027,
+            "opening": -1.175
+          },
+          "severe_gap": -0.018018018018018018,
+          "mate_gap": -0.008849557522123894,
+          "ci95": null
+        },
+        "TEST": null
+      },
+      "failures": [
+        {
+          "panel": "TUNE",
+          "criterion": "phase_margin_cp",
+          "value": 17.7027027027027,
+          "limit": 10,
+          "phase": "middlegame"
+        },
+        {
+          "panel": "TUNE",
+          "criterion": "phase_margin_cp",
+          "value": -10.147058823529411,
+          "limit": 10,
+          "phase": "endgame"
+        },
+        {
+          "panel": "TEST",
+          "criterion": "missing_panel"
+        }
+      ],
+      "product_assessment": {
+        "eligible": false,
+        "reason": "MISSING_OR_UNBALANCED_PANEL"
+      },
+      "test_scope": "NOT_RUN",
+      "panel_position_inventory": {
+        "excluded_test": {
+          "endgame": 100,
+          "middlegame": 100,
+          "opening": 100
+        },
+        "fit": {
+          "endgame": 30,
+          "middlegame": 30,
+          "opening": 30
+        },
+        "supplement": {
+          "endgame": 0,
+          "middlegame": 0,
+          "opening": 0
+        },
+        "tune": {
+          "endgame": 40,
+          "middlegame": 40,
+          "opening": 40
+        }
+      },
+      "provisional": false,
+      "recipe": [
+        "v5-profile-41f5191874fa76d48cb2",
+        20,
+        5000000
+      ],
+      "profile_sha256": "41f5191874fa76d48cb2b7244614c245e49caa379a9e485ade7778907536cccf",
+      "support_failure": false,
+      "quality_failure": true,
+      "test_missing_because": "development_not_eligible",
+      "practical_games": {
+        "count": 4,
+        "usable": 4
+      }
+    },
+    "bronstein": {
+      "name": "Bronstein",
+      "source": {
+        "run_id": 48904429562,
+        "artifact_id": 16600596103,
+        "artifact_zip_sha256": "f1bee2f27168c0510df9b9646b703e0b1b25df5e396129ec264abf3c2e1e2e96",
+        "path": "bronstein/report.json",
+        "file_sha256": "f07763b6d3f131b61706630fe273dcd4370afe1c6cbbb13b395fa67526c1382a",
+        "url": "https://github.com/carloshgalves/chessCupMotorSimulation/actions/runs/48904429562/artifacts/16600596103"
+      },
+      "status": "completed",
+      "selected": "baseline",
+      "development_failures": [
+        {
+          "panel": "TUNE",
+          "criterion": "phase_margin_cp",
+          "value": 10.552631578947368,
+          "limit": 10,
+          "phase": "middlegame"
+        },
+        {
+          "panel": "TUNE",
+          "criterion": "panel_margin_cp",
+          "value": 5.869627192982456,
+          "limit": 5
+        }
+      ],
+      "panels": {
+        "FIT": {
+          "delta_cp": -2.1466666666666665,
+          "numeric": 82,
+          "positions": 90,
+          "games": 78,
+          "coverage": 0.9111111111111111,
+          "phase_support": {
+            "endgame": 25,
+            "middlegame": 27,
+            "opening": 30
+          },
+          "phase_delta": {
+            "endgame": -2.24,
+            "middlegame": -3,
+            "opening": -1.2
+          },
+          "severe_gap": 0,
+          "mate_gap": 0,
+          "ci95": null
+        },
+        "TUNE": {
+          "delta_cp": 5.869627192982456,
+          "numeric": 110,
+          "positions": 120,
+          "games": 80,
+          "coverage": 0.9166666666666666,
+          "phase_support": {
+            "endgame": 32,
+            "middlegame": 38,
+            "opening": 40
+          },
+          "phase_delta": {
+            "endgame": 8.28125,
+            "middlegame": 10.552631578947368,
+            "opening": -1.225
+          },
+          "severe_gap": -0.00909090909090909,
+          "mate_gap": 0,
+          "ci95": null
+        },
+        "TEST": null
+      },
+      "failures": [
+        {
+          "panel": "TUNE",
+          "criterion": "phase_margin_cp",
+          "value": 10.552631578947368,
+          "limit": 10,
+          "phase": "middlegame"
+        },
+        {
+          "panel": "TUNE",
+          "criterion": "panel_margin_cp",
+          "value": 5.869627192982456,
+          "limit": 5
+        },
+        {
+          "panel": "TEST",
+          "criterion": "missing_panel"
+        }
+      ],
+      "product_assessment": {
+        "eligible": false,
+        "reason": "MISSING_OR_UNBALANCED_PANEL"
+      },
+      "test_scope": "NOT_RUN",
+      "panel_position_inventory": {
+        "excluded_test": {
+          "endgame": 30,
+          "middlegame": 86,
+          "opening": 90
+        },
+        "fit": {
+          "endgame": 30,
+          "middlegame": 30,
+          "opening": 30
+        },
+        "supplement": {
+          "endgame": 0,
+          "middlegame": 0,
+          "opening": 0
+        },
+        "tune": {
+          "endgame": 40,
+          "middlegame": 40,
+          "opening": 40
+        }
+      },
+      "provisional": false,
+      "recipe": [
+        "individual",
+        16,
+        5000000
+      ],
+      "profile_sha256": "48bef89dc5cc99ee2d94e0a242554bddb98c0b5698b5e178ae4105db994d1beb",
+      "support_failure": false,
+      "quality_failure": true,
+      "test_missing_because": "development_not_eligible",
+      "practical_games": {
+        "count": 4,
+        "usable": 4
+      }
+    },
+    "caruana": {
+      "name": "Caruana",
+      "source": {
+        "run_id": 48904429562,
+        "artifact_id": 16616311046,
+        "artifact_zip_sha256": "64b4dc650cf9a5d09ce71cb4e4fe57c23a1e176e902ffb32c85678d9c69def49",
+        "path": "caruana/report.json",
+        "file_sha256": "eeba9b17d22e4e0bf6ba095dc92c5b5142f00b877cc52bb8910e770aa10a8882",
+        "url": "https://github.com/carloshgalves/chessCupMotorSimulation/actions/runs/48904429562/artifacts/16616311046"
+      },
+      "status": "completed",
+      "selected": "v5p2-03",
+      "development_failures": [
+        {
+          "panel": "TUNE",
+          "criterion": "phase_margin_cp",
+          "value": -13.75,
+          "limit": 10,
+          "phase": "opening"
+        }
+      ],
+      "panels": {
+        "FIT": {
+          "delta_cp": 1.5098765432098766,
+          "numeric": 87,
+          "positions": 90,
+          "games": 85,
+          "coverage": 0.9666666666666667,
+          "phase_support": {
+            "endgame": 27,
+            "middlegame": 30,
+            "opening": 30
+          },
+          "phase_delta": {
+            "endgame": -0.037037037037037035,
+            "middlegame": 7.2,
+            "opening": -2.6333333333333333
+          },
+          "severe_gap": 0.011494252873563218,
+          "mate_gap": 0,
+          "ci95": null
+        },
+        "TUNE": {
+          "delta_cp": -3.257349454717876,
+          "numeric": 115,
+          "positions": 120,
+          "games": 105,
+          "coverage": 0.9583333333333334,
+          "phase_support": {
+            "endgame": 37,
+            "middlegame": 38,
+            "opening": 40
+          },
+          "phase_delta": {
+            "endgame": 2.1621621621621623,
+            "middlegame": 1.8157894736842106,
+            "opening": -13.75
+          },
+          "severe_gap": -0.017391304347826087,
+          "mate_gap": -0.008620689655172414,
+          "ci95": null
+        },
+        "TEST": null
+      },
+      "failures": [
+        {
+          "panel": "TUNE",
+          "criterion": "phase_margin_cp",
+          "value": -13.75,
+          "limit": 10,
+          "phase": "opening"
+        },
+        {
+          "panel": "TEST",
+          "criterion": "missing_panel"
+        }
+      ],
+      "product_assessment": {
+        "eligible": false,
+        "reason": "MISSING_OR_UNBALANCED_PANEL"
+      },
+      "test_scope": "NOT_RUN",
+      "panel_position_inventory": {
+        "excluded_test": {
+          "endgame": 100,
+          "middlegame": 100,
+          "opening": 100
+        },
+        "fit": {
+          "endgame": 30,
+          "middlegame": 30,
+          "opening": 30
+        },
+        "supplement": {
+          "endgame": 0,
+          "middlegame": 0,
+          "opening": 0
+        },
+        "tune": {
+          "endgame": 40,
+          "middlegame": 40,
+          "opening": 40
+        }
+      },
+      "provisional": false,
+      "recipe": [
+        "v5-profile-e1f76ffd2162ea8ff5f2",
+        15,
+        25000
+      ],
+      "profile_sha256": "e1f76ffd2162ea8ff5f297d2951491185d5c1bc0538b27418ab60fd2a15beaeb",
+      "support_failure": false,
+      "quality_failure": true,
+      "test_missing_because": "development_not_eligible",
+      "practical_games": {
+        "count": 4,
+        "usable": 4
+      }
+    },
+    "chigorin": {
+      "name": "Chigorin",
+      "source": {
+        "run_id": 48904429562,
+        "artifact_id": 16604274154,
+        "artifact_zip_sha256": "3a37b3c1f54f540038f97e5ff20294fd882e906247d1b8e8bc67cd3bfe07eafc",
+        "path": "chigorin/report.json",
+        "file_sha256": "1dedc03857f29ba92d307af6a774e41061f76101f0288a288e13a9bcc951d6bb",
+        "url": "https://github.com/carloshgalves/chessCupMotorSimulation/actions/runs/48904429562/artifacts/16604274154"
+      },
+      "status": "completed",
+      "selected": "v5p1-00",
+      "global_delta_cp": 3.567995565809748,
+      "absolute_panel_delta_cp": 3.567995565809748,
+      "development_failures": [],
+      "panels": {
+        "FIT": {
+          "delta_cp": 0.5131074813470458,
+          "numeric": 78,
+          "positions": 90,
+          "games": 73,
+          "coverage": 0.8666666666666667,
+          "phase_support": {
+            "endgame": 19,
+            "middlegame": 29,
+            "opening": 30
+          },
+          "phase_delta": {
+            "endgame": -0.05263157894736842,
+            "middlegame": -0.2413793103448276,
+            "opening": 1.8333333333333333
+          },
+          "severe_gap": -0.01282051282051282,
+          "mate_gap": -0.012345679012345678,
+          "ci95": null
+        },
+        "TUNE": {
+          "delta_cp": 0.43341604631927216,
+          "numeric": 109,
+          "positions": 120,
+          "games": 75,
+          "coverage": 0.9083333333333333,
+          "phase_support": {
+            "endgame": 31,
+            "middlegame": 39,
+            "opening": 39
+          },
+          "phase_delta": {
+            "endgame": 0.8387096774193549,
+            "middlegame": -2.4871794871794872,
+            "opening": 2.948717948717949
+          },
+          "severe_gap": -0.01834862385321101,
+          "mate_gap": 0,
+          "ci95": null
+        },
+        "TEST": {
+          "delta_cp": 7.285626579992777,
+          "numeric": 156,
+          "positions": 167,
+          "games": 71,
+          "coverage": 0.9341317365269461,
+          "phase_support": {
+            "endgame": 20,
+            "middlegame": 65,
+            "opening": 71
+          },
+          "phase_delta": {
+            "endgame": 29.5,
+            "middlegame": 2.723076923076923,
+            "opening": -10.366197183098592
+          },
+          "severe_gap": 0.01282051282051282,
+          "mate_gap": 0,
+          "ci95": [
+            -11.136111111111111,
+            34.51986276634164
+          ]
+        }
+      },
+      "failures": [
+        {
+          "panel": "TEST",
+          "criterion": "phase_margin_cp",
+          "value": -10.366197183098592,
+          "limit": 10,
+          "phase": "opening"
+        },
+        {
+          "panel": "TEST",
+          "criterion": "phase_margin_cp",
+          "value": 29.5,
+          "limit": 10,
+          "phase": "endgame"
+        },
+        {
+          "panel": "TEST",
+          "criterion": "panel_margin_cp",
+          "value": 7.285626579992777,
+          "limit": 5
+        },
+        {
+          "criterion": "global_margin_cp",
+          "value": 3.567995565809748,
+          "limit": 3
+        }
+      ],
+      "product_assessment": {
+        "eligible": false,
+        "reason": "MISSING_OR_UNBALANCED_PANEL"
+      },
+      "test_scope": "RESERVED_DIAGNOSTIC",
+      "panel_position_inventory": {
+        "excluded_test": {
+          "endgame": 26,
+          "middlegame": 69,
+          "opening": 72
+        },
+        "fit": {
+          "endgame": 30,
+          "middlegame": 30,
+          "opening": 30
+        },
+        "supplement": {
+          "endgame": 12,
+          "middlegame": 12,
+          "opening": 12
+        },
+        "tune": {
+          "endgame": 40,
+          "middlegame": 40,
+          "opening": 40
+        }
+      },
+      "provisional": false,
+      "recipe": [
+        "v5-profile-4a412ad6012affdd8835",
+        11,
+        60000
+      ],
+      "profile_sha256": "4a412ad6012affdd883588b1fd46e7c130ea6d8f27fb1aee839b6436fe61cf5b",
+      "support_failure": false,
+      "quality_failure": true,
+      "test_missing_because": null,
+      "practical_games": {
+        "count": 4,
+        "usable": 4
+      }
+    },
+    "ding-liren": {
+      "name": "Ding Liren",
+      "source": {
+        "run_id": 48904429562,
+        "artifact_id": 16604274154,
+        "artifact_zip_sha256": "3a37b3c1f54f540038f97e5ff20294fd882e906247d1b8e8bc67cd3bfe07eafc",
+        "path": "ding-liren/report.json",
+        "file_sha256": "dabd3674e421914614134ef1e7b33ab74bf7aba13967927f594ad9e10e829d73",
+        "url": "https://github.com/carloshgalves/chessCupMotorSimulation/actions/runs/48904429562/artifacts/16604274154"
+      },
+      "status": "completed",
+      "selected": "v5p2-02",
+      "development_failures": [
+        {
+          "panel": "TUNE",
+          "criterion": "phase_margin_cp",
+          "value": 10.567567567567568,
+          "limit": 10,
+          "phase": "middlegame"
+        },
+        {
+          "panel": "TUNE",
+          "criterion": "panel_margin_cp",
+          "value": 5.474374374374374,
+          "limit": 5
+        }
+      ],
+      "panels": {
+        "FIT": {
+          "delta_cp": -1.5716049382716053,
+          "numeric": 87,
+          "positions": 90,
+          "games": 77,
+          "coverage": 0.9666666666666667,
+          "phase_support": {
+            "endgame": 27,
+            "middlegame": 30,
+            "opening": 30
+          },
+          "phase_delta": {
+            "endgame": -3.1481481481481484,
+            "middlegame": 5.1,
+            "opening": -6.666666666666667
+          },
+          "severe_gap": 0,
+          "mate_gap": 0,
+          "ci95": null
+        },
+        "TUNE": {
+          "delta_cp": 5.474374374374374,
+          "numeric": 113,
+          "positions": 120,
+          "games": 76,
+          "coverage": 0.9416666666666667,
+          "phase_support": {
+            "endgame": 36,
+            "middlegame": 37,
+            "opening": 40
+          },
+          "phase_delta": {
+            "endgame": 4.055555555555555,
+            "middlegame": 10.567567567567568,
+            "opening": 1.8
+          },
+          "severe_gap": -0.017699115044247787,
+          "mate_gap": -0.008771929824561403,
+          "ci95": null
+        },
+        "TEST": null
+      },
+      "failures": [
+        {
+          "panel": "TUNE",
+          "criterion": "phase_margin_cp",
+          "value": 10.567567567567568,
+          "limit": 10,
+          "phase": "middlegame"
+        },
+        {
+          "panel": "TUNE",
+          "criterion": "panel_margin_cp",
+          "value": 5.474374374374374,
+          "limit": 5
+        },
+        {
+          "panel": "TEST",
+          "criterion": "missing_panel"
+        }
+      ],
+      "product_assessment": {
+        "eligible": false,
+        "reason": "MISSING_OR_UNBALANCED_PANEL"
+      },
+      "test_scope": "NOT_RUN",
+      "panel_position_inventory": {
+        "excluded_test": {
+          "endgame": 58,
+          "middlegame": 100,
+          "opening": 100
+        },
+        "fit": {
+          "endgame": 30,
+          "middlegame": 30,
+          "opening": 30
+        },
+        "supplement": {
+          "endgame": 0,
+          "middlegame": 0,
+          "opening": 0
+        },
+        "tune": {
+          "endgame": 40,
+          "middlegame": 40,
+          "opening": 40
+        }
+      },
+      "provisional": false,
+      "recipe": [
+        "v5-profile-8af640f40336e2490ebc",
+        16,
+        5000000
+      ],
+      "profile_sha256": "8af640f40336e2490ebcdd395564b140d49512d89c69ba2647b7bc6c7e75f824",
+      "support_failure": false,
+      "quality_failure": true,
+      "test_missing_because": "development_not_eligible",
+      "practical_games": {
+        "count": 4,
+        "usable": 4
+      }
+    },
+    "euwe": {
+      "name": "Euwe",
+      "source": {
+        "run_id": 48904429562,
+        "artifact_id": 16610365933,
+        "artifact_zip_sha256": "c333a2a80ba929c48ccc70fd9d80222d3deff104cfffe19e321f59a9513a0fab",
+        "path": "euwe/report.json",
+        "file_sha256": "2250065a1bc960c8eb690f0bb7d2ff3b3606db323eb6249a024fd1c8fe3ddaa3",
+        "url": "https://github.com/carloshgalves/chessCupMotorSimulation/actions/runs/48904429562/artifacts/16610365933"
+      },
+      "status": "completed",
+      "selected": "v5p2-08",
+      "development_failures": [
+        {
+          "panel": "FIT",
+          "criterion": "phase_margin_cp",
+          "value": 12.827586206896552,
+          "limit": 10,
+          "phase": "middlegame"
+        },
+        {
+          "panel": "FIT",
+          "criterion": "phase_margin_cp",
+          "value": -15,
+          "limit": 10,
+          "phase": "endgame"
+        },
+        {
+          "panel": "TUNE",
+          "criterion": "phase_margin_cp",
+          "value": -13.947368421052632,
+          "limit": 10,
+          "phase": "middlegame"
+        },
+        {
+          "panel": "TUNE",
+          "criterion": "panel_margin_cp",
+          "value": -6.820137299771167,
+          "limit": 5
+        }
+      ],
+      "panels": {
+        "FIT": {
+          "delta_cp": 0.12030651340996161,
+          "numeric": 84,
+          "positions": 90,
+          "games": 68,
+          "coverage": 0.9333333333333333,
+          "phase_support": {
+            "endgame": 25,
+            "middlegame": 29,
+            "opening": 30
+          },
+          "phase_delta": {
+            "endgame": -15,
+            "middlegame": 12.827586206896552,
+            "opening": 2.533333333333333
+          },
+          "severe_gap": 0.023809523809523808,
+          "mate_gap": 0,
+          "ci95": null
+        },
+        "TUNE": {
+          "delta_cp": -6.820137299771167,
+          "numeric": 101,
+          "positions": 107,
+          "games": 56,
+          "coverage": 0.9439252336448598,
+          "phase_support": {
+            "endgame": 23,
+            "middlegame": 38,
+            "opening": 40
+          },
+          "phase_delta": {
+            "endgame": -2.9130434782608696,
+            "middlegame": -13.947368421052632,
+            "opening": -3.6
+          },
+          "severe_gap": 0.0297029702970297,
+          "mate_gap": 0,
+          "ci95": null
+        },
+        "TEST": null
+      },
+      "failures": [
+        {
+          "panel": "FIT",
+          "criterion": "phase_margin_cp",
+          "value": 12.827586206896552,
+          "limit": 10,
+          "phase": "middlegame"
+        },
+        {
+          "panel": "FIT",
+          "criterion": "phase_margin_cp",
+          "value": -15,
+          "limit": 10,
+          "phase": "endgame"
+        },
+        {
+          "panel": "TUNE",
+          "criterion": "phase_margin_cp",
+          "value": -13.947368421052632,
+          "limit": 10,
+          "phase": "middlegame"
+        },
+        {
+          "panel": "TUNE",
+          "criterion": "panel_margin_cp",
+          "value": -6.820137299771167,
+          "limit": 5
+        },
+        {
+          "panel": "TEST",
+          "criterion": "missing_panel"
+        }
+      ],
+      "product_assessment": {
+        "eligible": false,
+        "reason": "MISSING_OR_UNBALANCED_PANEL"
+      },
+      "test_scope": "NOT_RUN",
+      "panel_position_inventory": {
+        "excluded_test": {
+          "endgame": 24,
+          "middlegame": 45,
+          "opening": 46
+        },
+        "fit": {
+          "endgame": 30,
+          "middlegame": 30,
+          "opening": 30
+        },
+        "supplement": {
+          "endgame": 0,
+          "middlegame": 0,
+          "opening": 0
+        },
+        "tune": {
+          "endgame": 27,
+          "middlegame": 40,
+          "opening": 40
+        }
+      },
+      "provisional": false,
+      "recipe": [
+        "v5-profile-c589de0fb5f154aa2e03",
+        21,
+        54945
+      ],
+      "profile_sha256": "c589de0fb5f154aa2e031d982b014f5c8782b8595726110f20efe303c656c10d",
+      "support_failure": false,
+      "quality_failure": true,
+      "test_missing_because": "development_not_eligible",
+      "practical_games": {
+        "count": 4,
+        "usable": 4
+      }
+    },
+    "gaprindashvili": {
+      "name": "Gaprindashvili",
+      "source": {
+        "run_id": 48904429562,
+        "artifact_id": 16610610833,
+        "artifact_zip_sha256": "c517cf88fe492b4dc4b91b5edd2abd9d092a8b1b04b4fcca030457b1708252b7",
+        "path": "gaprindashvili/report.json",
+        "file_sha256": "d6e15616a7200cc0be9df3d706e70dfed588c3e7bd6a1f6826368b0c9ab3fc5f",
+        "url": "https://github.com/carloshgalves/chessCupMotorSimulation/actions/runs/48904429562/artifacts/16610610833"
+      },
+      "status": "completed",
+      "selected": "v5p2-02",
+      "global_delta_cp": 4.97586517700154,
+      "absolute_panel_delta_cp": 5.2136958648322285,
+      "development_failures": [],
+      "panels": {
+        "FIT": {
+          "delta_cp": -0.42098765432098767,
+          "numeric": 87,
+          "positions": 90,
+          "games": 80,
+          "coverage": 0.9666666666666667,
+          "phase_support": {
+            "endgame": 27,
+            "middlegame": 30,
+            "opening": 30
+          },
+          "phase_delta": {
+            "endgame": 7.703703703703703,
+            "middlegame": -2.933333333333333,
+            "opening": -6.033333333333333
+          },
+          "severe_gap": 0.011494252873563218,
+          "mate_gap": 0,
+          "ci95": null
+        },
+        "TUNE": {
+          "delta_cp": 2.021848771848772,
+          "numeric": 112,
+          "positions": 120,
+          "games": 75,
+          "coverage": 0.9333333333333333,
+          "phase_support": {
+            "endgame": 36,
+            "middlegame": 37,
+            "opening": 39
+          },
+          "phase_delta": {
+            "endgame": 7.861111111111111,
+            "middlegame": 1.4864864864864864,
+            "opening": -3.282051282051282
+          },
+          "severe_gap": 0,
+          "mate_gap": 0,
+          "ci95": null
+        },
+        "TEST": {
+          "delta_cp": 12.318764568764568,
+          "numeric": 109,
+          "positions": 116,
+          "games": 52,
+          "coverage": 0.9396551724137931,
+          "phase_support": {
+            "endgame": 13,
+            "middlegame": 44,
+            "opening": 52
+          },
+          "phase_delta": {
+            "endgame": 11.076923076923077,
+            "middlegame": 20.84090909090909,
+            "opening": 5.038461538461538
+          },
+          "severe_gap": -0.05504587155963303,
+          "mate_gap": 0,
+          "ci95": [
+            2.9560897435897435,
+            25.184676434676437
+          ]
+        }
+      },
+      "failures": [
+        {
+          "panel": "TEST",
+          "criterion": "phase_margin_cp",
+          "value": 20.84090909090909,
+          "limit": 10,
+          "phase": "middlegame"
+        },
+        {
+          "panel": "TEST",
+          "criterion": "phase_margin_cp",
+          "value": 11.076923076923077,
+          "limit": 10,
+          "phase": "endgame"
+        },
+        {
+          "panel": "TEST",
+          "criterion": "panel_margin_cp",
+          "value": 12.318764568764568,
+          "limit": 5
+        },
+        {
+          "panel": "TEST",
+          "criterion": "severe_gap",
+          "value": -0.05504587155963303,
+          "limit": 0.05
+        },
+        {
+          "criterion": "global_margin_cp",
+          "value": 4.97586517700154,
+          "limit": 3
+        },
+        {
+          "criterion": "absolute_panel_margin_cp",
+          "value": 5.2136958648322285,
+          "limit": 4
+        }
+      ],
+      "product_assessment": {
+        "eligible": false,
+        "reason": "MISSING_OR_UNBALANCED_PANEL"
+      },
+      "test_scope": "RESERVED_DIAGNOSTIC",
+      "panel_position_inventory": {
+        "excluded_test": {
+          "endgame": 15,
+          "middlegame": 49,
+          "opening": 52
+        },
+        "fit": {
+          "endgame": 30,
+          "middlegame": 30,
+          "opening": 30
+        },
+        "supplement": {
+          "endgame": 0,
+          "middlegame": 0,
+          "opening": 0
+        },
+        "tune": {
+          "endgame": 40,
+          "middlegame": 40,
+          "opening": 40
+        }
+      },
+      "provisional": false,
+      "recipe": [
+        "v5-profile-089766e7e15fb28732f6",
+        20,
+        4500000
+      ],
+      "profile_sha256": "089766e7e15fb28732f61ff4ab957195aaf21e92365f966bd1739315899418a9",
+      "support_failure": false,
+      "quality_failure": true,
+      "test_missing_because": null,
+      "practical_games": {
+        "count": 4,
+        "usable": 4
+      }
+    },
+    "gelfand": {
+      "name": "Gelfand",
+      "source": {
+        "run_id": 48904429562,
+        "artifact_id": 16602322650,
+        "artifact_zip_sha256": "13fa42d0ed9810a4d59325c5a63363fa2979e27d44bd18a3b9b316b8cc439081",
+        "path": "gelfand/report.json",
+        "file_sha256": "057c113b9d5febd076ce6f41e578596ebbbcb5067ca522862ab3600cb3cfc35a",
+        "url": "https://github.com/carloshgalves/chessCupMotorSimulation/actions/runs/48904429562/artifacts/16602322650"
+      },
+      "status": "completed",
+      "selected": "v5p1-01",
+      "global_delta_cp": 3.1718507224856722,
+      "absolute_panel_delta_cp": 3.1718507224856722,
+      "development_failures": [],
+      "panels": {
+        "FIT": {
+          "delta_cp": 1.4115368241805022,
+          "numeric": 86,
+          "positions": 90,
+          "games": 83,
+          "coverage": 0.9555555555555556,
+          "phase_support": {
+            "endgame": 27,
+            "middlegame": 29,
+            "opening": 30
+          },
+          "phase_delta": {
+            "endgame": -3.814814814814815,
+            "middlegame": 6.482758620689655,
+            "opening": 1.5666666666666667
+          },
+          "severe_gap": -0.03488372093023256,
+          "mate_gap": 0,
+          "ci95": null
+        },
+        "TUNE": {
+          "delta_cp": 0.38024132730015087,
+          "numeric": 113,
+          "positions": 120,
+          "games": 101,
+          "coverage": 0.9416666666666667,
+          "phase_support": {
+            "endgame": 34,
+            "middlegame": 39,
+            "opening": 40
+          },
+          "phase_delta": {
+            "endgame": -0.38235294117647056,
+            "middlegame": -0.07692307692307693,
+            "opening": 1.6
+          },
+          "severe_gap": 0,
+          "mate_gap": -0.008771929824561403,
+          "ci95": null
+        },
+        "TEST": {
+          "delta_cp": 5.092998281786941,
+          "numeric": 243,
+          "positions": 258,
+          "games": 139,
+          "coverage": 0.9418604651162791,
+          "phase_support": {
+            "endgame": 48,
+            "middlegame": 97,
+            "opening": 98
+          },
+          "phase_delta": {
+            "endgame": 4.5625,
+            "middlegame": 13.216494845360824,
+            "opening": -2.5
+          },
+          "severe_gap": -0.01646090534979424,
+          "mate_gap": 0,
+          "ci95": [
+            -2.7056451612903225,
+            12.664866125742094
+          ]
+        }
+      },
+      "failures": [
+        {
+          "panel": "TEST",
+          "criterion": "phase_margin_cp",
+          "value": 13.216494845360824,
+          "limit": 10,
+          "phase": "middlegame"
+        },
+        {
+          "panel": "TEST",
+          "criterion": "panel_margin_cp",
+          "value": 5.092998281786941,
+          "limit": 5
+        },
+        {
+          "criterion": "global_margin_cp",
+          "value": 3.1718507224856722,
+          "limit": 3
+        }
+      ],
+      "product_assessment": {
+        "eligible": false,
+        "reason": "MISSING_OR_UNBALANCED_PANEL"
+      },
+      "test_scope": "RESERVED_DIAGNOSTIC",
+      "panel_position_inventory": {
+        "excluded_test": {
+          "endgame": 58,
+          "middlegame": 100,
+          "opening": 100
+        },
+        "fit": {
+          "endgame": 30,
+          "middlegame": 30,
+          "opening": 30
+        },
+        "supplement": {
+          "endgame": 12,
+          "middlegame": 12,
+          "opening": 12
+        },
+        "tune": {
+          "endgame": 40,
+          "middlegame": 40,
+          "opening": 40
+        }
+      },
+      "provisional": false,
+      "recipe": [
+        "v5-profile-265f81e5112fcf01ce70",
+        16,
+        5000000
+      ],
+      "profile_sha256": "265f81e5112fcf01ce7083401c40a6e743b18a4a4ecfa1d36ea9a8b6a31ef1d5",
+      "support_failure": false,
+      "quality_failure": true,
+      "test_missing_because": null,
+      "practical_games": {
+        "count": 4,
+        "usable": 4
+      }
+    },
+    "geller": {
+      "name": "Geller",
+      "source": {
+        "run_id": 48904429562,
+        "artifact_id": 16602322650,
+        "artifact_zip_sha256": "13fa42d0ed9810a4d59325c5a63363fa2979e27d44bd18a3b9b316b8cc439081",
+        "path": "geller/report.json",
+        "file_sha256": "9e0d0be66b369b085fa7dbfdee06f7d91af877b520a10b6df63635488e09015f",
+        "url": "https://github.com/carloshgalves/chessCupMotorSimulation/actions/runs/48904429562/artifacts/16602322650"
+      },
+      "status": "completed",
+      "selected": "previous-anchor",
+      "development_failures": [
+        {
+          "panel": "FIT",
+          "criterion": "phase_margin_cp",
+          "value": 13,
+          "limit": 10,
+          "phase": "endgame"
+        },
+        {
+          "panel": "TUNE",
+          "criterion": "phase_margin_cp",
+          "value": -10.789473684210526,
+          "limit": 10,
+          "phase": "middlegame"
+        },
+        {
+          "panel": "TUNE",
+          "criterion": "panel_margin_cp",
+          "value": -6.873819163292847,
+          "limit": 5
+        }
+      ],
+      "panels": {
+        "FIT": {
+          "delta_cp": 1.6023809523809522,
+          "numeric": 84,
+          "positions": 90,
+          "games": 81,
+          "coverage": 0.9333333333333333,
+          "phase_support": {
+            "endgame": 26,
+            "middlegame": 28,
+            "opening": 30
+          },
+          "phase_delta": {
+            "endgame": 13,
+            "middlegame": -7.392857142857143,
+            "opening": -0.8
+          },
+          "severe_gap": 0.011904761904761904,
+          "mate_gap": 0,
+          "ci95": null
+        },
+        "TUNE": {
+          "delta_cp": -6.873819163292847,
+          "numeric": 115,
+          "positions": 120,
+          "games": 104,
+          "coverage": 0.9583333333333334,
+          "phase_support": {
+            "endgame": 38,
+            "middlegame": 38,
+            "opening": 39
+          },
+          "phase_delta": {
+            "endgame": -2.4473684210526314,
+            "middlegame": -10.789473684210526,
+            "opening": -7.384615384615385
+          },
+          "severe_gap": 0.017391304347826087,
+          "mate_gap": 0,
+          "ci95": null
+        },
+        "TEST": null
+      },
+      "failures": [
+        {
+          "panel": "FIT",
+          "criterion": "phase_margin_cp",
+          "value": 13,
+          "limit": 10,
+          "phase": "endgame"
+        },
+        {
+          "panel": "TUNE",
+          "criterion": "phase_margin_cp",
+          "value": -10.789473684210526,
+          "limit": 10,
+          "phase": "middlegame"
+        },
+        {
+          "panel": "TUNE",
+          "criterion": "panel_margin_cp",
+          "value": -6.873819163292847,
+          "limit": 5
+        },
+        {
+          "panel": "TEST",
+          "criterion": "missing_panel"
+        }
+      ],
+      "product_assessment": {
+        "eligible": false,
+        "reason": "MISSING_OR_UNBALANCED_PANEL"
+      },
+      "test_scope": "NOT_RUN",
+      "panel_position_inventory": {
+        "excluded_test": {
+          "endgame": 47,
+          "middlegame": 100,
+          "opening": 100
+        },
+        "fit": {
+          "endgame": 30,
+          "middlegame": 30,
+          "opening": 30
+        },
+        "supplement": {
+          "endgame": 0,
+          "middlegame": 0,
+          "opening": 0
+        },
+        "tune": {
+          "endgame": 40,
+          "middlegame": 40,
+          "opening": 40
+        }
+      },
+      "provisional": false,
+      "recipe": [
+        "retry-anchor",
+        20,
+        40000
+      ],
+      "profile_sha256": "a7ec6a7d941bf198312b77896038f67fb75c8ac610b7a70e2779c1c880facff7",
+      "support_failure": false,
+      "quality_failure": true,
+      "test_missing_because": "development_not_eligible",
+      "practical_games": {
+        "count": 4,
+        "usable": 4
+      }
+    },
+    "hou-yifan": {
+      "name": "Hou Yifan",
+      "source": {
+        "run_id": 48904429562,
+        "artifact_id": 16599866178,
+        "artifact_zip_sha256": "2a2ae93386333f20a9559cd98b4253d35f682e592ccae2e458f2ed6ae841c093",
+        "path": "hou-yifan/report.json",
+        "file_sha256": "9c81fc1ccf4774667e14962bb7401227de0424964a6c2e8606988642ee349d20",
+        "url": "https://github.com/carloshgalves/chessCupMotorSimulation/actions/runs/48904429562/artifacts/16599866178"
+      },
+      "status": "completed",
+      "selected": "v5p2-01",
+      "development_failures": [
+        {
+          "panel": "FIT",
+          "criterion": "phase_margin_cp",
+          "value": -11.433333333333334,
+          "limit": 10,
+          "phase": "opening"
+        },
+        {
+          "panel": "FIT",
+          "criterion": "phase_margin_cp",
+          "value": 10.923076923076923,
+          "limit": 10,
+          "phase": "endgame"
+        },
+        {
+          "panel": "TUNE",
+          "criterion": "phase_margin_cp",
+          "value": -11.710526315789474,
+          "limit": 10,
+          "phase": "middlegame"
+        },
+        {
+          "panel": "TUNE",
+          "criterion": "phase_margin_cp",
+          "value": -12.09375,
+          "limit": 10,
+          "phase": "endgame"
+        },
+        {
+          "panel": "TUNE",
+          "criterion": "panel_margin_cp",
+          "value": -7.543092105263158,
+          "limit": 5
+        }
+      ],
+      "panels": {
+        "FIT": {
+          "delta_cp": -0.2598290598290598,
+          "numeric": 82,
+          "positions": 90,
+          "games": 79,
+          "coverage": 0.9111111111111111,
+          "phase_support": {
+            "endgame": 26,
+            "middlegame": 26,
+            "opening": 30
+          },
+          "phase_delta": {
+            "endgame": 10.923076923076923,
+            "middlegame": -0.2692307692307692,
+            "opening": -11.433333333333334
+          },
+          "severe_gap": 0,
+          "mate_gap": 0.012048192771084338,
+          "ci95": null
+        },
+        "TUNE": {
+          "delta_cp": -7.543092105263158,
+          "numeric": 110,
+          "positions": 120,
+          "games": 94,
+          "coverage": 0.9166666666666666,
+          "phase_support": {
+            "endgame": 32,
+            "middlegame": 38,
+            "opening": 40
+          },
+          "phase_delta": {
+            "endgame": -12.09375,
+            "middlegame": -11.710526315789474,
+            "opening": 1.175
+          },
+          "severe_gap": 0.00909090909090909,
+          "mate_gap": 0,
+          "ci95": null
+        },
+        "TEST": null
+      },
+      "failures": [
+        {
+          "panel": "FIT",
+          "criterion": "phase_margin_cp",
+          "value": -11.433333333333334,
+          "limit": 10,
+          "phase": "opening"
+        },
+        {
+          "panel": "FIT",
+          "criterion": "phase_margin_cp",
+          "value": 10.923076923076923,
+          "limit": 10,
+          "phase": "endgame"
+        },
+        {
+          "panel": "TUNE",
+          "criterion": "phase_margin_cp",
+          "value": -11.710526315789474,
+          "limit": 10,
+          "phase": "middlegame"
+        },
+        {
+          "panel": "TUNE",
+          "criterion": "phase_margin_cp",
+          "value": -12.09375,
+          "limit": 10,
+          "phase": "endgame"
+        },
+        {
+          "panel": "TUNE",
+          "criterion": "panel_margin_cp",
+          "value": -7.543092105263158,
+          "limit": 5
+        },
+        {
+          "panel": "TEST",
+          "criterion": "missing_panel"
+        }
+      ],
+      "product_assessment": {
+        "eligible": false,
+        "reason": "MISSING_OR_UNBALANCED_PANEL"
+      },
+      "test_scope": "NOT_RUN",
+      "panel_position_inventory": {
+        "excluded_test": {
+          "endgame": 58,
+          "middlegame": 100,
+          "opening": 100
+        },
+        "fit": {
+          "endgame": 30,
+          "middlegame": 30,
+          "opening": 30
+        },
+        "supplement": {
+          "endgame": 0,
+          "middlegame": 0,
+          "opening": 0
+        },
+        "tune": {
+          "endgame": 40,
+          "middlegame": 40,
+          "opening": 40
+        }
+      },
+      "provisional": false,
+      "recipe": [
+        "v5-profile-afcd8786e11ebfef32e1",
+        8,
+        3400000
+      ],
+      "profile_sha256": "afcd8786e11ebfef32e1ef7e9c3aa0dbf872ebfeaa8fa8b0691822cede8f60b3",
+      "support_failure": false,
+      "quality_failure": true,
+      "test_missing_because": "development_not_eligible",
+      "practical_games": {
+        "count": 4,
+        "usable": 4
+      }
+    },
+    "judit-polgar": {
+      "name": "Judit Polgár",
+      "source": {
+        "run_id": 48904429562,
+        "artifact_id": 16610365933,
+        "artifact_zip_sha256": "c333a2a80ba929c48ccc70fd9d80222d3deff104cfffe19e321f59a9513a0fab",
+        "path": "judit-polgar/report.json",
+        "file_sha256": "84661b84d9429ac988e47223d4087f86359a013221eda6ee986a825543adbdce",
+        "url": "https://github.com/carloshgalves/chessCupMotorSimulation/actions/runs/48904429562/artifacts/16610365933"
+      },
+      "status": "completed",
+      "selected": "previous-anchor",
+      "development_failures": [
+        {
+          "panel": "FIT",
+          "criterion": "phase_margin_cp",
+          "value": -14.714285714285714,
+          "limit": 10,
+          "phase": "middlegame"
+        },
+        {
+          "panel": "FIT",
+          "criterion": "panel_margin_cp",
+          "value": -6.21710758377425,
+          "limit": 3
+        },
+        {
+          "panel": "TUNE",
+          "criterion": "phase_margin_cp",
+          "value": 14.379310344827585,
+          "limit": 10,
+          "phase": "endgame"
+        },
+        {
+          "panel": "TUNE",
+          "criterion": "panel_margin_cp",
+          "value": 9.828013358185771,
+          "limit": 5
+        }
+      ],
+      "panels": {
+        "FIT": {
+          "delta_cp": -6.21710758377425,
+          "numeric": 85,
+          "positions": 90,
+          "games": 77,
+          "coverage": 0.9444444444444444,
+          "phase_support": {
+            "endgame": 27,
+            "middlegame": 28,
+            "opening": 30
+          },
+          "phase_delta": {
+            "endgame": -1.037037037037037,
+            "middlegame": -14.714285714285714,
+            "opening": -2.9
+          },
+          "severe_gap": 0,
+          "mate_gap": 0,
+          "ci95": null
+        },
+        "TUNE": {
+          "delta_cp": 9.828013358185771,
+          "numeric": 106,
+          "positions": 120,
+          "games": 68,
+          "coverage": 0.8833333333333333,
+          "phase_support": {
+            "endgame": 29,
+            "middlegame": 37,
+            "opening": 40
+          },
+          "phase_delta": {
+            "endgame": 14.379310344827585,
+            "middlegame": 9.72972972972973,
+            "opening": 5.375
+          },
+          "severe_gap": -0.03773584905660377,
+          "mate_gap": 0,
+          "ci95": null
+        },
+        "TEST": null
+      },
+      "failures": [
+        {
+          "panel": "FIT",
+          "criterion": "phase_margin_cp",
+          "value": -14.714285714285714,
+          "limit": 10,
+          "phase": "middlegame"
+        },
+        {
+          "panel": "FIT",
+          "criterion": "panel_margin_cp",
+          "value": -6.21710758377425,
+          "limit": 3
+        },
+        {
+          "panel": "TUNE",
+          "criterion": "phase_margin_cp",
+          "value": 14.379310344827585,
+          "limit": 10,
+          "phase": "endgame"
+        },
+        {
+          "panel": "TUNE",
+          "criterion": "panel_margin_cp",
+          "value": 9.828013358185771,
+          "limit": 5
+        },
+        {
+          "panel": "TEST",
+          "criterion": "missing_panel"
+        }
+      ],
+      "product_assessment": {
+        "eligible": false,
+        "reason": "MISSING_OR_UNBALANCED_PANEL"
+      },
+      "test_scope": "NOT_RUN",
+      "panel_position_inventory": {
+        "excluded_test": {
+          "endgame": 21,
+          "middlegame": 60,
+          "opening": 59
+        },
+        "fit": {
+          "endgame": 30,
+          "middlegame": 30,
+          "opening": 30
+        },
+        "supplement": {
+          "endgame": 12,
+          "middlegame": 12,
+          "opening": 12
+        },
+        "tune": {
+          "endgame": 40,
+          "middlegame": 40,
+          "opening": 40
+        }
+      },
+      "provisional": false,
+      "recipe": [
+        "retry-anchor",
+        20,
+        2500000
+      ],
+      "profile_sha256": "8d3ad572d689cd48766a08156daf13127ec9867c5b4c7542e30535fceb0f7fc2",
+      "support_failure": false,
+      "quality_failure": true,
+      "test_missing_because": "development_not_eligible",
+      "practical_games": {
+        "count": 4,
+        "usable": 4
+      }
+    },
+    "karjakin": {
+      "name": "Karjakin",
+      "source": {
+        "run_id": 48904429562,
+        "artifact_id": 16599866178,
+        "artifact_zip_sha256": "2a2ae93386333f20a9559cd98b4253d35f682e592ccae2e458f2ed6ae841c093",
+        "path": "karjakin/report.json",
+        "file_sha256": "35615b649b191414edfcba698580e808748d488bc587b870ec5ae407def6b496",
+        "url": "https://github.com/carloshgalves/chessCupMotorSimulation/actions/runs/48904429562/artifacts/16599866178"
+      },
+      "status": "completed",
+      "selected": "v5p1-04",
+      "development_failures": [
+        {
+          "panel": "TUNE",
+          "criterion": "phase_margin_cp",
+          "value": -18.94736842105263,
+          "limit": 10,
+          "phase": "endgame"
+        },
+        {
+          "panel": "TUNE",
+          "criterion": "panel_margin_cp",
+          "value": -8.02070400359874,
+          "limit": 5
+        }
+      ],
+      "panels": {
+        "FIT": {
+          "delta_cp": 0.5004140786749485,
+          "numeric": 81,
+          "positions": 90,
+          "games": 78,
+          "coverage": 0.9,
+          "phase_support": {
+            "endgame": 23,
+            "middlegame": 28,
+            "opening": 30
+          },
+          "phase_delta": {
+            "endgame": 8.08695652173913,
+            "middlegame": 0.21428571428571427,
+            "opening": -6.8
+          },
+          "severe_gap": -0.012345679012345678,
+          "mate_gap": -0.012048192771084338,
+          "ci95": null
+        },
+        "TUNE": {
+          "delta_cp": -8.02070400359874,
+          "numeric": 117,
+          "positions": 120,
+          "games": 100,
+          "coverage": 0.975,
+          "phase_support": {
+            "endgame": 38,
+            "middlegame": 39,
+            "opening": 40
+          },
+          "phase_delta": {
+            "endgame": -18.94736842105263,
+            "middlegame": -1.5897435897435896,
+            "opening": -3.525
+          },
+          "severe_gap": 0.02564102564102564,
+          "mate_gap": 0,
+          "ci95": null
+        },
+        "TEST": null
+      },
+      "failures": [
+        {
+          "panel": "TUNE",
+          "criterion": "phase_margin_cp",
+          "value": -18.94736842105263,
+          "limit": 10,
+          "phase": "endgame"
+        },
+        {
+          "panel": "TUNE",
+          "criterion": "panel_margin_cp",
+          "value": -8.02070400359874,
+          "limit": 5
+        },
+        {
+          "panel": "TEST",
+          "criterion": "missing_panel"
+        }
+      ],
+      "product_assessment": {
+        "eligible": false,
+        "reason": "MISSING_OR_UNBALANCED_PANEL"
+      },
+      "test_scope": "NOT_RUN",
+      "panel_position_inventory": {
+        "excluded_test": {
+          "endgame": 71,
+          "middlegame": 100,
+          "opening": 100
+        },
+        "fit": {
+          "endgame": 30,
+          "middlegame": 30,
+          "opening": 30
+        },
+        "supplement": {
+          "endgame": 0,
+          "middlegame": 0,
+          "opening": 0
+        },
+        "tune": {
+          "endgame": 40,
+          "middlegame": 40,
+          "opening": 40
+        }
+      },
+      "provisional": false,
+      "recipe": [
+        "v5-profile-762604c04fbfdc91ecd7",
+        17,
+        4500000
+      ],
+      "profile_sha256": "762604c04fbfdc91ecd7b8a995ae434ad5c6edcd7f8bfdc92260c9ec22570f1d",
+      "support_failure": false,
+      "quality_failure": true,
+      "test_missing_because": "development_not_eligible",
+      "practical_games": {
+        "count": 4,
+        "usable": 4
+      }
+    },
+    "keres": {
+      "name": "Keres",
+      "status": "incomplete_cancelled",
+      "source": {
+        "run_id": 48904429562,
+        "artifact_id": 16602421670,
+        "artifact_zip_sha256": "a9fdc0db779c6dbe178b3f08def5a83ec505ac75cdbd9c7d3c38cfddf35465a4",
+        "path": "keres/s1.log",
+        "file_sha256": "475d5838eaf07d02dc1f6800e490a7816552f65f96656e67fb75c67a6d251b65",
+        "url": "https://github.com/carloshgalves/chessCupMotorSimulation/actions/runs/48904429562/artifacts/16602421670"
+      },
+      "product_assessment": null,
+      "final_eligibility": "not_established",
+      "checkpoints": {
+        "tune1.json": {
+          "rows": 120,
+          "phase_counts": {
+            "opening": 40,
+            "middlegame": 40,
+            "endgame": 40
+          },
+          "file_sha256": "96b81c4c3f5c2b7c1f4386394e98ec45f9b978d7c19ccc07ccc8bfd7d4b6cef0"
+        },
+        "reserved.json": {
+          "rows": 123,
+          "phase_counts": {
+            "opening": 100,
+            "middlegame": 23
+          },
+          "file_sha256": "a7be5ef981410e96d1e89a02ffd18d64bdfc825889ae62828ac0d12d2db536a2"
+        },
+        "pilot1.json": {
+          "rows": 24,
+          "phase_counts": {
+            "opening": 8,
+            "middlegame": 8,
+            "endgame": 8
+          },
+          "file_sha256": "5e5f7b38088cbe168a437ff95a21229bda5c32dc346361a379edc07de085be78"
+        },
+        "fit1.json": {
+          "rows": 90,
+          "phase_counts": {
+            "opening": 30,
+            "middlegame": 30,
+            "endgame": 30
+          },
+          "file_sha256": "e6af0b1f80615dea295e332254a5dcc93964845cefd12dcde8590fa29bf36277"
+        }
+      },
+      "last_selection": {
+        "run_id": 48904429562,
+        "artifact_id": 16602421670,
+        "artifact_zip_sha256": "a9fdc0db779c6dbe178b3f08def5a83ec505ac75cdbd9c7d3c38cfddf35465a4",
+        "path": "keres/selection-1.json",
+        "file_sha256": "b80546b62203f1d0881846e1e96e0e81e5e0994dca8b2530dd2061ae3fdbbd31",
+        "url": "https://github.com/carloshgalves/chessCupMotorSimulation/actions/runs/48904429562/artifacts/16602421670"
+      },
+      "selected": "previous-anchor",
+      "panels": {
+        "FIT": {
+          "delta_cp": 2.663239808667095,
+          "numeric": 80,
+          "positions": 90,
+          "games": 77,
+          "coverage": 0.8888888888888888,
+          "phase_support": {
+            "endgame": 23,
+            "middlegame": 28,
+            "opening": 29
+          },
+          "phase_delta": {
+            "endgame": -2.4782608695652173,
+            "middlegame": 1.5714285714285714,
+            "opening": 8.89655172413793
+          },
+          "severe_gap": -0.025,
+          "mate_gap": 0,
+          "ci95": null
+        },
+        "TUNE": {
+          "delta_cp": -2.240118965118965,
+          "numeric": 116,
+          "positions": 120,
+          "games": 94,
+          "coverage": 0.9666666666666667,
+          "phase_support": {
+            "endgame": 37,
+            "middlegame": 39,
+            "opening": 40
+          },
+          "phase_delta": {
+            "endgame": -1.4594594594594594,
+            "middlegame": -2.4358974358974357,
+            "opening": -2.825
+          },
+          "severe_gap": 0.008620689655172414,
+          "mate_gap": 0,
+          "ci95": null
+        }
+      },
+      "partial_failures": [],
+      "panel_position_inventory": {
+        "excluded_test": {
+          "endgame": 71,
+          "middlegame": 100,
+          "opening": 100
+        },
+        "fit": {
+          "endgame": 30,
+          "middlegame": 30,
+          "opening": 30
+        },
+        "supplement": {
+          "endgame": 0,
+          "middlegame": 0,
+          "opening": 0
+        },
+        "tune": {
+          "endgame": 40,
+          "middlegame": 40,
+          "opening": 40
+        }
+      },
+      "interruption_stage": "reserved 123/271"
+    },
+    "korchnoi": {
+      "name": "Korchnoi",
+      "source": {
+        "run_id": 48904429562,
+        "artifact_id": 16616311046,
+        "artifact_zip_sha256": "64b4dc650cf9a5d09ce71cb4e4fe57c23a1e176e902ffb32c85678d9c69def49",
+        "path": "korchnoi/report.json",
+        "file_sha256": "f5b7f988c7be14a07ed89dbc0c756f09b77eaa3fccaf46e6ffdc50c2f3a4601f",
+        "url": "https://github.com/carloshgalves/chessCupMotorSimulation/actions/runs/48904429562/artifacts/16616311046"
+      },
+      "status": "completed",
+      "selected": "v5p2-10",
+      "global_delta_cp": 0.9733268423155521,
+      "absolute_panel_delta_cp": 2.2178514145930417,
+      "development_failures": [],
+      "panels": {
+        "FIT": {
+          "delta_cp": -2.2111111111111112,
+          "numeric": 82,
+          "positions": 90,
+          "games": 74,
+          "coverage": 0.9111111111111111,
+          "phase_support": {
+            "endgame": 25,
+            "middlegame": 27,
+            "opening": 30
+          },
+          "phase_delta": {
+            "endgame": -0.4,
+            "middlegame": -4,
+            "opening": -2.2333333333333334
+          },
+          "severe_gap": 0,
+          "mate_gap": 0,
+          "ci95": null
+        },
+        "TUNE": {
+          "delta_cp": 4.854954954954955,
+          "numeric": 117,
+          "positions": 120,
+          "games": 71,
+          "coverage": 0.975,
+          "phase_support": {
+            "endgame": 37,
+            "middlegame": 40,
+            "opening": 40
+          },
+          "phase_delta": {
+            "endgame": 3.864864864864865,
+            "middlegame": 7.05,
+            "opening": 3.65
+          },
+          "severe_gap": -0.02564102564102564,
+          "mate_gap": 0,
+          "ci95": null
+        },
+        "TEST": {
+          "delta_cp": -0.25614180098268813,
+          "numeric": 157,
+          "positions": 160,
+          "games": 69,
+          "coverage": 0.98125,
+          "phase_support": {
+            "endgame": 28,
+            "middlegame": 61,
+            "opening": 68
+          },
+          "phase_delta": {
+            "endgame": -3.607142857142857,
+            "middlegame": 5.147540983606557,
+            "opening": -2.3088235294117645
+          },
+          "severe_gap": -0.012738853503184714,
+          "mate_gap": 0,
+          "ci95": [
+            -3.107846616043337,
+            2.559742993242495
+          ]
+        }
+      },
+      "failures": [],
+      "product_assessment": {
+        "absolute_panel_delta_cp": 2.2178514145930417,
+        "category": "A",
+        "eligible": true,
+        "global_delta_cp": 0.9733268423155521
+      },
+      "test_scope": "RESERVED_DIAGNOSTIC",
+      "panel_position_inventory": {
+        "excluded_test": {
+          "endgame": 29,
+          "middlegame": 63,
+          "opening": 68
+        },
+        "fit": {
+          "endgame": 30,
+          "middlegame": 30,
+          "opening": 30
+        },
+        "supplement": {
+          "endgame": 12,
+          "middlegame": 12,
+          "opening": 12
+        },
+        "tune": {
+          "endgame": 40,
+          "middlegame": 40,
+          "opening": 40
+        }
+      },
+      "provisional": false,
+      "recipe": [
+        "v5-profile-17f36c89aa7752128723",
+        24,
+        5000000
+      ],
+      "profile_sha256": "17f36c89aa7752128723ab61081be2c467f9726e9666cb73d360107e15e3463a",
+      "support_failure": false,
+      "quality_failure": false,
+      "test_missing_because": null,
+      "practical_games": {
+        "count": 4,
+        "usable": 4
+      }
+    },
+    "kosteniuk": {
+      "name": "Kosteniuk",
+      "source": {
+        "run_id": 48904429562,
+        "artifact_id": 16605010564,
+        "artifact_zip_sha256": "8612589224ac42828a49c15eba1ea00ae2ebbd5ee7e4289a2f8ce266836a1bdc",
+        "path": "kosteniuk/report.json",
+        "file_sha256": "a7e4732f7011ee4dc6990dd7cca11d7d2403771cc3e0a89df25cf4a8a9910e97",
+        "url": "https://github.com/carloshgalves/chessCupMotorSimulation/actions/runs/48904429562/artifacts/16605010564"
+      },
+      "status": "completed",
+      "selected": "v5p2-02",
+      "development_failures": [
+        {
+          "panel": "FIT",
+          "criterion": "phase_margin_cp",
+          "value": 23.88888888888889,
+          "limit": 10,
+          "phase": "endgame"
+        },
+        {
+          "panel": "FIT",
+          "criterion": "panel_margin_cp",
+          "value": 6.30779054916986,
+          "limit": 3
+        },
+        {
+          "panel": "TUNE",
+          "criterion": "phase_margin_cp",
+          "value": -22,
+          "limit": 10,
+          "phase": "opening"
+        },
+        {
+          "panel": "TUNE",
+          "criterion": "panel_margin_cp",
+          "value": -5.948131197559115,
+          "limit": 5
+        }
+      ],
+      "panels": {
+        "FIT": {
+          "delta_cp": 6.30779054916986,
+          "numeric": 85,
+          "positions": 90,
+          "games": 72,
+          "coverage": 0.9444444444444444,
+          "phase_support": {
+            "endgame": 27,
+            "middlegame": 29,
+            "opening": 29
+          },
+          "phase_delta": {
+            "endgame": 23.88888888888889,
+            "middlegame": -2.5517241379310347,
+            "opening": -2.413793103448276
+          },
+          "severe_gap": -0.03529411764705882,
+          "mate_gap": 0,
+          "ci95": null
+        },
+        "TUNE": {
+          "delta_cp": -5.948131197559115,
+          "numeric": 101,
+          "positions": 116,
+          "games": 52,
+          "coverage": 0.8706896551724138,
+          "phase_support": {
+            "endgame": 23,
+            "middlegame": 38,
+            "opening": 40
+          },
+          "phase_delta": {
+            "endgame": 7.260869565217392,
+            "middlegame": -3.1052631578947367,
+            "opening": -22
+          },
+          "severe_gap": 0.04950495049504951,
+          "mate_gap": 0,
+          "ci95": null
+        },
+        "TEST": null
+      },
+      "failures": [
+        {
+          "panel": "FIT",
+          "criterion": "phase_margin_cp",
+          "value": 23.88888888888889,
+          "limit": 10,
+          "phase": "endgame"
+        },
+        {
+          "panel": "FIT",
+          "criterion": "panel_margin_cp",
+          "value": 6.30779054916986,
+          "limit": 3
+        },
+        {
+          "panel": "TUNE",
+          "criterion": "phase_margin_cp",
+          "value": -22,
+          "limit": 10,
+          "phase": "opening"
+        },
+        {
+          "panel": "TUNE",
+          "criterion": "panel_margin_cp",
+          "value": -5.948131197559115,
+          "limit": 5
+        },
+        {
+          "panel": "TEST",
+          "criterion": "missing_panel"
+        }
+      ],
+      "product_assessment": {
+        "eligible": false,
+        "reason": "MISSING_OR_UNBALANCED_PANEL"
+      },
+      "test_scope": "NOT_RUN",
+      "panel_position_inventory": {
+        "excluded_test": {
+          "endgame": 20,
+          "middlegame": 42,
+          "opening": 43
+        },
+        "fit": {
+          "endgame": 30,
+          "middlegame": 30,
+          "opening": 30
+        },
+        "supplement": {
+          "endgame": 0,
+          "middlegame": 12,
+          "opening": 12
+        },
+        "tune": {
+          "endgame": 36,
+          "middlegame": 40,
+          "opening": 40
+        }
+      },
+      "provisional": false,
+      "recipe": [
+        "v5-profile-6f0fc0ec275eb654c277",
+        6,
+        30000
+      ],
+      "profile_sha256": "6f0fc0ec275eb654c277069ceb68bbd5a36d9f4368fc4e4c771b21ac042d2bbc",
+      "support_failure": false,
+      "quality_failure": true,
+      "test_missing_because": "development_not_eligible",
+      "practical_games": {
+        "count": 4,
+        "usable": 4
+      }
+    },
+    "leko": {
+      "name": "Leko",
+      "source": {
+        "run_id": 48900632387,
+        "artifact_id": 16589676179,
+        "artifact_zip_sha256": "4ab56f9c4d02c4d6ad7f6e9ce3adf009b09fadd8e1853c487d0ad342fd5456fe",
+        "path": "results/report.json",
+        "file_sha256": "73bb7cc0744328084a572925706a305cf4ba5150788da966c9b375f4604dda4e",
+        "url": "https://github.com/carloshgalves/chessCupMotorSimulation/actions/runs/48900632387/artifacts/16589676179"
+      },
+      "status": "pilot_completed",
+      "selected": null,
+      "pilot_status": "PREFERENCE_DEVELOPMENT_TARGET_NOT_ESTABLISHED",
+      "test_scope": "EXISTING_RESERVED_DIAGNOSTIC",
+      "training_support": {
+        "own": {
+          "endgame": 44,
+          "middlegame": 30,
+          "opening": 39
+        },
+        "swapped": {
+          "endgame": 21,
+          "middlegame": 24,
+          "opening": 38
+        }
+      },
+      "fit_panel_support": {
+        "endgame": 80,
+        "middlegame": 80,
+        "opening": 79
+      },
+      "tune_arms": {
+        "anchor": {
+          "panel": {
+            "delta_cp": 4.222821350762527,
+            "numeric": 110,
+            "positions": 120,
+            "games": 93,
+            "coverage": 0.9166666666666666,
+            "phase_support": {
+              "endgame": 34,
+              "middlegame": 36,
+              "opening": 40
+            },
+            "phase_delta": {
+              "endgame": 20.38235294117647,
+              "middlegame": -4.138888888888889,
+              "opening": -3.575
+            },
+            "severe_gap": -0.00909090909090909,
+            "mate_gap": 0,
+            "ci95": [
+              -5.439282899921198,
+              16.764571811630635
+            ]
+          },
+          "identity": {
+            "available": 57,
+            "changed": 0,
+            "hits": 25
+          },
+          "failures": [
+            {
+              "panel": "TUNE",
+              "criterion": "phase_margin_cp",
+              "value": 20.38235294117647,
+              "limit": 10,
+              "phase": "endgame"
+            }
+          ]
+        },
+        "generic": {
+          "panel": {
+            "delta_cp": 5.401688453159042,
+            "numeric": 110,
+            "positions": 120,
+            "games": 93,
+            "coverage": 0.9166666666666666,
+            "phase_support": {
+              "endgame": 34,
+              "middlegame": 36,
+              "opening": 40
+            },
+            "phase_delta": {
+              "endgame": 23.441176470588236,
+              "middlegame": -4.111111111111111,
+              "opening": -3.125
+            },
+            "severe_gap": -0.00909090909090909,
+            "mate_gap": 0,
+            "ci95": [
+              -4.467877906976744,
+              18.781521986785144
+            ]
+          },
+          "identity": {
+            "available": 57,
+            "changed": 36,
+            "hits": 30
+          },
+          "failures": [
+            {
+              "panel": "TUNE",
+              "criterion": "phase_margin_cp",
+              "value": 23.441176470588236,
+              "limit": 10,
+              "phase": "endgame"
+            },
+            {
+              "panel": "TUNE",
+              "criterion": "panel_margin_cp",
+              "value": 5.401688453159042,
+              "limit": 5
+            }
+          ]
+        },
+        "half": {
+          "panel": {
+            "delta_cp": 4.283496732026144,
+            "numeric": 110,
+            "positions": 120,
+            "games": 93,
+            "coverage": 0.9166666666666666,
+            "phase_support": {
+              "endgame": 34,
+              "middlegame": 36,
+              "opening": 40
+            },
+            "phase_delta": {
+              "endgame": 19.558823529411764,
+              "middlegame": -3.5833333333333335,
+              "opening": -3.125
+            },
+            "severe_gap": 0,
+            "mate_gap": 0,
+            "ci95": [
+              -5.44116982836495,
+              17.421643903039254
+            ]
+          },
+          "identity": {
+            "available": 57,
+            "changed": 35,
+            "hits": 30
+          },
+          "failures": [
+            {
+              "panel": "TUNE",
+              "criterion": "phase_margin_cp",
+              "value": 19.558823529411764,
+              "limit": 10,
+              "phase": "endgame"
+            },
+            {
+              "criterion": "identity_not_better_than_controls",
+              "value": 30,
+              "strictly_greater_than": 30
+            }
+          ]
+        },
+        "personal": {
+          "panel": {
+            "delta_cp": 4.27516339869281,
+            "numeric": 110,
+            "positions": 120,
+            "games": 93,
+            "coverage": 0.9166666666666666,
+            "phase_support": {
+              "endgame": 34,
+              "middlegame": 36,
+              "opening": 40
+            },
+            "phase_delta": {
+              "endgame": 19.558823529411764,
+              "middlegame": -3.5833333333333335,
+              "opening": -3.15
+            },
+            "severe_gap": 0,
+            "mate_gap": 0,
+            "ci95": [
+              -5.5001887001887,
+              17.354977236372587
+            ]
+          },
+          "identity": {
+            "available": 57,
+            "changed": 36,
+            "hits": 31
+          },
+          "failures": [
+            {
+              "panel": "TUNE",
+              "criterion": "phase_margin_cp",
+              "value": 19.558823529411764,
+              "limit": 10,
+              "phase": "endgame"
+            }
+          ]
+        },
+        "swapped": {
+          "panel": {
+            "delta_cp": 5.163017429193899,
+            "numeric": 110,
+            "positions": 120,
+            "games": 93,
+            "coverage": 0.9166666666666666,
+            "phase_support": {
+              "endgame": 34,
+              "middlegame": 36,
+              "opening": 40
+            },
+            "phase_delta": {
+              "endgame": 22.852941176470587,
+              "middlegame": -4.138888888888889,
+              "opening": -3.225
+            },
+            "severe_gap": -0.00909090909090909,
+            "mate_gap": 0,
+            "ci95": [
+              -4.59825746799431,
+              17.883078755029974
+            ]
+          },
+          "identity": {
+            "available": 57,
+            "changed": 38,
+            "hits": 29
+          },
+          "failures": [
+            {
+              "panel": "TUNE",
+              "criterion": "phase_margin_cp",
+              "value": 22.852941176470587,
+              "limit": 10,
+              "phase": "endgame"
+            },
+            {
+              "panel": "TUNE",
+              "criterion": "panel_margin_cp",
+              "value": 5.163017429193899,
+              "limit": 5
+            }
+          ]
+        }
+      },
+      "best_control_hits": 30,
+      "support_failure": false,
+      "quality_failure": true,
+      "test_missing_because": "no_eligible_preference_arm",
+      "product_assessment": {
+        "eligible": false,
+        "reason": "PREFERENCE_DEVELOPMENT_TARGET_NOT_ESTABLISHED"
+      }
+    },
+    "mequinho": {
+      "name": "Mequinho",
+      "source": {
+        "run_id": 48900632387,
+        "artifact_id": 16586164892,
+        "artifact_zip_sha256": "ef62f3f4b56208ab9c9b6a5fc9968a95e175be6bb49026972c06fe6c99e413b0",
+        "path": "results/report.json",
+        "file_sha256": "843c42ac1f73b5ba4106c48bb6756e9a0e869ade7de12a55a4dc8263ee1f120b",
+        "url": "https://github.com/carloshgalves/chessCupMotorSimulation/actions/runs/48900632387/artifacts/16586164892"
+      },
+      "status": "pilot_completed",
+      "selected": null,
+      "pilot_status": "PREFERENCE_DEVELOPMENT_TARGET_NOT_ESTABLISHED",
+      "test_scope": "EXISTING_RESERVED_DIAGNOSTIC",
+      "training_support": {
+        "own": {
+          "endgame": 21,
+          "middlegame": 24,
+          "opening": 38
+        },
+        "swapped": {
+          "endgame": 44,
+          "middlegame": 30,
+          "opening": 39
+        }
+      },
+      "fit_panel_support": {
+        "endgame": 36,
+        "middlegame": 73,
+        "opening": 75
+      },
+      "tune_arms": {
+        "anchor": {
+          "panel": {
+            "delta_cp": 3.39539627039627,
+            "numeric": 112,
+            "positions": 115,
+            "games": 57,
+            "coverage": 0.9739130434782609,
+            "phase_support": {
+              "endgame": 33,
+              "middlegame": 39,
+              "opening": 40
+            },
+            "phase_delta": {
+              "endgame": 15.93939393939394,
+              "middlegame": -4.128205128205129,
+              "opening": -1.625
+            },
+            "severe_gap": -0.03571428571428571,
+            "mate_gap": 0,
+            "ci95": [
+              -8.498825463941744,
+              14.955466519296305
+            ]
+          },
+          "identity": {
+            "available": 49,
+            "changed": 0,
+            "hits": 29
+          },
+          "failures": [
+            {
+              "panel": "TUNE",
+              "criterion": "phase_margin_cp",
+              "value": 15.93939393939394,
+              "limit": 10,
+              "phase": "endgame"
+            }
+          ]
+        },
+        "generic": {
+          "panel": {
+            "delta_cp": 4.448756798756799,
+            "numeric": 112,
+            "positions": 115,
+            "games": 57,
+            "coverage": 0.9739130434782609,
+            "phase_support": {
+              "endgame": 33,
+              "middlegame": 39,
+              "opening": 40
+            },
+            "phase_delta": {
+              "endgame": 15.575757575757576,
+              "middlegame": -1.1794871794871795,
+              "opening": -1.05
+            },
+            "severe_gap": -0.03571428571428571,
+            "mate_gap": 0,
+            "ci95": [
+              -7.831237281237282,
+              16.376169590643276
+            ]
+          },
+          "identity": {
+            "available": 49,
+            "changed": 29,
+            "hits": 25
+          },
+          "failures": [
+            {
+              "panel": "TUNE",
+              "criterion": "phase_margin_cp",
+              "value": 15.575757575757576,
+              "limit": 10,
+              "phase": "endgame"
+            }
+          ]
+        },
+        "half": {
+          "panel": {
+            "delta_cp": 4.238616938616938,
+            "numeric": 112,
+            "positions": 115,
+            "games": 57,
+            "coverage": 0.9739130434782609,
+            "phase_support": {
+              "endgame": 33,
+              "middlegame": 39,
+              "opening": 40
+            },
+            "phase_delta": {
+              "endgame": 15.303030303030303,
+              "middlegame": -1.4871794871794872,
+              "opening": -1.1
+            },
+            "severe_gap": -0.03571428571428571,
+            "mate_gap": 0,
+            "ci95": [
+              -8.042682926829269,
+              16.128936423054068
+            ]
+          },
+          "identity": {
+            "available": 49,
+            "changed": 30,
+            "hits": 24
+          },
+          "failures": [
+            {
+              "panel": "TUNE",
+              "criterion": "phase_margin_cp",
+              "value": 15.303030303030303,
+              "limit": 10,
+              "phase": "endgame"
+            },
+            {
+              "criterion": "identity_not_better_than_controls",
+              "value": 24,
+              "strictly_greater_than": 29
+            }
+          ]
+        },
+        "personal": {
+          "panel": {
+            "delta_cp": 3.8151515151515154,
+            "numeric": 112,
+            "positions": 115,
+            "games": 57,
+            "coverage": 0.9739130434782609,
+            "phase_support": {
+              "endgame": 33,
+              "middlegame": 39,
+              "opening": 40
+            },
+            "phase_delta": {
+              "endgame": 15.212121212121213,
+              "middlegame": -2.6666666666666665,
+              "opening": -1.1
+            },
+            "severe_gap": -0.03571428571428571,
+            "mate_gap": 0,
+            "ci95": [
+              -8.344322535701846,
+              15.706349206349207
+            ]
+          },
+          "identity": {
+            "available": 49,
+            "changed": 29,
+            "hits": 21
+          },
+          "failures": [
+            {
+              "panel": "TUNE",
+              "criterion": "phase_margin_cp",
+              "value": 15.212121212121213,
+              "limit": 10,
+              "phase": "endgame"
+            },
+            {
+              "criterion": "identity_not_better_than_controls",
+              "value": 21,
+              "strictly_greater_than": 29
+            }
+          ]
+        },
+        "swapped": {
+          "panel": {
+            "delta_cp": 3.5991258741258743,
+            "numeric": 112,
+            "positions": 115,
+            "games": 57,
+            "coverage": 0.9739130434782609,
+            "phase_support": {
+              "endgame": 33,
+              "middlegame": 39,
+              "opening": 40
+            },
+            "phase_delta": {
+              "endgame": 15.212121212121213,
+              "middlegame": -2.58974358974359,
+              "opening": -1.825
+            },
+            "severe_gap": -0.03571428571428571,
+            "mate_gap": 0,
+            "ci95": [
+              -8.597321428571428,
+              15.429149737973267
+            ]
+          },
+          "identity": {
+            "available": 49,
+            "changed": 29,
+            "hits": 21
+          },
+          "failures": [
+            {
+              "panel": "TUNE",
+              "criterion": "phase_margin_cp",
+              "value": 15.212121212121213,
+              "limit": 10,
+              "phase": "endgame"
+            }
+          ]
+        }
+      },
+      "best_control_hits": 29,
+      "support_failure": false,
+      "quality_failure": true,
+      "test_missing_because": "no_eligible_preference_arm",
+      "product_assessment": {
+        "eligible": false,
+        "reason": "PREFERENCE_DEVELOPMENT_TARGET_NOT_ESTABLISHED"
+      }
+    },
+    "morphy": {
+      "name": "Morphy",
+      "source": {
+        "run_id": 48904429562,
+        "artifact_id": 16604301997,
+        "artifact_zip_sha256": "3a1f48db320a0ea004b4f93a97bb2ada04ac11843701cdc8309a01ff34e06c51",
+        "path": "morphy/report.json",
+        "file_sha256": "9c5f255940b77a63427ee3193bbdeca30182413d954ebce0380b5d1659c2a17e",
+        "url": "https://github.com/carloshgalves/chessCupMotorSimulation/actions/runs/48904429562/artifacts/16604301997"
+      },
+      "status": "completed",
+      "selected": "previous-anchor",
+      "development_failures": [
+        {
+          "panel": "FIT",
+          "criterion": "phase_margin_cp",
+          "value": 15,
+          "limit": 10,
+          "phase": "opening"
+        },
+        {
+          "panel": "FIT",
+          "criterion": "phase_margin_cp",
+          "value": 10.84,
+          "limit": 10,
+          "phase": "middlegame"
+        },
+        {
+          "panel": "FIT",
+          "criterion": "panel_margin_cp",
+          "value": 7.856923076923077,
+          "limit": 3
+        },
+        {
+          "panel": "TUNE",
+          "criterion": "phase_margin_cp",
+          "value": -13.9,
+          "limit": 10,
+          "phase": "opening"
+        },
+        {
+          "panel": "TUNE",
+          "criterion": "phase_margin_cp",
+          "value": 10.575757575757576,
+          "limit": 10,
+          "phase": "middlegame"
+        }
+      ],
+      "panels": {
+        "FIT": {
+          "delta_cp": 7.856923076923077,
+          "numeric": 80,
+          "positions": 90,
+          "games": 68,
+          "coverage": 0.8888888888888888,
+          "phase_support": {
+            "endgame": 26,
+            "middlegame": 25,
+            "opening": 29
+          },
+          "phase_delta": {
+            "endgame": -2.269230769230769,
+            "middlegame": 10.84,
+            "opening": 15
+          },
+          "severe_gap": -0.0375,
+          "mate_gap": -0.012048192771084338,
+          "ci95": null
+        },
+        "TUNE": {
+          "delta_cp": -1.3525252525252525,
+          "numeric": 88,
+          "positions": 101,
+          "games": 55,
+          "coverage": 0.8712871287128713,
+          "phase_support": {
+            "endgame": 15,
+            "middlegame": 33,
+            "opening": 40
+          },
+          "phase_delta": {
+            "endgame": -0.7333333333333333,
+            "middlegame": 10.575757575757576,
+            "opening": -13.9
+          },
+          "severe_gap": -0.03409090909090909,
+          "mate_gap": 0,
+          "ci95": null
+        },
+        "TEST": null
+      },
+      "failures": [
+        {
+          "panel": "FIT",
+          "criterion": "phase_margin_cp",
+          "value": 15,
+          "limit": 10,
+          "phase": "opening"
+        },
+        {
+          "panel": "FIT",
+          "criterion": "phase_margin_cp",
+          "value": 10.84,
+          "limit": 10,
+          "phase": "middlegame"
+        },
+        {
+          "panel": "FIT",
+          "criterion": "panel_margin_cp",
+          "value": 7.856923076923077,
+          "limit": 3
+        },
+        {
+          "panel": "TUNE",
+          "criterion": "phase_margin_cp",
+          "value": -13.9,
+          "limit": 10,
+          "phase": "opening"
+        },
+        {
+          "panel": "TUNE",
+          "criterion": "phase_margin_cp",
+          "value": 10.575757575757576,
+          "limit": 10,
+          "phase": "middlegame"
+        },
+        {
+          "panel": "TEST",
+          "criterion": "missing_panel"
+        }
+      ],
+      "product_assessment": {
+        "eligible": false,
+        "reason": "MISSING_OR_UNBALANCED_PANEL"
+      },
+      "test_scope": "NOT_RUN",
+      "panel_position_inventory": {
+        "excluded_test": {
+          "endgame": 4,
+          "middlegame": 30,
+          "opening": 36
+        },
+        "fit": {
+          "endgame": 30,
+          "middlegame": 30,
+          "opening": 30
+        },
+        "supplement": {
+          "endgame": 0,
+          "middlegame": 0,
+          "opening": 0
+        },
+        "tune": {
+          "endgame": 21,
+          "middlegame": 40,
+          "opening": 40
+        }
+      },
+      "provisional": true,
+      "recipe": [
+        "retry-anchor",
+        16,
+        100000
+      ],
+      "profile_sha256": "3f3f97ddf9b31b560d03e0d1cf1bc68e3ec0f1ac4c802d970e99f9b6f89ebf03",
+      "support_failure": false,
+      "quality_failure": true,
+      "test_missing_because": "development_not_eligible",
+      "practical_games": {
+        "count": 4,
+        "usable": 4
+      }
+    },
+    "najdorf": {
+      "name": "Najdorf",
+      "source": {
+        "run_id": 48904429562,
+        "artifact_id": 16606887009,
+        "artifact_zip_sha256": "8280e4ca4534581fec61c97388c542ae8cad07c7f311cfdaa3bc566e83f5c5c1",
+        "path": "najdorf/report.json",
+        "file_sha256": "3309cdb8b1229b40a23d45f393acada917fb8972bbd45c5fd37bed06cc056114",
+        "url": "https://github.com/carloshgalves/chessCupMotorSimulation/actions/runs/48904429562/artifacts/16606887009"
+      },
+      "status": "completed",
+      "selected": "previous-anchor",
+      "development_failures": [
+        {
+          "panel": "TUNE",
+          "criterion": "phase_margin_cp",
+          "value": 17.857142857142858,
+          "limit": 10,
+          "phase": "middlegame"
+        },
+        {
+          "panel": "TUNE",
+          "criterion": "panel_margin_cp",
+          "value": 5.917086834733894,
+          "limit": 5
+        }
+      ],
+      "panels": {
+        "FIT": {
+          "delta_cp": -2.1003052503052504,
+          "numeric": 84,
+          "positions": 90,
+          "games": 78,
+          "coverage": 0.9333333333333333,
+          "phase_support": {
+            "endgame": 26,
+            "middlegame": 28,
+            "opening": 30
+          },
+          "phase_delta": {
+            "endgame": 0.6538461538461539,
+            "middlegame": -8.321428571428571,
+            "opening": 1.3666666666666667
+          },
+          "severe_gap": 0,
+          "mate_gap": 0,
+          "ci95": null
+        },
+        "TUNE": {
+          "delta_cp": 5.917086834733894,
+          "numeric": 109,
+          "positions": 120,
+          "games": 78,
+          "coverage": 0.9083333333333333,
+          "phase_support": {
+            "endgame": 34,
+            "middlegame": 35,
+            "opening": 40
+          },
+          "phase_delta": {
+            "endgame": -7.205882352941177,
+            "middlegame": 17.857142857142858,
+            "opening": 7.1
+          },
+          "severe_gap": -0.01834862385321101,
+          "mate_gap": 0,
+          "ci95": null
+        },
+        "TEST": null
+      },
+      "failures": [
+        {
+          "panel": "TUNE",
+          "criterion": "phase_margin_cp",
+          "value": 17.857142857142858,
+          "limit": 10,
+          "phase": "middlegame"
+        },
+        {
+          "panel": "TUNE",
+          "criterion": "panel_margin_cp",
+          "value": 5.917086834733894,
+          "limit": 5
+        },
+        {
+          "panel": "TEST",
+          "criterion": "missing_panel"
+        }
+      ],
+      "product_assessment": {
+        "eligible": false,
+        "reason": "MISSING_OR_UNBALANCED_PANEL"
+      },
+      "test_scope": "NOT_RUN",
+      "panel_position_inventory": {
+        "excluded_test": {
+          "endgame": 30,
+          "middlegame": 95,
+          "opening": 100
+        },
+        "fit": {
+          "endgame": 30,
+          "middlegame": 30,
+          "opening": 30
+        },
+        "supplement": {
+          "endgame": 0,
+          "middlegame": 0,
+          "opening": 0
+        },
+        "tune": {
+          "endgame": 40,
+          "middlegame": 40,
+          "opening": 40
+        }
+      },
+      "provisional": false,
+      "recipe": [
+        "retry-anchor",
+        20,
+        2500000
+      ],
+      "profile_sha256": "25af86d67242ed2461af2c0d8ce2a5a1aa0b401c06c26aee5876fe6747dd7387",
+      "support_failure": false,
+      "quality_failure": true,
+      "test_missing_because": "development_not_eligible",
+      "practical_games": {
+        "count": 4,
+        "usable": 4
+      }
+    },
+    "nakamura": {
+      "name": "Nakamura",
+      "status": "incomplete_cancelled",
+      "source": {
+        "run_id": 48904429562,
+        "artifact_id": 16602421670,
+        "artifact_zip_sha256": "a9fdc0db779c6dbe178b3f08def5a83ec505ac75cdbd9c7d3c38cfddf35465a4",
+        "path": "nakamura/s1.log",
+        "file_sha256": "25a3e5aa472409c968fd4ff142dbcde6eef68d420b631d06ad5dd763b28e1215",
+        "url": "https://github.com/carloshgalves/chessCupMotorSimulation/actions/runs/48904429562/artifacts/16602421670"
+      },
+      "product_assessment": null,
+      "final_eligibility": "not_established",
+      "checkpoints": {
+        "pilot1.json": {
+          "rows": 24,
+          "phase_counts": {
+            "opening": 8,
+            "middlegame": 8,
+            "endgame": 8
+          },
+          "file_sha256": "21601bba058f75cb32131ddeeecdcae8f5bd7aad47c2e47032b08036f8b609d3"
+        }
+      },
+      "interruption_stage": "fit1 started, no checkpoint saved"
+    },
+    "nepomniachtchi": {
+      "name": "Nepomniachtchi",
+      "source": {
+        "run_id": 48904429562,
+        "artifact_id": 16604301997,
+        "artifact_zip_sha256": "3a1f48db320a0ea004b4f93a97bb2ada04ac11843701cdc8309a01ff34e06c51",
+        "path": "nepomniachtchi/report.json",
+        "file_sha256": "0abc7cd6de7d01209ab768c592640140d2177b0cfe4128c268b613672493eb59",
+        "url": "https://github.com/carloshgalves/chessCupMotorSimulation/actions/runs/48904429562/artifacts/16604301997"
+      },
+      "status": "completed",
+      "selected": "v5p1-07",
+      "development_failures": [
+        {
+          "panel": "FIT",
+          "criterion": "phase_margin_cp",
+          "value": 16.357142857142858,
+          "limit": 10,
+          "phase": "middlegame"
+        },
+        {
+          "panel": "FIT",
+          "criterion": "phase_margin_cp",
+          "value": -14.4,
+          "limit": 10,
+          "phase": "endgame"
+        },
+        {
+          "panel": "TUNE",
+          "criterion": "phase_margin_cp",
+          "value": -12.566666666666666,
+          "limit": 10,
+          "phase": "endgame"
+        },
+        {
+          "panel": "TUNE",
+          "criterion": "panel_margin_cp",
+          "value": -6.2715465465465465,
+          "limit": 5
+        }
+      ],
+      "panels": {
+        "FIT": {
+          "delta_cp": 0.007936507936507983,
+          "numeric": 83,
+          "positions": 90,
+          "games": 78,
+          "coverage": 0.9222222222222223,
+          "phase_support": {
+            "endgame": 25,
+            "middlegame": 28,
+            "opening": 30
+          },
+          "phase_delta": {
+            "endgame": -14.4,
+            "middlegame": 16.357142857142858,
+            "opening": -1.9333333333333333
+          },
+          "severe_gap": -0.012048192771084338,
+          "mate_gap": -0.011764705882352941,
+          "ci95": null
+        },
+        "TUNE": {
+          "delta_cp": -6.2715465465465465,
+          "numeric": 107,
+          "positions": 120,
+          "games": 93,
+          "coverage": 0.8916666666666667,
+          "phase_support": {
+            "endgame": 30,
+            "middlegame": 37,
+            "opening": 40
+          },
+          "phase_delta": {
+            "endgame": -12.566666666666666,
+            "middlegame": -0.972972972972973,
+            "opening": -5.275
+          },
+          "severe_gap": 0.028037383177570093,
+          "mate_gap": 0,
+          "ci95": null
+        },
+        "TEST": null
+      },
+      "failures": [
+        {
+          "panel": "FIT",
+          "criterion": "phase_margin_cp",
+          "value": 16.357142857142858,
+          "limit": 10,
+          "phase": "middlegame"
+        },
+        {
+          "panel": "FIT",
+          "criterion": "phase_margin_cp",
+          "value": -14.4,
+          "limit": 10,
+          "phase": "endgame"
+        },
+        {
+          "panel": "TUNE",
+          "criterion": "phase_margin_cp",
+          "value": -12.566666666666666,
+          "limit": 10,
+          "phase": "endgame"
+        },
+        {
+          "panel": "TUNE",
+          "criterion": "panel_margin_cp",
+          "value": -6.2715465465465465,
+          "limit": 5
+        },
+        {
+          "panel": "TEST",
+          "criterion": "missing_panel"
+        }
+      ],
+      "product_assessment": {
+        "eligible": false,
+        "reason": "MISSING_OR_UNBALANCED_PANEL"
+      },
+      "test_scope": "NOT_RUN",
+      "panel_position_inventory": {
+        "excluded_test": {
+          "endgame": 100,
+          "middlegame": 100,
+          "opening": 100
+        },
+        "fit": {
+          "endgame": 30,
+          "middlegame": 30,
+          "opening": 30
+        },
+        "supplement": {
+          "endgame": 0,
+          "middlegame": 0,
+          "opening": 0
+        },
+        "tune": {
+          "endgame": 40,
+          "middlegame": 40,
+          "opening": 40
+        }
+      },
+      "provisional": false,
+      "recipe": [
+        "retry-anchor",
+        22,
+        1034483
+      ],
+      "profile_sha256": "e1294a446311bda9be39443f665de1a854dbd477df1e0d994cb3d67b9bbfb49c",
+      "support_failure": false,
+      "quality_failure": true,
+      "test_missing_because": "development_not_eligible",
+      "practical_games": {
+        "count": 4,
+        "usable": 4
+      }
+    },
+    "philidor": {
+      "name": "Philidor",
+      "source": {
+        "run_id": 48904429562,
+        "artifact_id": 16600596103,
+        "artifact_zip_sha256": "f1bee2f27168c0510df9b9646b703e0b1b25df5e396129ec264abf3c2e1e2e96",
+        "path": "philidor/report.json",
+        "file_sha256": "64671d5a0333600db3742632efbd9a65225c3f02a2ee2c07d00c44b7abfb09d0",
+        "url": "https://github.com/carloshgalves/chessCupMotorSimulation/actions/runs/48904429562/artifacts/16600596103"
+      },
+      "status": "completed",
+      "selected": "v5p1-00",
+      "development_failures": [
+        {
+          "panel": "FIT",
+          "criterion": "numeric_positions",
+          "value": 9,
+          "limit": 24
+        },
+        {
+          "panel": "FIT",
+          "criterion": "games",
+          "value": 3,
+          "limit": 20
+        },
+        {
+          "panel": "FIT",
+          "criterion": "phase_support",
+          "value": 3,
+          "limit": 8,
+          "phase": "opening"
+        },
+        {
+          "panel": "FIT",
+          "criterion": "phase_margin_cp",
+          "value": 59.666666666666664,
+          "limit": 10,
+          "phase": "opening"
+        },
+        {
+          "panel": "FIT",
+          "criterion": "phase_support",
+          "value": 3,
+          "limit": 8,
+          "phase": "middlegame"
+        },
+        {
+          "panel": "FIT",
+          "criterion": "phase_support",
+          "value": 3,
+          "limit": 8,
+          "phase": "endgame"
+        },
+        {
+          "panel": "FIT",
+          "criterion": "panel_margin_cp",
+          "value": 21.444444444444443,
+          "limit": 3
+        },
+        {
+          "panel": "FIT",
+          "criterion": "severe_gap",
+          "value": -0.1111111111111111,
+          "limit": 0.05
+        },
+        {
+          "panel": "TUNE",
+          "criterion": "numeric_positions",
+          "value": 3,
+          "limit": 24
+        },
+        {
+          "panel": "TUNE",
+          "criterion": "games",
+          "value": 1,
+          "limit": 20
+        },
+        {
+          "panel": "TUNE",
+          "criterion": "phase_support",
+          "value": 1,
+          "limit": 8,
+          "phase": "opening"
+        },
+        {
+          "panel": "TUNE",
+          "criterion": "phase_support",
+          "value": 1,
+          "limit": 8,
+          "phase": "middlegame"
+        },
+        {
+          "panel": "TUNE",
+          "criterion": "phase_support",
+          "value": 1,
+          "limit": 8,
+          "phase": "endgame"
+        },
+        {
+          "panel": "FIT",
+          "criterion": "development_phase_support",
+          "phase": "opening",
+          "value": 3,
+          "limit": 12
+        },
+        {
+          "panel": "FIT",
+          "criterion": "development_phase_support",
+          "phase": "middlegame",
+          "value": 3,
+          "limit": 12
+        },
+        {
+          "panel": "FIT",
+          "criterion": "development_phase_support",
+          "phase": "endgame",
+          "value": 3,
+          "limit": 12
+        },
+        {
+          "panel": "TUNE",
+          "criterion": "development_phase_support",
+          "phase": "opening",
+          "value": 1,
+          "limit": 12
+        },
+        {
+          "panel": "TUNE",
+          "criterion": "development_phase_support",
+          "phase": "middlegame",
+          "value": 1,
+          "limit": 12
+        },
+        {
+          "panel": "TUNE",
+          "criterion": "development_phase_support",
+          "phase": "endgame",
+          "value": 1,
+          "limit": 12
+        }
+      ],
+      "panels": {
+        "FIT": {
+          "delta_cp": 21.444444444444443,
+          "numeric": 9,
+          "positions": 9,
+          "games": 3,
+          "coverage": 1.0,
+          "phase_support": {
+            "endgame": 3,
+            "middlegame": 3,
+            "opening": 3
+          },
+          "phase_delta": {
+            "endgame": 4.666666666666667,
+            "middlegame": 0,
+            "opening": 59.666666666666664
+          },
+          "severe_gap": -0.1111111111111111,
+          "mate_gap": 0,
+          "ci95": null
+        },
+        "TUNE": {
+          "delta_cp": 3,
+          "numeric": 3,
+          "positions": 3,
+          "games": 1,
+          "coverage": 1.0,
+          "phase_support": {
+            "endgame": 1,
+            "middlegame": 1,
+            "opening": 1
+          },
+          "phase_delta": {
+            "endgame": 4,
+            "middlegame": 5,
+            "opening": 0
+          },
+          "severe_gap": 0,
+          "mate_gap": 0,
+          "ci95": null
+        },
+        "TEST": null
+      },
+      "failures": [
+        {
+          "panel": "FIT",
+          "criterion": "numeric_positions",
+          "value": 9,
+          "limit": 24
+        },
+        {
+          "panel": "FIT",
+          "criterion": "games",
+          "value": 3,
+          "limit": 20
+        },
+        {
+          "panel": "FIT",
+          "criterion": "phase_support",
+          "value": 3,
+          "limit": 8,
+          "phase": "opening"
+        },
+        {
+          "panel": "FIT",
+          "criterion": "phase_margin_cp",
+          "value": 59.666666666666664,
+          "limit": 10,
+          "phase": "opening"
+        },
+        {
+          "panel": "FIT",
+          "criterion": "phase_support",
+          "value": 3,
+          "limit": 8,
+          "phase": "middlegame"
+        },
+        {
+          "panel": "FIT",
+          "criterion": "phase_support",
+          "value": 3,
+          "limit": 8,
+          "phase": "endgame"
+        },
+        {
+          "panel": "FIT",
+          "criterion": "panel_margin_cp",
+          "value": 21.444444444444443,
+          "limit": 3
+        },
+        {
+          "panel": "FIT",
+          "criterion": "severe_gap",
+          "value": -0.1111111111111111,
+          "limit": 0.05
+        },
+        {
+          "panel": "TUNE",
+          "criterion": "numeric_positions",
+          "value": 3,
+          "limit": 24
+        },
+        {
+          "panel": "TUNE",
+          "criterion": "games",
+          "value": 1,
+          "limit": 20
+        },
+        {
+          "panel": "TUNE",
+          "criterion": "phase_support",
+          "value": 1,
+          "limit": 8,
+          "phase": "opening"
+        },
+        {
+          "panel": "TUNE",
+          "criterion": "phase_support",
+          "value": 1,
+          "limit": 8,
+          "phase": "middlegame"
+        },
+        {
+          "panel": "TUNE",
+          "criterion": "phase_support",
+          "value": 1,
+          "limit": 8,
+          "phase": "endgame"
+        },
+        {
+          "panel": "TEST",
+          "criterion": "missing_panel"
+        }
+      ],
+      "product_assessment": {
+        "eligible": false,
+        "reason": "MISSING_OR_UNBALANCED_PANEL"
+      },
+      "test_scope": "NOT_RUN",
+      "panel_position_inventory": {
+        "excluded_test": {
+          "endgame": 1,
+          "middlegame": 1,
+          "opening": 1
+        },
+        "fit": {
+          "endgame": 3,
+          "middlegame": 3,
+          "opening": 3
+        },
+        "supplement": {
+          "endgame": 0,
+          "middlegame": 0,
+          "opening": 0
+        },
+        "tune": {
+          "endgame": 1,
+          "middlegame": 1,
+          "opening": 1
+        }
+      },
+      "provisional": true,
+      "recipe": [
+        "v5-profile-0349275ce8bdf3ccc2af",
+        16,
+        5000000
+      ],
+      "profile_sha256": "0349275ce8bdf3ccc2af169f7021e01cc057058440c17c1d9ebca53c97e89e00",
+      "support_failure": true,
+      "quality_failure": true,
+      "test_missing_because": "development_not_eligible",
+      "practical_games": {
+        "count": 4,
+        "usable": 4
+      }
+    },
+    "pillsbury": {
+      "name": "Pillsbury",
+      "source": {
+        "run_id": 48904429562,
+        "artifact_id": 16610610833,
+        "artifact_zip_sha256": "c517cf88fe492b4dc4b91b5edd2abd9d092a8b1b04b4fcca030457b1708252b7",
+        "path": "pillsbury/report.json",
+        "file_sha256": "dd839565e8238729ebfe0ec8edd29540ac23f4c7c34f9a52c9ea260c1e346579",
+        "url": "https://github.com/carloshgalves/chessCupMotorSimulation/actions/runs/48904429562/artifacts/16610610833"
+      },
+      "status": "completed",
+      "selected": "previous-anchor",
+      "development_failures": [
+        {
+          "panel": "TUNE",
+          "criterion": "phase_margin_cp",
+          "value": 11.324324324324325,
+          "limit": 10,
+          "phase": "middlegame"
+        },
+        {
+          "panel": "TUNE",
+          "criterion": "panel_margin_cp",
+          "value": 5.540800415800416,
+          "limit": 5
+        }
+      ],
+      "panels": {
+        "FIT": {
+          "delta_cp": 0.3935626102292769,
+          "numeric": 85,
+          "positions": 90,
+          "games": 74,
+          "coverage": 0.9444444444444444,
+          "phase_support": {
+            "endgame": 27,
+            "middlegame": 28,
+            "opening": 30
+          },
+          "phase_delta": {
+            "endgame": 6.592592592592593,
+            "middlegame": -2.1785714285714284,
+            "opening": -3.2333333333333334
+          },
+          "severe_gap": 0.011764705882352941,
+          "mate_gap": 0,
+          "ci95": null
+        },
+        "TUNE": {
+          "delta_cp": 5.540800415800416,
+          "numeric": 103,
+          "positions": 120,
+          "games": 59,
+          "coverage": 0.8583333333333333,
+          "phase_support": {
+            "endgame": 26,
+            "middlegame": 37,
+            "opening": 40
+          },
+          "phase_delta": {
+            "endgame": -1.5769230769230769,
+            "middlegame": 11.324324324324325,
+            "opening": 6.875
+          },
+          "severe_gap": -0.009708737864077669,
+          "mate_gap": -0.009259259259259259,
+          "ci95": null
+        },
+        "TEST": null
+      },
+      "failures": [
+        {
+          "panel": "TUNE",
+          "criterion": "phase_margin_cp",
+          "value": 11.324324324324325,
+          "limit": 10,
+          "phase": "middlegame"
+        },
+        {
+          "panel": "TUNE",
+          "criterion": "panel_margin_cp",
+          "value": 5.540800415800416,
+          "limit": 5
+        },
+        {
+          "panel": "TEST",
+          "criterion": "missing_panel"
+        }
+      ],
+      "product_assessment": {
+        "eligible": false,
+        "reason": "MISSING_OR_UNBALANCED_PANEL"
+      },
+      "test_scope": "NOT_RUN",
+      "panel_position_inventory": {
+        "excluded_test": {
+          "endgame": 21,
+          "middlegame": 40,
+          "opening": 42
+        },
+        "fit": {
+          "endgame": 30,
+          "middlegame": 30,
+          "opening": 30
+        },
+        "supplement": {
+          "endgame": 0,
+          "middlegame": 0,
+          "opening": 0
+        },
+        "tune": {
+          "endgame": 40,
+          "middlegame": 40,
+          "opening": 40
+        }
+      },
+      "provisional": false,
+      "recipe": [
+        "retry-anchor",
+        20,
+        2500000
+      ],
+      "profile_sha256": "f681fd553b5fdc9c63bd5029937a7cc773da08a0e992e0d00bbe766ed226ce1f",
+      "support_failure": false,
+      "quality_failure": true,
+      "test_missing_because": "development_not_eligible",
+      "practical_games": {
+        "count": 4,
+        "usable": 4
+      }
+    },
+    "polugaevsky": {
+      "name": "Polugaevsky",
+      "source": {
+        "run_id": 48904429562,
+        "artifact_id": 16606887009,
+        "artifact_zip_sha256": "8280e4ca4534581fec61c97388c542ae8cad07c7f311cfdaa3bc566e83f5c5c1",
+        "path": "polugaevsky/report.json",
+        "file_sha256": "301c8a304918f4d73ee02001878f9cc2794643a791e5b9812b7cf61c2d5c838e",
+        "url": "https://github.com/carloshgalves/chessCupMotorSimulation/actions/runs/48904429562/artifacts/16606887009"
+      },
+      "status": "completed",
+      "selected": "v5p2-08",
+      "global_delta_cp": -5.216458453893035,
+      "absolute_panel_delta_cp": 5.963121986594755,
+      "development_failures": [],
+      "panels": {
+        "FIT": {
+          "delta_cp": -0.13601532567049804,
+          "numeric": 88,
+          "positions": 90,
+          "games": 84,
+          "coverage": 0.9777777777777777,
+          "phase_support": {
+            "endgame": 29,
+            "middlegame": 29,
+            "opening": 30
+          },
+          "phase_delta": {
+            "endgame": -4.896551724137931,
+            "middlegame": -1.3448275862068966,
+            "opening": 5.833333333333333
+          },
+          "severe_gap": -0.022727272727272728,
+          "mate_gap": 0,
+          "ci95": null
+        },
+        "TUNE": {
+          "delta_cp": 1.4351010101010102,
+          "numeric": 109,
+          "positions": 120,
+          "games": 83,
+          "coverage": 0.9083333333333333,
+          "phase_support": {
+            "endgame": 33,
+            "middlegame": 36,
+            "opening": 40
+          },
+          "phase_delta": {
+            "endgame": -0.6363636363636364,
+            "middlegame": -0.8333333333333334,
+            "opening": 5.775
+          },
+          "severe_gap": -0.009174311926605505,
+          "mate_gap": 0,
+          "ci95": null
+        },
+        "TEST": {
+          "delta_cp": -10.496183574879227,
+          "numeric": 222,
+          "positions": 234,
+          "games": 111,
+          "coverage": 0.9487179487179487,
+          "phase_support": {
+            "endgame": 30,
+            "middlegame": 92,
+            "opening": 100
+          },
+          "phase_delta": {
+            "endgame": -16.533333333333335,
+            "middlegame": -0.06521739130434782,
+            "opening": -14.89
+          },
+          "severe_gap": 0.03153153153153153,
+          "mate_gap": 0,
+          "ci95": [
+            -19.521795954550083,
+            -2.692993197278912
+          ]
+        }
+      },
+      "failures": [
+        {
+          "panel": "TEST",
+          "criterion": "phase_margin_cp",
+          "value": -14.89,
+          "limit": 10,
+          "phase": "opening"
+        },
+        {
+          "panel": "TEST",
+          "criterion": "phase_margin_cp",
+          "value": -16.533333333333335,
+          "limit": 10,
+          "phase": "endgame"
+        },
+        {
+          "panel": "TEST",
+          "criterion": "panel_margin_cp",
+          "value": -10.496183574879227,
+          "limit": 5
+        },
+        {
+          "criterion": "global_margin_cp",
+          "value": -5.216458453893035,
+          "limit": 3
+        },
+        {
+          "criterion": "absolute_panel_margin_cp",
+          "value": 5.963121986594755,
+          "limit": 4
+        }
+      ],
+      "product_assessment": {
+        "eligible": false,
+        "reason": "MISSING_OR_UNBALANCED_PANEL"
+      },
+      "test_scope": "RESERVED_DIAGNOSTIC",
+      "panel_position_inventory": {
+        "excluded_test": {
+          "endgame": 37,
+          "middlegame": 97,
+          "opening": 100
+        },
+        "fit": {
+          "endgame": 30,
+          "middlegame": 30,
+          "opening": 30
+        },
+        "supplement": {
+          "endgame": 0,
+          "middlegame": 0,
+          "opening": 0
+        },
+        "tune": {
+          "endgame": 40,
+          "middlegame": 40,
+          "opening": 40
+        }
+      },
+      "provisional": false,
+      "recipe": [
+        "v5-profile-f3b0f768891791b35f6d",
+        8,
+        2500000
+      ],
+      "profile_sha256": "f3b0f768891791b35f6d56ff43b20a376c88f3440b82cbb7c0a33af68a10bfb2",
+      "support_failure": false,
+      "quality_failure": true,
+      "test_missing_because": null,
+      "practical_games": {
+        "count": 4,
+        "usable": 4
+      }
+    },
+    "reshevsky": {
+      "name": "Reshevsky",
+      "source": {
+        "run_id": 48904429562,
+        "artifact_id": 16607036954,
+        "artifact_zip_sha256": "45f570d66ec6f8a38f1d73122162dfde7158c4991ba143c0bb5277a39b1d9ef9",
+        "path": "reshevsky/report.json",
+        "file_sha256": "f27232b490d51818fe02a65be3088fe15dc010d069a54900bee3dae637b8dce8",
+        "url": "https://github.com/carloshgalves/chessCupMotorSimulation/actions/runs/48904429562/artifacts/16607036954"
+      },
+      "status": "completed",
+      "selected": "baseline",
+      "development_failures": [
+        {
+          "panel": "FIT",
+          "criterion": "phase_margin_cp",
+          "value": 24.076923076923077,
+          "limit": 10,
+          "phase": "endgame"
+        },
+        {
+          "panel": "FIT",
+          "criterion": "panel_margin_cp",
+          "value": 9.920879120879121,
+          "limit": 3
+        },
+        {
+          "panel": "TUNE",
+          "criterion": "phase_margin_cp",
+          "value": -18,
+          "limit": 10,
+          "phase": "middlegame"
+        }
+      ],
+      "panels": {
+        "FIT": {
+          "delta_cp": 9.920879120879121,
+          "numeric": 84,
+          "positions": 90,
+          "games": 78,
+          "coverage": 0.9333333333333333,
+          "phase_support": {
+            "endgame": 26,
+            "middlegame": 28,
+            "opening": 30
+          },
+          "phase_delta": {
+            "endgame": 24.076923076923077,
+            "middlegame": 8.785714285714286,
+            "opening": -3.1
+          },
+          "severe_gap": -0.011904761904761904,
+          "mate_gap": 0,
+          "ci95": null
+        },
+        "TUNE": {
+          "delta_cp": -3.147222222222222,
+          "numeric": 107,
+          "positions": 120,
+          "games": 79,
+          "coverage": 0.8916666666666667,
+          "phase_support": {
+            "endgame": 30,
+            "middlegame": 37,
+            "opening": 40
+          },
+          "phase_delta": {
+            "endgame": 4.433333333333334,
+            "middlegame": -18,
+            "opening": 4.125
+          },
+          "severe_gap": -0.009345794392523364,
+          "mate_gap": -0.00909090909090909,
+          "ci95": null
+        },
+        "TEST": null
+      },
+      "failures": [
+        {
+          "panel": "FIT",
+          "criterion": "phase_margin_cp",
+          "value": 24.076923076923077,
+          "limit": 10,
+          "phase": "endgame"
+        },
+        {
+          "panel": "FIT",
+          "criterion": "panel_margin_cp",
+          "value": 9.920879120879121,
+          "limit": 3
+        },
+        {
+          "panel": "TUNE",
+          "criterion": "phase_margin_cp",
+          "value": -18,
+          "limit": 10,
+          "phase": "middlegame"
+        },
+        {
+          "panel": "TEST",
+          "criterion": "missing_panel"
+        }
+      ],
+      "product_assessment": {
+        "eligible": false,
+        "reason": "MISSING_OR_UNBALANCED_PANEL"
+      },
+      "test_scope": "NOT_RUN",
+      "panel_position_inventory": {
+        "excluded_test": {
+          "endgame": 26,
+          "middlegame": 85,
+          "opening": 88
+        },
+        "fit": {
+          "endgame": 30,
+          "middlegame": 30,
+          "opening": 30
+        },
+        "supplement": {
+          "endgame": 12,
+          "middlegame": 12,
+          "opening": 12
+        },
+        "tune": {
+          "endgame": 40,
+          "middlegame": 40,
+          "opening": 40
+        }
+      },
+      "provisional": false,
+      "recipe": [
+        "individual",
+        16,
+        5000000
+      ],
+      "profile_sha256": "cdc8cae5b6f6883ce2e83d82ae6de043a98d934839636892de83d0ea54c68d17",
+      "support_failure": false,
+      "quality_failure": true,
+      "test_missing_because": "development_not_eligible",
+      "practical_games": {
+        "count": 4,
+        "usable": 4
+      }
+    },
+    "shirov": {
+      "name": "Shirov",
+      "source": {
+        "run_id": 48904429562,
+        "artifact_id": 16601867837,
+        "artifact_zip_sha256": "a5d1710259758957fd29721203149c9eedc9acc892d1bd5b7746b6b4919bfe09",
+        "path": "shirov/report.json",
+        "file_sha256": "09bc9c1351e94a21aa50c4347666f7b9ca22e236e92c5075099b35471e0c7fb9",
+        "url": "https://github.com/carloshgalves/chessCupMotorSimulation/actions/runs/48904429562/artifacts/16601867837"
+      },
+      "status": "completed",
+      "selected": "previous-anchor",
+      "global_delta_cp": 0.2899006878751877,
+      "absolute_panel_delta_cp": 0.5937956550524307,
+      "development_failures": [],
+      "panels": {
+        "FIT": {
+          "delta_cp": -0.8266666666666668,
+          "numeric": 84,
+          "positions": 90,
+          "games": 81,
+          "coverage": 0.9333333333333333,
+          "phase_support": {
+            "endgame": 25,
+            "middlegame": 29,
+            "opening": 30
+          },
+          "phase_delta": {
+            "endgame": 1.92,
+            "middlegame": 1,
+            "opening": -5.4
+          },
+          "severe_gap": 0.011904761904761904,
+          "mate_gap": 0,
+          "ci95": null
+        },
+        "TUNE": {
+          "delta_cp": 0.9282828282828282,
+          "numeric": 109,
+          "positions": 120,
+          "games": 95,
+          "coverage": 0.9083333333333333,
+          "phase_support": {
+            "endgame": 33,
+            "middlegame": 36,
+            "opening": 40
+          },
+          "phase_delta": {
+            "endgame": 4.484848484848484,
+            "middlegame": -1.25,
+            "opening": -0.45
+          },
+          "severe_gap": 0,
+          "mate_gap": 0,
+          "ci95": null
+        },
+        "TEST": {
+          "delta_cp": 0.381597674530805,
+          "numeric": 264,
+          "positions": 282,
+          "games": 164,
+          "coverage": 0.9361702127659575,
+          "phase_support": {
+            "endgame": 72,
+            "middlegame": 94,
+            "opening": 98
+          },
+          "phase_delta": {
+            "endgame": 8.041666666666666,
+            "middlegame": 7.276595744680851,
+            "opening": -14.173469387755102
+          },
+          "severe_gap": 0,
+          "mate_gap": 0,
+          "ci95": [
+            -8.911372387238725,
+            10.494468494468494
+          ]
+        }
+      },
+      "failures": [
+        {
+          "panel": "TEST",
+          "criterion": "phase_margin_cp",
+          "value": -14.173469387755102,
+          "limit": 10,
+          "phase": "opening"
+        }
+      ],
+      "product_assessment": {
+        "eligible": false,
+        "reason": "MISSING_OR_UNBALANCED_PANEL"
+      },
+      "test_scope": "RESERVED_DIAGNOSTIC",
+      "panel_position_inventory": {
+        "excluded_test": {
+          "endgame": 82,
+          "middlegame": 100,
+          "opening": 100
+        },
+        "fit": {
+          "endgame": 30,
+          "middlegame": 30,
+          "opening": 30
+        },
+        "supplement": {
+          "endgame": 12,
+          "middlegame": 12,
+          "opening": 12
+        },
+        "tune": {
+          "endgame": 40,
+          "middlegame": 40,
+          "opening": 40
+        }
+      },
+      "provisional": false,
+      "recipe": [
+        "retry-anchor",
+        12,
+        200000
+      ],
+      "profile_sha256": "a961e08acdf6f78ae6ec5e279f3aa757a50036b4888e4dd09b4ccc36de8261f5",
+      "support_failure": false,
+      "quality_failure": true,
+      "test_missing_because": null,
+      "practical_games": {
+        "count": 4,
+        "usable": 4
+      }
+    },
+    "short": {
+      "name": "Short",
+      "source": {
+        "run_id": 48904429562,
+        "artifact_id": 16609828356,
+        "artifact_zip_sha256": "39671cbee1228e67dc266be18ddae301b370072c689f0a86972083b5e9260084",
+        "path": "short/report.json",
+        "file_sha256": "d703d15f57ae560441695e1820704f51fe342f999835245f005b0c5bfda02726",
+        "url": "https://github.com/carloshgalves/chessCupMotorSimulation/actions/runs/48904429562/artifacts/16609828356"
+      },
+      "status": "completed",
+      "selected": "previous-anchor",
+      "global_delta_cp": -3.5734167417263096,
+      "absolute_panel_delta_cp": 3.5734167417263096,
+      "development_failures": [],
+      "panels": {
+        "FIT": {
+          "delta_cp": -2.947603121516165,
+          "numeric": 79,
+          "positions": 90,
+          "games": 77,
+          "coverage": 0.8777777777777778,
+          "phase_support": {
+            "endgame": 23,
+            "middlegame": 26,
+            "opening": 30
+          },
+          "phase_delta": {
+            "endgame": -9.304347826086957,
+            "middlegame": 4.461538461538462,
+            "opening": -4
+          },
+          "severe_gap": 0,
+          "mate_gap": 0,
+          "ci95": null
+        },
+        "TUNE": {
+          "delta_cp": -2.8664414414414416,
+          "numeric": 111,
+          "positions": 120,
+          "games": 87,
+          "coverage": 0.925,
+          "phase_support": {
+            "endgame": 34,
+            "middlegame": 37,
+            "opening": 40
+          },
+          "phase_delta": {
+            "endgame": -0.5,
+            "middlegame": -1.3243243243243243,
+            "opening": -6.775
+          },
+          "severe_gap": 0.02702702702702703,
+          "mate_gap": 0,
+          "ci95": null
+        },
+        "TEST": {
+          "delta_cp": -4.15749680715198,
+          "numeric": 219,
+          "positions": 234,
+          "games": 105,
+          "coverage": 0.9358974358974359,
+          "phase_support": {
+            "endgame": 29,
+            "middlegame": 90,
+            "opening": 100
+          },
+          "phase_delta": {
+            "endgame": -22.24137931034483,
+            "middlegame": 12.28888888888889,
+            "opening": -2.52
+          },
+          "severe_gap": -0.0045662100456621,
+          "mate_gap": 0,
+          "ci95": [
+            -16.72324592487597,
+            6.8106203007518795
+          ]
+        }
+      },
+      "failures": [
+        {
+          "panel": "TEST",
+          "criterion": "phase_margin_cp",
+          "value": 12.28888888888889,
+          "limit": 10,
+          "phase": "middlegame"
+        },
+        {
+          "panel": "TEST",
+          "criterion": "phase_margin_cp",
+          "value": -22.24137931034483,
+          "limit": 10,
+          "phase": "endgame"
+        },
+        {
+          "criterion": "global_margin_cp",
+          "value": -3.5734167417263096,
+          "limit": 3
+        }
+      ],
+      "product_assessment": {
+        "eligible": false,
+        "reason": "MISSING_OR_UNBALANCED_PANEL"
+      },
+      "test_scope": "RESERVED_DIAGNOSTIC",
+      "panel_position_inventory": {
+        "excluded_test": {
+          "endgame": 35,
+          "middlegame": 99,
+          "opening": 100
+        },
+        "fit": {
+          "endgame": 30,
+          "middlegame": 30,
+          "opening": 30
+        },
+        "supplement": {
+          "endgame": 0,
+          "middlegame": 0,
+          "opening": 0
+        },
+        "tune": {
+          "endgame": 40,
+          "middlegame": 40,
+          "opening": 40
+        }
+      },
+      "provisional": false,
+      "recipe": [
+        "retry-anchor",
+        12,
+        2500000
+      ],
+      "profile_sha256": "48210277628a40a48e1943020757e13df1fc0033fd4f9f3fb19bebf3fdb2b601",
+      "support_failure": false,
+      "quality_failure": true,
+      "test_missing_because": null,
+      "practical_games": {
+        "count": 4,
+        "usable": 4
+      }
+    },
+    "staunton": {
+      "name": "Staunton",
+      "source": {
+        "run_id": 48904429562,
+        "artifact_id": 16605010564,
+        "artifact_zip_sha256": "8612589224ac42828a49c15eba1ea00ae2ebbd5ee7e4289a2f8ce266836a1bdc",
+        "path": "staunton/report.json",
+        "file_sha256": "55953656fbc9d2a4a6831dcb960192be31db056df8e4415adc05af800fb71f1c",
+        "url": "https://github.com/carloshgalves/chessCupMotorSimulation/actions/runs/48904429562/artifacts/16605010564"
+      },
+      "status": "completed",
+      "selected": "v5p1-08",
+      "development_failures": [
+        {
+          "panel": "FIT",
+          "criterion": "phase_margin_cp",
+          "value": 13.89655172413793,
+          "limit": 10,
+          "phase": "opening"
+        },
+        {
+          "panel": "FIT",
+          "criterion": "phase_margin_cp",
+          "value": 23.761904761904763,
+          "limit": 10,
+          "phase": "endgame"
+        },
+        {
+          "panel": "FIT",
+          "criterion": "panel_margin_cp",
+          "value": 14.501536777398847,
+          "limit": 3
+        },
+        {
+          "panel": "TUNE",
+          "criterion": "phase_margin_cp",
+          "value": 16.564102564102566,
+          "limit": 10,
+          "phase": "opening"
+        },
+        {
+          "panel": "TUNE",
+          "criterion": "phase_margin_cp",
+          "value": 12.18918918918919,
+          "limit": 10,
+          "phase": "middlegame"
+        },
+        {
+          "panel": "TUNE",
+          "criterion": "panel_margin_cp",
+          "value": 12.872309372309372,
+          "limit": 5
+        },
+        {
+          "panel": "FIT",
+          "criterion": "development_coverage",
+          "value": 0.8444444444444444,
+          "limit": 0.85
+        }
+      ],
+      "panels": {
+        "FIT": {
+          "delta_cp": 14.501536777398847,
+          "numeric": 76,
+          "positions": 90,
+          "games": 64,
+          "coverage": 0.8444444444444444,
+          "phase_support": {
+            "endgame": 21,
+            "middlegame": 26,
+            "opening": 29
+          },
+          "phase_delta": {
+            "endgame": 23.761904761904763,
+            "middlegame": 5.846153846153846,
+            "opening": 13.89655172413793
+          },
+          "severe_gap": -0.039473684210526314,
+          "mate_gap": 0,
+          "ci95": null
+        },
+        "TUNE": {
+          "delta_cp": 12.872309372309372,
+          "numeric": 98,
+          "positions": 108,
+          "games": 58,
+          "coverage": 0.9074074074074074,
+          "phase_support": {
+            "endgame": 22,
+            "middlegame": 37,
+            "opening": 39
+          },
+          "phase_delta": {
+            "endgame": 9.863636363636363,
+            "middlegame": 12.18918918918919,
+            "opening": 16.564102564102566
+          },
+          "severe_gap": -0.04081632653061224,
+          "mate_gap": 0,
+          "ci95": null
+        },
+        "TEST": null
+      },
+      "failures": [
+        {
+          "panel": "FIT",
+          "criterion": "phase_margin_cp",
+          "value": 13.89655172413793,
+          "limit": 10,
+          "phase": "opening"
+        },
+        {
+          "panel": "FIT",
+          "criterion": "phase_margin_cp",
+          "value": 23.761904761904763,
+          "limit": 10,
+          "phase": "endgame"
+        },
+        {
+          "panel": "FIT",
+          "criterion": "panel_margin_cp",
+          "value": 14.501536777398847,
+          "limit": 3
+        },
+        {
+          "panel": "TUNE",
+          "criterion": "phase_margin_cp",
+          "value": 16.564102564102566,
+          "limit": 10,
+          "phase": "opening"
+        },
+        {
+          "panel": "TUNE",
+          "criterion": "phase_margin_cp",
+          "value": 12.18918918918919,
+          "limit": 10,
+          "phase": "middlegame"
+        },
+        {
+          "panel": "TUNE",
+          "criterion": "panel_margin_cp",
+          "value": 12.872309372309372,
+          "limit": 5
+        },
+        {
+          "panel": "TEST",
+          "criterion": "missing_panel"
+        }
+      ],
+      "product_assessment": {
+        "eligible": false,
+        "reason": "MISSING_OR_UNBALANCED_PANEL"
+      },
+      "test_scope": "NOT_RUN",
+      "panel_position_inventory": {
+        "excluded_test": {
+          "endgame": 12,
+          "middlegame": 31,
+          "opening": 34
+        },
+        "fit": {
+          "endgame": 30,
+          "middlegame": 30,
+          "opening": 30
+        },
+        "supplement": {
+          "endgame": 0,
+          "middlegame": 0,
+          "opening": 0
+        },
+        "tune": {
+          "endgame": 28,
+          "middlegame": 40,
+          "opening": 40
+        }
+      },
+      "provisional": false,
+      "recipe": [
+        "retry-anchor",
+        14,
+        416500
+      ],
+      "profile_sha256": "2d89d04d7201c1d899cd0bbf81c3d4012e805bacc040da3b38ef41bc6abde014",
+      "support_failure": false,
+      "quality_failure": true,
+      "test_missing_because": "development_not_eligible",
+      "practical_games": {
+        "count": 4,
+        "usable": 4
+      }
+    },
+    "svidler": {
+      "name": "Svidler",
+      "status": "incomplete_cancelled",
+      "source": {
+        "run_id": 48904429562,
+        "artifact_id": 16602671426,
+        "artifact_zip_sha256": "38a337a19f3483553e180bbce3d0a3e84f1e5a49a36c48f8717b2ed48177cefe",
+        "path": "svidler/s1.log",
+        "file_sha256": "f3e48c5db20baed6eafa46ee8cc73d2897b11a7bdfa2c0d0b49c545f4a643ff7",
+        "url": "https://github.com/carloshgalves/chessCupMotorSimulation/actions/runs/48904429562/artifacts/16602671426"
+      },
+      "product_assessment": null,
+      "final_eligibility": "not_established",
+      "checkpoints": {
+        "tune2.json": {
+          "rows": 64,
+          "phase_counts": {
+            "opening": 40,
+            "middlegame": 24
+          },
+          "file_sha256": "12989dd13b7cae76207c819ca2f39d9a2f18b1b47a8a804c6501f6a99dc66ed4"
+        },
+        "tune1.json": {
+          "rows": 120,
+          "phase_counts": {
+            "opening": 40,
+            "middlegame": 40,
+            "endgame": 40
+          },
+          "file_sha256": "781dff0101f1b95bd95d98366dd67d609fb1221dfed7bdf5e73345bc63f5bf93"
+        },
+        "supplement1.json": {
+          "rows": 36,
+          "phase_counts": {
+            "opening": 12,
+            "middlegame": 12,
+            "endgame": 12
+          },
+          "file_sha256": "732d7b0c8345daad7c307b442422f9b330afe440d715d7871ed99a4e6b61f4a2"
+        },
+        "pilot2.json": {
+          "rows": 24,
+          "phase_counts": {
+            "opening": 8,
+            "middlegame": 8,
+            "endgame": 8
+          },
+          "file_sha256": "3735626fdec6b69a5d8e27667ace50e65d58261a4fb390360001820488e7011a"
+        },
+        "pilot1.json": {
+          "rows": 24,
+          "phase_counts": {
+            "opening": 8,
+            "middlegame": 8,
+            "endgame": 8
+          },
+          "file_sha256": "6bc0101d964927dacedbaa4d78f57333757d1631f9f113abcab7d6d7123d95ca"
+        },
+        "fit2.json": {
+          "rows": 90,
+          "phase_counts": {
+            "opening": 30,
+            "middlegame": 30,
+            "endgame": 30
+          },
+          "file_sha256": "2da447dc08bd037020d9d5b5b1f6ba8036f6a11da6d91b42dc81f49c617c946a"
+        },
+        "fit1.json": {
+          "rows": 90,
+          "phase_counts": {
+            "opening": 30,
+            "middlegame": 30,
+            "endgame": 30
+          },
+          "file_sha256": "518c5ae01027ed1637ec14dd4e4259ad584c7d9c3eca93945ebd79740a9dd932"
+        }
+      },
+      "last_selection": {
+        "run_id": 48904429562,
+        "artifact_id": 16602671426,
+        "artifact_zip_sha256": "38a337a19f3483553e180bbce3d0a3e84f1e5a49a36c48f8717b2ed48177cefe",
+        "path": "svidler/selection-1.json",
+        "file_sha256": "e7bc5e402df5528518ad6ed12e21f1d928275c1492f94ad97d41755873f76447",
+        "url": "https://github.com/carloshgalves/chessCupMotorSimulation/actions/runs/48904429562/artifacts/16602671426"
+      },
+      "selected": "v5p1-00",
+      "panels": {
+        "FIT": {
+          "delta_cp": 2.242445443944695,
+          "numeric": 82,
+          "positions": 90,
+          "games": 80,
+          "coverage": 0.9111111111111111,
+          "phase_support": {
+            "endgame": 23,
+            "middlegame": 29,
+            "opening": 30
+          },
+          "phase_delta": {
+            "endgame": 9.304347826086957,
+            "middlegame": -10.310344827586206,
+            "opening": 7.733333333333333
+          },
+          "severe_gap": -0.012195121951219513,
+          "mate_gap": 0,
+          "ci95": null
+        },
+        "TUNE": {
+          "delta_cp": -5.67609649122807,
+          "numeric": 110,
+          "positions": 120,
+          "games": 102,
+          "coverage": 0.9166666666666666,
+          "phase_support": {
+            "endgame": 32,
+            "middlegame": 38,
+            "opening": 40
+          },
+          "phase_delta": {
+            "endgame": -3.0625,
+            "middlegame": -9.31578947368421,
+            "opening": -4.65
+          },
+          "severe_gap": 0.00909090909090909,
+          "mate_gap": -0.009009009009009009,
+          "ci95": null
+        }
+      },
+      "partial_failures": [
+        {
+          "panel": "FIT",
+          "criterion": "phase_margin_cp",
+          "value": -10.310344827586206,
+          "limit": 10,
+          "phase": "middlegame"
+        },
+        {
+          "panel": "TUNE",
+          "criterion": "panel_margin_cp",
+          "value": -5.67609649122807,
+          "limit": 5
+        }
+      ],
+      "panel_position_inventory": {
+        "excluded_test": {
+          "endgame": 100,
+          "middlegame": 100,
+          "opening": 100
+        },
+        "fit": {
+          "endgame": 30,
+          "middlegame": 30,
+          "opening": 30
+        },
+        "supplement": {
+          "endgame": 12,
+          "middlegame": 12,
+          "opening": 12
+        },
+        "tune": {
+          "endgame": 40,
+          "middlegame": 40,
+          "opening": 40
+        }
+      },
+      "interruption_stage": "tune2 64/120"
+    },
+    "timman": {
+      "name": "Timman",
+      "source": {
+        "run_id": 48904429562,
+        "artifact_id": 16601867837,
+        "artifact_zip_sha256": "a5d1710259758957fd29721203149c9eedc9acc892d1bd5b7746b6b4919bfe09",
+        "path": "timman/report.json",
+        "file_sha256": "c28422606e1ae50c712712c9f70372806a0f9e060b1d837881620851611320f9",
+        "url": "https://github.com/carloshgalves/chessCupMotorSimulation/actions/runs/48904429562/artifacts/16601867837"
+      },
+      "status": "completed",
+      "selected": "v5p1-08",
+      "development_failures": [
+        {
+          "panel": "FIT",
+          "criterion": "phase_margin_cp",
+          "value": -14.266666666666667,
+          "limit": 10,
+          "phase": "opening"
+        },
+        {
+          "panel": "FIT",
+          "criterion": "phase_margin_cp",
+          "value": 16.321428571428573,
+          "limit": 10,
+          "phase": "middlegame"
+        },
+        {
+          "panel": "TUNE",
+          "criterion": "phase_margin_cp",
+          "value": -10.105263157894736,
+          "limit": 10,
+          "phase": "middlegame"
+        },
+        {
+          "panel": "TUNE",
+          "criterion": "panel_margin_cp",
+          "value": -5.211969439728353,
+          "limit": 5
+        }
+      ],
+      "panels": {
+        "FIT": {
+          "delta_cp": -0.734832451499118,
+          "numeric": 85,
+          "positions": 90,
+          "games": 79,
+          "coverage": 0.9444444444444444,
+          "phase_support": {
+            "endgame": 27,
+            "middlegame": 28,
+            "opening": 30
+          },
+          "phase_delta": {
+            "endgame": -4.2592592592592595,
+            "middlegame": 16.321428571428573,
+            "opening": -14.266666666666667
+          },
+          "severe_gap": -0.011764705882352941,
+          "mate_gap": -0.011627906976744186,
+          "ci95": null
+        },
+        "TUNE": {
+          "delta_cp": -5.211969439728353,
+          "numeric": 109,
+          "positions": 120,
+          "games": 98,
+          "coverage": 0.9083333333333333,
+          "phase_support": {
+            "endgame": 31,
+            "middlegame": 38,
+            "opening": 40
+          },
+          "phase_delta": {
+            "endgame": 0.41935483870967744,
+            "middlegame": -10.105263157894736,
+            "opening": -5.95
+          },
+          "severe_gap": 0.01834862385321101,
+          "mate_gap": 0,
+          "ci95": null
+        },
+        "TEST": null
+      },
+      "failures": [
+        {
+          "panel": "FIT",
+          "criterion": "phase_margin_cp",
+          "value": -14.266666666666667,
+          "limit": 10,
+          "phase": "opening"
+        },
+        {
+          "panel": "FIT",
+          "criterion": "phase_margin_cp",
+          "value": 16.321428571428573,
+          "limit": 10,
+          "phase": "middlegame"
+        },
+        {
+          "panel": "TUNE",
+          "criterion": "phase_margin_cp",
+          "value": -10.105263157894736,
+          "limit": 10,
+          "phase": "middlegame"
+        },
+        {
+          "panel": "TUNE",
+          "criterion": "panel_margin_cp",
+          "value": -5.211969439728353,
+          "limit": 5
+        },
+        {
+          "panel": "TEST",
+          "criterion": "missing_panel"
+        }
+      ],
+      "product_assessment": {
+        "eligible": false,
+        "reason": "MISSING_OR_UNBALANCED_PANEL"
+      },
+      "test_scope": "NOT_RUN",
+      "panel_position_inventory": {
+        "excluded_test": {
+          "endgame": 75,
+          "middlegame": 100,
+          "opening": 100
+        },
+        "fit": {
+          "endgame": 30,
+          "middlegame": 30,
+          "opening": 30
+        },
+        "supplement": {
+          "endgame": 0,
+          "middlegame": 0,
+          "opening": 0
+        },
+        "tune": {
+          "endgame": 40,
+          "middlegame": 40,
+          "opening": 40
+        }
+      },
+      "provisional": false,
+      "recipe": [
+        "retry-anchor",
+        11,
+        5000000
+      ],
+      "profile_sha256": "9cc89e6d7dc6d0149456b03ac0f2e6975ea85ced372b7ac62f3c2c78fa341998",
+      "support_failure": false,
+      "quality_failure": true,
+      "test_missing_because": "development_not_eligible",
+      "practical_games": {
+        "count": 4,
+        "usable": 4
+      }
+    },
+    "wesley-so": {
+      "name": "Wesley So",
+      "status": "incomplete_cancelled",
+      "source": {
+        "run_id": 48904429562,
+        "artifact_id": 16602671426,
+        "artifact_zip_sha256": "38a337a19f3483553e180bbce3d0a3e84f1e5a49a36c48f8717b2ed48177cefe",
+        "path": "wesley-so/s1.log",
+        "file_sha256": "16e68d69b3928c4b91aabbf96e0ee0244a15a8aed89e90dfebaeb59a84016ec1",
+        "url": "https://github.com/carloshgalves/chessCupMotorSimulation/actions/runs/48904429562/artifacts/16602671426"
+      },
+      "product_assessment": null,
+      "final_eligibility": "not_established",
+      "checkpoints": {
+        "tune1.json": {
+          "rows": 120,
+          "phase_counts": {
+            "opening": 40,
+            "middlegame": 40,
+            "endgame": 40
+          },
+          "file_sha256": "0c6ce3f5ee80de98d706926771a4497e39cd336ec011a4175c778e82b547bb24"
+        },
+        "pilot1.json": {
+          "rows": 24,
+          "phase_counts": {
+            "opening": 8,
+            "middlegame": 8,
+            "endgame": 8
+          },
+          "file_sha256": "0b21ecab3dcfbb2830b609c8d09ece1aaf78ae1fc4de581fb689669933013bb5"
+        },
+        "fit1.json": {
+          "rows": 90,
+          "phase_counts": {
+            "opening": 30,
+            "middlegame": 30,
+            "endgame": 30
+          },
+          "file_sha256": "edac0d08c58b68e2cb7ebf07ec6eeeaf9d51042bce97eba3bc0fdd9656238d53"
+        }
+      },
+      "interruption_stage": "supplement1 started, no checkpoint saved"
+    },
+    "zukertort": {
+      "name": "Zukertort",
+      "source": {
+        "run_id": 48904429562,
+        "artifact_id": 16607036954,
+        "artifact_zip_sha256": "45f570d66ec6f8a38f1d73122162dfde7158c4991ba143c0bb5277a39b1d9ef9",
+        "path": "zukertort/report.json",
+        "file_sha256": "3b9e2c7a77751d940b496edef193bd590f804495bfcb332f10a22647e16f6366",
+        "url": "https://github.com/carloshgalves/chessCupMotorSimulation/actions/runs/48904429562/artifacts/16607036954"
+      },
+      "status": "completed",
+      "selected": "previous-anchor",
+      "global_delta_cp": -3.4732490720401312,
+      "absolute_panel_delta_cp": 6.158404408578866,
+      "development_failures": [],
+      "panels": {
+        "FIT": {
+          "delta_cp": -2.6001642036124797,
+          "numeric": 77,
+          "positions": 90,
+          "games": 66,
+          "coverage": 0.8555555555555555,
+          "phase_support": {
+            "endgame": 20,
+            "middlegame": 28,
+            "opening": 29
+          },
+          "phase_delta": {
+            "endgame": -9.5,
+            "middlegame": 7.285714285714286,
+            "opening": -5.586206896551724
+          },
+          "severe_gap": 0,
+          "mate_gap": 0,
+          "ci95": null
+        },
+        "TUNE": {
+          "delta_cp": 3.230577514273166,
+          "numeric": 96,
+          "positions": 106,
+          "games": 57,
+          "coverage": 0.9056603773584906,
+          "phase_support": {
+            "endgame": 23,
+            "middlegame": 33,
+            "opening": 40
+          },
+          "phase_delta": {
+            "endgame": -0.43478260869565216,
+            "middlegame": 5.151515151515151,
+            "opening": 4.975
+          },
+          "severe_gap": 0,
+          "mate_gap": 0,
+          "ci95": null
+        },
+        "TEST": {
+          "delta_cp": -15.728333333333333,
+          "numeric": 58,
+          "positions": 59,
+          "games": 26,
+          "coverage": 0.9830508474576272,
+          "phase_support": {
+            "endgame": 8,
+            "middlegame": 25,
+            "opening": 25
+          },
+          "phase_delta": {
+            "endgame": -20.625,
+            "middlegame": -40.08,
+            "opening": 13.52
+          },
+          "severe_gap": 0.05172413793103448,
+          "mate_gap": 0,
+          "ci95": [
+            -41.733333333333334,
+            6.032051282051281
+          ]
+        }
+      },
+      "failures": [
+        {
+          "panel": "TEST",
+          "criterion": "phase_margin_cp",
+          "value": 13.52,
+          "limit": 10,
+          "phase": "opening"
+        },
+        {
+          "panel": "TEST",
+          "criterion": "phase_margin_cp",
+          "value": -40.08,
+          "limit": 10,
+          "phase": "middlegame"
+        },
+        {
+          "panel": "TEST",
+          "criterion": "phase_margin_cp",
+          "value": -20.625,
+          "limit": 10,
+          "phase": "endgame"
+        },
+        {
+          "panel": "TEST",
+          "criterion": "panel_margin_cp",
+          "value": -15.728333333333333,
+          "limit": 5
+        },
+        {
+          "panel": "TEST",
+          "criterion": "severe_gap",
+          "value": 0.05172413793103448,
+          "limit": 0.05
+        },
+        {
+          "criterion": "global_margin_cp",
+          "value": -3.4732490720401312,
+          "limit": 3
+        },
+        {
+          "criterion": "absolute_panel_margin_cp",
+          "value": 6.158404408578866,
+          "limit": 4
+        }
+      ],
+      "product_assessment": {
+        "eligible": false,
+        "reason": "MISSING_OR_UNBALANCED_PANEL"
+      },
+      "test_scope": "RESERVED_DIAGNOSTIC",
+      "panel_position_inventory": {
+        "excluded_test": {
+          "endgame": 8,
+          "middlegame": 25,
+          "opening": 26
+        },
+        "fit": {
+          "endgame": 30,
+          "middlegame": 30,
+          "opening": 30
+        },
+        "supplement": {
+          "endgame": 0,
+          "middlegame": 0,
+          "opening": 0
+        },
+        "tune": {
+          "endgame": 26,
+          "middlegame": 40,
+          "opening": 40
+        }
+      },
+      "provisional": false,
+      "recipe": [
+        "retry-anchor",
+        20,
+        50000
+      ],
+      "profile_sha256": "3263f3e54587fbc1cba17a4e041ac8c14d403290d845310844e99f1fa6a576bf",
+      "support_failure": false,
+      "quality_failure": true,
+      "test_missing_because": null,
+      "practical_games": {
+        "count": 4,
+        "usable": 4
+      }
+    }
+  },
+  "summary": {
+    "players": 32,
+    "matrix_final_reports": 26,
+    "matrix_eligible": 1,
+    "matrix_ineligible": 25,
+    "matrix_ineligible_with_product_support": 24,
+    "matrix_ineligible_with_product_support_failure": 1,
+    "ineligible_with_measured_reserved": 7,
+    "completed_without_reserved": 18,
+    "incomplete_cancelled": 4,
+    "preference_pilots_ineligible": 2,
+    "ineligible_solely_due_to_statistical_uncertainty": 0
+  },
+  "verification": {
+    "method": "Import cp_product_policy.py from baseline worktree and compare assess(FIT,TUNE,TEST) to every final product_assessment",
+    "final_product_assessments_reproduced_exactly": 26,
+    "sources_bound_by_sha256": 32
+  }
+}
