@@ -8,6 +8,12 @@ from chesssim.cp_product_policy import assess
 from chesssim.qualified_runtime import assets
 
 
+def development_selection(report):
+    # Global recovery keeps FIT/TUNE at the top level, even when it also
+    # records passes. Roster calibration nests them in the selected pass.
+    return report if "fit" in report else report["passes"][-1]
+
+
 def main():
     root = Path(sys.argv[1])
     registry = assets()
@@ -23,9 +29,9 @@ def main():
         assert r["engine_sha256"] == a["hashes"]["rodent"]
         assert r["source_sha256"] == a["historical_source_sha256"]
         assert r["book_info"]["sha256"] == a["historical_book_digest"]
-        if "passes" in r:
+        selection = development_selection(r)
+        if selection is not r:
             # Roster calibration freezes a byte-addressed CpV5 personality.
-            selection = r["passes"][-1]
             assert r["revision"] == a["qualification_revision"]
             assert r["selected"] == a["qualification_selected"] == selection["selected"]
             assert a["alias"] == "CpV5" + r["profile_sha256"][:20]
@@ -34,7 +40,6 @@ def main():
             assert r["games"] == a["practical_evidence"]["games"]
             assert len(r["games"]) == 4 and all(g["usable"] for g in r["games"])
         else:
-            selection = r
             assert r["alias"] == a["alias"]
         assert r["test_gate"] == a["test_gate"]
         assert r["recipe"] == [a["wave_variant"], a["depth"], a["uci_node_cap"]]
