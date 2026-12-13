@@ -1,4 +1,6 @@
-# Calibração individual dos 32 pendentes
+# Calibração individual do grupo original de 32 jogadores
+
+Em 13/12/2026, Korchnoi foi homologado numericamente para produto. O registro contém 33 motores congelados e restam 31 jogadores pendentes. A [auditoria dos resultados](ELIGIBILITY_AUDIT_2026-12-13.md) apresenta os motivos individuais. A tabela abaixo preserva as âncoras anteriores à rodada.
 
 O [manifesto executável](evidence/roster32-calibration.json) registra os recortes, os relatórios de origem, os parâmetros de cada intervenção e as duplas de execução. As colunas FIT e TUNE mostram a diferença anterior entre a perda média humana e a do motor em centipeões. Valores positivos indicam que o motor perdeu menos. Um traço indica ausência de relatório final reutilizável. Os números abaixo orientam experimentos e não qualificam jogadores.
 
@@ -17,7 +19,7 @@ O [manifesto executável](evidence/roster32-calibration.json) registra os recort
 | Judit Polgár | 2000–2005 | -6,37 | +9,83 | Estratificação · finais | FIT −6,37 e TUNE +9,83 cp. Comparar ambas as direções em posições balanceadas antes de alterar a força global. |
 | Sergey Karjakin | 2009–2016 | +0,18 | -10,14 | Busca · finais | TUNE −10,14 cp, com −17,7 nos finais. Combinar maior profundidade com peões passados e defesa para sair da grade já medida. |
 | Paul Keres | 1937–1962 | +2,66 | -2,24 | Provisório · finais | A âncora recente tem médias compatíveis, mas confirmação independente dos finais é escassa. Tratar o ajuste e os confrontos como provisórios. |
-| Viktor Korchnoi | 1974–1981 | -7,23 | +6,06 | Estratificação · meio-jogo | FIT −7,23 e TUNE +6,06 cp. No teto 24/5M, comparar menos busca e alterações estáticas no teto, com controle por cor e tática. |
+| Viktor Korchnoi | 1974–1981 | -7,23 | +6,06 | Homologado em 13/12/2026 | A receita final passou com FIT −2,2111, TUNE +4,8550 e TEST diagnóstico −0,2561 cp. Removido da matriz ativa. |
 | Alexandra Kosteniuk | 2008–2010 | +11,98 | -4,33 | Estratificação · abertura | FIT +11,98 e TUNE −4,33 cp, com abertura −11,7 no TUNE. Testar ambos os sentidos com poucos nós e reamostrar TUNE por cor e tática quando faltarem finais suplementares. |
 | Peter Leko | 2000–2009 | -1,54 | +2,94 | Preferências · meio-jogo | Médias V5 na faixa, mas meio-jogo fora dela. Manter o piloto de preferências guardadas já em execução. |
 | Henrique Mecking (Mequinho) | 1970–1978 | +0,62 | -0,35 | Preferências · meio-jogo | Médias V5 próximas de zero sem atingir o gate completo. Priorizar comparação cega do piloto já em execução. |
@@ -55,4 +57,4 @@ O relatório de seleção é gravado antes da avaliação reservada. Cada receit
 
 O [workflow](../.github/workflows/roster32.yml) valida o complemento exato dos congelados. Em main, alterações no fluxo ou no manifesto iniciam apenas o preflight. Para iniciar a calibração, o parâmetro de disparo manual `preflight` exige o identificador de uma verificação bem-sucedida no mesmo commit. Revise os resultados dos 15 pares e confirme a situação dos pilotos antes do disparo.
 
-Cada dupla compartilha o runner e tem dois processos, diretórios e checkpoints separados. O passo de calibração começa depois de abrir os motores dos dois processos. Há até cinco segmentos por dupla, com 315 minutos nos quatro primeiros e 180 no último. A retomada verifica o vínculo com a implementação, perfis, receitas e posições. Uma partida interrompida pelo limite do segmento é refeita. Consulte os artefatos `roster32-<dupla>-s<N>`, os registros de seleção e o `report.json` por jogador. A ausência de relatório final indica trabalho incompleto.
+Cada grupo compartilha o runner e tem até dois processos, diretórios e checkpoints separados. Após a homologação de Korchnoi, o grupo de Caruana tem um processo. O passo de calibração começa depois de abrir os motores de todos os processos presentes no grupo. Há até cinco segmentos por dupla, com 315 minutos nos quatro primeiros e 180 no último. A retomada verifica o vínculo com a implementação, perfis, receitas e posições. Uma partida interrompida pelo limite do segmento é refeita. Consulte os artefatos `roster32-<dupla>-s<N>`, os registros de seleção e o `report.json` por jogador. A ausência de relatório final indica trabalho incompleto.

@@ -10,8 +10,7 @@
       "philidor"
     ],
     [
-      "caruana",
-      "korchnoi"
+      "caruana"
     ],
     [
       "chigorin",
@@ -739,58 +738,6 @@
         }
       },
       "mean_nodes": 3143551.814285714
-    },
-    "korchnoi": {
-      "family": "stratified",
-      "phase": "middlegame",
-      "axes": [
-        [
-          "OppMobility",
-          "PiecePressure"
-        ],
-        [
-          "PassedPawns",
-          "PawnStructure"
-        ]
-      ],
-      "direction": 0,
-      "period": [
-        1974,
-        1981
-      ],
-      "anchor": {
-        "artifact": 15918604416,
-        "run": 47092941519,
-        "zip_sha256": "78b23587c17d187a923d6988f8410520697460b0628291f9231669dc738c0f79",
-        "path": "results/report.json",
-        "report_sha256": "5160bb8044b70254e48d7eb3707a1af2e6470384937b7b485b0b6512954404d1",
-        "recipe": [
-          "away",
-          24,
-          5000000
-        ],
-        "profile_sha256": "14713e04bcf2a627c357d9ce81b439c08772a6dccefb05684593ee0b20f132f0"
-      },
-      "why": "FIT −7,23 e TUNE +6,06 cp. No teto 24/5M, comparar menos busca e alterações estáticas no teto, com controle por cor e tática.",
-      "development": {
-        "fit": {
-          "delta": -7.2343,
-          "phase": {
-            "endgame": -6.24,
-            "middlegame": -6.62962962962963,
-            "opening": -8.833333333333334
-          }
-        },
-        "tune": {
-          "delta": 6.0595,
-          "phase": {
-            "endgame": 7.378378378378378,
-            "middlegame": 8.425,
-            "opening": 2.375
-          }
-        }
-      },
-      "mean_nodes": 3731721.4238095237
     },
     "kosteniuk": {
       "family": "stratified",
