@@ -1,0 +1,2029 @@
+{
+  "analysis": {
+    "players": 64,
+    "recovered_profiles": 380,
+    "statuses": {
+      "NEED_MEASUREMENTS": 28,
+      "READ_ONLY_BASELINE": 33,
+      "VALIDATED": 3
+    }
+  },
+  "archives": [
+    {
+      "path": "14784309307.zip",
+      "sha256": "82cc6e8611158abcf767305f9463e947dadb2e92f8ce8a291be797ca16cc24ec"
+    },
+    {
+      "path": "14852677791.zip",
+      "sha256": "b2ddf3e735f658bfe0adf908da028f2aec0b7ba2b3dccdbbcf66d79f8e60ad2d"
+    },
+    {
+      "path": "14936846062.zip",
+      "sha256": "03ee9a6c1258727cbcd83c47360ad0ede5645dafd628ece25a8e148895ca1001"
+    },
+    {
+      "path": "14948526872.zip",
+      "sha256": "d5c4bb331d78f3070ee9614437ac2d949359bf2e83e2f3b068c76555e83f090b"
+    },
+    {
+      "path": "15023757504.zip",
+      "sha256": "d50977808f762bc0226f7a6deda9a7bb497656915d89285c32c390be050d1ee6"
+    },
+    {
+      "path": "15035146859.zip",
+      "sha256": "c9147c18521cbacec82574068830eb9eb668cc5576ea92db9db52543e6c5dc7a"
+    },
+    {
+      "path": "15065387366.zip",
+      "sha256": "8758b01596482dbb411601037e2616a2c858e355d70e6ebcf708ea627e7a885e"
+    },
+    {
+      "path": "15079127703.zip",
+      "sha256": "9cdbb9840917da011383256463b3b9a13d25151e9928a633dd53de58d3e7e06f"
+    },
+    {
+      "path": "15452919562.zip",
+      "sha256": "51c1fb90433407a714e19db0391baf54c48644582cb5ac2d349ff4b9d07c74a4"
+    },
+    {
+      "path": "15453916053.zip",
+      "sha256": "ec561daf16d259dad5bc3ee38b6593acd0ca4d49678caf2b4e63c557d59c7e5a"
+    },
+    {
+      "path": "15594617925.zip",
+      "sha256": "29a827dc471b8fe75e812b6d2462a501907f1f68e05e39bee5d367c232ce5090"
+    },
+    {
+      "path": "15782425781.zip",
+      "sha256": "c856fa26c09681132729206a4f56c004991b6c233816a1b0c44a72e7130d6a47"
+    },
+    {
+      "path": "15787588548.zip",
+      "sha256": "2ad08e144df62d91d872c55f95069c97755df6534d3cbf1e6f70c686eae4e100"
+    },
+    {
+      "path": "15787783900.zip",
+      "sha256": "5da06b5871fa25852c5ebfc64833fb28cf4b44025491479ba1439d50f95b52ab"
+    },
+    {
+      "path": "15789616762.zip",
+      "sha256": "f0e0aeebcd0c1f9078a2731096985064d0c5ae0579941c4f8b120d2c32dba1b7"
+    },
+    {
+      "path": "15804783287.zip",
+      "sha256": "a00798edef057530ced1c17905b39ac33621d5559ae00b6deff9e1e9a8e56da1"
+    },
+    {
+      "path": "15805404698.zip",
+      "sha256": "9ebd554d0a1fd24bb3dce2e8d0b3e2d8c5101fb07ff4d52a5ba30d62f7d396c9"
+    },
+    {
+      "path": "15808551961.zip",
+      "sha256": "770723748a70ee3ba0a92fe1f2a440367eb61768dea1d4d83aef5780f750ec58"
+    },
+    {
+      "path": "15826371430.zip",
+      "sha256": "e1cf58a9dedc376fbffa67a17114ab80bda4f51b6c717ed32cb5495e17ac17f2"
+    },
+    {
+      "path": "15830637328.zip",
+      "sha256": "4de6f52703f5fa019573d17a2729002941a9d417b3636a3cf256edf318b148d6"
+    },
+    {
+      "path": "15841907771.zip",
+      "sha256": "a9dc06c4763d09454898cf8a4ddb6052c2669ebf8154af7d9c5bdaf789b3b734"
+    },
+    {
+      "path": "15850292950.zip",
+      "sha256": "41238f5ec594c2fcf7939b1fafd80ef1b2de79b90214e165839784a67c1a2144"
+    },
+    {
+      "path": "15858487202.zip",
+      "sha256": "2e00f2b0de3fcaf58a885a63adbafb358d5944feaf0adccfa213fae64d27c304"
+    },
+    {
+      "path": "15873535394.zip",
+      "sha256": "e13dcfd8e838056e1387872586d27930dd2847464cbc82caa5a7d2f8af6315c9"
+    },
+    {
+      "path": "15878592028.zip",
+      "sha256": "4c3430fbd21c180ef17659f6e0cd620a69c5aa2201ce0e771bc476b704ed302d"
+    },
+    {
+      "path": "15884936568.zip",
+      "sha256": "48c95689868c447d98bdc4234fb7d92d9a0a1afdb1437568dd138b08a0b45c14"
+    },
+    {
+      "path": "15886181285.zip",
+      "sha256": "06d1d1736c6d1f83c358f082994eca48f5b0ae67acafdf6c868fcc58e7eb59ed"
+    },
+    {
+      "path": "15891740930.zip",
+      "sha256": "b974cb70a681a7aea45396d415ae6e4318a36a57facb503a9a8db8a09b845e4b"
+    },
+    {
+      "path": "15898422567.zip",
+      "sha256": "8d7ed19378060668f65ee955c57cfb3442fe00099bef2233dffdd110d2ee92cf"
+    },
+    {
+      "path": "15899073454.zip",
+      "sha256": "2e6caf81115c71e05b45ff1d8d332fcac2a733cb833dd0c655a6b79c453f4749"
+    },
+    {
+      "path": "15905242116.zip",
+      "sha256": "5b3eef1a8283f3123dd29bae014cc382e5dcb342f0486e37c99dc36e33dc77ba"
+    },
+    {
+      "path": "15906815949.zip",
+      "sha256": "a2763eda2e051d9c9c8d538a323c5d388e729f29e46194e3f6b8e6469f61fb39"
+    },
+    {
+      "path": "15913185638.zip",
+      "sha256": "c8e5526b1ddc482b7238f1b0e0816abe7a98b9ff14b3ad27b046c1eebe4675df"
+    },
+    {
+      "path": "15917576333.zip",
+      "sha256": "a159614490f9e4ad64c89a2df142a3612eaf3ba559fdef0870757c60f0b59fba"
+    },
+    {
+      "path": "15922542730.zip",
+      "sha256": "7c73f738bade5a8e03684fa19c5468017a9a52e480e4073b6a13c64b6d68e831"
+    },
+    {
+      "path": "15945499982.zip",
+      "sha256": "abf60fda685fa741ae3eef56ce04298d5f316d6472ca6a86809fc50a92e910fb"
+    },
+    {
+      "path": "15953220118.zip",
+      "sha256": "a23b572084cb4576d29be8a202f2f96e6a9a278f9a9b5b10df211ef97bf5ec0e"
+    },
+    {
+      "path": "15953894102.zip",
+      "sha256": "40f61796e4cfad74d41dfe0726a46d6b978c70587739dfc0748877cab0f2d568"
+    },
+    {
+      "path": "15958705184.zip",
+      "sha256": "2425ee8fb0508124a829ae956221c489b894e370cd98358b3e955448d927178e"
+    },
+    {
+      "path": "16106329790.zip",
+      "sha256": "3eb93da5f01f0aedba743805b7c3476dde20be99f4732fc633e227d28128807b"
+    },
+    {
+      "path": "16251359602.zip",
+      "sha256": "4b95e0430048ec70533fb7c98febea15d237fd52f5e2734d91b096c166fa3b00"
+    },
+    {
+      "path": "16354172942.zip",
+      "sha256": "743d11aeb70094c1b4fb68350bcbb0b11ef51c856ac0e7f7e9084b6fdd573498"
+    },
+    {
+      "path": "16370961076.zip",
+      "sha256": "c7d69d2f132d504f721e431aa8bf258d99663659d705794c789af508b9ea716d"
+    },
+    {
+      "path": "16375114586.zip",
+      "sha256": "ba090bd0dc7fb720ec0f9ad93f297164a5e47dca87e583f43349005d5d4e4645"
+    },
+    {
+      "path": "16376058203.zip",
+      "sha256": "6179ec5fb777c2b2df0522edf3dc200d2293051c2e80dfedebca04e9b87ae5bf"
+    },
+    {
+      "path": "16544744394.zip",
+      "sha256": "af4de59646ff3592da0a67403fee8e77bcdbe594dfba564c0fdfbb96edada19e"
+    },
+    {
+      "path": "16552806949.zip",
+      "sha256": "b6e5ae98c325fecfa05bfa13daf55a08f12c2d1c9b1d4b5e7e570700f8534e25"
+    },
+    {
+      "path": "16557004383.zip",
+      "sha256": "b4298861c84857978c4468c02d7a4f1854baa4517d33dcae3c7969cd3e2f8385"
+    },
+    {
+      "path": "16569125143.zip",
+      "sha256": "9c5eda256131cbc1a971ef8104cabcfd32e70a8c7c3e9dd5c145fcd3e5a725d6"
+    },
+    {
+      "path": "16586164892.zip",
+      "sha256": "ef62f3f4b56208ab9c9b6a5fc9968a95e175be6bb49026972c06fe6c99e413b0"
+    },
+    {
+      "path": "16589676179.zip",
+      "sha256": "4ab56f9c4d02c4d6ad7f6e9ce3adf009b09fadd8e1853c487d0ad342fd5456fe"
+    },
+    {
+      "path": "16599866178.zip",
+      "sha256": "2a2ae93386333f20a9559cd98b4253d35f682e592ccae2e458f2ed6ae841c093"
+    },
+    {
+      "path": "16600596103.zip",
+      "sha256": "f1bee2f27168c0510df9b9646b703e0b1b25df5e396129ec264abf3c2e1e2e96"
+    },
+    {
+      "path": "16601867837.zip",
+      "sha256": "a5d1710259758957fd29721203149c9eedc9acc892d1bd5b7746b6b4919bfe09"
+    },
+    {
+      "path": "16602322650.zip",
+      "sha256": "13fa42d0ed9810a4d59325c5a63363fa2979e27d44bd18a3b9b316b8cc439081"
+    },
+    {
+      "path": "16602421670.zip",
+      "sha256": "a9fdc0db779c6dbe178b3f08def5a83ec505ac75cdbd9c7d3c38cfddf35465a4"
+    },
+    {
+      "path": "16602671426.zip",
+      "sha256": "38a337a19f3483553e180bbce3d0a3e84f1e5a49a36c48f8717b2ed48177cefe"
+    },
+    {
+      "path": "16604274154.zip",
+      "sha256": "3a37b3c1f54f540038f97e5ff20294fd882e906247d1b8e8bc67cd3bfe07eafc"
+    },
+    {
+      "path": "16604301997.zip",
+      "sha256": "3a1f48db320a0ea004b4f93a97bb2ada04ac11843701cdc8309a01ff34e06c51"
+    },
+    {
+      "path": "16605010564.zip",
+      "sha256": "8612589224ac42828a49c15eba1ea00ae2ebbd5ee7e4289a2f8ce266836a1bdc"
+    },
+    {
+      "path": "16606887009.zip",
+      "sha256": "8280e4ca4534581fec61c97388c542ae8cad07c7f311cfdaa3bc566e83f5c5c1"
+    },
+    {
+      "path": "16607036954.zip",
+      "sha256": "45f570d66ec6f8a38f1d73122162dfde7158c4991ba143c0bb5277a39b1d9ef9"
+    },
+    {
+      "path": "16609828356.zip",
+      "sha256": "39671cbee1228e67dc266be18ddae301b370072c689f0a86972083b5e9260084"
+    },
+    {
+      "path": "16610365933.zip",
+      "sha256": "c333a2a80ba929c48ccc70fd9d80222d3deff104cfffe19e321f59a9513a0fab"
+    },
+    {
+      "path": "16610610833.zip",
+      "sha256": "c517cf88fe492b4dc4b91b5edd2abd9d092a8b1b04b4fcca030457b1708252b7"
+    },
+    {
+      "path": "16616311046.zip",
+      "sha256": "64b4dc650cf9a5d09ce71cb4e4fe57c23a1e176e902ffb32c85678d9c69def49"
+    }
+  ],
+  "frozen": [
+    "alekhine",
+    "anand",
+    "anderssen",
+    "botvinnik",
+    "capablanca",
+    "carlsen",
+    "chiburdanidze",
+    "fischer",
+    "gligoric",
+    "grischuk",
+    "ivanchuk",
+    "kamsky",
+    "karpov",
+    "kasparov",
+    "korchnoi",
+    "kramnik",
+    "larsen",
+    "lasker",
+    "mamedyarov",
+    "marshall",
+    "nimzowitsch",
+    "petrosian",
+    "portisch",
+    "reti",
+    "rubinstein",
+    "smyslov",
+    "spassky",
+    "steinitz",
+    "taimanov",
+    "tal",
+    "tarrasch",
+    "topalov",
+    "vachier-lagrave"
+  ],
+  "inventory": {
+    "comparable_scores": 174952,
+    "frozen": 33,
+    "issues": {
+      "CONFLICTING_ENGINE_MEASUREMENT": 116,
+      "CONFLICTING_REFERENCE_SCORE": 7
+    },
+    "model_eligible": 54587,
+    "observations": 378134,
+    "players": 64,
+    "reusable_moves": 189352
+  },
+  "observations_sha256": "4aacb640b17cd6eded5faa7067367c57fda09c34a493ec89f521518f084d36d5",
+  "players": {
+    "aronian": {
+      "anchor": {
+        "PassedPawns": 126,
+        "PiecePressure": 136,
+        "depth": 20,
+        "log_node_cap": 15.424948470398375
+      },
+      "anchor_report_sha256": "cdfc42b9b7cbbc7cafab06d6e324c85d3d2effaa1873f225a174d323802ccf41",
+      "bounds": {
+        "PassedPawns": [
+          123,
+          129
+        ],
+        "PiecePressure": [
+          134,
+          138
+        ],
+        "depth": [
+          19,
+          21
+        ],
+        "log_node_cap": [
+          15.373655176010823,
+          15.424948470398375
+        ]
+      },
+      "bounds_source": {
+        "PassedPawns": "player verified profiles",
+        "PiecePressure": "player verified profiles",
+        "depth": "nearest recorded search settings",
+        "log_node_cap": "nearest recorded search settings"
+      },
+      "configurations": 6,
+      "decision": null,
+      "empirical_error_cp": null,
+      "focus_phase": "middlegame",
+      "historical_reasons": [
+        "INSUFFICIENT_CONFIGURATIONS"
+      ],
+      "historical_status": "NEED_MEASUREMENTS",
+      "period": [
+        2005,
+        2017
+      ],
+      "phase_games": {
+        "endgame": 25,
+        "middlegame": 30,
+        "opening": 30
+      },
+      "profile_sha256": "41f5191874fa76d48cb2b7244614c245e49caa379a9e485ade7778907536cccf",
+      "provisional": false,
+      "training_observations": 510
+    },
+    "bronstein": {
+      "anchor": {
+        "PassedPawns": 115,
+        "PiecePressure": 145,
+        "depth": 16,
+        "log_node_cap": 15.424948470398375
+      },
+      "anchor_report_sha256": "f07763b6d3f131b61706630fe273dcd4370afe1c6cbbb13b395fa67526c1382a",
+      "bounds": {
+        "PassedPawns": [
+          111,
+          119
+        ],
+        "PiecePressure": [
+          140,
+          150
+        ],
+        "depth": [
+          15,
+          16
+        ],
+        "log_node_cap": [
+          15.201804919084164,
+          15.424948470398375
+        ]
+      },
+      "bounds_source": {
+        "PassedPawns": "player verified profiles",
+        "PiecePressure": "player verified profiles",
+        "depth": "nearest recorded search settings",
+        "log_node_cap": "nearest recorded search settings"
+      },
+      "configurations": 12,
+      "decision": null,
+      "empirical_error_cp": {
+        "endgame": 53.884484446375936,
+        "middlegame": 74.40776081174232,
+        "opening": 30.070246969474624
+      },
+      "focus_phase": "middlegame",
+      "historical_reasons": [
+        "NO_VALIDATED_PREDICTIVE_GAIN"
+      ],
+      "historical_status": "NEED_MEASUREMENTS",
+      "period": [
+        1948,
+        1960
+      ],
+      "phase_games": {
+        "endgame": 25,
+        "middlegame": 27,
+        "opening": 30
+      },
+      "profile_sha256": "48bef89dc5cc99ee2d94e0a242554bddb98c0b5698b5e178ae4105db994d1beb",
+      "provisional": false,
+      "training_observations": 984
+    },
+    "caruana": {
+      "anchor": {
+        "OppMobility": 107,
+        "OwnMobility": 91,
+        "depth": 15,
+        "log_node_cap": 10.126631103850338
+      },
+      "anchor_report_sha256": "eeba9b17d22e4e0bf6ba095dc92c5b5142f00b877cc52bb8910e770aa10a8882",
+      "bounds": {
+        "OppMobility": [
+          106,
+          110
+        ],
+        "OwnMobility": [
+          90,
+          92
+        ],
+        "depth": [
+          15,
+          16
+        ],
+        "log_node_cap": [
+          10.126631103850338,
+          10.819778284410283
+        ]
+      },
+      "bounds_source": {
+        "OppMobility": "player verified profiles",
+        "OwnMobility": "player verified profiles",
+        "depth": "nearest recorded search settings",
+        "log_node_cap": "nearest recorded search settings"
+      },
+      "configurations": 7,
+      "decision": null,
+      "empirical_error_cp": null,
+      "focus_phase": "opening",
+      "historical_reasons": [
+        "INSUFFICIENT_CONFIGURATIONS"
+      ],
+      "historical_status": "NEED_MEASUREMENTS",
+      "period": [
+        2014,
+        2022
+      ],
+      "phase_games": {
+        "endgame": 27,
+        "middlegame": 30,
+        "opening": 30
+      },
+      "profile_sha256": "e1f76ffd2162ea8ff5f297d2951491185d5c1bc0538b27418ab60fd2a15beaeb",
+      "provisional": false,
+      "training_observations": 527
+    },
+    "chigorin": {
+      "anchor": {
+        "OwnMobility": 92,
+        "PiecePressure": 144,
+        "depth": 11,
+        "log_node_cap": 11.002099841204238
+      },
+      "anchor_report_sha256": "1dedc03857f29ba92d307af6a774e41061f76101f0288a288e13a9bcc951d6bb",
+      "bounds": {
+        "OwnMobility": [
+          92,
+          95
+        ],
+        "PiecePressure": [
+          137,
+          151
+        ],
+        "depth": [
+          10,
+          12
+        ],
+        "log_node_cap": [
+          10.819778284410283,
+          12.206072645530174
+        ]
+      },
+      "bounds_source": {
+        "OwnMobility": "player verified profiles",
+        "PiecePressure": "player verified profiles",
+        "depth": "nearest recorded search settings",
+        "log_node_cap": "nearest recorded search settings"
+      },
+      "configurations": 6,
+      "decision": null,
+      "empirical_error_cp": null,
+      "focus_phase": "opening",
+      "historical_reasons": [
+        "UNDERIDENTIFIED_VALIDATION"
+      ],
+      "historical_status": "NEED_MEASUREMENTS",
+      "period": [
+        1889,
+        1904
+      ],
+      "phase_games": {
+        "endgame": 19,
+        "middlegame": 29,
+        "opening": 30
+      },
+      "profile_sha256": "4a412ad6012affdd883588b1fd46e7c130ea6d8f27fb1aee839b6436fe61cf5b",
+      "provisional": false,
+      "training_observations": 182
+    },
+    "ding-liren": {
+      "anchor": {
+        "PawnStructure": 146,
+        "PiecePressure": 142,
+        "depth": 16,
+        "log_node_cap": 15.424948470398375
+      },
+      "anchor_report_sha256": "dabd3674e421914614134ef1e7b33ab74bf7aba13967927f594ad9e10e829d73",
+      "bounds": {
+        "PawnStructure": [
+          141,
+          152
+        ],
+        "PiecePressure": [
+          136,
+          147
+        ],
+        "depth": [
+          15,
+          17
+        ],
+        "log_node_cap": [
+          15.319587954740548,
+          15.424948470398375
+        ]
+      },
+      "bounds_source": {
+        "PawnStructure": "player verified profiles",
+        "PiecePressure": "player verified profiles",
+        "depth": "nearest recorded search settings",
+        "log_node_cap": "nearest recorded search settings"
+      },
+      "configurations": 6,
+      "decision": null,
+      "empirical_error_cp": null,
+      "focus_phase": "middlegame",
+      "historical_reasons": [
+        "TOO_MANY_VARYING_PARAMETERS"
+      ],
+      "historical_status": "NEED_MEASUREMENTS",
+      "period": [
+        2017,
+        2019
+      ],
+      "phase_games": {
+        "endgame": 27,
+        "middlegame": 30,
+        "opening": 30
+      },
+      "profile_sha256": "8af640f40336e2490ebcdd395564b140d49512d89c69ba2647b7bc6c7e75f824",
+      "provisional": false,
+      "training_observations": 522
+    },
+    "euwe": {
+      "anchor": {
+        "OwnMobility": 85,
+        "PawnStructure": 146,
+        "depth": 21,
+        "log_node_cap": 10.914087963881025
+      },
+      "anchor_report_sha256": "2250065a1bc960c8eb690f0bb7d2ff3b3606db323eb6249a024fd1c8fe3ddaa3",
+      "bounds": {
+        "OwnMobility": [
+          82,
+          88
+        ],
+        "PawnStructure": [
+          141,
+          151
+        ],
+        "depth": [
+          20,
+          22
+        ],
+        "log_node_cap": [
+          10.819778284410283,
+          10.915088464214607
+        ]
+      },
+      "bounds_source": {
+        "OwnMobility": "player verified profiles",
+        "PawnStructure": "player verified profiles",
+        "depth": "nearest recorded search settings",
+        "log_node_cap": "nearest recorded search settings"
+      },
+      "configurations": 2,
+      "decision": null,
+      "empirical_error_cp": null,
+      "focus_phase": "middlegame",
+      "historical_reasons": [
+        "INSUFFICIENT_CONFIGURATIONS"
+      ],
+      "historical_status": "NEED_MEASUREMENTS",
+      "period": [
+        1934,
+        1939
+      ],
+      "phase_games": {
+        "endgame": 25,
+        "middlegame": 29,
+        "opening": 30
+      },
+      "profile_sha256": "c589de0fb5f154aa2e031d982b014f5c8782b8595726110f20efe303c656c10d",
+      "provisional": false,
+      "training_observations": 168
+    },
+    "gaprindashvili": {
+      "anchor": {
+        "PassedPawns": 121,
+        "PiecePressure": 150,
+        "depth": 20,
+        "log_node_cap": 15.319587954740548
+      },
+      "anchor_report_sha256": "d6e15616a7200cc0be9df3d706e70dfed588c3e7bd6a1f6826368b0c9ab3fc5f",
+      "bounds": {
+        "PassedPawns": [
+          120,
+          122
+        ],
+        "PiecePressure": [
+          148,
+          153
+        ],
+        "depth": [
+          19,
+          21
+        ],
+        "log_node_cap": [
+          15.201804919084164,
+          15.424948470398375
+        ]
+      },
+      "bounds_source": {
+        "PassedPawns": "player verified profiles",
+        "PiecePressure": "player verified profiles",
+        "depth": "nearest recorded search settings",
+        "log_node_cap": "nearest recorded search settings"
+      },
+      "configurations": 9,
+      "decision": null,
+      "empirical_error_cp": {
+        "endgame": 64.15617432441046,
+        "middlegame": 109.8,
+        "opening": 8.208950381761657
+      },
+      "focus_phase": "endgame",
+      "historical_reasons": [
+        "NO_VALIDATED_PREDICTIVE_GAIN"
+      ],
+      "historical_status": "NEED_MEASUREMENTS",
+      "period": [
+        1962,
+        1985
+      ],
+      "phase_games": {
+        "endgame": 27,
+        "middlegame": 30,
+        "opening": 30
+      },
+      "profile_sha256": "089766e7e15fb28732f61ff4ab957195aaf21e92365f966bd1739315899418a9",
+      "provisional": false,
+      "training_observations": 715
+    },
+    "gelfand": {
+      "anchor": {
+        "OppMobility": 97,
+        "PassedPawns": 110,
+        "depth": 16,
+        "log_node_cap": 15.424948470398375
+      },
+      "anchor_report_sha256": "057c113b9d5febd076ce6f41e578596ebbbcb5067ca522862ab3600cb3cfc35a",
+      "bounds": {
+        "OppMobility": [
+          97,
+          100
+        ],
+        "PassedPawns": [
+          106,
+          114
+        ],
+        "depth": [
+          14,
+          18
+        ],
+        "log_node_cap": [
+          14.508657738524219,
+          15.424948470398375
+        ]
+      },
+      "bounds_source": {
+        "OppMobility": "player verified profiles",
+        "PassedPawns": "player verified profiles",
+        "depth": "nearest recorded search settings",
+        "log_node_cap": "nearest recorded search settings"
+      },
+      "configurations": 6,
+      "decision": null,
+      "empirical_error_cp": null,
+      "focus_phase": "endgame",
+      "historical_reasons": [
+        "INSUFFICIENT_CONFIGURATIONS"
+      ],
+      "historical_status": "NEED_MEASUREMENTS",
+      "period": [
+        2004,
+        2013
+      ],
+      "phase_games": {
+        "endgame": 27,
+        "middlegame": 29,
+        "opening": 30
+      },
+      "profile_sha256": "265f81e5112fcf01ce7083401c40a6e743b18a4a4ecfa1d36ea9a8b6a31ef1d5",
+      "provisional": false,
+      "training_observations": 516
+    },
+    "geller": {
+      "anchor": {
+        "OwnMobility": 105,
+        "PiecePressure": 155,
+        "depth": 20,
+        "log_node_cap": 10.596634733096073
+      },
+      "anchor_report_sha256": "9e0d0be66b369b085fa7dbfdee06f7d91af877b520a10b6df63635488e09015f",
+      "bounds": {
+        "OwnMobility": [
+          101,
+          109
+        ],
+        "PiecePressure": [
+          150,
+          160
+        ],
+        "depth": [
+          19,
+          21
+        ],
+        "log_node_cap": [
+          10.308952660644293,
+          10.714417768752456
+        ]
+      },
+      "bounds_source": {
+        "OwnMobility": "player verified profiles",
+        "PiecePressure": "player verified profiles",
+        "depth": "nearest recorded search settings",
+        "log_node_cap": "nearest recorded search settings"
+      },
+      "configurations": 30,
+      "decision": null,
+      "empirical_error_cp": {
+        "endgame": 73.5402837109258,
+        "middlegame": 43.00870254119995,
+        "opening": 20.053823502703278
+      },
+      "focus_phase": "middlegame",
+      "historical_reasons": [
+        "NO_VALIDATED_PREDICTIVE_GAIN"
+      ],
+      "historical_status": "NEED_MEASUREMENTS",
+      "period": [
+        1952,
+        1972
+      ],
+      "phase_games": {
+        "endgame": 26,
+        "middlegame": 28,
+        "opening": 30
+      },
+      "profile_sha256": "a7ec6a7d941bf198312b77896038f67fb75c8ac610b7a70e2779c1c880facff7",
+      "provisional": false,
+      "training_observations": 2520
+    },
+    "hou-yifan": {
+      "anchor": {
+        "OwnMobility": 96,
+        "PassedPawns": 120,
+        "depth": 8,
+        "log_node_cap": 15.03928598958639
+      },
+      "anchor_report_sha256": "9c81fc1ccf4774667e14962bb7401227de0424964a6c2e8606988642ee349d20",
+      "bounds": {
+        "OwnMobility": [
+          92,
+          100
+        ],
+        "PassedPawns": [
+          116,
+          124
+        ],
+        "depth": [
+          7,
+          9
+        ],
+        "log_node_cap": [
+          14.994165554305921,
+          15.133596739645863
+        ]
+      },
+      "bounds_source": {
+        "OwnMobility": "player verified profiles",
+        "PassedPawns": "player verified profiles",
+        "depth": "nearest recorded search settings",
+        "log_node_cap": "nearest recorded search settings"
+      },
+      "configurations": 14,
+      "decision": null,
+      "empirical_error_cp": {
+        "endgame": 81.39659332277105,
+        "middlegame": 153.1942557018512,
+        "opening": 31.437343199832526
+      },
+      "focus_phase": "endgame",
+      "historical_reasons": [
+        "NO_VALIDATED_PREDICTIVE_GAIN"
+      ],
+      "historical_status": "NEED_MEASUREMENTS",
+      "period": [
+        2010,
+        2017
+      ],
+      "phase_games": {
+        "endgame": 26,
+        "middlegame": 26,
+        "opening": 30
+      },
+      "profile_sha256": "afcd8786e11ebfef32e1ef7e9c3aa0dbf872ebfeaa8fa8b0691822cede8f60b3",
+      "provisional": false,
+      "training_observations": 788
+    },
+    "judit-polgar": {
+      "anchor": {
+        "PassedPawns": 119,
+        "PiecePressure": 175,
+        "depth": 20,
+        "log_node_cap": 14.73180128983843
+      },
+      "anchor_report_sha256": "84661b84d9429ac988e47223d4087f86359a013221eda6ee986a825543adbdce",
+      "bounds": {
+        "PassedPawns": [
+          115,
+          123
+        ],
+        "PiecePressure": [
+          169,
+          181
+        ],
+        "depth": [
+          19,
+          21
+        ],
+        "log_node_cap": [
+          14.508657738524219,
+          14.994165554305921
+        ]
+      },
+      "bounds_source": {
+        "PassedPawns": "player verified profiles",
+        "PiecePressure": "player verified profiles",
+        "depth": "nearest recorded search settings",
+        "log_node_cap": "nearest recorded search settings"
+      },
+      "configurations": 9,
+      "decision": null,
+      "empirical_error_cp": {
+        "endgame": 45.40707090918171,
+        "middlegame": 75.35784542149796,
+        "opening": 20.136300150995634
+      },
+      "focus_phase": "endgame",
+      "historical_reasons": [
+        "NO_VALIDATED_PREDICTIVE_GAIN"
+      ],
+      "historical_status": "NEED_MEASUREMENTS",
+      "period": [
+        2000,
+        2005
+      ],
+      "phase_games": {
+        "endgame": 26,
+        "middlegame": 28,
+        "opening": 30
+      },
+      "profile_sha256": "8d3ad572d689cd48766a08156daf13127ec9867c5b4c7542e30535fceb0f7fc2",
+      "provisional": false,
+      "training_observations": 685
+    },
+    "karjakin": {
+      "anchor": {
+        "OppMobility": 173,
+        "PassedPawns": 148,
+        "depth": 17,
+        "log_node_cap": 15.319587954740548
+      },
+      "anchor_report_sha256": "35615b649b191414edfcba698580e808748d488bc587b870ec5ae407def6b496",
+      "bounds": {
+        "OppMobility": [
+          167,
+          179
+        ],
+        "PassedPawns": [
+          143,
+          153
+        ],
+        "depth": [
+          16,
+          18
+        ],
+        "log_node_cap": [
+          15.2624295409006,
+          15.424948470398375
+        ]
+      },
+      "bounds_source": {
+        "OppMobility": "player verified profiles",
+        "PassedPawns": "player verified profiles",
+        "depth": "nearest recorded search settings",
+        "log_node_cap": "nearest recorded search settings"
+      },
+      "configurations": 10,
+      "decision": null,
+      "empirical_error_cp": {
+        "endgame": 29.064403238105726,
+        "middlegame": 71.20416656868494,
+        "opening": 55.87100256026679
+      },
+      "focus_phase": "endgame",
+      "historical_reasons": [
+        "NO_VALIDATED_PREDICTIVE_GAIN"
+      ],
+      "historical_status": "NEED_MEASUREMENTS",
+      "period": [
+        2009,
+        2016
+      ],
+      "phase_games": {
+        "endgame": 23,
+        "middlegame": 28,
+        "opening": 30
+      },
+      "profile_sha256": "762604c04fbfdc91ecd7b8a995ae434ad5c6edcd7f8bfdc92260c9ec22570f1d",
+      "provisional": false,
+      "training_observations": 600
+    },
+    "keres": {
+      "anchor": {
+        "OwnMobility": 105,
+        "PassedPawns": 120,
+        "depth": 20,
+        "log_node_cap": 15.424948470398375
+      },
+      "anchor_report_sha256": "b80546b62203f1d0881846e1e96e0e81e5e0994dca8b2530dd2061ae3fdbbd31",
+      "bounds": {
+        "OwnMobility": [
+          101,
+          109
+        ],
+        "PassedPawns": [
+          115,
+          125
+        ],
+        "depth": [
+          18,
+          24
+        ],
+        "log_node_cap": [
+          14.508657738524219,
+          15.424948470398375
+        ]
+      },
+      "bounds_source": {
+        "OwnMobility": "player verified profiles",
+        "PassedPawns": "player verified profiles",
+        "depth": "nearest recorded search settings",
+        "log_node_cap": "nearest recorded search settings"
+      },
+      "configurations": 7,
+      "decision": null,
+      "empirical_error_cp": null,
+      "focus_phase": "endgame",
+      "historical_reasons": [
+        "INSUFFICIENT_CONFIGURATIONS"
+      ],
+      "historical_status": "NEED_MEASUREMENTS",
+      "period": [
+        1937,
+        1962
+      ],
+      "phase_games": {
+        "endgame": 23,
+        "middlegame": 28,
+        "opening": 29
+      },
+      "profile_sha256": "32305182cd1e4b0d06a6e7b4d94aa26227e3f5a48d8e69fc6ba7ea2a5c329191",
+      "provisional": true,
+      "training_observations": 508
+    },
+    "kosteniuk": {
+      "anchor": {
+        "OwnMobility": 103,
+        "PiecePressure": 159,
+        "depth": 6,
+        "log_node_cap": 10.308952660644293
+      },
+      "anchor_report_sha256": "a7e4732f7011ee4dc6990dd7cca11d7d2403771cc3e0a89df25cf4a8a9910e97",
+      "bounds": {
+        "OwnMobility": [
+          103,
+          105
+        ],
+        "PiecePressure": [
+          154,
+          166
+        ],
+        "depth": [
+          6,
+          7
+        ],
+        "log_node_cap": [
+          10.308952660644293,
+          10.532096211958502
+        ]
+      },
+      "bounds_source": {
+        "OwnMobility": "player verified profiles",
+        "PiecePressure": "player verified profiles",
+        "depth": "nearest recorded search settings",
+        "log_node_cap": "nearest recorded search settings"
+      },
+      "configurations": 9,
+      "decision": null,
+      "empirical_error_cp": {
+        "endgame": 245.08914684956895,
+        "middlegame": 111.8522370987764,
+        "opening": 53.7994784131238
+      },
+      "focus_phase": "opening",
+      "historical_reasons": [
+        "NO_VALIDATED_PREDICTIVE_GAIN"
+      ],
+      "historical_status": "NEED_MEASUREMENTS",
+      "period": [
+        2008,
+        2010
+      ],
+      "phase_games": {
+        "endgame": 27,
+        "middlegame": 29,
+        "opening": 29
+      },
+      "profile_sha256": "6f0fc0ec275eb654c277069ceb68bbd5a36d9f4368fc4e4c771b21ac042d2bbc",
+      "provisional": false,
+      "training_observations": 613
+    },
+    "leko": {
+      "anchor": {
+        "OppMobility": 130,
+        "PawnStructure": 160,
+        "depth": 21,
+        "log_node_cap": 15.252973205658565
+      },
+      "anchor_report_sha256": "47fb6dbbff07097ed80209570003a3de90aaaa1394636be4923a68de432761d3",
+      "bounds": {
+        "OppMobility": [
+          129,
+          131
+        ],
+        "PawnStructure": [
+          159,
+          161
+        ],
+        "depth": [
+          20,
+          21
+        ],
+        "log_node_cap": [
+          14.721750953984929,
+          15.424948470398375
+        ]
+      },
+      "bounds_source": {
+        "OppMobility": "verified roster profile range",
+        "PawnStructure": "verified roster profile range",
+        "depth": "nearest recorded search settings",
+        "log_node_cap": "nearest recorded search settings"
+      },
+      "configurations": 6,
+      "decision": null,
+      "empirical_error_cp": {
+        "endgame": 26.002183509292855,
+        "middlegame": 37.7231412008183,
+        "opening": 58.9727238027216
+      },
+      "focus_phase": "middlegame",
+      "historical_reasons": [
+        "NO_VALIDATED_PREDICTIVE_GAIN"
+      ],
+      "historical_status": "NEED_MEASUREMENTS",
+      "period": [
+        2000,
+        2009
+      ],
+      "phase_games": {
+        "endgame": 30,
+        "middlegame": 28,
+        "opening": 30
+      },
+      "profile_sha256": "fb5064d31db5a0eb96b7515e27bd1e9351dbf6efd11d69c1344753de402c2a2c",
+      "provisional": false,
+      "training_observations": 450
+    },
+    "mequinho": {
+      "anchor": {
+        "PassedPawns": 140,
+        "PiecePressure": 125,
+        "depth": 15,
+        "log_node_cap": 15.068273526459642
+      },
+      "anchor_report_sha256": "b70b5e2cddb044c916aaac035c6e65b94ff389107fc94285381d9d20721713a6",
+      "bounds": {
+        "PassedPawns": [
+          139,
+          143
+        ],
+        "PiecePressure": [
+          124,
+          126
+        ],
+        "depth": [
+          15,
+          16
+        ],
+        "log_node_cap": [
+          15.068273526459642,
+          15.330637790927133
+        ]
+      },
+      "bounds_source": {
+        "PassedPawns": "verified roster profile range",
+        "PiecePressure": "verified roster profile range",
+        "depth": "nearest recorded search settings",
+        "log_node_cap": "nearest recorded search settings"
+      },
+      "configurations": 7,
+      "decision": null,
+      "empirical_error_cp": {
+        "endgame": 43.56673855535677,
+        "middlegame": 45.93992360801182,
+        "opening": 10.16955448066301
+      },
+      "focus_phase": "middlegame",
+      "historical_reasons": [
+        "NO_VALIDATED_PREDICTIVE_GAIN"
+      ],
+      "historical_status": "NEED_MEASUREMENTS",
+      "period": [
+        1970,
+        1978
+      ],
+      "phase_games": {
+        "endgame": 26,
+        "middlegame": 30,
+        "opening": 30
+      },
+      "profile_sha256": "4a1613815ca0c4782686b1beb79b78c2211382eb594389dd273e1ffad8a4b452",
+      "provisional": false,
+      "training_observations": 554
+    },
+    "morphy": {
+      "anchor": {
+        "OwnMobility": 106,
+        "PawnShield": 130,
+        "depth": 16,
+        "log_node_cap": 11.512925464970229
+      },
+      "anchor_report_sha256": "9c5f255940b77a63427ee3193bbdeca30182413d954ebce0380b5d1659c2a17e",
+      "bounds": {
+        "OwnMobility": [
+          102,
+          110
+        ],
+        "PawnShield": [
+          125,
+          135
+        ],
+        "depth": [
+          15,
+          17
+        ],
+        "log_node_cap": [
+          10.819778284410283,
+          11.77528972943772
+        ]
+      },
+      "bounds_source": {
+        "OwnMobility": "player verified profiles",
+        "PawnShield": "player verified profiles",
+        "depth": "nearest recorded search settings",
+        "log_node_cap": "nearest recorded search settings"
+      },
+      "configurations": 7,
+      "decision": null,
+      "empirical_error_cp": null,
+      "focus_phase": "opening",
+      "historical_reasons": [
+        "INSUFFICIENT_CONFIGURATIONS"
+      ],
+      "historical_status": "NEED_MEASUREMENTS",
+      "period": [
+        1857,
+        1863
+      ],
+      "phase_games": {
+        "endgame": 26,
+        "middlegame": 25,
+        "opening": 29
+      },
+      "profile_sha256": "3f3f97ddf9b31b560d03e0d1cf1bc68e3ec0f1ac4c802d970e99f9b6f89ebf03",
+      "provisional": true,
+      "training_observations": 500
+    },
+    "najdorf": {
+      "anchor": {
+        "OwnAttack": 148,
+        "PassedPawns": 118,
+        "depth": 20,
+        "log_node_cap": 14.73180128983843
+      },
+      "anchor_report_sha256": "3309cdb8b1229b40a23d45f393acada917fb8972bbd45c5fd37bed06cc056114",
+      "bounds": {
+        "OwnAttack": [
+          143,
+          153
+        ],
+        "PassedPawns": [
+          114,
+          122
+        ],
+        "depth": [
+          19,
+          21
+        ],
+        "log_node_cap": [
+          14.508657738524219,
+          14.994165554305921
+        ]
+      },
+      "bounds_source": {
+        "OwnAttack": "player verified profiles",
+        "PassedPawns": "player verified profiles",
+        "depth": "nearest recorded search settings",
+        "log_node_cap": "nearest recorded search settings"
+      },
+      "configurations": 2,
+      "decision": null,
+      "empirical_error_cp": null,
+      "focus_phase": "middlegame",
+      "historical_reasons": [
+        "INSUFFICIENT_CONFIGURATIONS"
+      ],
+      "historical_status": "NEED_MEASUREMENTS",
+      "period": [
+        1946,
+        1956
+      ],
+      "phase_games": {
+        "endgame": 26,
+        "middlegame": 28,
+        "opening": 30
+      },
+      "profile_sha256": "25af86d67242ed2461af2c0d8ce2a5a1aa0b401c06c26aee5876fe6747dd7387",
+      "provisional": false,
+      "training_observations": 168
+    },
+    "nakamura": {
+      "anchor": {
+        "OwnAttack": 145,
+        "OwnMobility": 120,
+        "depth": 16,
+        "log_node_cap": 15.424948470398375
+      },
+      "anchor_report_sha256": null,
+      "bounds": {
+        "OwnAttack": [
+          144,
+          147
+        ],
+        "OwnMobility": [
+          118,
+          121
+        ],
+        "depth": [
+          15,
+          17
+        ],
+        "log_node_cap": [
+          15.373655176010823,
+          15.424948470398375
+        ]
+      },
+      "bounds_source": {
+        "OwnAttack": "verified roster profile range",
+        "OwnMobility": "verified roster profile range",
+        "depth": "nearest recorded search settings",
+        "log_node_cap": "nearest recorded search settings"
+      },
+      "configurations": null,
+      "decision": null,
+      "empirical_error_cp": null,
+      "focus_phase": "middlegame",
+      "historical_reasons": [
+        "NO_COMPARABLE_FIT_GROUP"
+      ],
+      "historical_status": "NEED_MEASUREMENTS",
+      "period": [
+        2011,
+        2019
+      ],
+      "phase_games": null,
+      "profile_sha256": "713324d1e079aa7d1252b08c13055d32d76039b00491ce19436c2ace043b937b",
+      "provisional": false,
+      "training_observations": 0
+    },
+    "nepomniachtchi": {
+      "anchor": {
+        "OwnAttack": 138,
+        "PassedPawns": 115,
+        "depth": 22,
+        "log_node_cap": 13.849412342973261
+      },
+      "anchor_report_sha256": "0abc7cd6de7d01209ab768c592640140d2177b0cfe4128c268b613672493eb59",
+      "bounds": {
+        "OwnAttack": [
+          133,
+          143
+        ],
+        "PassedPawns": [
+          111,
+          119
+        ],
+        "depth": [
+          21,
+          23
+        ],
+        "log_node_cap": [
+          13.527828485512494,
+          14.206087383578634
+        ]
+      },
+      "bounds_source": {
+        "OwnAttack": "player verified profiles",
+        "PassedPawns": "player verified profiles",
+        "depth": "nearest recorded search settings",
+        "log_node_cap": "nearest recorded search settings"
+      },
+      "configurations": 30,
+      "decision": null,
+      "empirical_error_cp": {
+        "endgame": 46.74727172039729,
+        "middlegame": 54.28562039959884,
+        "opening": 15.037231333608107
+      },
+      "focus_phase": "endgame",
+      "historical_reasons": [
+        "NO_VALIDATED_PREDICTIVE_GAIN"
+      ],
+      "historical_status": "NEED_MEASUREMENTS",
+      "period": [
+        2016,
+        2022
+      ],
+      "phase_games": {
+        "endgame": 25,
+        "middlegame": 28,
+        "opening": 30
+      },
+      "profile_sha256": "e1294a446311bda9be39443f665de1a854dbd477df1e0d994cb3d67b9bbfb49c",
+      "provisional": false,
+      "training_observations": 2490
+    },
+    "philidor": {
+      "anchor": {
+        "OppMobility": 100,
+        "PawnStructure": 154,
+        "depth": 16,
+        "log_node_cap": 15.424948470398375
+      },
+      "anchor_report_sha256": "64671d5a0333600db3742632efbd9a65225c3f02a2ee2c07d00c44b7abfb09d0",
+      "bounds": {
+        "OppMobility": [
+          97,
+          101
+        ],
+        "PawnStructure": [
+          152,
+          155
+        ],
+        "depth": [
+          15,
+          17
+        ],
+        "log_node_cap": [
+          15.373655176010823,
+          15.424948470398375
+        ]
+      },
+      "bounds_source": {
+        "OppMobility": "verified roster profile range",
+        "PawnStructure": "verified roster profile range",
+        "depth": "nearest recorded search settings",
+        "log_node_cap": "nearest recorded search settings"
+      },
+      "configurations": 1,
+      "decision": null,
+      "empirical_error_cp": null,
+      "focus_phase": "endgame",
+      "historical_reasons": [
+        "NO_PARAMETER_CONTRAST"
+      ],
+      "historical_status": "NEED_MEASUREMENTS",
+      "period": [
+        1749,
+        1795
+      ],
+      "phase_games": {
+        "endgame": 3,
+        "middlegame": 3,
+        "opening": 3
+      },
+      "profile_sha256": "0349275ce8bdf3ccc2af169f7021e01cc057058440c17c1d9ebca53c97e89e00",
+      "provisional": true,
+      "training_observations": 9
+    },
+    "pillsbury": {
+      "anchor": {
+        "OwnAttack": 145,
+        "PassedPawns": 135,
+        "depth": 20,
+        "log_node_cap": 14.73180128983843
+      },
+      "anchor_report_sha256": "dd839565e8238729ebfe0ec8edd29540ac23f4c7c34f9a52c9ea260c1e346579",
+      "bounds": {
+        "OwnAttack": [
+          140,
+          150
+        ],
+        "PassedPawns": [
+          130,
+          140
+        ],
+        "depth": [
+          19,
+          21
+        ],
+        "log_node_cap": [
+          14.508657738524219,
+          14.954944841152638
+        ]
+      },
+      "bounds_source": {
+        "OwnAttack": "player verified profiles",
+        "PassedPawns": "player verified profiles",
+        "depth": "nearest recorded search settings",
+        "log_node_cap": "nearest recorded search settings"
+      },
+      "configurations": 7,
+      "decision": "NO_VALIDATED_SOLUTION",
+      "empirical_error_cp": {
+        "endgame": 38.971833099975306,
+        "middlegame": 13.194380258777208,
+        "opening": 38.18681899647553
+      },
+      "focus_phase": "middlegame",
+      "historical_reasons": [],
+      "historical_status": "VALIDATED",
+      "period": [
+        1895,
+        1904
+      ],
+      "phase_games": {
+        "endgame": 27,
+        "middlegame": 28,
+        "opening": 30
+      },
+      "profile_sha256": "f681fd553b5fdc9c63bd5029937a7cc773da08a0e992e0d00bbe766ed226ce1f",
+      "provisional": false,
+      "training_observations": 530
+    },
+    "polugaevsky": {
+      "anchor": {
+        "OwnAttack": 121,
+        "OwnMobility": 95,
+        "depth": 8,
+        "log_node_cap": 14.73180128983843
+      },
+      "anchor_report_sha256": "301c8a304918f4d73ee02001878f9cc2794643a791e5b9812b7cf61c2d5c838e",
+      "bounds": {
+        "OwnAttack": [
+          118,
+          122
+        ],
+        "OwnMobility": [
+          93,
+          96
+        ],
+        "depth": [
+          7,
+          9
+        ],
+        "log_node_cap": [
+          14.508657738524219,
+          14.994165554305921
+        ]
+      },
+      "bounds_source": {
+        "OwnAttack": "player verified profiles",
+        "OwnMobility": "player verified profiles",
+        "depth": "nearest recorded search settings",
+        "log_node_cap": "nearest recorded search settings"
+      },
+      "configurations": 6,
+      "decision": null,
+      "empirical_error_cp": null,
+      "focus_phase": "opening",
+      "historical_reasons": [
+        "INSUFFICIENT_CONFIGURATIONS"
+      ],
+      "historical_status": "NEED_MEASUREMENTS",
+      "period": [
+        1967,
+        1981
+      ],
+      "phase_games": {
+        "endgame": 29,
+        "middlegame": 29,
+        "opening": 30
+      },
+      "profile_sha256": "f3b0f768891791b35f6d56ff43b20a376c88f3440b82cbb7c0a33af68a10bfb2",
+      "provisional": false,
+      "training_observations": 528
+    },
+    "reshevsky": {
+      "anchor": {
+        "OppMobility": 115,
+        "PiecePressure": 120,
+        "depth": 16,
+        "log_node_cap": 15.424948470398375
+      },
+      "anchor_report_sha256": "f27232b490d51818fe02a65be3088fe15dc010d069a54900bee3dae637b8dce8",
+      "bounds": {
+        "OppMobility": [
+          111,
+          119
+        ],
+        "PiecePressure": [
+          116,
+          124
+        ],
+        "depth": [
+          14,
+          18
+        ],
+        "log_node_cap": [
+          15.319587954740548,
+          15.424948470398375
+        ]
+      },
+      "bounds_source": {
+        "OppMobility": "player verified profiles",
+        "PiecePressure": "player verified profiles",
+        "depth": "nearest recorded search settings",
+        "log_node_cap": "nearest recorded search settings"
+      },
+      "configurations": 22,
+      "decision": "NO_VALIDATED_SOLUTION",
+      "empirical_error_cp": {
+        "endgame": 72.7653540767658,
+        "middlegame": 56.75213029399488,
+        "opening": 27.49589921457836
+      },
+      "focus_phase": "middlegame",
+      "historical_reasons": [],
+      "historical_status": "VALIDATED",
+      "period": [
+        1935,
+        1960
+      ],
+      "phase_games": {
+        "endgame": 26,
+        "middlegame": 28,
+        "opening": 30
+      },
+      "profile_sha256": "cdc8cae5b6f6883ce2e83d82ae6de043a98d934839636892de83d0ea54c68d17",
+      "provisional": false,
+      "training_observations": 1848
+    },
+    "shirov": {
+      "anchor": {
+        "OwnAttack": 195,
+        "PiecePressure": 184,
+        "depth": 12,
+        "log_node_cap": 12.206072645530174
+      },
+      "anchor_report_sha256": "09bc9c1351e94a21aa50c4347666f7b9ca22e236e92c5075099b35471e0c7fb9",
+      "bounds": {
+        "OwnAttack": [
+          187,
+          203
+        ],
+        "PiecePressure": [
+          174,
+          194
+        ],
+        "depth": [
+          11,
+          13
+        ],
+        "log_node_cap": [
+          11.84939770159144,
+          12.388394202324129
+        ]
+      },
+      "bounds_source": {
+        "OwnAttack": "player verified profiles",
+        "PiecePressure": "player verified profiles",
+        "depth": "nearest recorded search settings",
+        "log_node_cap": "nearest recorded search settings"
+      },
+      "configurations": 10,
+      "decision": null,
+      "empirical_error_cp": {
+        "endgame": 116.86266396986636,
+        "middlegame": 87.26541645473863,
+        "opening": 17.973748379512124
+      },
+      "focus_phase": "opening",
+      "historical_reasons": [
+        "NO_VALIDATED_PREDICTIVE_GAIN"
+      ],
+      "historical_status": "NEED_MEASUREMENTS",
+      "period": [
+        1992,
+        2002
+      ],
+      "phase_games": {
+        "endgame": 25,
+        "middlegame": 29,
+        "opening": 30
+      },
+      "profile_sha256": "a961e08acdf6f78ae6ec5e279f3aa757a50036b4888e4dd09b4ccc36de8261f5",
+      "provisional": false,
+      "training_observations": 520
+    },
+    "short": {
+      "anchor": {
+        "OwnMobility": 125,
+        "PawnShield": 120,
+        "depth": 12,
+        "log_node_cap": 14.73180128983843
+      },
+      "anchor_report_sha256": "d703d15f57ae560441695e1820704f51fe342f999835245f005b0c5bfda02726",
+      "bounds": {
+        "OwnMobility": [
+          123,
+          127
+        ],
+        "PawnShield": [
+          117,
+          123
+        ],
+        "depth": [
+          11,
+          13
+        ],
+        "log_node_cap": [
+          14.508657738524219,
+          14.994165554305921
+        ]
+      },
+      "bounds_source": {
+        "OwnMobility": "player verified profiles",
+        "PawnShield": "player verified profiles",
+        "depth": "nearest recorded search settings",
+        "log_node_cap": "nearest recorded search settings"
+      },
+      "configurations": 22,
+      "decision": "NO_VALIDATED_SOLUTION",
+      "empirical_error_cp": {
+        "endgame": 78.3368316637238,
+        "middlegame": 34.664297368507754,
+        "opening": 18.883249778559495
+      },
+      "focus_phase": "opening",
+      "historical_reasons": [],
+      "historical_status": "VALIDATED",
+      "period": [
+        1987,
+        1995
+      ],
+      "phase_games": {
+        "endgame": 23,
+        "middlegame": 26,
+        "opening": 30
+      },
+      "profile_sha256": "48210277628a40a48e1943020757e13df1fc0033fd4f9f3fb19bebf3fdb2b601",
+      "provisional": false,
+      "training_observations": 1738
+    },
+    "staunton": {
+      "anchor": {
+        "OppMobility": 125,
+        "PawnStructure": 145,
+        "depth": 14,
+        "log_node_cap": 12.939641740589034
+      },
+      "anchor_report_sha256": "55953656fbc9d2a4a6831dcb960192be31db056df8e4415adc05af800fb71f1c",
+      "bounds": {
+        "OppMobility": [
+          121,
+          129
+        ],
+        "PawnStructure": [
+          140,
+          150
+        ],
+        "depth": [
+          13,
+          15
+        ],
+        "log_node_cap": [
+          12.834681304952548,
+          13.033951747791143
+        ]
+      },
+      "bounds_source": {
+        "OppMobility": "player verified profiles",
+        "PawnStructure": "player verified profiles",
+        "depth": "nearest recorded search settings",
+        "log_node_cap": "nearest recorded search settings"
+      },
+      "configurations": 30,
+      "decision": null,
+      "empirical_error_cp": {
+        "endgame": 49.77233535825873,
+        "middlegame": 50.1096605392113,
+        "opening": 68.70790846132562
+      },
+      "focus_phase": "opening",
+      "historical_reasons": [
+        "NO_VALIDATED_PREDICTIVE_GAIN"
+      ],
+      "historical_status": "NEED_MEASUREMENTS",
+      "period": [
+        1840,
+        1851
+      ],
+      "phase_games": {
+        "endgame": 21,
+        "middlegame": 26,
+        "opening": 29
+      },
+      "profile_sha256": "2d89d04d7201c1d899cd0bbf81c3d4012e805bacc040da3b38ef41bc6abde014",
+      "provisional": false,
+      "training_observations": 2280
+    },
+    "svidler": {
+      "anchor": {
+        "OwnMobility": 103,
+        "PiecePressure": 142,
+        "depth": 19,
+        "log_node_cap": 14.291744736960645
+      },
+      "anchor_report_sha256": "0121db1e71223bdbd23af2b6c3e2d97605b08c2f4c04fb5fca43e6470ac91c76",
+      "bounds": {
+        "OwnMobility": [
+          95,
+          111
+        ],
+        "PiecePressure": [
+          131,
+          153
+        ],
+        "depth": [
+          18,
+          20
+        ],
+        "log_node_cap": [
+          14.28551418721001,
+          14.346138809026444
+        ]
+      },
+      "bounds_source": {
+        "OwnMobility": "player verified profiles",
+        "PiecePressure": "player verified profiles",
+        "depth": "nearest recorded search settings",
+        "log_node_cap": "nearest recorded search settings"
+      },
+      "configurations": 10,
+      "decision": null,
+      "empirical_error_cp": {
+        "endgame": 21.877516637269018,
+        "middlegame": 25.916832536384543,
+        "opening": 209.8257188181064
+      },
+      "focus_phase": "opening",
+      "historical_reasons": [
+        "NO_VALIDATED_PREDICTIVE_GAIN"
+      ],
+      "historical_status": "NEED_MEASUREMENTS",
+      "period": [
+        1997,
+        2017
+      ],
+      "phase_games": {
+        "endgame": 23,
+        "middlegame": 29,
+        "opening": 30
+      },
+      "profile_sha256": "fa6a79ae32c51d8c3f37f8660448e89bec4a08535ae24fe3d14906ff99ef1ec4",
+      "provisional": false,
+      "training_observations": 598
+    },
+    "timman": {
+      "anchor": {
+        "PawnShield": 120,
+        "PiecePressure": 130,
+        "depth": 11,
+        "log_node_cap": 15.424948470398375
+      },
+      "anchor_report_sha256": "c28422606e1ae50c712712c9f70372806a0f9e060b1d837881620851611320f9",
+      "bounds": {
+        "PawnShield": [
+          116,
+          124
+        ],
+        "PiecePressure": [
+          125,
+          135
+        ],
+        "depth": [
+          10,
+          12
+        ],
+        "log_node_cap": [
+          15.319587954740548,
+          15.424948470398375
+        ]
+      },
+      "bounds_source": {
+        "PawnShield": "player verified profiles",
+        "PiecePressure": "player verified profiles",
+        "depth": "nearest recorded search settings",
+        "log_node_cap": "nearest recorded search settings"
+      },
+      "configurations": 2,
+      "decision": null,
+      "empirical_error_cp": null,
+      "focus_phase": "middlegame",
+      "historical_reasons": [
+        "INSUFFICIENT_CONFIGURATIONS"
+      ],
+      "historical_status": "NEED_MEASUREMENTS",
+      "period": [
+        1981,
+        1993
+      ],
+      "phase_games": {
+        "endgame": 27,
+        "middlegame": 28,
+        "opening": 30
+      },
+      "profile_sha256": "9cc89e6d7dc6d0149456b03ac0f2e6975ea85ced372b7ac62f3c2c78fa341998",
+      "provisional": false,
+      "training_observations": 170
+    },
+    "wesley-so": {
+      "anchor": {
+        "OppMobility": 124,
+        "PawnStructure": 150,
+        "depth": 19,
+        "log_node_cap": 15.201804919084164
+      },
+      "anchor_report_sha256": "30b382487fb557dc54a13944bd9fe705e4322b852cdee1e404c1dbd1985fcb2d",
+      "bounds": {
+        "OppMobility": [
+          121,
+          125
+        ],
+        "PawnStructure": [
+          148,
+          151
+        ],
+        "depth": [
+          18,
+          20
+        ],
+        "log_node_cap": [
+          14.994165554305921,
+          15.2624295409006
+        ]
+      },
+      "bounds_source": {
+        "OppMobility": "verified roster profile range",
+        "PawnStructure": "verified roster profile range",
+        "depth": "nearest recorded search settings",
+        "log_node_cap": "nearest recorded search settings"
+      },
+      "configurations": 10,
+      "decision": null,
+      "empirical_error_cp": {
+        "endgame": 49.41858656414774,
+        "middlegame": 87.13585551532805,
+        "opening": 31.212229612535175
+      },
+      "focus_phase": "middlegame",
+      "historical_reasons": [
+        "NO_VALIDATED_PREDICTIVE_GAIN"
+      ],
+      "historical_status": "NEED_MEASUREMENTS",
+      "period": [
+        2015,
+        2022
+      ],
+      "phase_games": {
+        "endgame": 29,
+        "middlegame": 28,
+        "opening": 30
+      },
+      "profile_sha256": "e50015b2ab53dcd269fd1b9ded68dba01ab44eeff30d4b9faf4e5c9a793d08ab",
+      "provisional": false,
+      "training_observations": 642
+    },
+    "zukertort": {
+      "anchor": {
+        "OwnAttack": 138,
+        "PiecePressure": 138,
+        "depth": 20,
+        "log_node_cap": 10.819778284410283
+      },
+      "anchor_report_sha256": "3b9e2c7a77751d940b496edef193bd590f804495bfcb332f10a22647e16f6366",
+      "bounds": {
+        "OwnAttack": [
+          132,
+          144
+        ],
+        "PiecePressure": [
+          131,
+          145
+        ],
+        "depth": [
+          19,
+          21
+        ],
+        "log_node_cap": [
+          10.714417768752456,
+          10.915088464214607
+        ]
+      },
+      "bounds_source": {
+        "OwnAttack": "player verified profiles",
+        "PiecePressure": "player verified profiles",
+        "depth": "nearest recorded search settings",
+        "log_node_cap": "nearest recorded search settings"
+      },
+      "configurations": 7,
+      "decision": null,
+      "empirical_error_cp": null,
+      "focus_phase": "opening",
+      "historical_reasons": [
+        "INSUFFICIENT_CONFIGURATIONS"
+      ],
+      "historical_status": "NEED_MEASUREMENTS",
+      "period": [
+        1871,
+        1887
+      ],
+      "phase_games": {
+        "endgame": 20,
+        "middlegame": 28,
+        "opening": 29
+      },
+      "profile_sha256": "3263f3e54587fbc1cba17a4e041ac8c14d403290d845310844e99f1fa6a576bf",
+      "provisional": false,
+      "training_observations": 487
+    }
+  },
+  "schema": "measured-response-summary-v1"
+}
