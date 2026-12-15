@@ -523,7 +523,8 @@
       col.appendChild(group);box.appendChild(col);
     }
     $("cup-bracket-hint").textContent=data.source_warning+
-      " · Byes não representam partidas realizadas.";
+      " · Semente do sorteio " + data.config.seed +
+      ". Byes não representam partidas realizadas." + (data.message ? " " + data.message : "");
   }
   function matchListEntry(match){
     const button=node("button");
@@ -855,7 +856,7 @@
       edition:$("cup-edition").value.trim(),
       preset:state.createPreset,
       participants:state.selection.slice(),
-      seed:num($("cup-seed").value),
+      ...($("cup-seed").value.trim() ? {seed:num($("cup-seed").value)} : {}),
       seed_method:$("cup-seed-method").value,
       depth:num($("cup-depth").value),
       execution_mode:$("cup-execution").value,

@@ -218,3 +218,78 @@ def test_cup_explicit_rating_choice_preserves_games(local_cups, rated):
     first = rating_report(workspace, modality="classical")
     assert first["counts"]["scored_games"] == int(rated)
     assert first == rating_report(workspace, modality="classical")
+
+
+def test_rematch_rejects_entire_duplicate_and_accepts_shared_opening(local_cups):
+    import json
+    from chesssim.cup_variety import completed_mainlines
+
+    workspace, manager = local_cups
+    opening = ("e2e4", "e7e5", "g1f3", "b8c6", "f1c4", "f8c5", "c2c3", "g8f6",
+               "d2d3", "d7d6", "e1g1", "e8g8", "f1e1", "f8e8", "c4b3", "c5b6")
+    repetition = ("f3h4", "f6h5", "h4f3", "h5f6") * 2
+    calls = []
+
+    class ScriptedUci(LegalUci):
+        def __init__(self, sequence):
+            self.sequence = sequence
+
+        def play(self, board, limit, game, info):
+            move = chess.Move.from_uci(self.sequence[board.ply()])
+            assert move in board.legal_moves
+            return SimpleNamespace(move=move)
+
+    def runner(root, spec, cfg, resources, stop):
+        calls.append(spec["opening_seed"])
+        # Both games share a full sixteen-ply opening. The second accepted
+        # game diverges afterwards and is allowed through the complete-game check.
+        sequence = opening + (() if len(calls) <= 2 else ("a2a3", "a7a6")) + repetition
+        return cup_games.play_cup_game(
+            root, spec, cfg, resources, stop,
+            factory=lambda *args, **kwargs: ScriptedUci(sequence))
+
+    manager.runner = runner
+    first = manager.create(settings())["id"]
+    manager.run(first)
+    assert until_done(manager, first)["completed_games"] == 1
+    second = manager.create(settings())["id"]
+    manager.run(second)
+    assert until_done(manager, second)["completed_games"] == 1
+    assert len(calls) == len(set(calls)) == 3
+    attempts = sorted((workspace / "cups" / second / "variation").glob("*.json"))
+    assert [json.loads(p.read_text())["status"] for p in attempts] == ["DUPLICATE", "DISTINCT"]
+    assert len(list((workspace / "cups" / second / "variation").glob("*.pgn"))) == 1
+    assert len(completed_mainlines(workspace, "fischer", "tal")) == 2
+    assert rating_report(workspace, modality="classical")["counts"]["scored_games"] == 2
+    receipts = list((workspace / "cups" / second / "receipts").glob("*.json"))
+    row = json.loads(receipts[0].read_text())
+    assert row["opening_attempt"] == 2
+    assert row["opening_seed"] == calls[-1]
+
+
+def test_deterministic_repeats_pause_without_changing_rating(local_cups):
+    import json
+    from chesssim.cup_variety import RETRIES_PER_RUN
+    workspace, manager = local_cups
+    first = manager.create(settings())["id"]
+    manager.run(first)
+    assert until_done(manager, first)["completed_games"] == 1
+    second = manager.create(settings())["id"]
+    manager.run(second)
+    end = until_done(manager, second)
+    assert end["status"] == "PAUSED"
+    assert end["completed_games"] == 0
+    assert "repetida" in end["message"]
+    attempts = list((workspace / "cups" / second / "variation").glob("*.json"))
+    assert len(attempts) == RETRIES_PER_RUN
+    assert all(json.loads(p.read_text())["status"] == "DUPLICATE" for p in attempts)
+    assert rating_report(workspace, modality="classical")["counts"]["scored_games"] == 1
+    assert not list((workspace / "cups" / second / "receipts").glob("*.json"))
+    # Persisted attempts survive a new process and keep their identities.
+    reloaded = cups.CupManager(manager.root, workspace, runner=manager.runner)
+    try:
+        reloaded.run(second)
+        assert until_done(reloaded, second)["completed_games"] == 0
+        assert len(list((workspace / "cups" / second / "variation").glob("*.json"))) == 2 * RETRIES_PER_RUN
+    finally:
+        reloaded.shutdown()

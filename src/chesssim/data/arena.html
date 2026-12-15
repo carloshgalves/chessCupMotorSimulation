@@ -536,9 +536,9 @@
                     <option value="32">32 participantes</option><option value="64">64 participantes</option>
                   </select></label>
                 <label>Semeadura<select id="cup-seed-method">
-                  <option value="deterministic_draw">Sorteio determinístico</option>
+                  <option value="deterministic_draw">Sorteio aleatório com semente registrada</option>
                 </select></label>
-                <label>Semente registrada<input id="cup-seed" type="number" min="0" max="2147483647" step="1" required value="20251107"></label>
+                <label>Semente registrada<input id="cup-seed" type="number" min="0" max="2147483647" step="1" placeholder="Automática a cada nova Copa"></label>
                 <label>Formato<input id="cup-format" readonly value="Mata-mata com byes explícitos"></label>
               </div>
             </fieldset>

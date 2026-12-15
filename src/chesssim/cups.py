@@ -20,6 +20,8 @@ from .cup_rules import (
     normalize, projected_game, seed_slots, stage_game, women_schedule,
 )
 from .cup_games import play_cup_game
+from .cup_variety import POLICY, MAX_ATTEMPTS, RETRIES_PER_RUN, opening_seed, completed_mainlines
+from .game_diversity import mainline_identity
 from .matches import _atomic_text, file_hash, validate
 from .qualified_runtime import MODE, resolve as resolve_qualified, verify_headers
 
@@ -161,6 +163,11 @@ class CupManager:
                 self._save(data)
 
     def create(self, raw: object) -> dict:
+        if type(raw) is dict:
+            raw = dict(raw)
+            if "seed" not in raw:
+                raw["seed"] = secrets.randbelow(2**31)
+            raw["variation_policy"] = POLICY
         config = normalize(raw)
         with self._lock:
             if self._closed.is_set():
@@ -207,6 +214,11 @@ class CupManager:
     def _verify_game(self, state: dict, spec: dict, row: dict,
                      *, force: bool = False) -> None:
         cfg = state["config"]
+        effective_seed = cfg["seed"]
+        if cfg.get("variation_policy") == POLICY and cfg["execution_mode"] == "engine_full":
+            effective_seed = opening_seed(state["id"], cfg, spec["id"], row.get("opening_attempt"))
+            if row.get("opening_seed") != effective_seed:
+                raise ValueError("Semente da tentativa divergente do recibo")
         if (row.get("id") != spec["id"] or
                 row.get("round") != spec["round"] or
                 row.get("white") != spec["white"] or
@@ -269,7 +281,7 @@ class CupManager:
                 snapshot["profile_sha256"][spec["black"]]):
             raise ValueError("Cabeçalhos ou trajetória de PGN inválidos")
         if cfg.get("personality_mode") == MODE:
-            verify_headers(pg, spec["white"], spec["black"], snapshot, cfg["seed"], spec["round"])
+            verify_headers(pg, spec["white"], spec["black"], snapshot, effective_seed, spec["round"])
         elif pg.headers.get("PersonalityMode") == "qualified-product-v1":
             raise ValueError("PGN homologado não pertence à Copa legado")
         if spec.get("color_draw") and (
@@ -539,7 +551,7 @@ class CupManager:
                 raise ValueError("Jogo UCI não apresenta resultado comprovado")
             if state["config"].get("personality_mode") == MODE:
                 verify_headers(game, spec["white"], spec["black"], state["resources"],
-                               state["config"]["seed"], spec["round"])
+                               spec.get("opening_seed", state["config"]["seed"]), spec["round"])
             pgn_rel="games/"+spec["id"]+".pgn"
             pgn_file=directory/pgn_rel
             if pgn_file.parent.is_symlink() or pgn_file.is_symlink():
@@ -559,6 +571,9 @@ class CupManager:
                 "black_profile_sha256":state["resources"]["profile_sha256"][spec["black"]],
             }
         row={
+            **({"opening_seed": spec["opening_seed"],
+                "opening_attempt": spec["opening_attempt"]}
+               if "opening_seed" in spec else {}),
             "schema":RECEIPT_SCHEMA,"cup_id":state["id"],
             "id":spec["id"],"round":spec["round"],"stage":spec["stage"],
             "white":spec["white"],"black":spec["black"],
@@ -625,12 +640,58 @@ class CupManager:
                       "termination":"SyntheticProjection",
                       "clock_left":None}
             else:
-                clock=spec["clock"]
-                initial=[clock[0],clock[1] if len(clock)==3 else clock[0]]
-                with self.observer.capture(ident,spec,initial):
-                    game,meta=self.runner(
-                        self.root,spec,config,state["resources"],
-                        lambda:stop.is_set() or self._closed.is_set())
+                varying = config.get("variation_policy") == POLICY
+                known = completed_mainlines(self.folder.parent, spec["white"], spec["black"]) if varying else {}
+                attempts = self._dir(ident) / "variation"
+                for retry in range(RETRIES_PER_RUN if varying else 1):
+                    if varying:
+                        if attempts.is_symlink():
+                            raise ValueError("Diretório de tentativas redirecionado")
+                        attempts.mkdir(exist_ok=True)
+                        prior = list(attempts.glob(spec["id"] + "-a*.json"))
+                        attempt = len(prior) + 1
+                        if attempt > MAX_ATTEMPTS:
+                            raise ValueError("Limite de tentativas desta partida atingido")
+                        spec = {**spec, "opening_attempt": attempt,
+                                "opening_seed": opening_seed(ident, config, spec["id"], attempt)}
+                        attempt_path = attempts / (spec["id"] + f"-a{attempt:04}.json")
+                        if attempt_path.exists() or attempt_path.is_symlink():
+                            raise ValueError("Tentativa não pode ser sobrescrita")
+                        attempt_record = {"attempt": attempt, "seed": spec["opening_seed"], "status": "RUNNING"}
+                        _atomic_text(attempt_path, json.dumps(attempt_record))
+                    started = utc()
+                    clock=spec["clock"]
+                    initial=[clock[0],clock[1] if len(clock)==3 else clock[0]]
+                    with self.observer.capture(ident,spec,initial):
+                        game,meta=self.runner(
+                            self.root,spec,config,state["resources"],
+                            lambda:stop.is_set() or self._closed.is_set())
+                    if varying and meta["status"] != "COMPLETED":
+                        attempt_record["status"] = "INCOMPLETE"
+                        _atomic_text(attempt_path, json.dumps(attempt_record))
+                        _atomic_text(attempt_path.with_suffix(".pgn"), str(game) + "\n")
+                    if not varying or meta["status"] != "COMPLETED":
+                        break
+                    digest, plies = mainline_identity(game)
+                    duplicate = known.get(digest) if plies else None
+                    attempt_record.update(status="DUPLICATE" if duplicate else "DISTINCT",
+                                          mainline_sha256=digest, duplicate_of=duplicate)
+                    if duplicate:
+                        _atomic_text(attempt_path.with_suffix(".pgn"), str(game) + "\n")
+                    _atomic_text(attempt_path, json.dumps(attempt_record))
+                    if not duplicate:
+                        break
+                    if stop.is_set() or retry == RETRIES_PER_RUN - 1:
+                        with self._lock:
+                            state=self._manifest(ident)
+                            state.update(status="PAUSED", current_game=None, updated_utc=utc(),
+                                         message="Partida completa repetida não pontuada. Tentativas preservadas para revisão.")
+                            self._save(state)
+                        return
+                    with self._lock:
+                        state=self._manifest(ident)
+                        state["message"]="Partida completa repetida. Iniciando nova tentativa com outra semente registrada."
+                        self._save(state)
             if stop.is_set() and meta["status"]!="COMPLETED":
                 with self._lock:
                     state=self._manifest(ident)
