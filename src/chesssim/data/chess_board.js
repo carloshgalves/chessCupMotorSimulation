@@ -55,6 +55,8 @@
     return rows;
   }
   function paint(container, position, ply=0) {
+    // All callers share the same preference, including newly created dialogs.
+    window.ChessSimBoardPreferences?.applyTo(container);
     const rows = position && parseFen(position.fen);
     // Malformed replay data must not retain a stale board from another game.
     if (!rows || !container) {

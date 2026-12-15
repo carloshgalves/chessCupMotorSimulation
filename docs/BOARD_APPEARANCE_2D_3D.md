@@ -76,9 +76,12 @@ acessibilidade continuam em português.
   replay histórico `history-replay-board`, arquivo e estatísticas dos
   enxadristas `archive-replay-board` e histórico pessoal
   `my-games-board`. O `watch` isolado reutiliza `board`.
-  O inventário de `div.board` em `arena.html` e `monitor.html`
-  é validado em teste de regressão; novos tabuleiros não podem ficar
-  fora da aplicação de tema, SVG ou destaque.
+  O observatório de partidas da Liga e da Copa também recebe a escolha,
+  inclusive quando seu tabuleiro é criado depois de carregar a página.
+  O renderizador aplica a preferência em toda renderização, e uma mudança
+  de Aparência atualiza todos os elementos com a classe de tabuleiro.
+  Essa aplicação inclui tabuleiros dinâmicos sem identificador e a peça
+  arrastada no modo Jogar, sem depender de uma lista fixa de identificadores.
 - Uma mudança de conjunto de peças atualiza os `img` existentes sem
   reconstruir casas, perder realce, mudar posição ou tocar o motor.
   O visualizador embutido recebe sincronização por `storage` e

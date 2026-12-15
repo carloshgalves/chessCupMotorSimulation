@@ -40,7 +40,7 @@ def test_preferences_are_local_to_shared_8x8_board_and_reduced_motion():
     css = (DATA / "chess_board.css").read_text(encoding="utf-8")
     renderer = (DATA / "chess_board.js").read_text(encoding="utf-8")
     assert "chesssim.board-presentation.v1" in js
-    assert '"archive-replay-board","my-games-board"' in js
+    assert 'document.querySelectorAll(".board")' in js
     assert "window.localStorage" in js and "addEventListener(\"storage\"" in js
     for word in ("innerHTML", "eval(", "fetch(", "WebSocket", "document.write"):
         assert word not in js
@@ -223,29 +223,18 @@ class _BoardInventory(HTMLParser):
 
 def test_every_published_board_inherits_the_shared_appearance_contract():
     script = (DATA / "board_preferences.js").read_text(encoding="utf-8")
-    match = re.search(
-        r"const BOARD_IDS\s*=\s*Object\.freeze\(\[([^]]+)\]\);",
-        script, re.S,
-    )
-    assert match, "All boards must be enumerated in the shared preference module"
-    managed = re.findall(r'"([a-z0-9-]+)"', match.group(1))
-    assert len(managed) == len(set(managed)), "Repeated board IDs create false coverage"
-    assert set(managed) == {
-        "board", "human-board", "cup-replay-board", "history-replay-board",
-        "archive-replay-board", "my-games-board",
-    }
+    assert 'document.querySelectorAll(".board")' in script
+    renderer = (DATA / "chess_board.js").read_text(encoding="utf-8")
+    assert "ChessSimBoardPreferences?.applyTo(container)" in renderer
     inventories = {}
     for html_file in ("arena.html", "monitor.html"):
         inventory = _BoardInventory()
         inventory.feed((DATA / html_file).read_text(encoding="utf-8"))
-        assert not inventory.missing, f"{html_file} has a board without an id"
         assert len(inventory.ids) == len(set(inventory.ids)), html_file
-        assert set(inventory.ids) <= set(managed), (
-            f"{html_file} contains a board not covered by preferences"
-        )
+        assert inventory.ids or inventory.missing, f"{html_file} must expose a board"
         inventories[html_file] = set(inventory.ids)
     assert inventories["monitor.html"] == {"board"}
-    assert inventories["arena.html"] == set(managed) - {"board"}
+    assert "human-board" in inventories["arena.html"]
     assert all("data-board-theme" not in (DATA / name).read_text(encoding="utf-8")
                for name in ("history_archive.js", "my_games.js")), (
         "Do not introduce a second source of truth for replay board styling"
