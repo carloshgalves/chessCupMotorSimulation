@@ -1,0 +1,781 @@
+{
+  "implementation": "17135affed3123bad929a9d2ddaa630384946881",
+  "players": {
+    "aronian": {
+      "corpus_sha256": "3649e10b5a96bacdc6388a1b38521e07ed899429577ad3cd39715470992971b5",
+      "panel_digest": "891a7fb2b8fff86e0d7f0b5b7ca927ddc95ba2ae69a888d75b95721e43017969",
+      "slug": "aronian",
+      "support": {
+        "fit": {
+          "endgame": 562,
+          "games": 1230,
+          "middlegame": 1171,
+          "opening": 1207
+        },
+        "test": {
+          "endgame": 128,
+          "games": 275,
+          "middlegame": 255,
+          "opening": 269
+        },
+        "tune": {
+          "endgame": 164,
+          "games": 362,
+          "middlegame": 341,
+          "opening": 351
+        }
+      }
+    },
+    "bronstein": {
+      "corpus_sha256": "97093b128c740b58739cb806f98acbb9a99af3931e12c45620ac060c46427a2d",
+      "panel_digest": "00239d0ebfc201ce21e30a18322b5d8ef09d5f716fc8f24761cb30140a5b2635",
+      "slug": "bronstein",
+      "support": {
+        "fit": {
+          "endgame": 97,
+          "games": 324,
+          "middlegame": 283,
+          "opening": 323
+        },
+        "test": {
+          "endgame": 30,
+          "games": 91,
+          "middlegame": 86,
+          "opening": 91
+        },
+        "tune": {
+          "endgame": 40,
+          "games": 109,
+          "middlegame": 95,
+          "opening": 109
+        }
+      }
+    },
+    "caruana": {
+      "corpus_sha256": "a44d5feeecb6fdbec9d47adff5cdfc10685cd414ff02d8177c192f352752be7d",
+      "panel_digest": "34f3720469cc5e1787f3770436e6a6d8b6b9f955f26d32acfa5efccc192326f1",
+      "slug": "caruana",
+      "support": {
+        "fit": {
+          "endgame": 749,
+          "games": 1541,
+          "middlegame": 1514,
+          "opening": 1527
+        },
+        "test": {
+          "endgame": 125,
+          "games": 310,
+          "middlegame": 304,
+          "opening": 307
+        },
+        "tune": {
+          "endgame": 203,
+          "games": 440,
+          "middlegame": 435,
+          "opening": 435
+        }
+      }
+    },
+    "chigorin": {
+      "corpus_sha256": "d9102a5d6b437440e820fb0684a04e59e5521b3125b690455b9ac41cd697437d",
+      "panel_digest": "f2e1d5eeee36084217efa73a8bf063a8cc899b7db5dcb4801d6151daf32c422f",
+      "slug": "chigorin",
+      "support": {
+        "fit": {
+          "endgame": 67,
+          "games": 268,
+          "middlegame": 256,
+          "opening": 268
+        },
+        "test": {
+          "endgame": 0,
+          "games": 0,
+          "middlegame": 0,
+          "opening": 0
+        },
+        "tune": {
+          "endgame": 58,
+          "games": 130,
+          "middlegame": 125,
+          "opening": 129
+        }
+      }
+    },
+    "ding-liren": {
+      "corpus_sha256": "03d18a3297800326bd0c3a155cd901945f5e17fc330a3ef9be5c6c319586e642",
+      "panel_digest": "5306b7962d3dea6ff9ddecbb7b6e95a96bbd5f35cf84e0f70c868561098cce75",
+      "slug": "ding-liren",
+      "support": {
+        "fit": {
+          "endgame": 193,
+          "games": 392,
+          "middlegame": 375,
+          "opening": 390
+        },
+        "test": {
+          "endgame": 58,
+          "games": 105,
+          "middlegame": 100,
+          "opening": 105
+        },
+        "tune": {
+          "endgame": 59,
+          "games": 115,
+          "middlegame": 108,
+          "opening": 113
+        }
+      }
+    },
+    "euwe": {
+      "corpus_sha256": "85b0ed0d279cd6a1c09179ed55ee28d9824b9cf2f088d74559f7a49f1bfd0ad8",
+      "panel_digest": "2bdc170169aed4fb297de77d7d60b83488efa1cca84a0c968e0513e2d34985af",
+      "slug": "euwe",
+      "support": {
+        "fit": {
+          "endgame": 43,
+          "games": 106,
+          "middlegame": 99,
+          "opening": 105
+        },
+        "test": {
+          "endgame": 24,
+          "games": 46,
+          "middlegame": 45,
+          "opening": 45
+        },
+        "tune": {
+          "endgame": 27,
+          "games": 58,
+          "middlegame": 56,
+          "opening": 58
+        }
+      }
+    },
+    "gaprindashvili": {
+      "corpus_sha256": "c4da1a779fcc34dd1e9e9c65700aa67c7345fbf875a49a5badfcc08ac573f98f",
+      "panel_digest": "225c72f7772245939f87d5a6828bb9d4a35e7a478d9af3be6d09e2fb86c2499c",
+      "slug": "gaprindashvili",
+      "support": {
+        "fit": {
+          "endgame": 116,
+          "games": 283,
+          "middlegame": 260,
+          "opening": 283
+        },
+        "test": {
+          "endgame": 0,
+          "games": 0,
+          "middlegame": 0,
+          "opening": 0
+        },
+        "tune": {
+          "endgame": 40,
+          "games": 93,
+          "middlegame": 91,
+          "opening": 93
+        }
+      }
+    },
+    "gelfand": {
+      "corpus_sha256": "eeb901580e44515496f5ae9fc1d2a53c7dcf75c2815ac12e308442bd3df086b5",
+      "panel_digest": "b8ffceefe6716ab51c5a8c28170e100485cb13f6b8c2e49b151f429906cbc724",
+      "slug": "gelfand",
+      "support": {
+        "fit": {
+          "endgame": 331,
+          "games": 816,
+          "middlegame": 766,
+          "opening": 798
+        },
+        "test": {
+          "endgame": 0,
+          "games": 25,
+          "middlegame": 10,
+          "opening": 25
+        },
+        "tune": {
+          "endgame": 102,
+          "games": 236,
+          "middlegame": 211,
+          "opening": 231
+        }
+      }
+    },
+    "geller": {
+      "corpus_sha256": "f7b239b626fa1bc6e1d09a17f1ab1c592a27e18a77bed3c2791105ad84bcf137",
+      "panel_digest": "e12325abb44492b216bdc8c9c6e043a06178731ac4977764c4ea843a9ce55e09",
+      "slug": "geller",
+      "support": {
+        "fit": {
+          "endgame": 224,
+          "games": 717,
+          "middlegame": 619,
+          "opening": 708
+        },
+        "test": {
+          "endgame": 47,
+          "games": 144,
+          "middlegame": 129,
+          "opening": 141
+        },
+        "tune": {
+          "endgame": 75,
+          "games": 228,
+          "middlegame": 192,
+          "opening": 224
+        }
+      }
+    },
+    "hou-yifan": {
+      "corpus_sha256": "14e6f5eebe8d65847ccebec2dfd4c963fd7f80111a6a3efcedf1d32ae5d6f533",
+      "panel_digest": "c7ea1830f1aeb01ca517588a1e832d009b09cfe744878fda5464af77c0fc1130",
+      "slug": "hou-yifan",
+      "support": {
+        "fit": {
+          "endgame": 321,
+          "games": 682,
+          "middlegame": 668,
+          "opening": 674
+        },
+        "test": {
+          "endgame": 58,
+          "games": 136,
+          "middlegame": 132,
+          "opening": 133
+        },
+        "tune": {
+          "endgame": 100,
+          "games": 210,
+          "middlegame": 204,
+          "opening": 209
+        }
+      }
+    },
+    "judit-polgar": {
+      "corpus_sha256": "1ad8a4f31ba28bba3fdb69124b15ddb2e5070e5059fc8f13e72eefec499522be",
+      "panel_digest": "7d4d6d13ca43e12b5750868215414981a296af940898ffbea87707cdbf27c33a",
+      "slug": "judit-polgar",
+      "support": {
+        "fit": {
+          "endgame": 50,
+          "games": 170,
+          "middlegame": 157,
+          "opening": 167
+        },
+        "test": {
+          "endgame": 21,
+          "games": 60,
+          "middlegame": 60,
+          "opening": 57
+        },
+        "tune": {
+          "endgame": 52,
+          "games": 104,
+          "middlegame": 98,
+          "opening": 102
+        }
+      }
+    },
+    "karjakin": {
+      "corpus_sha256": "542e3bb22e1c8d06a7f1b616c52478b558375429a07f280f3290303ba1580d2b",
+      "panel_digest": "eb22717597fa80f19585824edf91379dd4d1c93a474998652527ede76b6ce548",
+      "slug": "karjakin",
+      "support": {
+        "fit": {
+          "endgame": 340,
+          "games": 788,
+          "middlegame": 761,
+          "opening": 768
+        },
+        "test": {
+          "endgame": 71,
+          "games": 189,
+          "middlegame": 183,
+          "opening": 188
+        },
+        "tune": {
+          "endgame": 110,
+          "games": 255,
+          "middlegame": 239,
+          "opening": 253
+        }
+      }
+    },
+    "keres": {
+      "corpus_sha256": "51d7bb5fac094c6c998b04eedbb1c24a88d12864bf749fe03ea7d8c848b372d9",
+      "panel_digest": "8c7324d0d868e6a8d29ae835dd54fe2769a884da282c0535d936d3974d6130e7",
+      "slug": "keres",
+      "support": {
+        "fit": {
+          "endgame": 223,
+          "games": 669,
+          "middlegame": 611,
+          "opening": 661
+        },
+        "test": {
+          "endgame": 0,
+          "games": 22,
+          "middlegame": 17,
+          "opening": 21
+        },
+        "tune": {
+          "endgame": 68,
+          "games": 196,
+          "middlegame": 173,
+          "opening": 196
+        }
+      }
+    },
+    "kosteniuk": {
+      "corpus_sha256": "bbac8dc393c6270ce7e5b0d7edd6688db2c752ebecc969c3fd124de773961b2d",
+      "panel_digest": "2c629d8713426f24259c865dc39ee14af220301112ae50693834404db57acd8c",
+      "slug": "kosteniuk",
+      "support": {
+        "fit": {
+          "endgame": 40,
+          "games": 149,
+          "middlegame": 147,
+          "opening": 149
+        },
+        "test": {
+          "endgame": 20,
+          "games": 43,
+          "middlegame": 42,
+          "opening": 43
+        },
+        "tune": {
+          "endgame": 36,
+          "games": 63,
+          "middlegame": 60,
+          "opening": 62
+        }
+      }
+    },
+    "leko": {
+      "corpus_sha256": "18f9df9d1de793f2df164205761b463df89ca14f76e6edf0fd37a973fa0bc44e",
+      "panel_digest": "5299eed6b30390342bc1fb38bf8ee6eef798d1d5af54781c2a788aa4afe05bc6",
+      "slug": "leko",
+      "support": {
+        "fit": {
+          "endgame": 284,
+          "games": 675,
+          "middlegame": 630,
+          "opening": 644
+        },
+        "test": {
+          "endgame": 61,
+          "games": 142,
+          "middlegame": 131,
+          "opening": 137
+        },
+        "tune": {
+          "endgame": 78,
+          "games": 190,
+          "middlegame": 183,
+          "opening": 183
+        }
+      }
+    },
+    "mequinho": {
+      "corpus_sha256": "8d668a791707c1ec17a21c776c76e07ab306c2445222c3ed9cef0184b13315f0",
+      "panel_digest": "b755e49a974a091a6285783e6b8ca0aeaec5f1e98b83313cc843ffa5f117cef3",
+      "slug": "mequinho",
+      "support": {
+        "fit": {
+          "endgame": 36,
+          "games": 129,
+          "middlegame": 106,
+          "opening": 129
+        },
+        "test": {
+          "endgame": 16,
+          "games": 41,
+          "middlegame": 34,
+          "opening": 41
+        },
+        "tune": {
+          "endgame": 35,
+          "games": 61,
+          "middlegame": 57,
+          "opening": 61
+        }
+      }
+    },
+    "morphy": {
+      "corpus_sha256": "ba1eaf78187e70d9de2f2abbe03b3d188270447dae229f45428e33a43ff62e81",
+      "panel_digest": "5b597f74c794443f5047dd9dbb59ebd390ce7ff19db853e1d34c880bc41e435b",
+      "slug": "morphy",
+      "support": {
+        "fit": {
+          "endgame": 37,
+          "games": 150,
+          "middlegame": 128,
+          "opening": 147
+        },
+        "test": {
+          "endgame": 4,
+          "games": 36,
+          "middlegame": 30,
+          "opening": 36
+        },
+        "tune": {
+          "endgame": 21,
+          "games": 64,
+          "middlegame": 57,
+          "opening": 62
+        }
+      }
+    },
+    "najdorf": {
+      "corpus_sha256": "91fe5c30f00ad101e672b0fc4b42c661a5542d6773cabfb88777cf641a5c3ea6",
+      "panel_digest": "0ca5464a3884cb49c39ae5e8ed4b237ca225c3b021e4dd79d96a819d3d90e087",
+      "slug": "najdorf",
+      "support": {
+        "fit": {
+          "endgame": 117,
+          "games": 345,
+          "middlegame": 316,
+          "opening": 340
+        },
+        "test": {
+          "endgame": 30,
+          "games": 102,
+          "middlegame": 95,
+          "opening": 99
+        },
+        "tune": {
+          "endgame": 40,
+          "games": 119,
+          "middlegame": 107,
+          "opening": 119
+        }
+      }
+    },
+    "nakamura": {
+      "corpus_sha256": "fa5f06830381f1bae01b300883585abac659f77514e5ec663b02a2e43bdcef28",
+      "panel_digest": "bb378e8f1a4341156bd85a04f9d0a12bcbfa3cb2aca985c6d3a13586247c61f3",
+      "slug": "nakamura",
+      "support": {
+        "fit": {
+          "endgame": 600,
+          "games": 1301,
+          "middlegame": 1246,
+          "opening": 1288
+        },
+        "test": {
+          "endgame": 162,
+          "games": 347,
+          "middlegame": 333,
+          "opening": 342
+        },
+        "tune": {
+          "endgame": 207,
+          "games": 444,
+          "middlegame": 435,
+          "opening": 441
+        }
+      }
+    },
+    "nepomniachtchi": {
+      "corpus_sha256": "85b1efdac8574e6a8b69e35d96d9305c0fc9089d64873dcf0f8a707b7b1c9459",
+      "panel_digest": "71a58530a1f9639b95fd074793703bc971dd258de7b944be1e0c7a094470f709",
+      "slug": "nepomniachtchi",
+      "support": {
+        "fit": {
+          "endgame": 469,
+          "games": 1108,
+          "middlegame": 1044,
+          "opening": 1099
+        },
+        "test": {
+          "endgame": 111,
+          "games": 264,
+          "middlegame": 255,
+          "opening": 263
+        },
+        "tune": {
+          "endgame": 146,
+          "games": 377,
+          "middlegame": 362,
+          "opening": 371
+        }
+      }
+    },
+    "philidor": {
+      "corpus_sha256": "bfc88b9e8fb8986a5a53777b0d612473e819eb71582aac715d1581f4f584aa4c",
+      "panel_digest": "79985662a321dc64f501609459c2d3639679663c0dc59292192e52096bd780ff",
+      "slug": "philidor",
+      "support": {
+        "fit": {
+          "endgame": 3,
+          "games": 3,
+          "middlegame": 3,
+          "opening": 3
+        },
+        "test": {
+          "endgame": 1,
+          "games": 1,
+          "middlegame": 1,
+          "opening": 1
+        },
+        "tune": {
+          "endgame": 1,
+          "games": 1,
+          "middlegame": 1,
+          "opening": 1
+        }
+      }
+    },
+    "pillsbury": {
+      "corpus_sha256": "fc76aa49146051682a79c7a8b2f4f226f0b031054564c486d5fff337b0c86135",
+      "panel_digest": "532b384c0b37a2fd42a3e0f33d253371e3be4b936eb0f915a5dc1f44aed5aaa9",
+      "slug": "pillsbury",
+      "support": {
+        "fit": {
+          "endgame": 109,
+          "games": 230,
+          "middlegame": 218,
+          "opening": 228
+        },
+        "test": {
+          "endgame": 21,
+          "games": 42,
+          "middlegame": 40,
+          "opening": 42
+        },
+        "tune": {
+          "endgame": 40,
+          "games": 73,
+          "middlegame": 68,
+          "opening": 73
+        }
+      }
+    },
+    "polugaevsky": {
+      "corpus_sha256": "edc857ee3ab7a776b471b564d13f6ef3e8fea1bec37a5447e10979e824d36de1",
+      "panel_digest": "15c3eb67ea439c4b7aeb5cffbee2a38134e5a714ee09728f4bea746be3cd1601",
+      "slug": "polugaevsky",
+      "support": {
+        "fit": {
+          "endgame": 157,
+          "games": 540,
+          "middlegame": 438,
+          "opening": 537
+        },
+        "test": {
+          "endgame": 0,
+          "games": 6,
+          "middlegame": 0,
+          "opening": 6
+        },
+        "tune": {
+          "endgame": 49,
+          "games": 152,
+          "middlegame": 131,
+          "opening": 150
+        }
+      }
+    },
+    "reshevsky": {
+      "corpus_sha256": "7d261fe0360f24eec9f0e60846b651c133b8d4ecb4cb52f5c04112a94b71b008",
+      "panel_digest": "9bccee0a06ea63a703c91b5e211de2a945f8661bffaa8cd011d96ff8241a2d64",
+      "slug": "reshevsky",
+      "support": {
+        "fit": {
+          "endgame": 115,
+          "games": 349,
+          "middlegame": 324,
+          "opening": 343
+        },
+        "test": {
+          "endgame": 26,
+          "games": 88,
+          "middlegame": 85,
+          "opening": 88
+        },
+        "tune": {
+          "endgame": 53,
+          "games": 127,
+          "middlegame": 118,
+          "opening": 127
+        }
+      }
+    },
+    "shirov": {
+      "corpus_sha256": "48059dbc77f42288990a1f551b880f8a85dca6e09c3c657e93b0be78a267769a",
+      "panel_digest": "24dfbbaf88fbf771250bc54c6b6ad1acc2b7db957d5f31f37d56a84cf9d0e1be",
+      "slug": "shirov",
+      "support": {
+        "fit": {
+          "endgame": 318,
+          "games": 913,
+          "middlegame": 846,
+          "opening": 894
+        },
+        "test": {
+          "endgame": 0,
+          "games": 39,
+          "middlegame": 31,
+          "opening": 39
+        },
+        "tune": {
+          "endgame": 110,
+          "games": 277,
+          "middlegame": 264,
+          "opening": 270
+        }
+      }
+    },
+    "short": {
+      "corpus_sha256": "3545710b3d96aaf02054464746d53b2d9da4d8862ae1a44003b00fd264fa2888",
+      "panel_digest": "e3e97c6bd0634429a662bb401764ecd9332e0b7b40aa811b8f4894e8447e36fc",
+      "slug": "short",
+      "support": {
+        "fit": {
+          "endgame": 166,
+          "games": 501,
+          "middlegame": 461,
+          "opening": 491
+        },
+        "test": {
+          "endgame": 0,
+          "games": 6,
+          "middlegame": 0,
+          "opening": 6
+        },
+        "tune": {
+          "endgame": 56,
+          "games": 151,
+          "middlegame": 144,
+          "opening": 151
+        }
+      }
+    },
+    "staunton": {
+      "corpus_sha256": "a26420ea5003227bcbbbc5210d30f32d49a50b37c0f2735b21e376878fafc2da",
+      "panel_digest": "e08efc61666fe6421b2021e7bb0726667986aa5ff6b366ca1663dae09681c680",
+      "slug": "staunton",
+      "support": {
+        "fit": {
+          "endgame": 39,
+          "games": 133,
+          "middlegame": 117,
+          "opening": 132
+        },
+        "test": {
+          "endgame": 12,
+          "games": 34,
+          "middlegame": 31,
+          "opening": 34
+        },
+        "tune": {
+          "endgame": 28,
+          "games": 63,
+          "middlegame": 60,
+          "opening": 62
+        }
+      }
+    },
+    "svidler": {
+      "corpus_sha256": "35fd576133fecf5e988818c2f58452da715de8e74b3e4d278eb64239af5b949a",
+      "panel_digest": "a2ab233f3126b1bf990b03d52ce7f1fee116462c11b655c65a9be78fe74daa79",
+      "slug": "svidler",
+      "support": {
+        "fit": {
+          "endgame": 550,
+          "games": 1675,
+          "middlegame": 1508,
+          "opening": 1640
+        },
+        "test": {
+          "endgame": 113,
+          "games": 363,
+          "middlegame": 324,
+          "opening": 353
+        },
+        "tune": {
+          "endgame": 177,
+          "games": 502,
+          "middlegame": 456,
+          "opening": 490
+        }
+      }
+    },
+    "timman": {
+      "corpus_sha256": "01e91f12004eb5711cb974d6ba172aec3180cc2cf94def1e79038a3d201963c8",
+      "panel_digest": "efabd6d3e11d8e90dc41039775245b017026d4819df8b4e442a12135fc1c87e8",
+      "slug": "timman",
+      "support": {
+        "fit": {
+          "endgame": 274,
+          "games": 718,
+          "middlegame": 666,
+          "opening": 705
+        },
+        "test": {
+          "endgame": 75,
+          "games": 163,
+          "middlegame": 146,
+          "opening": 160
+        },
+        "tune": {
+          "endgame": 88,
+          "games": 247,
+          "middlegame": 231,
+          "opening": 244
+        }
+      }
+    },
+    "wesley-so": {
+      "corpus_sha256": "4ad8ee5a93709c6066189201654b7688bebd261b0305d03a8fe6e09aaecc1fef",
+      "panel_digest": "fb4412e314384fc90631926a054b72bc4464b4396e89ae75c6c14b5915488625",
+      "slug": "wesley-so",
+      "support": {
+        "fit": {
+          "endgame": 807,
+          "games": 1633,
+          "middlegame": 1567,
+          "opening": 1610
+        },
+        "test": {
+          "endgame": 155,
+          "games": 350,
+          "middlegame": 333,
+          "opening": 338
+        },
+        "tune": {
+          "endgame": 222,
+          "games": 479,
+          "middlegame": 456,
+          "opening": 470
+        }
+      }
+    },
+    "zukertort": {
+      "corpus_sha256": "6796f0e31a682a04c7b7bada3a972f0e00db330e2f20f57b3ac43e0128d3459d",
+      "panel_digest": "d0e3bf602a4c049562ddfa0df9b0a5b39611febbdfc3e721907728476cf9044d",
+      "slug": "zukertort",
+      "support": {
+        "fit": {
+          "endgame": 42,
+          "games": 115,
+          "middlegame": 111,
+          "opening": 114
+        },
+        "test": {
+          "endgame": 0,
+          "games": 0,
+          "middlegame": 0,
+          "opening": 0
+        },
+        "tune": {
+          "endgame": 26,
+          "games": 60,
+          "middlegame": 56,
+          "opening": 60
+        }
+      }
+    }
+  },
+  "schema": "measured-response-census-v1"
+}
