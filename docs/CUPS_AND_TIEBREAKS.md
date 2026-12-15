@@ -95,10 +95,10 @@ Os dados observados do simulador não descrevem as vitórias de Lasker, Steinitz
 
 Cada nova Copa recebe uma semente aleatória no servidor quando o campo de semente fica vazio. O valor sorteado fica gravado na configuração e aparece na interface. Uma semente digitada permite reproduzir voluntariamente o chaveamento.
 
-As novas Copas registram também uma semente de repertório por partida e tentativa, derivada da identidade da Copa. Mesmo uma reprodução voluntária do chaveamento recebe novas escolhas de repertório. Os perfis, profundidades e limites de nós homologados permanecem preservados.
+As novas partidas reais registram também uma semente de repertório por partida e tentativa, derivada da identidade da Copa. Mesmo uma reprodução voluntária do chaveamento recebe novas escolhas de repertório. Os perfis, profundidades e limites de nós homologados permanecem preservados.
 
 Antes de aceitar um resultado real, a Copa compara a posição inicial e todos os lances com as partidas concluídas e verificadas do mesmo par de jogadores no acervo local. Cabeçalhos, comentários, relógios e nomes de evento não criam uma partida diferente. Uma abertura compartilhada é permitida quando a continuação difere.
 
 Uma repetição completa fica preservada como tentativa de diagnóstico, sem recibo competitivo e sem alteração de rating. O executor tenta outra semente, até quatro tentativas por execução. Se todas repetirem uma partida anterior, a Copa pausa e informa o motivo. Essa limitação evita uma repetição automática interminável quando o repertório e a busca não produzem variações. Uma retomada usa os registros persistentes e novas tentativas.
 
-As Copas antigas preservam suas regras e recibos originais. Esta política é aplicada às novas Copas. Os confrontos gerados por projeção estatística não passam pela comparação de PGNs.
+As Copas antigas preservam seu chaveamento, configuração e recibos originais. A proteção também vale para as próximas partidas dessas Copas, com a política e a semente registradas nos novos recibos. Os confrontos gerados por projeção estatística não passam pela comparação de PGNs.

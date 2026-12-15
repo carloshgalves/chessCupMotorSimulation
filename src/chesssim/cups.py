@@ -215,7 +215,7 @@ class CupManager:
                      *, force: bool = False) -> None:
         cfg = state["config"]
         effective_seed = cfg["seed"]
-        if cfg.get("variation_policy") == POLICY and cfg["execution_mode"] == "engine_full":
+        if (cfg.get("variation_policy") == POLICY or row.get("variation_policy") == POLICY) and cfg["execution_mode"] == "engine_full":
             effective_seed = opening_seed(state["id"], cfg, spec["id"], row.get("opening_attempt"))
             if row.get("opening_seed") != effective_seed:
                 raise ValueError("Semente da tentativa divergente do recibo")
@@ -571,7 +571,7 @@ class CupManager:
                 "black_profile_sha256":state["resources"]["profile_sha256"][spec["black"]],
             }
         row={
-            **({"opening_seed": spec["opening_seed"],
+            **({"variation_policy": POLICY, "opening_seed": spec["opening_seed"],
                 "opening_attempt": spec["opening_attempt"]}
                if "opening_seed" in spec else {}),
             "schema":RECEIPT_SCHEMA,"cup_id":state["id"],
@@ -640,25 +640,23 @@ class CupManager:
                       "termination":"SyntheticProjection",
                       "clock_left":None}
             else:
-                varying = config.get("variation_policy") == POLICY
-                known = completed_mainlines(self.folder.parent, spec["white"], spec["black"]) if varying else {}
+                known = completed_mainlines(self.folder.parent, spec["white"], spec["black"])
                 attempts = self._dir(ident) / "variation"
-                for retry in range(RETRIES_PER_RUN if varying else 1):
-                    if varying:
-                        if attempts.is_symlink():
-                            raise ValueError("Diretório de tentativas redirecionado")
-                        attempts.mkdir(exist_ok=True)
-                        prior = list(attempts.glob(spec["id"] + "-a*.json"))
-                        attempt = len(prior) + 1
-                        if attempt > MAX_ATTEMPTS:
-                            raise ValueError("Limite de tentativas desta partida atingido")
-                        spec = {**spec, "opening_attempt": attempt,
-                                "opening_seed": opening_seed(ident, config, spec["id"], attempt)}
-                        attempt_path = attempts / (spec["id"] + f"-a{attempt:04}.json")
-                        if attempt_path.exists() or attempt_path.is_symlink():
-                            raise ValueError("Tentativa não pode ser sobrescrita")
-                        attempt_record = {"attempt": attempt, "seed": spec["opening_seed"], "status": "RUNNING"}
-                        _atomic_text(attempt_path, json.dumps(attempt_record))
+                for retry in range(RETRIES_PER_RUN):
+                    if attempts.is_symlink():
+                        raise ValueError("Diretório de tentativas redirecionado")
+                    attempts.mkdir(exist_ok=True)
+                    prior = list(attempts.glob(spec["id"] + "-a*.json"))
+                    attempt = len(prior) + 1
+                    if attempt > MAX_ATTEMPTS:
+                        raise ValueError("Limite de tentativas desta partida atingido")
+                    spec = {**spec, "opening_attempt": attempt,
+                            "opening_seed": opening_seed(ident, config, spec["id"], attempt)}
+                    attempt_path = attempts / (spec["id"] + f"-a{attempt:04}.json")
+                    if attempt_path.exists() or attempt_path.is_symlink():
+                        raise ValueError("Tentativa não pode ser sobrescrita")
+                    attempt_record = {"attempt": attempt, "seed": spec["opening_seed"], "status": "RUNNING"}
+                    _atomic_text(attempt_path, json.dumps(attempt_record))
                     started = utc()
                     clock=spec["clock"]
                     initial=[clock[0],clock[1] if len(clock)==3 else clock[0]]
@@ -666,11 +664,11 @@ class CupManager:
                         game,meta=self.runner(
                             self.root,spec,config,state["resources"],
                             lambda:stop.is_set() or self._closed.is_set())
-                    if varying and meta["status"] != "COMPLETED":
+                    if meta["status"] != "COMPLETED":
                         attempt_record["status"] = "INCOMPLETE"
                         _atomic_text(attempt_path, json.dumps(attempt_record))
                         _atomic_text(attempt_path.with_suffix(".pgn"), str(game) + "\n")
-                    if not varying or meta["status"] != "COMPLETED":
+                    if meta["status"] != "COMPLETED":
                         break
                     digest, plies = mainline_identity(game)
                     duplicate = known.get(digest) if plies else None
