@@ -293,3 +293,34 @@ def test_deterministic_repeats_pause_without_changing_rating(local_cups):
         assert len(list((workspace / "cups" / second / "variation").glob("*.json"))) == 2 * RETRIES_PER_RUN
     finally:
         reloaded.shutdown()
+
+
+def test_existing_cup_gets_rematch_protection_without_rewriting_old_results(local_cups):
+    import json
+    workspace, manager = local_cups
+    ident = manager.create(settings())["id"]
+    manager.run(ident)
+    assert until_done(manager, ident)["completed_games"] == 1
+    folder = workspace / "cups" / ident
+    manifest_path = folder / "cup.json"
+    state = json.loads(manifest_path.read_text())
+    del state["config"]["variation_policy"]
+    state["rules_digest"] = cups.checksum(state["config"])
+    manifest_path.write_text(json.dumps(state))
+    receipt_path = next((folder / "receipts").glob("*.json"))
+    row = json.loads(receipt_path.read_text())
+    for key in ("variation_policy", "opening_seed", "opening_attempt", "sha256"):
+        row.pop(key, None)
+    row["sha256"] = cups.checksum(row)
+    receipt_path.write_text(json.dumps(row))
+    # This models a pre-upgrade manifest and receipt. Neither is migrated.
+    before = receipt_path.read_bytes()
+    config_before = manager.detail(ident)["config"]
+    manager.run(ident)
+    detail = until_done(manager, ident)
+    assert detail["status"] == "PAUSED"
+    assert detail["completed_games"] == 1
+    assert "repetida" in detail["message"]
+    assert receipt_path.read_bytes() == before
+    assert detail["config"] == config_before
+    assert rating_report(workspace, modality="classical")["counts"]["scored_games"] == 1
