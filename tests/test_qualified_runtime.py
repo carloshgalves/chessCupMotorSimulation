@@ -273,3 +273,28 @@ def test_korchnoi_numeric_product_release_preserves_diagnostic_scope():
     assert a["practical_evidence"]["wdl"] == [4, 0, 0]
     assert all(g["usable"] for g in a["practical_evidence"]["games"])
     assert normalize_config({"white": "korchnoi", "black": "carlsen", "personality_mode": MODE})["mode"] == MODE
+
+
+@pytest.mark.parametrize("factory", [normalize, league_config])
+@pytest.mark.parametrize("rated", [True, False])
+def test_qualified_competitions_support_explicit_rating(factory, rated):
+    cfg = factory({"name": "Homologados com escolha de rating",
+                   "participants": ["fischer", "tal"],
+                   "personality_mode": MODE, "rated": rated})
+    assert cfg["rated"] is rated
+    assert cfg["personality_mode"] == MODE
+
+
+@pytest.mark.parametrize("factory", [normalize, league_config])
+@pytest.mark.parametrize("rated", ["false", 0, 1, None])
+def test_rating_choice_requires_boolean(factory, rated):
+    with pytest.raises(ValueError, match="booleana"):
+        factory({"name": "Configuração inválida",
+                 "participants": ["fischer", "tal"], "rated": rated})
+
+
+@pytest.mark.parametrize("factory", [normalize, league_config])
+def test_projection_cannot_enable_rating(factory):
+    with pytest.raises(ValueError, match="Projeções"):
+        factory({"name": "Projeção sem Elo", "participants": ["fischer", "tal"],
+                 "execution_mode": "fast_statistical", "rated": True})

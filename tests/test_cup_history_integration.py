@@ -204,3 +204,17 @@ def test_cup_root_symlink_never_leaks_external_pgns(tmp_path):
     assert report["coverage"]["rejected_records"] == 1
     assert report["coverage"]["partial"] is True
     assert not any(external.iterdir())
+
+
+@pytest.mark.parametrize("rated", [True, False])
+def test_cup_explicit_rating_choice_preserves_games(local_cups, rated):
+    workspace, manager = local_cups
+    ident = manager.create({**settings(), "rated": rated})["id"]
+    manager.run(ident)
+    assert until_done(manager, ident)["completed_games"] == 1
+    records, _ = verified_competition_games(workspace)
+    assert len(records) == 1
+    assert records[0]["rating_eligible"] is rated
+    first = rating_report(workspace, modality="classical")
+    assert first["counts"]["scored_games"] == int(rated)
+    assert first == rating_report(workspace, modality="classical")

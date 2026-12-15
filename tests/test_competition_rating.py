@@ -452,3 +452,42 @@ def test_arena_depth_plus_clock_is_scored_in_timed_pool(tmp_path):
     assert bullet["counts"]["scored_games"]==1
     assert rating_report(tmp_path,modality="unclassified")["counts"]["scored_games"]==0
     assert rating_report(tmp_path,modality="rapid")["counts"]["scored_games"]==0
+
+
+def test_completed_qualified_history_is_recovered_without_replay(tmp_path):
+    from chesssim.qualified_runtime import (
+        assets, headers, BOOKS, PROFILE_KEYS, NODE_CAP, MODE, VERSION,
+    )
+    folder, duel = session(tmp_path, 1, results=("1-0",))
+    registry = assets()
+    resources = {
+        "personality_mode": MODE, "version": VERSION, "node_cap": NODE_CAP,
+        "engine_sha256": registry["fischer"]["hashes"]["rodent"],
+        "profile_sha256": {s: registry[s]["hashes"][PROFILE_KEYS[s]] for s in ("fischer", "tal")},
+        "book_sha256": {s: BOOKS[s][0] for s in ("fischer", "tal")},
+        "depths": {s: registry[s]["depth"] for s in ("fischer", "tal")},
+    }
+    manifest = json.loads((folder / "session.json").read_text())
+    manifest["config"].update(personality_mode=MODE, seed=2026)
+    manifest["qualified_resources"] = resources
+    (folder / "session.json").write_text(json.dumps(manifest))
+    summary = json.loads((duel / "summary.json").read_text())
+    summary["qualified_resources"] = resources
+    (duel / "summary.json").write_text(json.dumps(summary))
+    pgn_path = duel / "jogo_1.pgn"
+    with pgn_path.open() as stream:
+        game = chess.pgn.read_game(stream)
+    headers(game, "fischer", "tal", resources, 2026, 1)
+    pgn_path.write_text(str(game) + "\n")
+    before = {p: p.read_bytes() for p in tmp_path.rglob("*") if p.is_file()}
+    first = rating_report(tmp_path, modality="unclassified")
+    assert first["counts"]["scored_games"] == 1
+    assert by_slug(first, "fischer")["display_rating"] == "2505.0"
+    assert first == rating_report(tmp_path, modality="unclassified")
+    assert before == {p: p.read_bytes() for p in tmp_path.rglob("*") if p.is_file()}
+    # The same completed result with altered provenance still fails validation.
+    game.headers["ProductDepthWhite"] = "1"
+    pgn_path.write_text(str(game) + "\n")
+    rejected = rating_report(tmp_path, modality="unclassified")
+    assert rejected["counts"]["scored_games"] == 0
+    assert rejected["coverage"]["rejected_games"] == 1

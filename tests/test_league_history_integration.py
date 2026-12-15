@@ -131,3 +131,26 @@ def test_projection_not_scored_and_tampered_uci_excluded(league):
     receipt.write_bytes(receipt.read_bytes() + b"\n[Event \"tampered\"]\n")
     assert history_archive.archive(work, "fischer", "origin=league")["total"] == 0
     assert competition_rating.rating_report(work, modality="rapid")["counts"]["scored_games"] == 0
+
+
+@pytest.mark.parametrize("rated", [True, False])
+def test_explicit_rating_choice_survives_restart_and_replay(league, rated):
+    manager, work = league
+    ident = manager.create({**config(), "rated": rated})["id"]
+    manager.run(ident)
+    assert complete(manager, ident)["completed_games"] == 1
+    records, _ = history_stats.verified_competition_games(work)
+    assert records[0]["rating_eligible"] is rated
+    before = {p: p.read_bytes() for p in work.rglob("*") if p.is_file()}
+    first = competition_rating.rating_report(work, modality="rapid", include_ledger=True)
+    second = competition_rating.rating_report(work, modality="rapid", include_ledger=True)
+    assert first == second
+    assert first["counts"]["scored_games"] == int(rated)
+    if rated:
+        change = first["rating_changes"][0]
+        assert change["white_before"] == change["black_before"] == "2500"
+        assert change["white_after"] == "2495.0"
+        assert change["black_after"] == "2505.0"
+        assert change["delta_white"] == "-5.0"
+        assert change["delta_black"] == "5.0"
+    assert before == {p: p.read_bytes() for p in work.rglob("*") if p.is_file()}

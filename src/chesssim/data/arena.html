@@ -564,6 +564,7 @@
                   <option value="fast_statistical">Projeção sintética · sem PGN/Elo</option>
                 </select></label>
                 <label>Personalidades<select id="cup-personality"><option value="legacy">Legado</option><option value="qualified">Homologadas</option></select></label>
+              <label>Rating da competição<select id="cup-rated"><option value="true">Com rating</option><option value="false">Sem rating</option></select></label>
                 <label>Profundidade máxima (legado)<input id="cup-depth" type="number" min="1" max="16" value="6"></label>
                 <label>Ordem de execução<input readonly value="Serial · 1 partida por vez"></label>
               </div>
@@ -773,6 +774,7 @@
                 </select>
               </label>
               <label>Personalidades<select id="league-personality"><option value="legacy">Legado</option><option value="qualified">Homologadas</option></select></label>
+              <label>Rating da competição<select id="league-rated"><option value="true">Com rating</option><option value="false">Sem rating</option></select></label>
               <label>Profundidade UCI (1–16; legado)
                 <input id="league-create-depth" type="number" min="1" max="16" value="6" required>
               </label>
@@ -911,6 +913,14 @@
             <tbody id="competition-rating-rows"></tbody>
           </table>
         </div>
+        <details><summary>Variação por partida e jogador</summary>
+          <p>Ordem do cálculo, da partida mais recente para a mais antiga.</p>
+          <div class="competition-rating-table-wrap">
+            <table class="competition-rating-table"><thead><tr><th>Partida</th><th>Jogador</th><th>Anterior</th><th>Posterior</th><th>Variação</th></tr></thead>
+              <tbody id="competition-rating-changes"></tbody>
+            </table>
+          </div>
+        </details>
         <p id="competition-rating-meta" class="history-stats-scope"></p>
       </details>
       <div id="history-roster" hidden>

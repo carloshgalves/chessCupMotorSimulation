@@ -776,6 +776,9 @@
   $("cup-count").addEventListener("change",()=>fillParticipants(true));
   $("cup-country-filter").addEventListener("change",()=>setPreset("custom"));
   function updateSummary(){
+    const synthetic = $("cup-execution").value !== "engine_full";
+    $("cup-rated").disabled = synthetic;
+    if (synthetic) $("cup-rated").value = "false";
     if(!state.players.length)return;
     const n=num($("cup-count").value)||8;
     const selected=state.selection.length;
@@ -856,6 +859,7 @@
       seed_method:$("cup-seed-method").value,
       depth:num($("cup-depth").value),
       execution_mode:$("cup-execution").value,
+      rated:$("cup-execution").value === "engine_full" && $("cup-rated").value !== "false",
       ...($("cup-personality").value === "qualified" ? {personality_mode:"qualified"} : {}),
       armageddon_white_seconds:num($("cup-white-seconds").value),
       armageddon_increment_seconds:num($("cup-increment").value),

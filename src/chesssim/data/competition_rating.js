@@ -93,8 +93,21 @@
       "rating FIDE nem fidelidade histórica." +
       (report.coverage.partial ?
        " Cobertura parcial: registros inválidos não entram no Elo." : "");
+    const last = (report.rating_changes || []).find(e =>
+      e.white === row.slug || e.black === row.slug);
+    let detail = "";
+    if (last) {
+      const color = last.white === row.slug ? "white" : "black";
+      if ([last[color+"_before"],last[color+"_after"],last["delta_"+color]].every(decimal)) {
+        detail = " Última partida " + last.id + ". Anterior " +
+          Number(last[color+"_before"]).toFixed(1) + ", posterior " +
+          Number(last[color+"_after"]).toFixed(1) + ", variação " +
+          (Number(last["delta_"+color]) > 0 ? "+" : "") +
+          Number(last["delta_"+color]).toFixed(1) + ".";
+      }
+    }
     $("history-rating-status").textContent =
-      "Resultados reais do simulador, não resultados históricos.";
+      "Resultados reais do simulador." + detail;
   }
   async function loadPlayer(slug) {
     const id = ++state.playerSeq;
@@ -149,13 +162,13 @@
     $("competition-rating-status").textContent = "";
     $("competition-rating-meta").textContent = "";
     $("competition-rating-rows").replaceChildren();
+    $("competition-rating-changes").replaceChildren();
   }
   async function loadBoard() {
     const id = ++state.boardSeq;
     const mode = $("competition-rating-mode").value;
     if (!MODALITIES.has(mode)) return;
     state.boardPending = true;
-    clearBoard();
     $("competition-rating-status").textContent = "Calculando ranking experimental…";
     try {
       const response = await fetch("/api/competition/ratings?modality=" + mode,
@@ -182,6 +195,24 @@
         ];
         for(const value of cells) tr.append(make("td",value));
         target.append(tr);
+      }
+      const changes = $("competition-rating-changes");
+      changes.replaceChildren();
+      for (const event of report.rating_changes || []) {
+        for (const color of ["white","black"]) {
+          if (!decimal(event[color + "_before"]) ||
+              !decimal(event[color + "_after"]) ||
+              !decimal(event["delta_" + color])) continue;
+          const tr = make("tr");
+          for (const value of [event.id,playerName(event[color]),
+                 Number(event[color + "_before"]).toFixed(1),
+                 Number(event[color + "_after"]).toFixed(1),
+                 (Number(event["delta_" + color]) > 0 ? "+" : "") +
+                   Number(event["delta_" + color]).toFixed(1)]) {
+            tr.append(make("td",value));
+          }
+          changes.append(tr);
+        }
       }
       $("competition-rating-meta").textContent =
         modeLabel(mode) + ": " + report.counts.scored_games +
@@ -217,5 +248,11 @@
       clearBoard();
     }
   });
-  window.ChessSimRatings = Object.freeze({enter,leave,suspend,resume});
+  function refresh() {
+    if (document.hidden) return;
+    if (state.playerActive && state.slug && !state.playerPending) loadPlayer(state.slug);
+    if ($("competition-rating-leaderboard").open && !state.boardPending) loadBoard();
+  }
+  setInterval(refresh, 3000);
+  window.ChessSimRatings = Object.freeze({enter,leave,suspend,resume,refresh});
 })();
