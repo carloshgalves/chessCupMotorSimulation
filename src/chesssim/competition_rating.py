@@ -397,6 +397,14 @@ def rating_report(workspace: Path, *, k: object = DEFAULT_K,
             "força UCI, habilidade ou rating FIDE."
         ),
     }
+    summary["rating_changes"] = [
+        {key: event[key] for key in (
+            "id", "white", "black", "result", "source", "modality",
+            "white_before", "black_before", "white_after", "black_after",
+            "delta_white")}
+        | {"delta_black": str(Decimal(event["delta_white"]).copy_negate())}
+        for event in reversed(snapshot["rating_ledger"])
+    ]
     if include_ledger:
         summary["ledger_schema"] = LEDGER_SCHEMA
         summary["rating_ledger"] = snapshot["rating_ledger"]

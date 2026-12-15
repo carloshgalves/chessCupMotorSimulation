@@ -92,7 +92,7 @@ def schedule(participants: list[str], format: str = "single") -> list[list[dict]
 
 def normalize_config(raw: object, *, allow_retired: bool = False) -> dict:
     allowed = {"name", "season", "format", "modality", "participants",
-               "execution_mode", "depth", "points", "seed", "personality_mode"}
+               "execution_mode", "depth", "points", "seed", "personality_mode", "rated"}
     if type(raw) is not dict or set(raw) - allowed:
         raise LeagueInput("Configuração desconhecida de liga")
     name, season = raw.get("name"), raw.get("season", "Temporada 1")
@@ -134,10 +134,12 @@ def normalize_config(raw: object, *, allow_retired: bool = False) -> dict:
     seed = raw.get("seed", 0)
     if type(seed) is not int or not 0 <= seed <= 2147483647:
         raise LeagueInput("Semente de simulação inválida")
+    from .rating_policy import rating_config
+    rating = rating_config(raw, execution, LeagueInput)
     return {"name": name.strip(), "season": season.strip(), "format": fmt,
             "modality": modality, "clock": list(CLOCK_PRESETS[modality]),
             "participants": participants.copy(), "execution_mode": execution,
-            "depth": depth, "points": points.copy(), "seed": seed, **personality}
+            "depth": depth, "points": points.copy(), "seed": seed, **personality, **rating}
 
 
 def _row_result(result: str, who: str, match: dict) -> tuple[int, int, int]:
@@ -949,7 +951,7 @@ def verified_league_games(workspace: Path) -> tuple[list[dict], list[dict], int]
                     } if evidence else None),
                     "evidence_pgn_sha256": entry["pgn_sha256"],
                     "receipt_sha256": entry["sha256"],
-                    "rating_eligible": not is_projection and state["config"].get("personality_mode") != MODE,
+                    "rating_eligible": not is_projection and state["config"].get("rated", True),
                     **({"personality_mode": MODE} if state["config"].get("personality_mode") == MODE else {}),
                 }
                 (season_projections if is_projection else season_games).append(record)

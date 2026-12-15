@@ -139,6 +139,9 @@
     updateParticipantNote();
   }
   function updateParticipantNote(){
+    const synthetic = $("league-create-execution").value !== "engine_full";
+    $("league-rated").disabled = synthetic;
+    if (synthetic) $("league-rated").value = "false";
     const n=selectedIds().length;
     const need=Number($("league-create-count").value);
     $("league-participant-caption").textContent=n+" de "+need+
@@ -169,6 +172,7 @@
       modality:$("league-create-modality").value,
       format:$("league-create-format").value,
       execution_mode:$("league-create-execution").value,
+      rated:$("league-create-execution").value === "engine_full" && $("league-rated").value !== "false",
       ...($("league-personality").value === "qualified" ? {personality_mode:"qualified"} : {}),
       participants:selectedIds(),
       depth:Number($("league-create-depth").value),

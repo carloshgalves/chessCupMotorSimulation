@@ -120,7 +120,7 @@ def normalize(raw: Any, *, allow_retired: bool = False) -> dict:
         "name", "edition", "preset", "participants", "seed", "depth",
         "execution_mode", "armageddon_white_seconds",
         "armageddon_increment_seconds", "armageddon_min_black_seconds",
-        "armageddon_max_black_seconds", "seed_method", "personality_mode",
+        "armageddon_max_black_seconds", "seed_method", "personality_mode", "rated",
     }
     if set(raw) - allowed:
         raise CupInput("Campos desconhecidos na configuração de Copa")
@@ -178,6 +178,8 @@ def normalize(raw: Any, *, allow_retired: bool = False) -> dict:
                    "Lance mínimo das pretas", 30, 3600)
     maximum = _int(raw.get("armageddon_max_black_seconds", white),
                    "Lance máximo das pretas", minimum, white)
+    from .rating_policy import rating_config
+    rating = rating_config(raw, method, CupInput)
     return {
         "name": name.strip(), "edition": edition.strip(), "preset": preset,
         "participants": participants.copy(), "seed": seed, "depth": depth,
@@ -189,7 +191,7 @@ def normalize(raw: Any, *, allow_retired: bool = False) -> dict:
             "policy": "chesssim-deterministic-sealed-bid-v1",
             "fide_reference": FIDE_CUP_2025,
         },
-        "rules_version": RULES_VERSION, **personality,
+        "rules_version": RULES_VERSION, **personality, **rating,
     }
 
 

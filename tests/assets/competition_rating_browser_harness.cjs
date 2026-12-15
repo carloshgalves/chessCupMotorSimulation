@@ -34,6 +34,9 @@ function report(slug,mode="rapid"){
     available_modalities:{rapid:1,classical:0,blitz:0,bullet:0,unclassified:0},
     ratings:slug?[players.find(x=>x.slug===slug)]:players,
     counts:{scored_games:1},coverage:{partial:false},
+    rating_changes:[{id:"league:one:g1",white:"fischer",black:"player-1",
+      white_before:"2500",black_before:"2500",white_after:"2505",
+      black_after:"2495",delta_white:"5",delta_black:"-5"}],
     scale_note:"Elo experimental não indica força UCI",
     modalities:[mode],mixed_modalities_warning:false,
     ...(slug?{slug}:{})
@@ -52,7 +55,8 @@ function browser(handler){
     calls.push({url,options});return handler(url,options);
   };
   vm.runInContext(fs.readFileSync(process.argv[2],"utf8"),vm.createContext({
-    document,window,fetch,console,Number,Math,Object,Array,String,Set
+    document,window,fetch,console,Number,Math,Object,Array,String,Set,
+    setInterval: fn => { window.ratingTimer = fn; }
   }),{timeout:3000,filename:"competition_rating.js"});
   return {$,window,calls};
 }
@@ -75,6 +79,14 @@ const response=data=>({ok:true,json:async()=>data});
     $("competition-rating-leaderboard").events.toggle();
     await tick();await tick();
     assert.equal($("competition-rating-rows").children.length,64);
+    assert.equal($("competition-rating-changes").children.length,2);
+    assert($("competition-rating-changes").textContent.includes("+5.0"));
+    assert($("competition-rating-changes").textContent.includes("-5.0"));
+    assert($("history-rating-status").textContent.includes("Anterior 2500.0"));
+    const countBefore = calls.length;
+    window.ratingTimer();
+    await tick();await tick();
+    assert(calls.length > countBefore, "Visible rating refreshes automatically");
     const first=$("competition-rating-rows").children[0];
     assert(first.textContent.includes("<img src=x onerror=alert(1)>"),
            "Names must be inserted as text");
@@ -130,6 +142,30 @@ const response=data=>({ok:true,json:async()=>data});
     await tick();await tick();
     assert(app.$("history-rating-status").textContent.includes("indisponível"));
     assert.equal(app.$("history-rating-value").textContent,"");
+  }
+  {
+    let updated = false;
+    const app = browser(async url => {
+      const data = report(url.includes("/rating?") ? "fischer" : null);
+      if (updated) {
+        data.ratings = data.ratings.map(row => row.slug === "fischer" ?
+          {...row,rating:"2510",display_rating:"2510.0"} : row);
+        data.rating_changes[0].white_after = "2510";
+        data.rating_changes[0].delta_white = "10";
+      }
+      return response(data);
+    });
+    app.window.ChessSimRatings.enter("fischer");
+    app.$("competition-rating-leaderboard").open = true;
+    app.$("competition-rating-leaderboard").events.toggle();
+    await tick();await tick();
+    assert(app.$("history-rating-value").textContent.includes("2505.0"));
+    updated = true;
+    app.window.ratingTimer();
+    await tick();await tick();
+    assert(app.$("history-rating-value").textContent.includes("2510.0"));
+    assert(app.$("competition-rating-rows").textContent.includes("2510.0"));
+    assert(app.$("competition-rating-changes").textContent.includes("+10.0"));
   }
   console.log("Experimental Elo browser: PASS");
 })().catch(error=>{console.error(error);process.exitCode=1});
