@@ -7,6 +7,7 @@ from importlib.resources import files
 import json
 
 from .catalog import find_player
+from .conversion_policy import require_review
 from .matches import file_hash, play_duel
 from .opening_books import load_opening_book, select_book_move
 import chess.pgn
@@ -19,6 +20,7 @@ def play(root, output, books, *, archive_dir=None, seed=2029, max_plies=600):
     manifest = json.loads(files("chesssim.data").joinpath("qualified_game_assets.json").read_text())
     assets = manifest["players"]
     for slug in PERIODS:
+        require_review(slug, assets[slug])
         if assets[slug]["status"] != "FROZEN_GAME_ASSET":
             raise ValueError("Unqualified product motor")
     sources = source_rows(archive_dir)

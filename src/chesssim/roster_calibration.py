@@ -17,6 +17,7 @@ from . import bilateral_cp_global as recovery
 from . import cp_global_policy as policy
 from . import cp_measure_reuse as reuse
 from . import cp_product_policy as product
+from .conversion_policy import SCHEMA as REVIEW_SCHEMA
 from . import cp_sensitivity as sensitivity
 from . import cp_v5 as v5
 from . import roster_strategy as plan
@@ -242,7 +243,7 @@ def run(args, dest, stack):
         report.update(test_scope="RESERVED_DIAGNOSTIC", test_gate=cp.gate(test),
                       test_baseline=cp.stats(rows, "baseline", bootstrap=True),
                       test_style=plan.style(rows, ["baseline", "candidate"], spec["phase"]))
-    report.update(test=test, product_assessment=product.assess(f, t, test))
+    report.update(required_practical_review=REVIEW_SCHEMA, test=test, product_assessment=product.assess(f, t, test))
     chk.write(args.state / "report.json", report)
     print("FINISHED", slug, report["product_assessment"], flush=True)
 

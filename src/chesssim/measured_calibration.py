@@ -17,6 +17,7 @@ import chess
 from . import bilateral_cp as cp
 from . import cp_global_policy as policy
 from . import cp_product_policy as product
+from .conversion_policy import SCHEMA as REVIEW_SCHEMA
 from . import cp_measure_reuse as reuse
 from . import roster_strategy
 from .cp_checkpoints import Checkpoints, Paused
@@ -416,6 +417,7 @@ def _run_locked(args):
         support = {a: {p: sum(r["phase"] == p for r in rows) for p in cp.PHASES}
                    for a, rows in panels.items()}
         report = {"schema": SCHEMA, "slug": slug, "activation": False,
+                  "required_practical_review": REVIEW_SCHEMA,
                   "identity": identity, "source_sha256": corpus_hash, "support": support,
                   "engine_sha256": cp.RODENT_HASHES["rodent"], "stockfish_sha256": cp.STOCKFISH_SHA,
                   "passes": [], "provisional": spec["provisional"],

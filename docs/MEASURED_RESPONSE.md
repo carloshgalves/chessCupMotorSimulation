@@ -87,3 +87,5 @@ python scripts/run_response_queue.py all --plan "$OUT/plan.json" --inventory "$O
 A fila testa cada conjunto de receitas em uma posição da fase em foco antes da medição longa. Consulte preflight-status.json e run-status.json na pasta de estado. Cada posição concluída fica em um arquivo JSONL com cadeia de hashes. A retomada usa o mesmo comando e valida entradas, código, motores e registros congelados. Uma troca de insumo requer outro diretório de estado.
 
 Há quatro processos de trabalho, segmentos de até 315 minutos e orçamento de 24 horas por jogador em cada ação. Uma interrupção abrupta consome a reserva do segmento. Duas tentativas seguidas sem avanço interrompem o jogador. A falta de partidas para um novo TEST deve ser tratada pelo [protocolo de aquisição](HISTORICAL_CORPUS_ACQUISITION.md).
+
+Os candidatos também passam pela [revisão de conversão e defesa](CONVERSION_DEFENSE.md), em fila independente.

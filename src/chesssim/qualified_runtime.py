@@ -61,11 +61,13 @@ def search_limit(resources, white, black):
 
 
 def assets():
+    from .conversion_policy import require_review
     doc = json.loads(files("chesssim.data").joinpath("qualified_game_assets.json").read_text())
     result = doc["players"]
     if not LEGACY_SLUGS <= set(result) or any(a["status"] != "FROZEN_GAME_ASSET" for a in result.values()):
         raise ValueError("Qualified roster is not frozen")
-    for asset in result.values():
+    for slug, asset in result.items():
+        require_review(slug, asset)
         asset_node_cap(asset)
     for slug in set(result) - LEGACY_SLUGS:
         a = result[slug]
