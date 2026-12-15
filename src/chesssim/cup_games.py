@@ -25,6 +25,7 @@ def play_cup_game(root, spec: dict, config: dict, resources: dict,
     Armageddon is asymmetric, including the bid-determined Black clock.
     UCI search depth is independent of both real clock budgets.
     """
+    opening_seed = spec.get("opening_seed", config["seed"])
     factory = factory or _open_engine
     white = find_player(spec["white"])
     black = find_player(spec["black"])
@@ -71,7 +72,7 @@ def play_cup_game(root, spec: dict, config: dict, resources: dict,
             "SearchLimit": f"depth={config['depth']}",
         })
         if books is not None:
-            headers(game, white.slug, black.slug, resources, config["seed"], spec["round"])
+            headers(game, white.slug, black.slug, resources, opening_seed, spec["round"])
             game.headers["SearchLimit"] = search_limit(resources, white.slug, black.slug)
         if spec.get("color_draw"):
             game.headers["ColorDrawSHA256"] = spec["color_draw"]["sha256"]
@@ -110,7 +111,7 @@ def play_cup_game(root, spec: dict, config: dict, resources: dict,
             )
             before = monotonic()
             move = (select_book_move(books[white.slug if idx == 0 else black.slug], board,
-                                     seed=config["seed"], game_number=spec["round"])
+                                     seed=opening_seed, game_number=spec["round"])
                     if books is not None else None)
             if move is None:
                 move = engines[idx].play(
@@ -127,7 +128,7 @@ def play_cup_game(root, spec: dict, config: dict, resources: dict,
                 game.headers["Result"] = score
                 game.headers["Termination"] = "TimeForfeit"
                 if books is not None:
-                    verify_openings(game, white.slug, black.slug, books, config["seed"], spec["round"])
+                    verify_openings(game, white.slug, black.slug, books, opening_seed, spec["round"])
                 return game, {
                     "status": "COMPLETED", "result": score,
                     "termination": "TimeForfeit",
@@ -154,7 +155,7 @@ def play_cup_game(root, spec: dict, config: dict, resources: dict,
         game.headers["Result"] = score
         game.headers["Termination"] = term
         if books is not None:
-            verify_openings(game, white.slug, black.slug, books, config["seed"], spec["round"])
+            verify_openings(game, white.slug, black.slug, books, opening_seed, spec["round"])
         return game, {
             "status": status, "result": score, "termination": term,
             "clock_left": clocks.copy(), "plies": board.ply(),

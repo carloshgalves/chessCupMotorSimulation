@@ -62,7 +62,7 @@ const defaults={
   "cup-quick-preset":"standard","cup-quick-count":"8",
   "cup-quick-name":"Copa teste","cup-quick-edition":"Edição 1",
   "cup-count":"8","cup-name":"Copa teste","cup-edition":"Edição 1",
-  "cup-seed":"7","cup-depth":"6","cup-execution":"fast_statistical",
+  "cup-seed":"","cup-depth":"6","cup-execution":"fast_statistical",
   "cup-seed-method":"deterministic_draw",
   "cup-white-seconds":"240","cup-increment":"2",
   "cup-bid-min":"60","cup-bid-max":"240",
@@ -154,6 +154,7 @@ const fetch=async(path,options={})=>{
     const data=JSON.parse(options.body);
     if(path==="/api/cups/create"){
       assert.equal(data.participants.length,2);
+      assert.equal(Object.hasOwn(data,"seed"),false,"Empty seed requests a fresh server draw");
       assert.equal(data.armageddon_white_seconds,240);
       assert.equal(data.execution_mode,"fast_statistical");
       original=data;

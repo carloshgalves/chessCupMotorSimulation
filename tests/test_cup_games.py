@@ -134,3 +134,24 @@ def test_uci_time_forfeit_not_treated_as_completed_move(tmp_path,monkeypatch):
     assert len(list(game.mainline_moves()))==0
     assert meta["clock_left"][0]<=0
     assert all(eng.closed for eng in engines)
+
+
+def test_qualified_cup_uses_its_recorded_attempt_seed(tmp_path):
+    import os
+    from pathlib import Path
+    import pytest
+    from chesssim.qualified_runtime import resolve, verify_headers, verify_openings
+    root = os.environ.get("CHESSSIM_QUALIFIED_RODENT")
+    if not root:
+        pytest.skip("Requires pinned real Rodent bundle")
+    cfg = normalize({"name": "Copa com novas aberturas",
+                     "participants": ["fischer", "tal"], "personality_mode": "qualified",
+                     "seed": 42})
+    spec = game_spec(cfg)
+    spec.update(opening_seed=789001, opening_attempt=1)
+    _, _, books, _, resources = resolve(Path(root), cfg["participants"])
+    game, _ = cup_games.play_cup_game(
+        Path(root), spec, cfg, resources, lambda: False, max_plies=20)
+    assert game.headers["OpeningSeed"] == "789001"
+    verify_headers(game, spec["white"], spec["black"], resources, 789001, spec["round"])
+    verify_openings(game, spec["white"], spec["black"], books, 789001, spec["round"])

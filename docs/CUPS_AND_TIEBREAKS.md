@@ -90,3 +90,15 @@ Os testes CI usam motores sintéticos e contratos de UI, mas **não substituem**
 Os dados observados do simulador não descrevem as vitórias de Lasker, Steinitz ou quaisquer outros na carreira real, nem atestam a força/fidelidade de seu perfil UCI. O uso de um diretório \`--out\` diferente gera outra amostra estatística, e não migra resultados automaticamente.
 
 - A atualização automática consulta o estado a cada 2,5 segundos, mas somente redesenha o chaveamento, o calendário e a lista quando os dados de fato mudam; a rolagem e o foco permanecem estáveis entre consultas idênticas.
+
+## Sorteio e reencontros
+
+Cada nova Copa recebe uma semente aleatória no servidor quando o campo de semente fica vazio. O valor sorteado fica gravado na configuração e aparece na interface. Uma semente digitada permite reproduzir voluntariamente o chaveamento.
+
+As novas Copas registram também uma semente de repertório por partida e tentativa, derivada da identidade da Copa. Mesmo uma reprodução voluntária do chaveamento recebe novas escolhas de repertório. Os perfis, profundidades e limites de nós homologados permanecem preservados.
+
+Antes de aceitar um resultado real, a Copa compara a posição inicial e todos os lances com as partidas concluídas e verificadas do mesmo par de jogadores no acervo local. Cabeçalhos, comentários, relógios e nomes de evento não criam uma partida diferente. Uma abertura compartilhada é permitida quando a continuação difere.
+
+Uma repetição completa fica preservada como tentativa de diagnóstico, sem recibo competitivo e sem alteração de rating. O executor tenta outra semente, até quatro tentativas por execução. Se todas repetirem uma partida anterior, a Copa pausa e informa o motivo. Essa limitação evita uma repetição automática interminável quando o repertório e a busca não produzem variações. Uma retomada usa os registros persistentes e novas tentativas.
+
+As Copas antigas preservam suas regras e recibos originais. Esta política é aplicada às novas Copas. Os confrontos gerados por projeção estatística não passam pela comparação de PGNs.

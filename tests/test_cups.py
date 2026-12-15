@@ -442,3 +442,30 @@ def test_cup_game_directory_symlink_is_rejected_before_write(manager,tmp_path):
         },started_utc=cups.utc())
     assert list(outside.iterdir())==[]
     assert not (manager._dir(ident)/"receipts").exists()
+
+
+def test_each_default_cup_gets_a_new_recorded_draw_seed(manager, monkeypatch):
+    values = iter([17, 9823])
+    monkeypatch.setattr(cups.secrets, "randbelow", lambda limit: next(values))
+    raw = settings(players=("fischer", "tal", "carlsen", "kasparov",
+                            "karpov", "botvinnik", "lasker", "steinitz"))
+    del raw["seed"]
+    first = manager.create(raw)["id"]
+    second = manager.create(raw)["id"]
+    a, b = manager._manifest(first), manager._manifest(second)
+    assert a["config"]["seed"] == 17
+    assert b["config"]["seed"] == 9823
+    assert seed_slots(a["config"]) != seed_slots(b["config"])
+    assert "seed" not in raw
+    assert manager.detail(first)["config"]["seed"] == 17
+
+
+def test_explicit_draw_seed_can_reproduce_the_bracket(manager):
+    raw = settings(players=("fischer", "tal", "carlsen", "kasparov"))
+    first = manager._manifest(manager.create(raw)["id"])
+    second = manager._manifest(manager.create(raw)["id"])
+    assert seed_slots(first["config"]) == seed_slots(second["config"])
+    from chesssim.cup_variety import opening_seed
+    game_id = "r01-m01-s0-g1"
+    assert opening_seed(first["id"], first["config"], game_id, 1) != opening_seed(
+        second["id"], second["config"], game_id, 1)
