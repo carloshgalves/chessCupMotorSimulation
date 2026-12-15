@@ -43,6 +43,7 @@ const shared=new Map();
 function browser(options={}) {
   const elements=new Map(names.map(id=>[id,new Node("div",id)]));
   const listeners={};
+  for(const id of ALL_BOARD_IDS)elements.get(id).className="board";
   for(const theme of ["classic","wood","slate","light","dark","contrast",
                       "green","blue","walnut","marble","lavender","terracotta"]){
     const button=new Node("button");button.setAttribute("data-theme",theme);
@@ -54,6 +55,8 @@ function browser(options={}) {
   }
   const document={
     getElementById:id=>elements.get(id)||null,
+    querySelectorAll:selector=>selector === ".board" ?
+      [...elements.values()].filter(node=>node.className.split(/\s+/).includes("board")) : [],
     createElement:tag=>new Node(tag),
     createDocumentFragment:()=>new Node("fragment")
   };
@@ -270,5 +273,46 @@ shared.clear();
   assert.equal(app.board.paint(app.$("history-replay-board"),{
     fen:"8/8/8/8/8/8/8/8 w - - 0 1",last:null},0),true);
   assert.equal(squares(app.$("history-replay-board")).length,64);
+}
+{
+  shared.set(KEY,JSON.stringify({theme:"walnut",pieces:"merida",motion:"normal"}));
+  const app=browser();
+  // The League/Cup observer creates its board after preferences initialize,
+  // without an id. Rendering must immediately apply the global appearance.
+  const live=new Node("div");
+  live.className="board competition-observer-board";
+  app.elements.set("dynamic-observer",live);
+  assert.equal(app.board.paint(live,{fen:INITIAL,last:null},0),true);
+  assert.equal(live.getAttribute("data-board-theme"),"walnut");
+  assert.equal(live.getAttribute("data-piece-style"),"merida");
+  assert.equal(squares(live)[0].children[0].children[0].getAttribute("src"),
+    "/piece-assets/merida/bR.svg");
+  const cells=live.children;
+  const rook=squares(live)[0].children[0].children[0];
+  app.prefs.set("theme","blue");
+  app.prefs.set("pieces","fantasy");
+  assert.equal(live.getAttribute("data-board-theme"),"blue");
+  assert.equal(rook.getAttribute("src"),"/piece-assets/fantasy/bR.svg");
+  assert.strictEqual(live.children,cells,"Appearance changes preserve live/replay positions");
+  // Clearing and repainting a replay keeps the latest choice.
+  live.replaceChildren();
+  app.board.paint(live,{fen:E4,last:["e2","e4"]},1);
+  assert.equal(live.getAttribute("data-piece-style"),"fantasy");
+  app.listeners.storage({key:KEY,newValue:JSON.stringify({
+    theme:"lavender",pieces:"celtic",motion:"fast"
+  })});
+  assert.equal(live.getAttribute("data-board-theme"),"lavender");
+  assert.equal(squares(live)[0].children[0].children[0].getAttribute("src"),
+    "/piece-assets/celtic/bR.svg");
+  // Even a detached future board gets the preference on its first paint.
+  const detached=new Node("div");
+  detached.className="board";
+  app.board.paint(detached,{fen:INITIAL,last:null},0);
+  assert.equal(detached.getAttribute("data-board-theme"),"lavender");
+  assert.equal(detached.getAttribute("data-piece-style"),"celtic");
+  app.prefs.reset();
+  assert.equal(live.getAttribute("data-board-theme"),"classic");
+  assert.equal(squares(live)[0].children[0].children[0].getAttribute("src"),
+    "/piece-assets/cburnett/bR.svg");
 }
 console.log("Board preferences: persist/sync, strict allowlists, blocked storage, 64 squares, real-change highlights: PASS");

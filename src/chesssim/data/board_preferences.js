@@ -11,13 +11,6 @@
     motion: Object.freeze(["off","fast","normal"])
   });
   const SECTIONS = Object.freeze(["theme","pieces","motion"]);
-  // Every published 8x8 board shares the Arena's single visual preference.
-  // Keep this inventory in sync with arena.html / monitor.html. A regression
-  // test checks all div.board containers against this list.
-  const BOARD_IDS = Object.freeze([
-    "board","human-board","cup-replay-board","history-replay-board",
-    "archive-replay-board","my-games-board"
-  ]);
   const CONTROLS = Object.freeze({
     theme:"board-pref-theme",
     pieces:"board-pref-pieces",
@@ -68,15 +61,16 @@
     }
   }
   function board(id) { return document.getElementById(id); }
+  function applyTo(element) {
+    if (!element) return;
+    element.setAttribute("data-board-theme", current.theme);
+    element.setAttribute("data-piece-style", current.pieces);
+    element.setAttribute("data-board-motion", current.motion);
+    window.ChessSimBoard?.refreshArtwork(element);
+  }
   function apply() {
-    for (const id of BOARD_IDS) {
-      const element = board(id);
-      if (!element) continue;
-      element.setAttribute("data-board-theme", current.theme);
-      element.setAttribute("data-piece-style", current.pieces);
-      element.setAttribute("data-board-motion", current.motion);
-      window.ChessSimBoard?.refreshArtwork(element);
-    }
+    // Include live dialogs and temporary boards created after page startup.
+    for (const element of document.querySelectorAll(".board")) applyTo(element);
   }
   function controls() {
     for (const [name,id] of Object.entries(CONTROLS)) {
@@ -167,7 +161,7 @@
   window.addEventListener("storage", onStorage);
   window.ChessSimBoardPreferences = Object.freeze({
     get: () => ({...current}),
-    set, reset, apply,
+    set, reset, apply, applyTo,
     storageKey: KEY
   });
 })();

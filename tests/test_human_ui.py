@@ -59,7 +59,7 @@ def test_human_board_styles_reuse_current_theme_and_fixed_move_rows():
     assert ".human-play-columns" in css
     assert "grid-template-columns:minmax(310px,1.15fr) minmax(290px,.85fr)" in css
     assert ".human-move-row" in css and "height:34px" in css
-    assert '"human-board"' in prefs
+    assert 'document.querySelectorAll(".board")' in prefs
     assert "window.ChessSimBoard.paint" in js
     assert "MOVE_DISPLAY_INTERVAL_MS = 650" in js
     assert 'blackAtBottom=state.game?.config.color==="black"' in js
