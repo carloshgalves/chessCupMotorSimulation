@@ -1,5 +1,5 @@
 {
- "mode": "preflight",
+ "mode": "run",
  "players": [
   "aronian",
   "bronstein",
@@ -33,5 +33,5 @@
   "wesley-so",
   "zukertort"
  ],
- "note": "Preflight of all 31 pending players"
+ "note": "Calibration of all 31 pending players after preflight run 50554600083"
 }
