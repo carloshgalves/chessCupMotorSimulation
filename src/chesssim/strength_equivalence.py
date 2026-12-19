@@ -633,12 +633,38 @@ def _stages(args, slug, state, spec, identity, exclusions):
     return report
 
 
+def frozen_plan(bundle):
+    """Diagnostic re-measurement of the frozen engines at their exact recipes."""
+    from .qualified_runtime import asset_node_cap
+    files = {}
+    for path in sorted(Path(bundle).glob("**/personalities/*.txt")):
+        files.setdefault(sha256(path.read_bytes()).hexdigest(), path)
+    players = {}
+    for slug, asset in sorted(assets().items()):
+        hashes = asset.get("hashes", {})
+        digest = hashes.get("profile") or next(v for k, v in sorted(hashes.items()) if k.endswith("_profile"))
+        raw = (base64.b64decode(asset["profile_base64"]) if asset.get("profile_base64")
+               else files[digest].read_bytes())
+        if sha256(raw).hexdigest() != digest:
+            raise ValueError(f"Frozen profile bytes mismatch for {slug}")
+        players[slug] = {"profile_base64": base64.b64encode(raw).decode(), "profile_sha256": digest,
+                         "recipe": {"depth": asset["depth"], "cap": asset_node_cap(asset)},
+                         "source_sha256": asset.get("historical_source_sha256"),
+                         "frozen_recheck": True, "provisional": False}
+    return {"schema": SCHEMA + "-frozen-plan", "criterion_sha256": CRITERION_SHA256,
+            "frozen_registry_sha256": cp.digest(assets()), "players": players}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="action", required=True)
     ex = sub.add_parser("exclusions")
     ex.add_argument("--inventory", type=Path, required=True)
+    ex.add_argument("--plan", type=Path, default=Path("docs/evidence/strength-equivalence-plan.json"))
     ex.add_argument("--output", type=Path, required=True)
+    fz = sub.add_parser("plan-frozen")
+    fz.add_argument("--bundle", type=Path, required=True)
+    fz.add_argument("--output", type=Path, required=True)
     pl = sub.add_parser("plan")
     pl.add_argument("--source-plan", type=Path, required=True)
     pl.add_argument("--output", type=Path, required=True)
@@ -655,8 +681,10 @@ def main():
     args = parser.parse_args()
     if args.action == "exclusions":
         inventory = cp.load(args.inventory)
-        slugs = sorted(set(cp.load(Path(__file__).resolve().parents[2] / "docs/evidence/strength-equivalence-plan.json")["players"]))
+        slugs = sorted(cp.load(args.plan)["players"])
         save(args.output, {"schema": SCHEMA + "-exclusions", "players": exclusions_from_inventory(inventory, slugs)})
+    elif args.action == "plan-frozen":
+        save(args.output, frozen_plan(args.bundle))
     elif args.action == "plan":
         source = cp.load(args.source_plan)
         players = {s: {k: v[k] for k in ("profile_base64", "profile_sha256", "anchor", "period",

@@ -8,6 +8,9 @@ on:
       mode:
         required: true
         type: string
+      plan:
+        required: true
+        type: string
       segment:
         required: true
         type: number
@@ -27,6 +30,7 @@ jobs:
       PLAYER: ${{ inputs.player }}
       MODE: ${{ inputs.mode }}
       SEGMENT: ${{ inputs.segment }}
+      PLAN: ${{ inputs.plan }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -43,7 +47,7 @@ jobs:
       - name: Build and install pinned runtime
         id: setup
         run: |
-          [[ "$PLAYER" =~ ^[a-z-]+$ ]]
+          [[ "$PLAYER" =~ ^[a-z-]+$ && "$PLAN" =~ ^strength-equivalence(-frozen)?$ ]]
           echo "previous=$((SEGMENT-1))" >> "$GITHUB_OUTPUT"
           python -m pip install -e .
           mkdir -p rodent-source/mac "$RUNNER_TEMP/rodent"
@@ -55,7 +59,7 @@ jobs:
       - uses: actions/download-artifact@v4
         if: inputs.segment > 1
         with:
-          name: seq-${{ inputs.player }}-s${{ steps.setup.outputs.previous }}
+          name: seq-${{ inputs.plan }}-${{ inputs.player }}-s${{ steps.setup.outputs.previous }}
           path: state
       - name: Calibrate
         id: calibrate
@@ -65,8 +69,8 @@ jobs:
           if [[ "$MODE" == preflight ]]; then args+=(--preflight); fi
           minutes=330
           python -u -m chesssim.strength_equivalence run --player "$PLAYER" \
-            --plan docs/evidence/strength-equivalence-plan.json \
-            --exclusions docs/evidence/strength-equivalence-exclusions.json \
+            --plan "docs/evidence/$PLAN-plan.json" \
+            --exclusions "docs/evidence/$PLAN-exclusions.json" \
             --state state --rodent "$RUNNER_TEMP/rodent" --stockfish /usr/games/stockfish \
             --stop-file "$RUNNER_TEMP/stop" --segment-minutes "$minutes" "${args[@]}" 2>&1 | tee -a "state/s$SEGMENT.log"
           more=false
@@ -79,7 +83,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: seq-${{ inputs.player }}-s${{ inputs.segment }}
+          name: seq-${{ inputs.plan }}-${{ inputs.player }}-s${{ inputs.segment }}
           path: state/
           if-no-files-found: error
           retention-days: 90

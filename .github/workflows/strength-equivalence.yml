@@ -8,15 +8,13 @@ on:
 permissions:
   contents: read
   actions: read
-concurrency:
-  group: seq-${{ github.ref }}
-  cancel-in-progress: false
 jobs:
   protocol:
     runs-on: ubuntu-latest
     outputs:
       players: ${{ steps.plan.outputs.players }}
       mode: ${{ steps.plan.outputs.mode }}
+      plan: ${{ steps.plan.outputs.plan }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -33,11 +31,13 @@ jobs:
           python - <<'PY' >> "$GITHUB_OUTPUT"
           import json
           launch = json.load(open("docs/evidence/strength-equivalence-launch.json"))
-          plan = json.load(open("docs/evidence/strength-equivalence-plan.json"))
+          name = {"pending": "strength-equivalence", "frozen": "strength-equivalence-frozen"}[launch.get("plan", "pending")]
+          plan = json.load(open(f"docs/evidence/{name}-plan.json"))
           assert launch["mode"] in ("preflight", "run")
           assert launch["players"] and set(launch["players"]) <= set(plan["players"])
           print("players=" + json.dumps(sorted(launch["players"])))
           print("mode=" + launch["mode"])
+          print("plan=" + name)
           PY
   calibrate:
     needs: protocol
@@ -50,3 +50,4 @@ jobs:
     with:
       player: ${{ matrix.player }}
       mode: ${{ needs.protocol.outputs.mode }}
+      plan: ${{ needs.protocol.outputs.plan }}
