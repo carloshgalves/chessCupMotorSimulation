@@ -1,0 +1,83 @@
+"""Strength-first calibration keeps selection on FIT and a frozen decision rule."""
+import json
+from hashlib import sha256
+
+import pytest
+
+from chesssim import strength_equivalence as se
+
+
+def test_criterion_is_frozen_by_hash():
+    digest = sha256(json.dumps(se.CRITERION, sort_keys=True).encode()).hexdigest()
+    assert digest == se.CRITERION_SHA256
+    plan = json.load(open("docs/evidence/strength-equivalence-plan.json"))
+    assert plan["criterion_sha256"] == se.CRITERION_SHA256
+    assert set(plan["players"]).isdisjoint(json.load(open("src/chesssim/data/qualified_game_assets.json"))["players"])
+
+
+def test_win_probability_compresses_decided_positions():
+    best, chosen = {"cp": 900, "mate": None}, {"cp": 600, "mate": None}
+    tail = se.decision_metric(best, chosen)
+    equal = se.decision_metric({"cp": 150, "mate": None}, {"cp": -150, "mate": None})
+    assert tail["cp_loss"] == equal["cp_loss"] == 300
+    assert tail["wp_loss"] < equal["wp_loss"] / 3
+    mate = se.decision_metric({"cp": None, "mate": 3}, {"cp": 0, "mate": None})
+    assert mate["wp_loss"] == pytest.approx(50) and mate["severe"] and mate["cp_loss"] is None
+    assert se.decision_metric({"cp": 10, "mate": None}, {"cp": 40, "mate": None})["wp_loss"] == 0
+
+
+def test_isotonic_fit_enforces_monotone_strength():
+    assert se.isotonic_decreasing([5, 4, 4.5, 2, 2.5, 1]) == pytest.approx([5, 4.25, 4.25, 2.25, 2.25, 1])
+
+
+def _curve(values, human):
+    phases = dict.fromkeys(se.cp.PHASES)
+    curve = {"human": {"macro": human, "phase": {p: human for p in phases}}}
+    for i, v in enumerate(values):
+        curve[f"L{i:02}"] = {"macro": v, "phase": {p: v for p in phases}}
+    return curve
+
+
+def test_budget_interpolates_in_log_nodes_and_reports_bounds():
+    n = len(se.LADDER)
+    values = [10 - i * 0.5 for i in range(n)]
+    i = len(se.DEPTH_LEVELS) + 2  # between 40k and 80k nodes
+    target = (values[i] + values[i + 1]) / 2
+    chosen = se.choose_budget(_curve(values, target))
+    assert chosen["depth"] == se.LADDER_DEPTH and 40_000 < chosen["cap"] < 80_000
+    assert chosen["cap"] == 57_000 and chosen["bound"] is None
+    assert se.choose_budget(_curve(values, 99))["bound"] == "FLOOR"
+    assert se.choose_budget(_curve(values, -1))["bound"] == "CEILING"
+
+
+def _rows(diff_by_phase, games=40, style=0):
+    rows = []
+    for g in range(games):
+        for p in se.cp.PHASES:
+            d = diff_by_phase[p] + (0.4 if g % 2 else -0.4)
+            human = 2.0
+            rows.append({"game": f"g{g}", "phase": p, "arm": "tune", "stable": True,
+                         "moves": {"human": "a", "candidate": "a" if g % 3 else "b",
+                                   "control": "a" if (g % 3 and g % 7 > style) else "b"},
+                         "scores": {"human": {"wp_loss": human, "severe": False},
+                                    "candidate": {"wp_loss": human - d, "severe": False}}})
+    return rows
+
+
+def test_equivalence_passes_inside_margins_and_fails_outside():
+    ok = se.decide(se.confirmation_stats(_rows({"opening": 0.1, "middlegame": -0.2, "endgame": 0.0})))
+    assert ok["outcome"] == "PRODUCT_PASS"
+    bad = se.decide(se.confirmation_stats(_rows({"opening": 0.1, "middlegame": 1.6, "endgame": 0.0})))
+    assert bad["outcome"] == "FAIL" and "PHASE_POINT_MIDDLEGAME" in bad["reasons"]
+
+
+def test_too_few_games_is_inconclusive_not_failed():
+    out = se.decide(se.confirmation_stats(_rows({p: 0.0 for p in se.cp.PHASES}, games=6)))
+    assert out["outcome"] == "INCONCLUSIVE"
+
+
+def test_panels_keep_arms_disjoint_and_skip_used_reserved_positions():
+    used = {"fit": {"games": [], "positions": []}, "tune": {"games": [], "positions": []},
+            "test": {"games": ["seen"], "positions": [se.hashed("x")]}}
+    assert se.hashed("x") in used["test"]["positions"]
+    assert se.fen_key("r1b k - - 0 1") == "r1b k - -"

@@ -6,6 +6,8 @@ A [matriz do grupo original de 32 jogadores](ROSTER32.md) detalha a estratégia 
 
 ## Escolha da estratégia
 
+Para os 31 pendentes, a estratégia vigente é a [calibração por força primeiro com equivalência pré-registrada](STRENGTH_EQUIVALENCE.md). Ela preserva o perfil de estilo, ajusta apenas o orçamento de busca em FIT e decide em TUNE e TEST com intervalos por partida. A tabela abaixo continua valendo para diagnosticar falhas dessa calibração.
+
 | Evidência em desenvolvimento | Estratégia aplicável |
 | --- | --- |
 | A força está acima ou abaixo do alvo e o efeito aparece de forma semelhante nas fases. | Use a busca direcional de Rodent em profundidade, nós efetivos e pesos. Compare contra a âncora, preserve receitas com lances diferentes e use o limite de passagens do protocolo. |

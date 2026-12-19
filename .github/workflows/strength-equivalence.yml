@@ -1,0 +1,52 @@
+name: Histórico · Força primeiro e equivalência
+run-name: SEQ · ${{ github.event.head_commit.message }}
+on:
+  push:
+    branches: [feat/strength-equivalence]
+    paths:
+      - 'docs/evidence/strength-equivalence-launch.json'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: seq-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  protocol:
+    runs-on: ubuntu-latest
+    outputs:
+      players: ${{ steps.plan.outputs.players }}
+      mode: ${{ steps.plan.outputs.mode }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - run: |
+          python -m pip install -e '.[dev]'
+          python -m pytest -q tests/test_strength_equivalence.py tests/test_measured_calibration.py
+      - name: Read launch file
+        id: plan
+        run: |
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          launch = json.load(open("docs/evidence/strength-equivalence-launch.json"))
+          plan = json.load(open("docs/evidence/strength-equivalence-plan.json"))
+          assert launch["mode"] in ("preflight", "run")
+          assert launch["players"] and set(launch["players"]) <= set(plan["players"])
+          print("players=" + json.dumps(sorted(launch["players"])))
+          print("mode=" + launch["mode"])
+          PY
+  calibrate:
+    needs: protocol
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        player: ${{ fromJSON(needs.protocol.outputs.players) }}
+    uses: ./.github/workflows/strength-equivalence-chain.yml
+    with:
+      player: ${{ matrix.player }}
+      mode: ${{ needs.protocol.outputs.mode }}

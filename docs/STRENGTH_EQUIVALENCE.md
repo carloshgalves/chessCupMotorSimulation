@@ -1,0 +1,52 @@
+# Calibração por força primeiro e equivalência pré-registrada
+
+Este protocolo substitui, para os 31 pendentes, a busca simultânea em profundidade, nós e pesos. Ele responde a dois achados medidos nos próprios dados de calibração:
+
+- A diferença por posição entre a perda humana e a do motor tem desvio-padrão de 45 a 80 cp no meio-jogo. Com painéis de 30 a 60 posições por fase, o erro-padrão de cada média fica próximo do limite de ±10 cp. Um motor com diferença real zero passaria nos limites de fase e de média de FIT, TUNE e TEST em cerca de 4% das tentativas.
+- Em 58% a 76% das posições, todas as receitas testadas escolhem o mesmo lance. O efeito de cada parâmetro é menor que o ruído do painel. Por isso, a busca seleciona a receita favorecida pela amostra de FIT e o modelo de resposta não supera a média constante (`NO_VALIDATED_PREDICTIVE_GAIN`).
+
+## Método
+
+1. **Estilo preservado.** O perfil verificado de cada jogador, registrado em [plano](evidence/strength-equivalence-plan.json) com SHA-256, fica intacto. Só o orçamento de busca muda.
+2. **Força em um eixo.** Em FIT, o motor joga cada posição em uma escada monótona: profundidades 4, 5 e 6 com 10 mil nós, depois profundidade 24 com 10 mil a 5 milhões de nós em passos de 2×. Uma regressão isotônica impõe perda não crescente com a força. O orçamento escolhido iguala a perda média do motor à humana, por interpolação em log(nós).
+3. **Bloqueio antes da confirmação.** A seleção é gravada em `selection.json`, com o hash do critério, antes de medir qualquer posição de TUNE ou TEST.
+4. **Painéis maiores.** Todas as partidas elegíveis do período entram, com até duas posições por fase e partida, separadas por pelo menos oito meios-lances. O limite é de 150 posições por fase em FIT, TUNE e TEST. As partidas mantêm o braço em que já foram observadas. Partidas e posições já expostas em TEST, de acordo com a [lista de exclusões](evidence/strength-equivalence-exclusions.json), nunca entram na confirmação. A lista contém apenas hashes.
+5. **Métrica.** Usamos a perda de probabilidade de vitória em pontos percentuais, com a curva logística de inclinação 0,00368208. Mates contam como 0% ou 100%. A perda em centipeões continua registrada para comparação.
+6. **Referência.** A referência é o Stockfish fixado, com as profundidades adaptativas 24, 28 e 32 do protocolo vigente.
+
+## Critério de produto
+
+O critério está fixado em `CRITERION` no [código](../src/chesssim/strength_equivalence.py), com SHA-256 registrado no plano. Ele foi definido antes de qualquer medição de confirmação. As margens convertem os limites anteriores de ±5 cp e ±10 cp pela inclinação da curva na igualdade, que vale 0,092 ponto por centipeão.
+
+| Regra | Limite |
+| --- | --- |
+| Amostra de confirmação | TUNE e TEST juntos, nunca usados na seleção |
+| Diferença global, média das três fases | Intervalo de 90% inteiro dentro de ±0,5 ponto |
+| Cada fase | Estimativa dentro de ±1,0 ponto |
+| Erros graves (perda acima de 10 pontos) | Diferença de taxa até 5 pontos percentuais |
+| Estilo | Concordância com o lance humano não inferior à do Simple no mesmo orçamento, com tolerância de 3 pontos percentuais |
+| Suporte | 20 partidas, 8 posições por fase e 90% de posições com referência estável |
+| Jogabilidade | Quatro partidas contra Simple, profundidades 10 e 16, relógio 10+2 |
+
+Os intervalos usam bootstrap por partida, com 2.000 reamostragens e semente fixa. O resultado é um de três:
+
+- **PRODUCT_PASS:** todas as regras foram cumpridas.
+- **INCONCLUSIVE:** as estimativas estão dentro das margens, mas algum intervalo é largo demais. Isso indica falta de dados, não reprovação.
+- **FAIL:** alguma estimativa ou taxa medida está fora da margem.
+
+Antes da confirmação, o relatório registra a probabilidade prevista de cumprir a margem global com as posições disponíveis, calculada a partir da variância em FIT.
+
+O aceite de produto continua exigindo a [revisão de conversão e defesa](CONVERSION_DEFENSE.md) e a aprovação expressa do mantenedor para entrar no registro. Um resultado positivo não altera o registro automaticamente.
+
+## Execução
+
+O [workflow](../.github/workflows/strength-equivalence.yml) lê o [arquivo de disparo](evidence/strength-equivalence-launch.json). No modo `preflight`, abre os motores reais e mede três posições por jogador. No modo `run`, cada jogador ocupa um runner com quatro processos de medição e até quatro segmentos retomáveis de 330 minutos. O estado de cada segmento fica no artefato `seq-<jogador>-s<N>`.
+
+Para executar um jogador localmente na imagem fixada:
+
+```sh
+python -m chesssim.strength_equivalence run --player caruana \
+  --plan docs/evidence/strength-equivalence-plan.json \
+  --exclusions docs/evidence/strength-equivalence-exclusions.json \
+  --state runs/seq/caruana --rodent /opt/rodent
+```
