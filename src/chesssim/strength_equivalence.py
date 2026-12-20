@@ -306,7 +306,8 @@ def _worker(job):
             verify=lambda got, exp_, c: verify_measured(got, exp_, cases, scored))
 
 
-def measure_parallel(slug, stage, rows, raw, case_spec, scored, args, identity, workers=WORKERS):
+def measure_parallel(slug, stage, rows, raw, case_spec, scored, args, identity, workers=None):
+    workers = workers or getattr(args, "workers", None) or WORKERS
     shards = [rows[i::workers] for i in range(workers)]
     jobs = [(slug, stage, i, shard, raw, case_spec, sorted(scored), str(args.rodent),
              str(args.stockfish), str(args.state), str(args.stop_file) if args.stop_file else None,
@@ -851,6 +852,7 @@ def main():
     rn.add_argument("--stop-file", type=Path)
     rn.add_argument("--segment-minutes", type=float, default=330)
     rn.add_argument("--preflight", action="store_true")
+    rn.add_argument("--workers", type=int, default=WORKERS, choices=range(1, 17))
     rn.add_argument("--fallback-from", type=Path, help="v1 state directory for the phase fallback")
     args = parser.parse_args()
     if args.action == "exclusions":
