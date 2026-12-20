@@ -16,6 +16,8 @@ jobs:
       mode: ${{ steps.plan.outputs.mode }}
       plan: ${{ steps.plan.outputs.plan }}
       fallback_run: ${{ steps.plan.outputs.fallback_run }}
+      resume_run: ${{ steps.source.outputs.resume_run }}
+      source_ref: ${{ steps.source.outputs.source_ref }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -34,15 +36,33 @@ jobs:
           launch = json.load(open("docs/evidence/strength-equivalence-launch.json"))
           name = {"pending": "strength-equivalence", "frozen": "strength-equivalence-frozen"}[launch.get("plan", "pending")]
           plan = json.load(open(f"docs/evidence/{name}-plan.json"))
-          assert launch["mode"] in ("preflight", "run", "fallback")
+          assert launch["mode"] in ("preflight", "run", "fallback", "resume")
           fallback = str(launch.get("fallback_run", ""))
           assert (launch["mode"] == "fallback") == fallback.isdigit()
+          resume = str(launch.get("resume_run", ""))
+          assert (launch["mode"] == "resume") == resume.isdigit()
           assert launch["players"] and set(launch["players"]) <= set(plan["players"])
           print("players=" + json.dumps(sorted(launch["players"])))
           print("mode=" + launch["mode"])
           print("plan=" + name)
           print("fallback_run=" + fallback)
+          print("resume_run=" + resume)
           PY
+      - name: Pin the source of the interrupted run
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RESUME_RUN: ${{ steps.plan.outputs.resume_run }}
+        run: |
+          # A resumed run must use the exact source of the run that wrote the
+          # state: the state identity hashes every module in src/chesssim.
+          echo "resume_run=$RESUME_RUN" >> "$GITHUB_OUTPUT"
+          if [[ -z "$RESUME_RUN" ]]; then echo "source_ref=" >> "$GITHUB_OUTPUT"; exit 0; fi
+          [[ "$RESUME_RUN" =~ ^[0-9]+$ ]]
+          sha=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RESUME_RUN" --jq .head_sha)
+          name=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RESUME_RUN" --jq .path)
+          [[ "$sha" =~ ^[0-9a-f]{40}$ && "$name" == .github/workflows/strength-equivalence.yml* ]]
+          echo "source_ref=$sha" >> "$GITHUB_OUTPUT"
   calibrate:
     needs: protocol
     strategy:
@@ -56,3 +76,5 @@ jobs:
       mode: ${{ needs.protocol.outputs.mode }}
       plan: ${{ needs.protocol.outputs.plan }}
       fallback_run: ${{ needs.protocol.outputs.fallback_run }}
+      resume_run: ${{ needs.protocol.outputs.resume_run }}
+      source_ref: ${{ needs.protocol.outputs.source_ref }}

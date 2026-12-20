@@ -15,6 +15,14 @@ on:
         required: false
         type: string
         default: ''
+      resume_run:
+        required: false
+        type: string
+        default: ''
+      source_ref:
+        required: false
+        type: string
+        default: ''
 permissions:
   contents: read
   actions: read
@@ -26,6 +34,8 @@ jobs:
       mode: ${{ inputs.mode }}
       plan: ${{ inputs.plan }}
       fallback_run: ${{ inputs.fallback_run }}
+      resume_run: ${{ inputs.resume_run }}
+      source_ref: ${{ inputs.source_ref }}
       segment: 1
   s2:
     needs: s1
@@ -36,6 +46,8 @@ jobs:
       mode: ${{ inputs.mode }}
       plan: ${{ inputs.plan }}
       fallback_run: ${{ inputs.fallback_run }}
+      resume_run: ${{ inputs.resume_run }}
+      source_ref: ${{ inputs.source_ref }}
       segment: 2
   s3:
     needs: s2
@@ -46,6 +58,8 @@ jobs:
       mode: ${{ inputs.mode }}
       plan: ${{ inputs.plan }}
       fallback_run: ${{ inputs.fallback_run }}
+      resume_run: ${{ inputs.resume_run }}
+      source_ref: ${{ inputs.source_ref }}
       segment: 3
   s4:
     needs: s3
@@ -56,4 +70,6 @@ jobs:
       mode: ${{ inputs.mode }}
       plan: ${{ inputs.plan }}
       fallback_run: ${{ inputs.fallback_run }}
+      resume_run: ${{ inputs.resume_run }}
+      source_ref: ${{ inputs.source_ref }}
       segment: 4

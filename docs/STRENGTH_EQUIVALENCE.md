@@ -49,7 +49,7 @@ O aceite de produto continua exigindo a [revisão de conversão e defesa](CONVER
 
 ## Execução
 
-O [workflow](../.github/workflows/strength-equivalence.yml) lê o [arquivo de disparo](evidence/strength-equivalence-launch.json). No modo `preflight`, abre os motores reais e mede três posições por jogador. No modo `run`, cada jogador ocupa um runner com quatro processos de medição e até quatro segmentos retomáveis de 330 minutos. O estado de cada segmento fica no artefato `seq-<jogador>-s<N>`.
+O [workflow](../.github/workflows/strength-equivalence.yml) lê o [arquivo de disparo](evidence/strength-equivalence-launch.json). No modo `preflight`, abre os motores reais e mede três posições por jogador. No modo `run`, cada jogador ocupa um runner com quatro processos de medição e até quatro segmentos retomáveis de 330 minutos. O estado de cada segmento fica no artefato `seq-<jogador>-s<N>`. Cada segmento tem parada suave aos 330 minutos e parada forçada aos 345; a linha incompleta do journal, se houver, é descartada. No modo `resume`, o arquivo de disparo indica `resume_run`, e os jogadores retomam do último segmento salvo daquele run com o código exato do commit que o gerou, porque a identidade do estado inclui o hash dos módulos.
 
 Para executar um jogador localmente na imagem fixada:
 

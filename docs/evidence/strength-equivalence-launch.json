@@ -1,37 +1,12 @@
 {
- "mode": "run",
+ "mode": "resume",
+ "resume_run": "50556249523",
  "players": [
   "aronian",
-  "bronstein",
-  "caruana",
-  "chigorin",
-  "ding-liren",
-  "euwe",
-  "gaprindashvili",
-  "gelfand",
-  "geller",
-  "hou-yifan",
-  "judit-polgar",
   "karjakin",
   "keres",
-  "kosteniuk",
-  "leko",
-  "mequinho",
-  "morphy",
-  "najdorf",
   "nakamura",
-  "nepomniachtchi",
-  "philidor",
-  "pillsbury",
-  "polugaevsky",
-  "reshevsky",
-  "shirov",
-  "short",
-  "staunton",
-  "svidler",
-  "timman",
-  "wesley-so",
-  "zukertort"
+  "reshevsky"
  ],
- "note": "Calibration of all 31 pending players after preflight run 50554600083"
+ "note": "Resume of the players cut off by the 6 h Actions limit in run 50556249523, from their saved state"
 }
