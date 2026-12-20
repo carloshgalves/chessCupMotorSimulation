@@ -102,3 +102,25 @@ def test_fallback_decision_uses_wider_interval():
     narrow = se.confirmation_stats(rows)["ci90"]["global"]
     assert stats["ci95"]["global"][0] <= narrow[0] and stats["ci95"]["global"][1] >= narrow[1]
     assert se.decide(stats)["outcome"] in ("PRODUCT_PASS", "INCONCLUSIVE")
+
+
+def test_runtime_phase_recipes_are_validated_and_applied(monkeypatch):
+    import chess
+    from chesssim import qualified_runtime as qr
+    recipes = {"opening": {"depth": 24, "cap": 40_000}, "middlegame": {"depth": 24, "cap": 80_000},
+               "endgame": {"depth": 6, "cap": 10_000}}
+    registry = {"x": {"depth": 24, "uci_node_cap": 40_000, "phase_recipes": recipes},
+                "y": {"depth": 16, "uci_node_cap": 5_000_000}}
+    monkeypatch.setattr(qr, "assets", lambda: registry)
+    resources = {"depths": {"x": 24, "y": 16}, "node_caps": {"x": 40_000, "y": 5_000_000},
+                 "phase_recipes": {"x": recipes}}
+    board = chess.Board()
+    assert qr.turn_limit(resources, "x", board) == (24, 40_000)
+    assert qr.turn_limit(resources, "y", board) == (16, 5_000_000)
+    ending = chess.Board("8/5k2/8/8/8/8/3K4/6R1 w - - 0 60")
+    assert qr.turn_limit(resources, "x", ending) == (6, 10_000)
+    assert "phase-white=opening:24/40000" in qr.search_limit(resources, "x", "y")
+    with pytest.raises(ValueError, match="phase recipes mismatch"):
+        qr.turn_limit({**resources, "phase_recipes": {}}, "x", board)
+    with pytest.raises(ValueError, match="Invalid qualified phase recipes"):
+        qr.asset_phase_recipes({"phase_recipes": {"opening": {"depth": 24, "cap": 5}}})

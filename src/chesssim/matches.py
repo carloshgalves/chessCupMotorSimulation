@@ -373,6 +373,10 @@ def _play_one(root: Path, exe: Path, white: Player, black: Player,
                 turn_limit.nodes = individual_caps[white.slug if board.turn else black.slug]
             elif node_cap is not None:
                 turn_limit.nodes = node_cap
+            if qualified_resources is not None and qualified_resources.get("phase_recipes"):
+                from .qualified_runtime import turn_limit as qualified_turn_limit
+                turn_limit.depth, turn_limit.nodes = qualified_turn_limit(
+                    qualified_resources, white.slug if board.turn else black.slug, board)
             opening_move = None
             opening_source = None
             if historical_openings:

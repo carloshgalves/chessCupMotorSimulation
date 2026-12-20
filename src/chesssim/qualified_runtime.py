@@ -51,13 +51,57 @@ def node_caps(resources, slugs):
     return expected
 
 
+PHASES = ("opening", "middlegame", "endgame")
+
+
+def asset_phase_recipes(asset):
+    """Optional per-phase depth and node cap from a strength-equivalence fallback."""
+    recipes = asset.get("phase_recipes")
+    if recipes is None:
+        return None
+    if (not isinstance(recipes, dict) or set(recipes) != set(PHASES)
+            or any(not isinstance(r, dict) or set(r) != {"depth", "cap"}
+                   or type(r["depth"]) is not int or not 1 <= r["depth"] <= 24
+                   or type(r["cap"]) is not int or not 10_000 <= r["cap"] <= NODE_CAP
+                   for r in recipes.values())):
+        raise ValueError("Invalid qualified phase recipes")
+    return {p: {"depth": recipes[p]["depth"], "cap": recipes[p]["cap"]} for p in PHASES}
+
+
+def phase_recipes(resources, slugs):
+    """Validate recorded per-phase budgets against the frozen registry."""
+    registry = assets()
+    expected = {s: asset_phase_recipes(registry[s]) for s in slugs}
+    recorded = resources.get("phase_recipes") or {}
+    if any(recorded.get(s) != v for s, v in expected.items()):
+        raise ValueError("Qualified phase recipes mismatch")
+    return expected
+
+
+def turn_limit(resources, slug, board):
+    """Depth and node cap for the side to move, honoring per-phase recipes."""
+    recipes = phase_recipes(resources, (slug,))[slug]
+    if recipes is None:
+        return resources["depths"][slug], node_caps(resources, (slug,))[slug]
+    from .fischer_baseline import phase
+    chosen = recipes[phase(board)]
+    return chosen["depth"], chosen["cap"]
+
+
 def search_limit(resources, white, black):
     caps = node_caps(resources, (white, black))
     depths = resources["depths"]
     prefix = f"depth-white={depths[white]};depth-black={depths[black]};"
+    recipes = phase_recipes(resources, (white, black))
+    suffix = "".join(f";phase-{side}={_compact(recipes[slug])}"
+                     for side, slug in (("white", white), ("black", black)) if recipes[slug])
     if caps[white] == caps[black]:
-        return prefix + f"nodes={caps[white]}"
-    return prefix + f"nodes-white={caps[white]};nodes-black={caps[black]}"
+        return prefix + f"nodes={caps[white]}" + suffix
+    return prefix + f"nodes-white={caps[white]};nodes-black={caps[black]}" + suffix
+
+
+def _compact(recipes):
+    return ",".join(f"{p}:{recipes[p]['depth']}/{recipes[p]['cap']}" for p in PHASES)
 
 
 def assets():
@@ -279,6 +323,9 @@ def resolve_bundle(folder, slugs):
                  "book_sha256": book_hashes, "depths": depths,
                  "personality_mode": MODE, "version": VERSION}
     caps = {slug: asset_node_cap(registry[slug]) for slug in slugs}
+    recipes = {slug: asset_phase_recipes(registry[slug]) for slug in slugs}
+    if any(recipes.values()):
+        resources["phase_recipes"] = {s: r for s, r in recipes.items() if r}
     if all(v == NODE_CAP for v in caps.values()):
         resources["node_cap"] = NODE_CAP
     else:
@@ -303,6 +350,12 @@ def headers(game, white, black, resources, seed, number):
         "ProductDepthBlack": str(resources["depths"][black]),
         "OpeningSeed": str(seed), "OpeningGameNumber": str(number),
     })
+    recipes = phase_recipes(resources, (white, black))
+    for side, slug in (("White", white), ("Black", black)):
+        if recipes[slug]:
+            game.headers[f"PhaseRecipes{side}"] = _compact(recipes[slug])
+        else:
+            game.headers.pop(f"PhaseRecipes{side}", None)
     if caps[white] == caps[black] == NODE_CAP:
         game.headers["NodeCap"] = str(NODE_CAP)
         game.headers.pop("NodeCapWhite", None)
@@ -329,7 +382,8 @@ def verify_headers(game, white, black, resources, seed, number):
     expected = chess.pgn.Game()
     headers(expected, white, black, resources, seed, number)
     for key in ("PersonalityMode", "WhiteBookSHA256", "BlackBookSHA256",
-                "ProductDepthWhite", "ProductDepthBlack", "NodeCap", "NodeCapWhite", "NodeCapBlack", "OpeningSeed",
+                "ProductDepthWhite", "ProductDepthBlack", "NodeCap", "NodeCapWhite", "NodeCapBlack",
+                "PhaseRecipesWhite", "PhaseRecipesBlack", "OpeningSeed",
                 "OpeningGameNumber"):
         if game.headers.get(key) != expected.headers.get(key):
             raise ValueError("Proveniência homologada divergente: " + key)
