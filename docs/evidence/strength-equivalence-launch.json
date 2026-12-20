@@ -1,12 +1,13 @@
 {
- "mode": "resume",
- "resume_run": "50556249523",
+ "mode": "fallback",
+ "fallback_run": "50556249523",
  "players": [
-  "aronian",
-  "karjakin",
-  "keres",
-  "nakamura",
-  "reshevsky"
+  "bronstein",
+  "chigorin",
+  "geller",
+  "judit-polgar",
+  "morphy",
+  "short"
  ],
- "note": "Resume of the players cut off by the 6 h Actions limit in run 50556249523, from their saved state"
+ "note": "Pre-registered phase fallback for the v1 results of run 50556249523 that failed or were inconclusive only by GLOBAL_POINT, GLOBAL_INTERVAL or PHASE_POINT_*"
 }
