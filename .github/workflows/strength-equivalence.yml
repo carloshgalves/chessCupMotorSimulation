@@ -15,6 +15,7 @@ jobs:
       players: ${{ steps.plan.outputs.players }}
       mode: ${{ steps.plan.outputs.mode }}
       plan: ${{ steps.plan.outputs.plan }}
+      fallback_run: ${{ steps.plan.outputs.fallback_run }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -33,11 +34,14 @@ jobs:
           launch = json.load(open("docs/evidence/strength-equivalence-launch.json"))
           name = {"pending": "strength-equivalence", "frozen": "strength-equivalence-frozen"}[launch.get("plan", "pending")]
           plan = json.load(open(f"docs/evidence/{name}-plan.json"))
-          assert launch["mode"] in ("preflight", "run")
+          assert launch["mode"] in ("preflight", "run", "fallback")
+          fallback = str(launch.get("fallback_run", ""))
+          assert (launch["mode"] == "fallback") == fallback.isdigit()
           assert launch["players"] and set(launch["players"]) <= set(plan["players"])
           print("players=" + json.dumps(sorted(launch["players"])))
           print("mode=" + launch["mode"])
           print("plan=" + name)
+          print("fallback_run=" + fallback)
           PY
   calibrate:
     needs: protocol
@@ -51,3 +55,4 @@ jobs:
       player: ${{ matrix.player }}
       mode: ${{ needs.protocol.outputs.mode }}
       plan: ${{ needs.protocol.outputs.plan }}
+      fallback_run: ${{ needs.protocol.outputs.fallback_run }}

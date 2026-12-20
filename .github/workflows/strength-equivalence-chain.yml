@@ -11,6 +11,10 @@ on:
       plan:
         required: true
         type: string
+      fallback_run:
+        required: false
+        type: string
+        default: ''
 permissions:
   contents: read
   actions: read
@@ -21,6 +25,7 @@ jobs:
       player: ${{ inputs.player }}
       mode: ${{ inputs.mode }}
       plan: ${{ inputs.plan }}
+      fallback_run: ${{ inputs.fallback_run }}
       segment: 1
   s2:
     needs: s1
@@ -30,6 +35,7 @@ jobs:
       player: ${{ inputs.player }}
       mode: ${{ inputs.mode }}
       plan: ${{ inputs.plan }}
+      fallback_run: ${{ inputs.fallback_run }}
       segment: 2
   s3:
     needs: s2
@@ -39,6 +45,7 @@ jobs:
       player: ${{ inputs.player }}
       mode: ${{ inputs.mode }}
       plan: ${{ inputs.plan }}
+      fallback_run: ${{ inputs.fallback_run }}
       segment: 3
   s4:
     needs: s3
@@ -48,4 +55,5 @@ jobs:
       player: ${{ inputs.player }}
       mode: ${{ inputs.mode }}
       plan: ${{ inputs.plan }}
+      fallback_run: ${{ inputs.fallback_run }}
       segment: 4

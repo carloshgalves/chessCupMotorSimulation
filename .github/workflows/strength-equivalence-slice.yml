@@ -11,6 +11,10 @@ on:
       plan:
         required: true
         type: string
+      fallback_run:
+        required: false
+        type: string
+        default: ''
       segment:
         required: true
         type: number
@@ -31,6 +35,8 @@ jobs:
       MODE: ${{ inputs.mode }}
       SEGMENT: ${{ inputs.segment }}
       PLAN: ${{ inputs.plan }}
+      FALLBACK_RUN: ${{ inputs.fallback_run }}
+      PREFIX: ${{ inputs.mode == 'fallback' && 'seq-fallback' || format('seq-{0}', inputs.plan) }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -59,14 +65,28 @@ jobs:
       - uses: actions/download-artifact@v4
         if: inputs.segment > 1
         with:
-          name: seq-${{ inputs.plan }}-${{ inputs.player }}-s${{ steps.setup.outputs.previous }}
+          name: ${{ env.PREFIX }}-${{ inputs.player }}-s${{ steps.setup.outputs.previous }}
           path: state
+      - uses: actions/download-artifact@v4
+        if: inputs.mode == 'fallback'
+        with:
+          pattern: seq-strength-equivalence-${{ inputs.player }}-s*
+          path: v1-segments
+          run-id: ${{ inputs.fallback_run }}
+          github-token: ${{ github.token }}
       - name: Calibrate
         id: calibrate
         run: |
           mkdir -p state
           args=()
           if [[ "$MODE" == preflight ]]; then args+=(--preflight); fi
+          if [[ "$MODE" == fallback ]]; then
+            [[ "$FALLBACK_RUN" =~ ^[0-9]+$ ]]
+            reports=(v1-segments/*/report.json)
+            [[ ${#reports[@]} -eq 1 && -s "${reports[0]}" ]]
+            source=$(dirname "${reports[0]}")
+            args+=(--fallback-from "$source")
+          fi
           minutes=330
           python -u -m chesssim.strength_equivalence run --player "$PLAYER" \
             --plan "docs/evidence/$PLAN-plan.json" \
@@ -83,7 +103,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: seq-${{ inputs.plan }}-${{ inputs.player }}-s${{ inputs.segment }}
+          name: ${{ env.PREFIX }}-${{ inputs.player }}-s${{ inputs.segment }}
           path: state/
           if-no-files-found: error
           retention-days: 90

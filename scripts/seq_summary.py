@@ -17,7 +17,7 @@ PHASES = ("opening", "middlegame", "endgame")
 def latest_reports(root):
     found = {}
     for folder in sorted(Path(root).iterdir()):
-        m = re.fullmatch(r"seq-(strength-equivalence(?:-frozen)?)-([a-z-]+)-s(\d)", folder.name)
+        m = re.fullmatch(r"seq-(strength-equivalence(?:-frozen)?|fallback)-([a-z-]+)-s(\d)", folder.name)
         if not m:
             continue
         plan, player, segment = m.group(1), m.group(2), int(m.group(3))
