@@ -36,6 +36,15 @@ Os intervalos usam bootstrap por partida, com 2.000 reamostragens e semente fixa
 
 Antes da confirmação, o relatório registra a probabilidade prevista de cumprir a margem global com as posições disponíveis, calculada a partir da variância em FIT.
 
+## Segunda tentativa pré-registrada
+
+Registrada em 19/12/2026, enquanto todas as execuções da v1 ainda mediam FIT e antes de existir qualquer posição de confirmação. O texto está em `PHASE_FALLBACK`, com hash próprio. O `CRITERION` não muda.
+
+- Só se aplica quando a v1 falha ou é inconclusiva exclusivamente por `GLOBAL_POINT`, `GLOBAL_INTERVAL` ou `PHASE_POINT_*`. Falhas de estilo, erros graves, suporte ou relógio não dão direito à segunda tentativa.
+- O orçamento passa a ser por fase. Ele é interpolado na mesma escada de FIT da v1, sem dados novos de seleção.
+- A confirmação usa as mesmas posições de TUNE e TEST da v1. Para compensar as duas tentativas, o intervalo global passa a ser de 95%.
+- As demais regras não mudam. Antes da promoção, o runtime de produto precisa aplicar profundidade e limite de nós por fase, e as partidas contra Simple precisam ser repetidas com o orçamento por fase.
+
 O aceite de produto continua exigindo a [revisão de conversão e defesa](CONVERSION_DEFENSE.md) e a aprovação expressa do mantenedor para entrar no registro. Um resultado positivo não altera o registro automaticamente.
 
 ## Execução

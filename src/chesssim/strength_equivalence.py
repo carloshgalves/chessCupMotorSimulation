@@ -75,6 +75,24 @@ CRITERION = {
 }
 CRITERION_SHA256 = sha256(json.dumps(CRITERION, sort_keys=True).encode()).hexdigest()
 
+# Registered on 2026-12-19, while every v1 job was still measuring FIT and
+# before any confirmation position existed. It is the only allowed second
+# attempt and splits the global equivalence error between the two attempts.
+PHASE_FALLBACK = {
+    "schema": SCHEMA + "-phase-fallback",
+    "base_criterion_sha256": CRITERION_SHA256,
+    "eligible_when": "v1 outcome FAIL or INCONCLUSIVE and every reason is GLOBAL_POINT, "
+                     "GLOBAL_INTERVAL or PHASE_POINT_*",
+    "selection": "per-phase budgets interpolated from the same v1 FIT ladder (no new selection data)",
+    "confirmation": "the same pooled TUNE and TEST positions as v1",
+    "global_interval": "two-sided 95% game-clustered percentile bootstrap (alpha split over two attempts)",
+    "other_rules": "identical to CRITERION, including style, severe errors, support and clock games",
+    "runtime": "requires per-phase depth and node caps in the product runtime before promotion",
+}
+PHASE_FALLBACK_SHA256 = sha256(json.dumps(PHASE_FALLBACK, sort_keys=True).encode()).hexdigest()
+FALLBACK_REASONS = ("GLOBAL_POINT", "GLOBAL_INTERVAL")
+CI_KEY = {0.90: "ci90", 0.95: "ci95"}
+
 
 def win_probability(score):
     if score["mate"] is not None:
@@ -202,6 +220,8 @@ def measure_rows(ref, engines, cases, rows, scored):
         board = cp.board_for(row)
         moves, telemetry = {"human": row["move"]}, {}
         for label, recipe in cases.items():
+            if isinstance(recipe[1], dict):
+                recipe = (recipe[0], recipe[1][row["phase"]]["depth"], recipe[1][row["phase"]]["cap"])
             moves[label], telemetry[label] = cp.engine_move(engines[recipe[0]], board, recipe)
         evaluated = {k: v for k, v in moves.items() if k == "human" or k in scored}
         history = adaptive_reference(ref, board, evaluated)
@@ -273,13 +293,13 @@ def _worker(job):
         players, _ = cp.prepare(Path(rodent), dest, slug, prior)
         alias, profile_hash = install_profile(dest, players, raw, "Seq")
         players[CONTROL.rodent_alias] = CONTROL
-        cases = {k: (alias if who == "player" else CONTROL.rodent_alias, d, n)
-                 for k, (who, d, n) in case_spec.items()}
+        cases = {k: (alias if spec[0] == "player" else CONTROL.rodent_alias, *spec[1:])
+                 for k, spec in case_spec.items()}
         engines = {name: stack.enter_context(cp._open_engine(
             dest, dest / "rodent-iv-plain.exe", players[name], book=False))
             for name in sorted({c[0] for c in cases.values()})}
         ref = cp.reference_engine(stack, Path(stockfish))
-        binding_cases = {k: list(v) for k, v in case_spec.items()}
+        binding_cases = {k: json.loads(json.dumps(list(v))) for k, v in case_spec.items()}
         return chk.measure(
             f"{stage}-s{shard}", ref, engines, binding_cases, rows, profile_hash,
             measure=lambda r, e, c, pos: measure_rows(r, e, cases, pos, scored),
@@ -394,7 +414,7 @@ def predicted_power(fit_rows, label, sizes):
     return {"probability": max(0.0, 2 * _phi(z) - 1), "half_width": 1.645 * se, "standard_error": se}
 
 
-def confirmation_stats(rows, label="candidate", control="control"):
+def confirmation_stats(rows, label="candidate", control="control", level=0.90):
     stable = [r for r in rows if r["stable"]]
     clusters = defaultdict(list)
     for r in stable:
@@ -429,7 +449,7 @@ def confirmation_stats(rows, label="candidate", control="control"):
     point = summarize(keys)
     result = {"positions": len(rows), "stable": len(stable),
               "coverage": len(stable) / len(rows) if rows else 0.0,
-              "games": len(keys), "point": point, "ci90": None}
+              "games": len(keys), "point": point, "interval_level": level, CI_KEY[level]: None}
     if point is None or len(keys) < 2:
         return result
     rng = random.Random(CRITERION["seed"])
@@ -443,9 +463,10 @@ def confirmation_stats(rows, label="candidate", control="control"):
 
     def interval(get):
         values = sorted(get(s) for s in samples)
-        return [values[int(0.05 * len(values))], values[min(len(values) - 1, int(0.95 * len(values)))]]
+        tail = (1 - level) / 2
+        return [values[int(tail * len(values))], values[min(len(values) - 1, int((1 - tail) * len(values)))]]
 
-    result["ci90"] = {"global": interval(lambda s: s["global"]),
+    result[CI_KEY[level]] = {"global": interval(lambda s: s["global"]),
                       "phase": {p: interval(lambda s, p=p: s["phase"][p]) for p in cp.PHASES},
                       "severe": interval(lambda s: s["severe"]),
                       "style": interval(lambda s: s["style"])}
@@ -454,7 +475,7 @@ def confirmation_stats(rows, label="candidate", control="control"):
 
 def decide(stats):
     c, reasons, wide = CRITERION, [], []
-    point, ci = stats["point"], stats["ci90"]
+    point, ci = stats["point"], stats[CI_KEY[stats.get("interval_level", 0.90)]]
     if point is None or ci is None:
         return {"outcome": "INCONCLUSIVE", "reasons": ["MISSING_PHASE_OR_INTERVAL"], "wide": []}
     if stats["games"] < c["min_games"] or min(point["support"].values()) < c["min_phase_positions"]:
@@ -514,7 +535,7 @@ def _run(args):
     identity = identity_for(args, slug, plan, exclusions)
     if (state / "report.json").exists():
         doc = cp.load(state / "report.json")
-        if doc["identity"] != identity:
+        if doc["identity"][:len(identity)] != identity:
             raise ValueError("Stale report")
         return doc
     frozen = assets()
@@ -525,9 +546,74 @@ def _run(args):
     if args.stop_file:
         timer.start()
     try:
+        if getattr(args, "fallback_from", None):
+            return _fallback(args, slug, state, spec, identity)
         return _stages(args, slug, state, spec, identity, exclusions)
     finally:
         timer.cancel()
+
+
+def fallback_eligible(decision):
+    reasons = decision.get("reasons", []) + decision.get("wide", [])
+    return (decision.get("outcome") in ("FAIL", "INCONCLUSIVE") and bool(reasons)
+            and all(r in FALLBACK_REASONS or r.startswith("PHASE_POINT_") for r in reasons))
+
+
+def phase_recipes(selection):
+    return {p: {"depth": selection["phase_budgets"][p]["depth"], "cap": selection["phase_budgets"][p]["cap"]}
+            for p in cp.PHASES}
+
+
+def _fallback(args, slug, state, spec, identity):
+    source = Path(args.fallback_from)
+    base_bytes = (source / "report.json").read_bytes()
+    base = json.loads(base_bytes)
+    if (base["slug"] != slug or base["criterion_sha256"] != CRITERION_SHA256
+            or [base["identity"][i] for i in (3, 4, 6)] != [identity[i] for i in (3, 4, 6)]):
+        raise ValueError("Fallback source does not match this plan, exclusions and binaries")
+    panels = cp.load(source / "panels.json")["panels"]
+    if {a: cp.digest(rows) for a, rows in panels.items()} != base["panel_sha256"]:
+        raise ValueError("Fallback panels differ from the v1 report")
+    identity = identity + [PHASE_FALLBACK_SHA256, sha256(base_bytes).hexdigest()]
+    report = {"schema": PHASE_FALLBACK["schema"], "slug": slug, "identity": identity,
+              "criterion": CRITERION, "criterion_sha256": CRITERION_SHA256,
+              "fallback": PHASE_FALLBACK, "fallback_sha256": PHASE_FALLBACK_SHA256,
+              "base_report_sha256": sha256(base_bytes).hexdigest(), "base_decision": base["decision"],
+              "activation": False, "required_practical_review": REVIEW_SCHEMA,
+              "source_sha256": base["source_sha256"], "panel_sha256": base["panel_sha256"],
+              "support": base["support"], "profile_sha256": spec["profile_sha256"],
+              "profile_base64": spec["profile_base64"], "provisional": spec.get("provisional", False),
+              "engine_sha256": cp.RODENT_HASHES["rodent"], "stockfish_sha256": cp.STOCKFISH_SHA}
+    if not fallback_eligible(base["decision"]):
+        report["status"] = "FALLBACK_NOT_ELIGIBLE"
+        save(state / "report.json", report)
+        return report
+    recipes = phase_recipes(base["selection"])
+    global_recipe = {"depth": base["selection"]["depth"], "cap": base["selection"]["cap"]}
+    report["phase_recipes"] = recipes
+    if all(r == global_recipe for r in recipes.values()):
+        report["status"] = "FALLBACK_NOT_DISTINCT"
+        save(state / "report.json", report)
+        return report
+    raw = base64.b64decode(spec["profile_base64"], validate=True)
+    chk_args = argparse.Namespace(**{**vars(args), "state": state})
+    confirmation = panels["tune"] + panels["test"]
+    case_spec = {"candidate": ("player", recipes), "control": ("control", recipes)}
+    print("SEQ_FALLBACK_CONFIRM", slug, json.dumps(recipes, sort_keys=True), flush=True)
+    rows = measure_parallel(slug, "fallback-confirm", confirmation, raw, case_spec, {"candidate"},
+                            chk_args, identity)
+    stats = {"pooled": confirmation_stats(rows, level=0.95),
+             "tune": confirmation_stats([r for r in rows if r["arm"] == "tune"], level=0.95),
+             "test": confirmation_stats([r for r in rows if r["arm"] == "test"], level=0.95)}
+    decision = decide(stats["pooled"])
+    report.update(confirmation=stats, decision=decision,
+                  recipe=["Seq" + spec["profile_sha256"][:16], recipes])
+    report["status"] = decision["outcome"]
+    if decision["outcome"] == "PRODUCT_PASS":
+        report["clock_games"] = []
+        report["status"] = "PRODUCT_PASS_PENDING_PHASE_RUNTIME"
+    save(state / "report.json", report)
+    return report
 
 
 def _stages(args, slug, state, spec, identity, exclusions):
@@ -678,6 +764,7 @@ def main():
     rn.add_argument("--stop-file", type=Path)
     rn.add_argument("--segment-minutes", type=float, default=330)
     rn.add_argument("--preflight", action="store_true")
+    rn.add_argument("--fallback-from", type=Path, help="v1 state directory for the phase fallback")
     args = parser.parse_args()
     if args.action == "exclusions":
         inventory = cp.load(args.inventory)

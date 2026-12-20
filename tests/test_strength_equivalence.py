@@ -81,3 +81,24 @@ def test_panels_keep_arms_disjoint_and_skip_used_reserved_positions():
             "test": {"games": ["seen"], "positions": [se.hashed("x")]}}
     assert se.hashed("x") in used["test"]["positions"]
     assert se.fen_key("r1b k - - 0 1") == "r1b k - -"
+
+
+def test_phase_fallback_is_frozen_and_only_for_strength_shape_failures():
+    digest = sha256(json.dumps(se.PHASE_FALLBACK, sort_keys=True).encode()).hexdigest()
+    assert digest == se.PHASE_FALLBACK_SHA256
+    assert se.PHASE_FALLBACK["base_criterion_sha256"] == se.CRITERION_SHA256
+    assert se.fallback_eligible({"outcome": "FAIL", "reasons": ["PHASE_POINT_ENDGAME"], "wide": []})
+    assert se.fallback_eligible({"outcome": "INCONCLUSIVE", "reasons": [], "wide": ["GLOBAL_INTERVAL"]})
+    assert not se.fallback_eligible({"outcome": "FAIL", "reasons": ["STYLE_BELOW_CONTROL"], "wide": []})
+    assert not se.fallback_eligible({"outcome": "FAIL", "reasons": ["PHASE_POINT_OPENING", "SEVERE_GAP"], "wide": []})
+    assert not se.fallback_eligible({"outcome": "INCONCLUSIVE", "reasons": [], "wide": ["STYLE_INTERVAL"]})
+    assert not se.fallback_eligible({"outcome": "PRODUCT_PASS", "reasons": [], "wide": []})
+
+
+def test_fallback_decision_uses_wider_interval():
+    rows = _rows({"opening": 0.1, "middlegame": -0.2, "endgame": 0.0})
+    stats = se.confirmation_stats(rows, level=0.95)
+    assert stats["interval_level"] == 0.95 and "ci95" in stats and "ci90" not in stats
+    narrow = se.confirmation_stats(rows)["ci90"]["global"]
+    assert stats["ci95"]["global"][0] <= narrow[0] and stats["ci95"]["global"][1] >= narrow[1]
+    assert se.decide(stats)["outcome"] in ("PRODUCT_PASS", "INCONCLUSIVE")
