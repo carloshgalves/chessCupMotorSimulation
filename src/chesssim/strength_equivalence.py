@@ -553,6 +553,76 @@ def _run(args):
         timer.cancel()
 
 
+def phase_clock_games(chk, dest, player, recipes, book, *, max_plies=400):
+    """Four 10+2 games against Simple with the per-phase budget applied each move."""
+    import time
+    import chess.engine
+    import chess.pgn
+    from .fischer_baseline import phase
+    from .opening_books import select_book_move
+    exe = dest / "rodent-iv-plain.exe"
+    results = []
+    for num, control_depth in enumerate((10, 10, 16, 16), 1):
+        if chk.stopped():
+            raise Paused("games")
+        path = chk.directory / f"phase-game-{num}.json"
+        binding = cp.digest([chk.identity, recipes, num, control_depth, cp.file_hash(exe)])
+        if path.exists():
+            doc = cp.load(path)
+            if doc["binding"] != binding:
+                raise ValueError("Mismatched game checkpoint")
+            results.append(doc["meta"])
+            continue
+        focal_white = bool(num % 2)
+        with ExitStack() as stack:
+            engines = {color: stack.enter_context(cp._open_engine(
+                dest, exe, player if color == focal_white else CONTROL, book=False))
+                for color in (True, False)}
+            board, game = chess.Board(), chess.pgn.Game()
+            node, clocks, termination = game, {True: 600.0, False: 600.0}, None
+            started = time.monotonic()
+            while not board.is_game_over(claim_draw=True) and board.ply() < max_plies:
+                if chk.stopped():
+                    raise Paused("games")
+                if time.monotonic() - started > 2100:
+                    termination = "WallTimeLimit"
+                    break
+                move = None
+                if board.turn == focal_white and book:
+                    move = select_book_move(book, board, seed=2029, game_number=num)
+                spent = 0.0
+                if move is None:
+                    if board.turn == focal_white:
+                        r = recipes[phase(board)]
+                        depth, nodes = r["depth"], r["cap"]
+                    else:
+                        depth, nodes = control_depth, NODE_CEILING
+                    before = time.monotonic()
+                    move = engines[board.turn].play(board, chess.engine.Limit(
+                        depth=depth, nodes=nodes, white_clock=max(.001, clocks[True]),
+                        black_clock=max(.001, clocks[False]), white_inc=2, black_inc=2),
+                        game=game).move
+                    spent = time.monotonic() - before
+                clocks[board.turn] += 2 - spent
+                if clocks[board.turn] < 0:
+                    termination = "TimeForfeit"
+                    break
+                node = node.add_variation(move)
+                board.push(move)
+            outcome = board.outcome(claim_draw=True)
+            result = outcome.result() if outcome else "*"
+            termination = termination or (outcome.termination.name if outcome else "MaxPlies")
+            game.headers.update(Event="Strength equivalence phase fallback", Result=result,
+                                White=player.name if focal_white else "Simple",
+                                Black="Simple" if focal_white else player.name, Termination=termination)
+            meta = {"status": "COMPLETED" if outcome else "INCOMPLETE", "termination": termination,
+                    "result": result, "plies": board.ply(), "focal_white": focal_white,
+                    "usable": outcome is not None and termination != "TimeForfeit"}
+            chk.write(path, {"binding": binding, "pgn": str(game), "meta": meta})
+            results.append(meta)
+    return results
+
+
 def fallback_eligible(decision):
     reasons = decision.get("reasons", []) + decision.get("wide", [])
     return (decision.get("outcome") in ("FAIL", "INCONCLUSIVE") and bool(reasons)
@@ -609,9 +679,26 @@ def _fallback(args, slug, state, spec, identity):
     report.update(confirmation=stats, decision=decision,
                   recipe=["Seq" + spec["profile_sha256"][:16], recipes])
     report["status"] = decision["outcome"]
-    if decision["outcome"] == "PRODUCT_PASS":
-        report["clock_games"] = []
-        report["status"] = "PRODUCT_PASS_PENDING_PHASE_RUNTIME"
+    if decision["outcome"] != "FAIL":
+        chk = DurableMeasurements(state, args.stop_file, identity)
+        prior = cp.baseline_inventory()[slug]
+        data, _ = cp.historical(slug, prior)
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp) / "rodent"
+            players, _ = cp.prepare(args.rodent, dest, slug, prior)
+            alias, _ = install_profile(dest, players, raw, "Seq")
+            players[CONTROL.rodent_alias] = CONTROL
+            try:
+                book, book_info = cp.historical_book(slug, data, prior)
+            except ValueError as exc:
+                book, book_info = None, {"unavailable": str(exc)}
+            report["book_info"] = book_info
+            games = phase_clock_games(chk, dest, players[alias], recipes, book)
+        report["clock_games"] = games
+        if not all(g["usable"] for g in games):
+            decision["reasons"].append("CLOCK_VALIDATION")
+            decision["outcome"] = "FAIL"
+        report["status"] = decision["outcome"]
     save(state / "report.json", report)
     return report
 
