@@ -1,6 +1,6 @@
 # Calibração por força primeiro e equivalência pré-registrada
 
-Este protocolo substitui, para os 31 pendentes, a busca simultânea em profundidade, nós e pesos. Ele responde a dois achados medidos nos próprios dados de calibração:
+Este protocolo substitui, para os 31 pendentes de 19/12/2026, a busca simultânea em profundidade, nós e pesos. Ele responde a dois achados medidos nos próprios dados de calibração:
 
 - A diferença por posição entre a perda humana e a do motor tem desvio-padrão de 45 a 80 cp no meio-jogo. Com painéis de 30 a 60 posições por fase, o erro-padrão de cada média fica próximo do limite de ±10 cp. Um motor com diferença real zero passaria nos limites de fase e de média de FIT, TUNE e TEST em cerca de 4% das tentativas.
 - Em 58% a 76% das posições, todas as receitas testadas escolhem o mesmo lance. O efeito de cada parâmetro é menor que o ruído do painel. Por isso, a busca seleciona a receita favorecida pela amostra de FIT e o modelo de resposta não supera a média constante (`NO_VALIDATED_PREDICTIVE_GAIN`).
@@ -50,6 +50,26 @@ Registrada em 19/12/2026, enquanto todas as execuções da v1 ainda mediam FIT e
 - As demais regras não mudam. Antes da promoção, o runtime de produto precisa aplicar profundidade e limite de nós por fase, e as partidas contra Simple precisam ser repetidas com o orçamento por fase.
 
 O aceite de produto continua exigindo a [revisão de conversão e defesa](CONVERSION_DEFENSE.md) e a aprovação expressa do mantenedor para entrar no registro. Um resultado positivo não altera o registro automaticamente.
+
+## Homologações de 24/12/2026
+
+O mantenedor autorizou a homologação dos onze jogadores com `PRODUCT_PASS`. O registro exige também a revisão de conversão e defesa. A [revisão](https://github.com/carloshgalves/chessCupMotorSimulation/actions/runs/51479445660) jogou as mesmas 20 posições com cada motor e com o controle Simple, que converteu 13 e defendeu 7.
+
+| Jogador | Diferença global e intervalo de 90% | Conversão | Defesa | Decisão |
+| --- | --- | ---: | ---: | --- |
+| Caruana | +0,21 [-0,06; +0,48] | 15/20 | 10/20 | Homologado |
+| Gelfand | -0,22 [-0,49; +0,05] | 17/20 | 17/20 | Homologado |
+| Hou Yifan | -0,21 [-0,50; +0,13] | 8/20 | 6/20 | Homologado |
+| Karjakin | +0,20 [-0,03; +0,45] | 17/20 | 15/20 | Homologado |
+| Leko | +0,09 [-0,11; +0,28] | 20/20 | 13/20 | Homologado |
+| Nepomniachtchi | -0,10 [-0,34; +0,12] | 12/20 | 11/20 | Homologado |
+| Pillsbury | -0,06 [-0,47; +0,36] | 11/20 | 5/20 | Homologado |
+| Polugaevsky | +0,07 [-0,16; +0,31] | 19/20 | 13/20 | Homologado |
+| Reshevsky | +0,19 [-0,08; +0,45] | 13/20 | 14/20 | Homologado |
+| Svidler | +0,17 [-0,11; +0,48] | 19/20 | 13/20 | Homologado |
+| Geller | aprovado na segunda tentativa, com orçamento por fase | 4/20 | 4/20 | Retido: `REVIEW_DEFICIT` na conversão (p = 0,002) |
+
+A diferença está em pontos de probabilidade de vitória. Um valor positivo indica que o motor perdeu menos que o jogador. O registro contém agora 43 motores. A revisão detecta déficits grandes; com 20 posições, uma diferença pequena passa despercebida.
 
 ## Reavaliação dos 33 homologados
 

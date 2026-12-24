@@ -4,7 +4,7 @@ from hashlib import sha256
 
 import pytest
 
-from chesssim import strength_equivalence as se
+from chesssim import qualified_runtime as qr, strength_equivalence as se
 
 
 def test_criterion_is_frozen_by_hash():
@@ -12,7 +12,25 @@ def test_criterion_is_frozen_by_hash():
     assert digest == se.CRITERION_SHA256
     plan = json.load(open("docs/evidence/strength-equivalence-plan.json"))
     assert plan["criterion_sha256"] == se.CRITERION_SHA256
-    assert set(plan["players"]).isdisjoint(json.load(open("src/chesssim/data/qualified_game_assets.json"))["players"])
+    registry = json.load(open("src/chesssim/data/qualified_game_assets.json"))["players"]
+    released = {s for s, a in registry.items() if a.get("partition_version") == qr.STRENGTH_PARTITION}
+    assert set(plan["players"]) & set(registry) == released
+
+
+def test_strength_releases_replay_the_frozen_decision():
+    released = {s: a for s, a in qr.assets().items() if a.get("partition_version") == qr.STRENGTH_PARTITION}
+    assert qr.STRENGTH_CRITERION == se.CRITERION_SHA256
+    assert set(released) == {"caruana", "gelfand", "hou-yifan", "karjakin", "leko", "nepomniachtchi",
+                             "pillsbury", "polugaevsky", "reshevsky", "svidler"}
+    launch = json.load(open("docs/evidence/conversion-review-launch.json"))["candidates"]
+    for slug, asset in released.items():
+        assert se.decide(asset["evidence"])["outcome"] == "PRODUCT_PASS"
+        assert asset["qualification_report_sha256"] == launch[slug]["report_sha256"]
+        assert asset["qualification_run_id"] == int(launch[slug]["run"])
+        bad = json.loads(json.dumps(asset))
+        bad["evidence"]["ci90"]["global"][1] = 0.6
+        with pytest.raises(ValueError, match="evidence"):
+            qr.check_strength_release(slug, bad)
 
 
 def test_win_probability_compresses_decided_positions():

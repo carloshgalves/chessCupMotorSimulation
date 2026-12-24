@@ -10,8 +10,14 @@ from chesssim.qualified_runtime import assets
 
 
 def test_existing_assets_have_exact_historical_exception_only():
-    assert set(assets()) == set(policy.BASELINE["assets"])
+    assert set(assets()) == set(policy.BASELINE["assets"]) | set(policy.APPROVALS)
+    assert not set(policy.BASELINE["assets"]) & set(policy.APPROVALS)
     for slug, asset in assets().items():
+        if slug in policy.APPROVALS:
+            assert policy.require_review(slug, asset) == "REVIEWED"
+            with pytest.raises(ValueError, match="Unreviewed"):
+                policy.require_review(slug, dict(asset, depth=asset["depth"] + 1))
+            continue
         assert policy.require_review(slug, asset) == "EXISTING_ASSET_UNDER_REVIEW"
         with pytest.raises(ValueError, match="Missing"):
             policy.require_review(slug, dict(asset, depth=asset["depth"] + 1))

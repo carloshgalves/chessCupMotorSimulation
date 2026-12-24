@@ -47,8 +47,8 @@ def entry(slug, report, source, review, review_sha, period):
         "conversion_review": {"schema": SCHEMA, "panel_sha256": review["panel_sha256"],
                               "report_sha256": review_sha,
                               **{role: {k: review[role][k] for k in fields} for role in ("conversion", "defense")}},
-        "decision": "Maintainer explicitly authorized the product homologation on 2026-12-23, "
-                    "conditional on the paired conversion and defense review.",
+        "decision": "Maintainer explicitly authorized the product homologation on 2026-12-24 (UTC); "
+                    "released after the paired conversion and defense review required by the project.",
         "limitations": ["Equivalence covers average move quality in the confirmation panel, not an Elo estimate"],
         "restrictions": ["Frozen exact profile, budget and repertoire; no automatic recalibration"],
     }

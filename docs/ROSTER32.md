@@ -1,6 +1,8 @@
 # Calibração individual do grupo original de 32 jogadores
 
-Em 13/12/2026, Korchnoi foi homologado numericamente para produto. O registro contém 33 motores congelados e restam 31 jogadores pendentes. A [auditoria dos resultados](ELIGIBILITY_AUDIT_2026-12-13.md) apresenta os motivos individuais. A tabela abaixo preserva as âncoras anteriores à rodada.
+Em 13/12/2026, Korchnoi foi homologado numericamente para produto. O registro passou a conter 33 motores congelados, com 31 jogadores pendentes. A [auditoria dos resultados](ELIGIBILITY_AUDIT_2026-12-13.md) apresenta os motivos individuais. A tabela abaixo preserva as âncoras anteriores à rodada.
+
+Em 24/12/2026, dez desses 31 foram homologados pelo [protocolo de força e equivalência](STRENGTH_EQUIVALENCE.md#homologações-de-24122026): Caruana, Gelfand, Hou Yifan, Karjakin, Leko, Nepomniachtchi, Pillsbury, Polugaevsky, Reshevsky e Svidler. O registro contém 43 motores e restam 21 pendentes.
 
 O [manifesto executável](evidence/roster32-calibration.json) registra os recortes, os relatórios de origem, os parâmetros de cada intervenção e as duplas de execução. As colunas FIT e TUNE mostram a diferença anterior entre a perda média humana e a do motor em centipeões. Valores positivos indicam que o motor perdeu menos. Um traço indica ausência de relatório final reutilizável. Os números abaixo orientam experimentos e não qualificam jogadores.
 

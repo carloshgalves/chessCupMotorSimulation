@@ -81,7 +81,10 @@ def test_real_qualified_three_execution_paths(tmp_path, monkeypatch):
                       "nimzowitsch": 20, "reti": 20, "larsen": 16, "topalov": 20,
                       "chiburdanidze": 16, "vachier-lagrave": 10,
                       "taimanov": 16, "gligoric": 16, "grischuk": 15,
-                      "mamedyarov": 18, "portisch": 20, "ivanchuk": 14, "kamsky": 20, "capablanca": 18, "kramnik": 19, "carlsen": 17, "korchnoi": 24}
+                      "mamedyarov": 18, "portisch": 20, "ivanchuk": 14, "kamsky": 20, "capablanca": 18, "kramnik": 19, "carlsen": 17, "korchnoi": 24,
+                      "caruana": 24, "gelfand": 24, "hou-yifan": 24, "karjakin": 24,
+                      "leko": 24, "nepomniachtchi": 24, "pillsbury": 24, "polugaevsky": 24,
+                      "reshevsky": 24, "svidler": 24}
     pair = ("chiburdanidze", "vachier-lagrave")
     _, p, b, d, res = resolve(root, pair)
     output = play_duel(folder, tmp_path, p[pair[0]], p[pair[1]], depth=20,
@@ -214,7 +217,10 @@ def test_numeric_product_profiles_and_deferred_confirmation():
 @pytest.mark.parametrize("pair", [("taimanov", "gligoric"), ("grischuk", "mamedyarov"),
                                  ("portisch", "ivanchuk"), ("kamsky", "gligoric"),
                                  ("capablanca", "kamsky"), ("kramnik", "capablanca"), ("carlsen", "kramnik"),
-                                 ("korchnoi", "carlsen")])
+                                 ("korchnoi", "carlsen"),
+                                 ("caruana", "karjakin"), ("gelfand", "svidler"),
+                                 ("hou-yifan", "leko"), ("nepomniachtchi", "polugaevsky"),
+                                 ("pillsbury", "reshevsky")])
 def test_real_numeric_product_pairs(tmp_path, pair):
     root = Path(os.environ["CHESSSIM_QUALIFIED_RODENT"])
     folder, p, books, depths, resources = resolve(root, pair)
@@ -259,7 +265,7 @@ def test_korchnoi_numeric_product_release_preserves_diagnostic_scope():
     from chesssim.cp_product_policy import assess
     a = assets()["korchnoi"]
     ev = a["evidence"]
-    assert len(SLUGS) == 33
+    assert len(SLUGS) == 43
     assert a["qualification_run_id"] == 48904429562
     assert a["qualification_artifact_id"] == 16616311046
     assert a["depth"] == 24 and a["uci_node_cap"] == 5000000

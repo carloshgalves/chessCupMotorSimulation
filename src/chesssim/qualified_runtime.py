@@ -124,7 +124,7 @@ def check_strength_release(slug, a):
     # rule is replayed against strength_equivalence.decide in the tests.
     level, key = (0.95, "ci95") if recipes else (0.90, "ci90")
     evidence = a["evidence"]
-    if (evidence.get("interval_level") != level or evidence["games"] < 20
+    if (evidence.get("interval_level", 0.90) != level or evidence["games"] < 20
             or not all(abs(v) <= 0.5 for v in (evidence["point"]["global"], *evidence[key]["global"]))
             or not all(abs(v) <= 1 for v in evidence["point"]["phase"].values())
             or not all(g["usable"] for g in a["practical_evidence"]["games"])

@@ -1,6 +1,6 @@
 # Revisão de conversão e defesa
 
-Esta revisão acompanha os 33 perfis congelados, as 31 referências pendentes e as novas receitas. A execução é independente da fila de calibração. O serviço observa os relatórios finais e agenda separadamente cada receita selecionada, com identificação pelo conteúdo do perfil, profundidade e limite de nós. Um resultado da referência não se transfere para o candidato. O ensaio de Philidor serve como diagnóstico prático e não supre a falta de partidas históricas.
+Esta revisão acompanha os perfis congelados, as referências pendentes e as novas receitas. A execução é independente da fila de calibração. O serviço observa os relatórios finais e agenda separadamente cada receita selecionada, com identificação pelo conteúdo do perfil, profundidade e limite de nós. Um resultado da referência não se transfere para o candidato. O ensaio de Philidor serve como diagnóstico prático e não supre a falta de partidas históricas.
 
 ## Critérios
 
