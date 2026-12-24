@@ -20,6 +20,6 @@ A `EXTENSION`, no [código](../src/chesssim/strength_equivalence.py), foi fixada
 - **Tentativas:** a confirmação reutiliza posições já medidas. Para compensar, o intervalo é de 90% na primeira decisão, 95% na segunda e 96,67% na terceira.
 - **Repertório de aberturas:** não muda.
 
-O [plano](evidence/strength-equivalence-extension-plan.json) cobre 18 dos 21 pendentes. Timman e Wesley So estão na segunda tentativa e Philidor não tem partidas suficientes. Morphy, Staunton e Zukertort quase não ganham posições, e o resultado provável é continuarem inconclusivos.
+O [plano](evidence/strength-equivalence-extension-plan.json) cobre 20 dos 21 pendentes. Timman e Wesley So entraram depois de a segunda tentativa ficar inconclusiva. Philidor não tem partidas suficientes. Morphy, Staunton e Zukertort quase não ganham posições, e o resultado provável é continuarem inconclusivos.
 
 Uma aprovação pela extensão ainda exige a [revisão de conversão e defesa](CONVERSION_DEFENSE.md) e a aprovação expressa do mantenedor.

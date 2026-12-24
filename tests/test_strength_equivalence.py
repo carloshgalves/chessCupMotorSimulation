@@ -195,7 +195,7 @@ def test_extension_keeps_every_margin_and_only_covers_pending_players():
     pending = json.load(open("docs/evidence/strength-equivalence-plan.json"))["players"]
     assert plan["extension_sha256"] == se.EXTENSION_SHA256
     assert se.EXTENSION["base_criterion_sha256"] == se.CRITERION_SHA256
-    assert len(plan["players"]) == 18 and not set(plan["players"]) & set(qr.assets())
+    assert len(plan["players"]) == 20 and not set(plan["players"]) & set(qr.assets())
     for slug, spec in plan["players"].items():
         assert {k: v for k, v in spec.items() if k != "extension"} == pending[slug]
         assert str(spec["extension"]["attempt"]) in se.EXTENSION["interval_level_by_attempt"]

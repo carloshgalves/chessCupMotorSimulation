@@ -30,6 +30,11 @@
    "artifact": "seq-leko-s2",
    "report_sha256": "cd2808294cd6fba7318af42eb15931c66ebf133daebfaec3fafe729b3d215089"
   },
+  "mequinho": {
+   "run": "51511774584",
+   "artifact": "seq-strength-equivalence-extension-mequinho-s2",
+   "report_sha256": "581a7b4eb6784392f9df6659cfec7b829f8b30c0cbec981ce85ed3241391d9af"
+  },
   "nepomniachtchi": {
    "run": "50556249523",
    "artifact": "seq-nepomniachtchi-s2",
@@ -56,5 +61,8 @@
    "report_sha256": "80c1151ca40ccbeb31ad137ed46146fd744afa6cec0ff825d1dd7b6cb947d1a3"
   }
  },
- "note": "Conversion and defense review required before registering the strength-equivalence passes"
+ "note": "Conversion and defense review required before registering the strength-equivalence passes",
+ "players": [
+  "mequinho"
+ ]
 }

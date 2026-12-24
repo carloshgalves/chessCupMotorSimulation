@@ -39,7 +39,7 @@ Uma receita avulsa pode ser examinada com um relatório que contenha slug, profi
 python -m chesssim.conversion_review --artifacts "$ARTIFACTS" --bundle "$BUNDLE" --candidate "$REPORT" --state "$OUT"
 ```
 
-No GitHub, o [workflow de revisão](../.github/workflows/conversion-review.yml) lê o [arquivo de disparo](evidence/conversion-review-launch.json), que fixa o run, o artefato e o SHA-256 do relatório de cada candidato. Cada jogador divide as 20 posições por quatro processos com `--shards` e `--shard`. Um passo final reúne as partidas, repete todas as verificações e grava o relatório. A auditoria corre depois, com o controle Simple. Receitas com orçamento por fase usam o limite da fase de cada lance.
+No GitHub, o [workflow de revisão](../.github/workflows/conversion-review.yml) lê o [arquivo de disparo](evidence/conversion-review-launch.json), que fixa o run, o artefato e o SHA-256 do relatório de cada candidato. A lista `players` indica quais candidatos correm. Cada jogador divide as 20 posições por quatro processos com `--shards` e `--shard`. Um passo final reúne as partidas, repete todas as verificações e grava o relatório. A auditoria corre depois, com o controle Simple. Receitas com orçamento por fase usam o limite da fase de cada lance.
 
 ## Decisão de produto
 

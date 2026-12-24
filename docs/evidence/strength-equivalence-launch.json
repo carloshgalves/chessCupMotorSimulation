@@ -2,24 +2,8 @@
  "mode": "run",
  "plan": "extension",
  "players": [
-  "aronian",
-  "bronstein",
-  "chigorin",
-  "ding-liren",
-  "euwe",
-  "gaprindashvili",
-  "geller",
-  "judit-polgar",
-  "keres",
-  "kosteniuk",
-  "mequinho",
-  "morphy",
-  "najdorf",
-  "nakamura",
-  "shirov",
-  "short",
-  "staunton",
-  "zukertort"
+  "timman",
+  "wesley-so"
  ],
- "note": "Larger serious-game sample for 18 pending players; margins unchanged; every player passes a preflight gate first"
+ "note": "Third and last preregistered attempt, after the inconclusive fallback run 51481254148; the other 18 players stay in run 51511774584"
 }

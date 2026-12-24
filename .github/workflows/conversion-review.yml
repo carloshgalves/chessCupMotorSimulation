@@ -27,7 +27,9 @@ jobs:
           python -m pip install -e '.[dev]'
           python -m pytest -q tests/test_conversion_review.py
       - id: plan
-        run: echo "players=$(jq -c '["control"] + (.candidates | keys)' "$LAUNCH")" >> "$GITHUB_OUTPUT"
+        run: |
+          jq -e '(.players - (.candidates | keys)) == [] and (.players | length) > 0' "$LAUNCH"
+          echo "players=$(jq -c '["control"] + .players' "$LAUNCH")" >> "$GITHUB_OUTPUT"
   review:
     needs: protocol
     runs-on: ubuntu-latest
