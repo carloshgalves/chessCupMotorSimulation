@@ -15,6 +15,11 @@ from .opening_books import load_opening_book, select_book_move
 from .registry import add_to_first_set, registered_aliases
 
 MODE = "qualified"
+STRENGTH_PARTITION = "strength-equivalence-v1"
+# strength_equivalence.CRITERION_SHA256; that module imports this one.
+STRENGTH_CRITERION = "525a5fc6086ee5e2e23b949d28aa722abce93f3ee0565a43242b9c4db32bac6f"
+# Releases whose exact profile bytes live in the registry.
+EMBEDDED_PARTITIONS = frozenset(("cp-global-recovery-v3", STRENGTH_PARTITION))
 VERSION = "qualified-product-v1"
 NODE_CAP = 5_000_000
 LEGACY_SLUGS = frozenset(("fischer", "tal", "karpov", "kasparov"))
@@ -104,6 +109,29 @@ def _compact(recipes):
     return ",".join(f"{p}:{recipes[p]['depth']}/{recipes[p]['cap']}" for p in PHASES)
 
 
+def check_strength_release(slug, a):
+    """A strength-equivalence pass keeps its confirmed statistics and recipe."""
+    required = ("alias", "historical_source_sha256", "historical_book_digest", "qualification_run_id",
+                "qualification_artifact", "qualification_report_sha256", "profile_base64", "practical_evidence")
+    if (a.get("release_scope") != "MAINTAINER_APPROVED_PRODUCT" or a.get("test_gate") != "PRODUCT_PASS"
+            or a.get("criterion_sha256") != STRENGTH_CRITERION or any(not a.get(k) for k in required)):
+        raise ValueError("Incomplete strength release: " + slug)
+    profile = sha256(base64.b64decode(a["profile_base64"], validate=True)).hexdigest()
+    if profile != a["hashes"]["profile"] or a["alias"] != "Seq" + profile[:16]:
+        raise ValueError("Frozen profile bytes mismatch: " + slug)
+    recipes = asset_phase_recipes(a)
+    # Fallback releases use the preregistered 95% interval. The full decision
+    # rule is replayed against strength_equivalence.decide in the tests.
+    level, key = (0.95, "ci95") if recipes else (0.90, "ci90")
+    evidence = a["evidence"]
+    if (evidence.get("interval_level") != level or evidence["games"] < 20
+            or not all(abs(v) <= 0.5 for v in (evidence["point"]["global"], *evidence[key]["global"]))
+            or not all(abs(v) <= 1 for v in evidence["point"]["phase"].values())
+            or not all(g["usable"] for g in a["practical_evidence"]["games"])
+            or len(a["practical_evidence"]["games"]) != 4):
+        raise ValueError("Strength evidence invalid: " + slug)
+
+
 def assets():
     from .conversion_policy import require_review
     doc = json.loads(files("chesssim.data").joinpath("qualified_game_assets.json").read_text())
@@ -115,6 +143,9 @@ def assets():
         asset_node_cap(asset)
     for slug in set(result) - LEGACY_SLUGS:
         a = result[slug]
+        if a.get("partition_version") == STRENGTH_PARTITION:
+            check_strength_release(slug, a)
+            continue
         if a.get("partition_version") == "cp-global-recovery-v3":
             if (a.get("release_scope") != "MAINTAINER_APPROVED_PRODUCT"
                     or not a.get("qualification_run_id") or not a.get("qualification_artifact_id")
@@ -227,7 +258,7 @@ def prepare(root):
         for slug, asset in registry.items():
             original = find_player(slug)
             p = player_for(slug, asset)
-            if asset.get("partition_version") == "cp-global-recovery-v3":
+            if asset.get("partition_version") in EMBEDDED_PARTITIONS:
                 from .roster_product_wave import source as wave_source, product_book
                 data = wave_source(slug)
                 if sha256(data[0]).hexdigest() != asset["historical_source_sha256"]:

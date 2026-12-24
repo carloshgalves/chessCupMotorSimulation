@@ -313,6 +313,14 @@ def verify_measured(rows, expected, cases, scored):
             raise ValueError("Stability replay mismatch")
 
 
+def baseline_record(slug):
+    """Earlier baseline; registry engines are bound by the registry instead."""
+    record = cp.baseline_inventory().get(slug)
+    if record is None and slug not in assets():
+        raise ValueError("Missing baseline record: " + slug)
+    return record or {}
+
+
 def install_profile(dest, players, raw, label):
     """Install the verified profile bytes under a content-derived alias."""
     h = sha256(raw).hexdigest()
@@ -337,7 +345,7 @@ def _worker(job):
     """Measure one shard in its own engines; resumable through its journal."""
     (slug, stage, shard, rows, raw, case_spec, scored, rodent, stockfish,
      state, stop_file, identity) = job
-    prior = cp.baseline_inventory()[slug]
+    prior = baseline_record(slug)
     chk = DurableMeasurements(Path(state), stop_file, identity)
     with tempfile.TemporaryDirectory() as tmp, ExitStack() as stack:
         dest = Path(tmp) / "rodent"
@@ -732,7 +740,7 @@ def _fallback(args, slug, state, spec, identity):
     report["status"] = decision["outcome"]
     if decision["outcome"] != "FAIL":
         chk = DurableMeasurements(state, args.stop_file, identity)
-        prior = cp.baseline_inventory()[slug]
+        prior = baseline_record(slug)
         data, _ = cp.historical(slug, prior)
         with tempfile.TemporaryDirectory() as tmp:
             dest = Path(tmp) / "rodent"
@@ -756,7 +764,7 @@ def _fallback(args, slug, state, spec, identity):
 
 def _stages(args, slug, state, spec, identity, exclusions):
     chk = DurableMeasurements(state, args.stop_file, identity)
-    prior = cp.baseline_inventory()[slug]
+    prior = baseline_record(slug)
     data, _ = cp.historical(slug, prior)
     corpus = sha256(data[0]).hexdigest()
     if spec.get("source_sha256") and spec["source_sha256"] != corpus:

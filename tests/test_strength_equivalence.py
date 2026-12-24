@@ -163,3 +163,10 @@ def test_endless_reference_search_marks_the_position_unstable():
     with pytest.raises(ValueError):
         se.verify_measured([{**late, "reference_truncated": False, "stable": True}], [row], {}, set())
     assert se.confirmation_stats([{**first, "game": "g"}])["coverage"] == 0
+
+
+def test_frozen_plan_players_have_a_baseline_or_registry_binding():
+    for slug in json.load(open("docs/evidence/strength-equivalence-frozen-plan.json"))["players"]:
+        assert isinstance(se.baseline_record(slug), dict)
+    with pytest.raises(ValueError, match="Missing baseline"):
+        se.baseline_record("nobody")
