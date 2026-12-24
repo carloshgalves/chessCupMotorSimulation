@@ -14,6 +14,10 @@ Este protocolo substitui, para os 31 pendentes, a busca simultânea em profundid
 5. **Métrica.** Usamos a perda de probabilidade de vitória em pontos percentuais, com a curva logística de inclinação 0,00368208. Mates contam como 0% ou 100%. A perda em centipeões continua registrada para comparação.
 6. **Referência.** A referência é o Stockfish fixado, com as profundidades adaptativas 24, 28 e 32 do protocolo vigente.
 
+### Teto de nós da referência
+
+Desde 23/12/2026, cada busca do Stockfish de referência tem um teto de 200 milhões de nós. Aronian, Keres e Nakamura ficaram parados em finais empatados, nos quais as profundidades 28 e 32 não terminavam. Quando uma busca atinge o teto, a posição conta como instável: fica fora das médias e pesa na regra de 90% de cobertura. O `CRITERION` não muda. Os relatórios anteriores foram medidos sem teto.
+
 ## Critério de produto
 
 O critério está fixado em `CRITERION` no [código](../src/chesssim/strength_equivalence.py), com SHA-256 registrado no plano. Ele foi definido antes de qualquer medição de confirmação. As margens convertem os limites anteriores de ±5 cp e ±10 cp pela inclinação da curva na igualdade, que vale 0,092 ponto por centipeão.
@@ -46,6 +50,10 @@ Registrada em 19/12/2026, enquanto todas as execuções da v1 ainda mediam FIT e
 - As demais regras não mudam. Antes da promoção, o runtime de produto precisa aplicar profundidade e limite de nós por fase, e as partidas contra Simple precisam ser repetidas com o orçamento por fase.
 
 O aceite de produto continua exigindo a [revisão de conversão e defesa](CONVERSION_DEFENSE.md) e a aprovação expressa do mantenedor para entrar no registro. Um resultado positivo não altera o registro automaticamente.
+
+## Reavaliação dos 33 homologados
+
+O plano `frozen` mede os 33 motores homologados antes deste protocolo, com o perfil e a receita exatos do registro, em TUNE e TEST. Não há seleção de orçamento nem partidas contra Simple. O resultado é diagnóstico: não altera nem desativa nenhum motor.
 
 ## Execução
 

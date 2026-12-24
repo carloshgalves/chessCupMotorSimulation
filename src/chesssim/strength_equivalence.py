@@ -21,9 +21,10 @@ import tempfile
 import threading
 
 import chess
+import chess.engine
 
 from . import bilateral_cp as cp
-from .adaptive_quality_parity import DEPTHS as REF_DEPTHS, _disagree, adaptive_reference
+from .adaptive_quality_parity import DEPTHS as REF_DEPTHS, _disagree, _reference_top2, _score
 from .conversion_policy import SCHEMA as REVIEW_SCHEMA
 from .cp_checkpoints import Paused
 from .measured_calibration import DurableMeasurements, exclusive, save
@@ -41,6 +42,8 @@ LADDER = tuple(("depth", d, NODE_FLOOR) for d in DEPTH_LEVELS) + tuple(
     ("nodes", LADDER_DEPTH, c) for c in NODE_LEVELS)
 CONTROL = cp.Player(0, "Simple", "control-simple", "control", "Simple", "simple.txt")
 WORKERS = 4
+# Per Stockfish search, about ten times a typical depth-24 endgame search.
+REFERENCE_NODE_CAP = 200_000_000
 
 # Frozen before any confirmation position is measured. Changing any value
 # requires a new schema version and invalidates earlier decisions.
@@ -213,6 +216,55 @@ def select_panels(slug, data, used):
 
 # ---------------------------------------------------------------- measurement
 
+class ReferenceBudget(Exception):
+    """One reference search needed more nodes than REFERENCE_NODE_CAP."""
+
+
+class BoundedReference:
+    """Stockfish with a deterministic node ceiling added to every depth limit.
+
+    Drawn endings can make depths 28 and 32 effectively endless. A search cut
+    short never yields a score: the position is recorded as unstable instead.
+    """
+
+    def __init__(self, engine, cap=REFERENCE_NODE_CAP):
+        self.engine, self.cap = engine, cap
+
+    def analyse(self, board, limit, **options):
+        # Callers may select score fields only; the depth check needs the rest.
+        options["info"] = chess.engine.INFO_ALL
+        infos = self.engine.analyse(board, replace(limit, nodes=self.cap), **options)
+        for info in infos if isinstance(infos, list) else [infos]:
+            if type(info.get("depth")) is not int or info["depth"] < limit.depth:
+                raise ReferenceBudget
+        return infos
+
+
+def bounded_reference(ref, board, moves):
+    """adaptive_reference, keeping only depths whose searches all finished."""
+    history, bounded = [], BoundedReference(ref)
+    for depth in REF_DEPTHS:
+        try:
+            ranked = _reference_top2(bounded, board, depth)
+            roots = sorted(set(moves.values()) | {item["move"] for item in ranked})
+            evals = {m: _score(bounded, board, chess.Move.from_uci(m), depth) for m in roots}
+        except ReferenceBudget:
+            return history, True
+        history.append({"depth": depth, "ranked": ranked, "evals": evals,
+                        "inconsistent": _disagree(ranked, evals)})
+        if not history[-1]["inconsistent"]:
+            break
+    return history, False
+
+
+def reference_scores(history, evaluated):
+    if not history:
+        return {}
+    evals = history[-1]["evals"]
+    best = evals[history[-1]["ranked"][0]["move"]]
+    return {k: decision_metric(best, evals[m]) for k, m in evaluated.items()}
+
+
 def measure_rows(ref, engines, cases, rows, scored):
     """Engine choices for every case; reference scores only for ``scored``."""
     result = []
@@ -224,12 +276,10 @@ def measure_rows(ref, engines, cases, rows, scored):
                 recipe = (recipe[0], recipe[1][row["phase"]]["depth"], recipe[1][row["phase"]]["cap"])
             moves[label], telemetry[label] = cp.engine_move(engines[recipe[0]], board, recipe)
         evaluated = {k: v for k, v in moves.items() if k == "human" or k in scored}
-        history = adaptive_reference(ref, board, evaluated)
-        final = history[-1]
-        best = final["evals"][final["ranked"][0]["move"]]
-        scores = {k: decision_metric(best, final["evals"][m]) for k, m in evaluated.items()}
-        result.append({**row, "moves": moves, "scores": scores, "reference": history,
-                       "telemetry": telemetry, "stable": not final["inconsistent"]})
+        history, truncated = bounded_reference(ref, board, evaluated)
+        result.append({**row, "moves": moves, "scores": reference_scores(history, evaluated),
+                       "reference": history, "reference_truncated": truncated, "telemetry": telemetry,
+                       "stable": not truncated and not history[-1]["inconsistent"]})
     return result
 
 
@@ -246,19 +296,20 @@ def verify_measured(rows, expected, cases, scored):
         if any(m not in legal for m in r["moves"].values()):
             raise ValueError("Illegal recorded choice")
         history = r["reference"]
-        if not history or [s["depth"] for s in history] != list(REF_DEPTHS[:len(history)]):
+        truncated = r["reference_truncated"]
+        if type(truncated) is not bool or (truncated and len(history) == len(REF_DEPTHS)):
+            raise ValueError("Invalid reference truncation")
+        if (not history and not truncated) or [s["depth"] for s in history] != list(REF_DEPTHS[:len(history)]):
             raise ValueError("Invalid reference-depth sequence")
         for step in history:
             if len(step["ranked"]) != 2 or step["inconsistent"] != _disagree(step["ranked"], step["evals"]):
                 raise ValueError("Reference stability mismatch")
-        if any(not s["inconsistent"] for s in history[:-1]):
+        if any(not s["inconsistent"] for s in (history if truncated else history[:-1])):
             raise ValueError("Invalid adaptive reference termination")
-        final = history[-1]
-        best = final["evals"][final["ranked"][0]["move"]]
         evaluated = {k: v for k, v in r["moves"].items() if k == "human" or k in scored}
-        if {k: decision_metric(best, final["evals"][m]) for k, m in evaluated.items()} != r["scores"]:
+        if reference_scores(history, evaluated) != r["scores"]:
             raise ValueError("Score replay mismatch")
-        if r["stable"] != (not final["inconsistent"]):
+        if r["stable"] != (not truncated and not history[-1]["inconsistent"]):
             raise ValueError("Stability replay mismatch")
 
 
@@ -557,7 +608,6 @@ def _run(args):
 def phase_clock_games(chk, dest, player, recipes, book, *, max_plies=400):
     """Four 10+2 games against Simple with the per-phase budget applied each move."""
     import time
-    import chess.engine
     import chess.pgn
     from .fischer_baseline import phase
     from .opening_books import select_book_move

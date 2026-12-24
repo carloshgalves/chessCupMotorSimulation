@@ -109,3 +109,15 @@ def test_auditor_rejects_wrong_report_identity(tmp_path):
     (tmp_path / "report.json").write_text(json.dumps(bad))
     with pytest.raises(ValueError, match="identity"):
         verified_results(tmp_path, [])
+
+
+def test_phase_recipe_limits_follow_the_board():
+    recipes = {"opening": {"depth": 24, "cap": 5_000_000}, "middlegame": {"depth": 24, "cap": 150_000},
+               "endgame": {"depth": 24, "cap": 62_000}}
+    assert runner.valid_limits((recipes,)) and runner.valid_limits((24, 62_000))
+    assert not runner.valid_limits((24, 5)) and not runner.valid_limits((24,) * 3)
+    with pytest.raises(ValueError, match="phase recipes"):
+        runner.valid_limits(({"opening": recipes["opening"]},))
+    assert runner.budget((recipes,), chess.Board()) == (24, 5_000_000)
+    assert runner.budget((recipes,), chess.Board("8/5k2/8/8/8/8/3K4/6R1 w - - 0 60")) == (24, 62_000)
+    assert runner.budget((16, 40_000), chess.Board()) == (16, 40_000)

@@ -124,3 +124,42 @@ def test_runtime_phase_recipes_are_validated_and_applied(monkeypatch):
         qr.turn_limit({**resources, "phase_recipes": {}}, "x", board)
     with pytest.raises(ValueError, match="Invalid qualified phase recipes"):
         qr.asset_phase_recipes({"phase_recipes": {"opening": {"depth": 24, "cap": 5}}})
+
+
+class _Reference:
+    """Scripted Stockfish: depths listed in ``endless`` stop short of the limit."""
+    def __init__(self, endless=(), unstable=()):
+        self.endless, self.unstable, self.caps = endless, unstable, set()
+
+    def analyse(self, board, limit, multipv=None, root_moves=None, game=None, info=None):
+        import chess
+        assert info == chess.engine.INFO_ALL
+        self.caps.add(limit.nodes)
+        depth = limit.depth - 1 if limit.depth in self.endless else limit.depth
+        def line(move, cp):
+            return {"depth": depth, "pv": [move], "score": chess.engine.PovScore(chess.engine.Cp(cp), board.turn)}
+        if multipv:
+            return [line(m, 100) for m in list(board.legal_moves)[:2]]
+        return line(root_moves[0], 0 if limit.depth in self.unstable else 100)
+
+
+def _measured(ref):
+    import chess
+    row = {"id": "x", "prefix": [], "fen": chess.STARTING_FEN, "move": "e2e4", "phase": "opening"}
+    got = se.measure_rows(ref, {}, {}, [row], set())
+    se.verify_measured(got, [row], {}, set())
+    return got[0], row
+
+
+def test_endless_reference_search_marks_the_position_unstable():
+    ok, _ = _measured(ref := _Reference())
+    assert ok["stable"] and not ok["reference_truncated"] and ref.caps == {se.REFERENCE_NODE_CAP}
+    late, row = _measured(_Reference(endless=(28,), unstable=(24,)))
+    assert not late["stable"] and late["reference_truncated"] and len(late["reference"]) == 1
+    first, _ = _measured(_Reference(endless=(24,)))
+    assert first["reference"] == [] and first["scores"] == {} and not first["stable"]
+    with pytest.raises(ValueError):
+        se.verify_measured([{**late, "stable": True}], [row], {}, set())
+    with pytest.raises(ValueError):
+        se.verify_measured([{**late, "reference_truncated": False, "stable": True}], [row], {}, set())
+    assert se.confirmation_stats([{**first, "game": "g"}])["coverage"] == 0

@@ -84,6 +84,21 @@ def replay(text, start, focal_white):
     return "win" if outcome.winner == focal_white else "loss"
 
 
+def budget(limits, board):
+    """Depth and node cap of the reviewed profile, honoring per-phase recipes."""
+    if len(limits) == 1:
+        chosen = limits[0][cp.phase(board)]
+        return chosen["depth"], chosen["cap"]
+    return limits
+
+
+def valid_limits(limits):
+    if len(limits) == 1:
+        return runtime.asset_phase_recipes({"phase_recipes": limits[0]}) is not None
+    return (len(limits) == 2 and all(type(x) is int for x in limits)
+            and 1 <= limits[0] <= 24 and 10000 <= limits[1] <= 5000000)
+
+
 def play(root, focal, limits, fen, focal_white, probe=False):
     white, black = (focal, SIMPLE) if focal_white else (SIMPLE, focal)
     exe, paths = cp.validate(root, white, black)
@@ -99,7 +114,7 @@ def play(root, focal, limits, fen, focal_white, probe=False):
         engines = {color: stack.enter_context(cp._open_engine(root, exe, player, book=False))
                    for color, player in [(True, white), (False, black)]}
         while not (outcome := board.outcome(claim_draw=True)):
-            depth, cap = limits if board.turn == focal_white else CONTROL
+            depth, cap = budget(limits, board) if board.turn == focal_white else CONTROL
             move = engines[board.turn].play(board, chess.engine.Limit(depth=depth, nodes=cap)).move
             if move not in board.legal_moves:
                 raise ValueError("Illegal UCI reply")
@@ -129,8 +144,7 @@ def install(root, slug, spec):
         limits = (spec["anchor"]["depth"], round(exp(spec["anchor"]["log_node_cap"])))
     else:
         limits = tuple(spec["recipe"][1:])
-    if (len(limits) != 2 or not all(type(x) is int for x in limits)
-            or not 1 <= limits[0] <= 24 or not 10000 <= limits[1] <= 5000000):
+    if not valid_limits(limits):
         raise ValueError("Invalid search limits")
     return replace(find_player(slug), rodent_alias=alias, rodent_file=name), limits, h
 
@@ -212,7 +226,7 @@ def run(args):
         slug = find_player(report["slug"]).slug
         spec = {key: report[key] for key in ("profile_base64", "profile_sha256", "recipe")}
         with exclusive(args.state):
-            for index in range(PANEL_SIZE):
+            for index in range(PANEL_SIZE)[args.shard::args.shards]:
                 review_task(args.bundle, args.state, panel, slug, "candidate", spec, index)
         return
     plan = cp.load(args.plan)
@@ -260,8 +274,12 @@ if __name__ == "__main__":
     parser.add_argument("--plan", type=Path)
     parser.add_argument("--queue", type=Path)
     parser.add_argument("--candidate", type=Path)
+    parser.add_argument("--shards", type=int, default=1, help="split a candidate's panel over processes")
+    parser.add_argument("--shard", type=int, default=0)
     parser.add_argument("--watch", action="store_true")
     args = parser.parse_args()
+    if not 0 <= args.shard < args.shards <= PANEL_SIZE:
+        parser.error("Invalid shard")
     if not args.candidate and not (args.plan and args.queue):
         parser.error("Provide a candidate or both a plan and a queue")
     run(args)
