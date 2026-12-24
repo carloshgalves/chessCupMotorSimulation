@@ -12,6 +12,7 @@ from io import BytesIO
 import json
 from pathlib import Path
 import re
+import time
 from zipfile import ZipFile
 
 import chess
@@ -72,7 +73,15 @@ def pinned_archive(source):
     """Download one public player archive and require the frozen PGN hash."""
     if source["url"] != SOURCE + source["file"] + ".zip":
         raise ValueError("Unexpected archive origin")
-    with ZipFile(BytesIO(_request(source["url"], 50_000_000))) as archive:
+    for wait in (30, 120, None):
+        try:
+            blob = _request(source["url"], 50_000_000)
+            break
+        except OSError:
+            if wait is None:
+                raise
+            time.sleep(wait)
+    with ZipFile(BytesIO(blob)) as archive:
         members = [m for m in archive.infolist() if m.filename.lower().endswith(".pgn")]
         if len(members) != 1 or members[0].file_size > 150_000_000:
             raise ValueError("Unexpected archive content")

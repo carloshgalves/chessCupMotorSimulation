@@ -53,3 +53,27 @@ def test_census_separates_peak_and_other_years(tmp_path):
     assert result["records"] == 6 and result["games"] == {"peak": 1, "other": 2}
     assert result["removed"] == {"ONLINE": 1, "RAPID": 1, "TIEBREAK": 1}
     assert result["games_by_phase"]["peak"]["opening"] == 1
+
+
+def test_pinned_archive_retries_and_rejects_changed_bytes(monkeypatch):
+    from hashlib import sha256
+    from io import BytesIO
+    from zipfile import ZipFile
+    buffer = BytesIO()
+    with ZipFile(buffer, "w") as archive:
+        archive.writestr("PolgarJ.pgn", b"games")
+    calls = []
+
+    def request(url, limit):
+        calls.append(url)
+        if len(calls) == 1:
+            raise OSError("temporary")
+        return buffer.getvalue()
+    monkeypatch.setattr(sc, "_request", request)
+    monkeypatch.setattr(sc.time, "sleep", lambda s: None)
+    source = {"file": "PolgarJ", "url": sc.SOURCE + "PolgarJ.zip", "pgn_sha256": sha256(b"games").hexdigest()}
+    assert sc.pinned_archive(source) == b"games" and len(calls) == 2
+    with pytest.raises(ValueError, match="changed"):
+        sc.pinned_archive({**source, "pgn_sha256": "0" * 64})
+    with pytest.raises(ValueError, match="origin"):
+        sc.pinned_archive({**source, "url": "https://example.com/PolgarJ.zip"})

@@ -27,7 +27,20 @@ permissions:
   contents: read
   actions: read
 jobs:
+  # The larger sample proves its sources and engines before the long segments.
+  gate:
+    if: inputs.mode == 'run' && inputs.plan == 'strength-equivalence-extension'
+    uses: ./.github/workflows/strength-equivalence-slice.yml
+    with:
+      player: ${{ inputs.player }}
+      mode: preflight
+      plan: ${{ inputs.plan }}
+      artifact: seq-gate
+      segment: 1
+  # A skipped gate would also skip later segments without !cancelled().
   s1:
+    needs: gate
+    if: ${{ !cancelled() && (needs.gate.result == 'success' || needs.gate.result == 'skipped') }}
     uses: ./.github/workflows/strength-equivalence-slice.yml
     with:
       player: ${{ inputs.player }}
@@ -39,7 +52,7 @@ jobs:
       segment: 1
   s2:
     needs: s1
-    if: needs.s1.outputs.more == 'true'
+    if: ${{ !cancelled() && needs.s1.outputs.more == 'true' }}
     uses: ./.github/workflows/strength-equivalence-slice.yml
     with:
       player: ${{ inputs.player }}
@@ -51,7 +64,7 @@ jobs:
       segment: 2
   s3:
     needs: s2
-    if: needs.s2.outputs.more == 'true'
+    if: ${{ !cancelled() && needs.s2.outputs.more == 'true' }}
     uses: ./.github/workflows/strength-equivalence-slice.yml
     with:
       player: ${{ inputs.player }}
@@ -63,7 +76,7 @@ jobs:
       segment: 3
   s4:
     needs: s3
-    if: needs.s3.outputs.more == 'true'
+    if: ${{ !cancelled() && needs.s3.outputs.more == 'true' }}
     uses: ./.github/workflows/strength-equivalence-slice.yml
     with:
       player: ${{ inputs.player }}
@@ -75,7 +88,7 @@ jobs:
       segment: 4
   s5:
     needs: s4
-    if: needs.s4.outputs.more == 'true'
+    if: ${{ !cancelled() && needs.s4.outputs.more == 'true' }}
     uses: ./.github/workflows/strength-equivalence-slice.yml
     with:
       player: ${{ inputs.player }}
@@ -87,7 +100,7 @@ jobs:
       segment: 5
   s6:
     needs: s5
-    if: needs.s5.outputs.more == 'true'
+    if: ${{ !cancelled() && needs.s5.outputs.more == 'true' }}
     uses: ./.github/workflows/strength-equivalence-slice.yml
     with:
       player: ${{ inputs.player }}
@@ -99,7 +112,7 @@ jobs:
       segment: 6
   s7:
     needs: s6
-    if: needs.s6.outputs.more == 'true'
+    if: ${{ !cancelled() && needs.s6.outputs.more == 'true' }}
     uses: ./.github/workflows/strength-equivalence-slice.yml
     with:
       player: ${{ inputs.player }}

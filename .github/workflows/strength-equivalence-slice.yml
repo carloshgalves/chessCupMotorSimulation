@@ -23,6 +23,10 @@ on:
         required: false
         type: string
         default: ''
+      artifact:
+        required: false
+        type: string
+        default: ''
       segment:
         required: true
         type: number
@@ -46,7 +50,7 @@ jobs:
       FALLBACK_RUN: ${{ inputs.fallback_run }}
       RESUME_RUN: ${{ inputs.resume_run }}
       SOURCE_REF: ${{ inputs.source_ref }}
-      PREFIX: ${{ inputs.mode == 'fallback' && 'seq-fallback' || format('seq-{0}', inputs.plan) }}
+      PREFIX: ${{ inputs.artifact != '' && inputs.artifact || inputs.mode == 'fallback' && 'seq-fallback' || format('seq-{0}', inputs.plan) }}
     steps:
       - uses: actions/checkout@v5
         with:
