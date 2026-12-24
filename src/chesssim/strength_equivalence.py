@@ -23,7 +23,7 @@ import threading
 import chess
 import chess.engine
 
-from . import bilateral_cp as cp
+from . import bilateral_cp as cp, serious_corpus as serious
 from .adaptive_quality_parity import DEPTHS as REF_DEPTHS, _disagree, _reference_top2, _score
 from .conversion_policy import SCHEMA as REVIEW_SCHEMA
 from .cp_checkpoints import Paused
@@ -94,7 +94,27 @@ PHASE_FALLBACK = {
 }
 PHASE_FALLBACK_SHA256 = sha256(json.dumps(PHASE_FALLBACK, sort_keys=True).encode()).hexdigest()
 FALLBACK_REASONS = ("GLOBAL_POINT", "GLOBAL_INTERVAL")
-CI_KEY = {0.90: "ci90", 0.95: "ci95"}
+CI_KEY = {0.90: "ci90", 0.95: "ci95", 0.9667: "ci9667"}
+
+# Registered on 2026-12-24, before any extension measurement. It enlarges the
+# sample for players still outside the registry. Margins never change, and
+# releases already approved under v1 or the fallback stay valid.
+EXTENSION = {
+    "schema": SCHEMA + "-extension",
+    "base_criterion_sha256": CRITERION_SHA256,
+    "eligible_when": "pending players without a v1 or fallback PRODUCT_PASS in the registry",
+    "corpus": "serious over-the-board games of the whole career (serious-corpus-v1)",
+    "peak_rule": "peak-period positions first; other years only fill a phase short of its target, nearest "
+                 "first, and never outnumber the peak positions of that phase",
+    "fit_positions_per_phase": 300,
+    "confirmation_positions_per_phase": 600,
+    "recipe_form": "one budget; per-phase budgets when the chosen one leaves a FIT phase gap above 0.5 wp",
+    "phase_gap_wp": 0.5,
+    "interval_level_by_attempt": {"1": 0.90, "2": 0.95, "3": 0.9667},
+    "peak_check": "with other years in the confirmation, the peak-only global estimate must also be within the margin",
+    "other_rules": "identical to CRITERION, including style, severe errors, support, coverage and clock games",
+}
+EXTENSION_SHA256 = sha256(json.dumps(EXTENSION, sort_keys=True).encode()).hexdigest()
 
 
 def win_probability(score):
@@ -212,6 +232,63 @@ def select_panels(slug, data, used):
            for a, b in (("fit", "tune"), ("fit", "test"), ("tune", "test"))):
         raise ValueError("Historical trajectory leakage")
     return panels
+
+
+def select_extension_panels(slug, sources, used):
+    """Serious career games with every peak position ahead of other years.
+
+    ``sources`` are (pgn bytes) archives; repeated trajectories count once.
+    Arms follow the v1 partition, so no game changes side.
+    """
+    period = cp.PERIOD[slug]
+    games = {arm: set(used.get(arm, {}).get("games", [])) for arm in ("fit", "tune", "test")}
+    positions = {arm: set(used.get(arm, {}).get("positions", [])) for arm in ("fit", "tune", "test")}
+    seen_before = games["fit"] | games["tune"] | games["test"]
+    per_game = CRITERION["positions_per_phase_per_game"]
+    gap = CRITERION["min_ply_gap_within_game_phase"]
+    found = {}
+    for pgn in sources:
+        for game, meta in serious.serious_games(slug, pgn)[0]:
+            gid = meta["mainline_sha256"]
+            if gid in found or gid in games["test"] or (gid in games["fit"] and gid in games["tune"]):
+                continue
+            arm = "tune" if gid in games["tune"] else "fit" if gid in games["fit"] else cp.partition(slug, gid)
+            if arm == "excluded_test":
+                if gid in seen_before:
+                    continue
+                arm = "test"
+            if arm not in ("fit", "tune", "test"):
+                continue
+            found[gid] = (arm, int(meta["date"]), meta["color"], [m.uci() for m in game.mainline_moves()])
+    result, seen = defaultdict(list), set()
+    for gid in sorted(found, key=lambda g: (serious.distance(found[g][1], period), g)):
+        arm, year, color, moves = found[gid]
+        board, candidates = chess.Board(), defaultdict(list)
+        for ply, uci in enumerate(moves):
+            if board.turn == (color == "white") and ply >= 16 and board.legal_moves.count() > 1:
+                stage = cp.phase(board)
+                candidates[stage].append((cp.digest([SCHEMA, gid, stage, ply]), ply, board.fen(), uci))
+            board.push_uci(uci)
+        for stage, rows in candidates.items():
+            chosen = []
+            for ident, ply, fen, uci in sorted(rows):
+                if len(chosen) == per_game:
+                    break
+                key = hashed(fen_key(fen))
+                if (any(abs(ply - c["ply"]) < gap for c in chosen) or key in seen
+                        or any(key in positions[a] for a in positions if a != arm or arm == "test")):
+                    continue
+                chosen.append({"id": ident, "game": gid, "phase": stage, "arm": arm, "ply": ply,
+                               "prefix": moves[:ply], "fen": fen, "move": uci, "year": year,
+                               "peak": serious.distance(year, period) == 0})
+                seen.add(key)
+            result["fit" if arm == "fit" else "confirm", stage].extend(chosen)
+    fit = [r for p in cp.PHASES
+           for r in serious.peak_first(result["fit", p], EXTENSION["fit_positions_per_phase"], period)]
+    confirm = [r for p in cp.PHASES for r in serious.peak_first(
+        result["confirm", p], EXTENSION["confirmation_positions_per_phase"], period)]
+    return {"fit": fit, "tune": [r for r in confirm if r["arm"] == "tune"],
+            "test": [r for r in confirm if r["arm"] == "test"]}
 
 
 # ---------------------------------------------------------------- measurement
@@ -456,7 +533,26 @@ def _phi(x):
     return 0.5 * (1 + erf(x / sqrt(2)))
 
 
-def predicted_power(fit_rows, label, sizes):
+def recipe_form(selection, curve):
+    """Per-phase budgets only when FIT itself shows an unbalanced single budget."""
+    level = curve[selection["nearest_level"]]["phase"]
+    gaps = {p: curve["human"]["phase"][p] - level[p] for p in cp.PHASES}
+    return ("phase" if max(map(abs, gaps.values())) > EXTENSION["phase_gap_wp"] else "single"), gaps
+
+
+def peak_decision(decision, rows, level):
+    """The strength target stays the peak when other years complete the sample."""
+    peak = confirmation_stats([r for r in rows if r["peak"]], level=level)
+    point = peak["point"]
+    if (len(rows) > sum(r["peak"] for r in rows) and point
+            and min(point["support"].values()) >= CRITERION["min_phase_positions"]
+            and abs(point["global"]) > CRITERION["global_margin_wp"]):
+        decision["reasons"].append("PEAK_GLOBAL_POINT")
+        decision["outcome"] = "FAIL"
+    return peak
+
+
+def predicted_power(fit_rows, label, sizes, level=0.90):
     """Chance that the global interval fits the margin if the true gap is zero."""
     diffs = defaultdict(list)
     for r in fit_rows:
@@ -470,8 +566,9 @@ def predicted_power(fit_rows, label, sizes):
         sd2 = sum((d - m) ** 2 for d in diffs[p]) / (len(diffs[p]) - 1)
         var += sd2 / sizes[p]
     se = sqrt(var) / 3
-    z = CRITERION["global_margin_wp"] / se - 1.645 if se else 10
-    return {"probability": max(0.0, 2 * _phi(z) - 1), "half_width": 1.645 * se, "standard_error": se}
+    quantile = {0.90: 1.645, 0.95: 1.96, 0.9667: 2.128}[level]
+    z = CRITERION["global_margin_wp"] / se - quantile if se else 10
+    return {"probability": max(0.0, 2 * _phi(z) - 1), "half_width": quantile * se, "standard_error": se}
 
 
 def confirmation_stats(rows, label="candidate", control="control", level=0.90):
@@ -566,6 +663,8 @@ def load_plan(path):
     plan = cp.load(path)
     if plan.get("criterion_sha256") != CRITERION_SHA256:
         raise ValueError("Plan was not frozen with this criterion")
+    if plan.get("extension_sha256", EXTENSION_SHA256) != EXTENSION_SHA256:
+        raise ValueError("Plan was not frozen with this extension")
     return plan
 
 
@@ -579,7 +678,8 @@ def identity_for(args, slug, plan, exclusions):
     implementation = {p.name: sha256(p.read_bytes()).hexdigest()
                       for p in sorted(Path(__file__).parent.glob("*.py"))}
     return [SCHEMA, slug, CRITERION_SHA256, cp.digest(plan["players"][slug]),
-            cp.digest(exclusions.get(slug, {})), cp.digest(implementation), binaries]
+            cp.digest(exclusions.get(slug, {})), cp.digest(implementation), binaries,
+            *([EXTENSION_SHA256] if "extension" in plan["players"][slug] else [])]
 
 
 def run(args):
@@ -764,6 +864,8 @@ def _fallback(args, slug, state, spec, identity):
 
 def _stages(args, slug, state, spec, identity, exclusions):
     chk = DurableMeasurements(state, args.stop_file, identity)
+    extension = spec.get("extension")
+    level = EXTENSION["interval_level_by_attempt"][str(extension["attempt"])] if extension else 0.90
     prior = baseline_record(slug)
     data, _ = cp.historical(slug, prior)
     corpus = sha256(data[0]).hexdigest()
@@ -776,7 +878,11 @@ def _stages(args, slug, state, spec, identity, exclusions):
             raise ValueError("Panel binding mismatch")
         panels = doc["panels"]
     else:
-        panels = select_panels(slug, data, exclusions.get(slug, {}))
+        if extension:
+            archive = serious.pinned_archive(extension["source"])
+            panels = select_extension_panels(slug, [data[0], archive], exclusions.get(slug, {}))
+        else:
+            panels = select_panels(slug, data, exclusions.get(slug, {}))
         save(panels_path, {"identity": identity, "corpus_sha256": corpus, "panels": panels})
     support = {a: {p: sum(r["phase"] == p for r in rows) for p in cp.PHASES} for a, rows in panels.items()}
     raw = base64.b64decode(spec["profile_base64"], validate=True)
@@ -789,6 +895,13 @@ def _stages(args, slug, state, spec, identity, exclusions):
               "support": support, "profile_sha256": spec["profile_sha256"],
               "profile_base64": spec["profile_base64"], "provisional": spec.get("provisional", False),
               "engine_sha256": cp.RODENT_HASHES["rodent"], "stockfish_sha256": cp.STOCKFISH_SHA}
+    if extension:
+        report.update(schema=EXTENSION["schema"], extension=EXTENSION, extension_sha256=EXTENSION_SHA256,
+                      attempt=extension["attempt"], extension_source=extension["source"],
+                      peak_support={a: {p: sum(r["phase"] == p and r["peak"] for r in rows) for p in cp.PHASES}
+                                    for a, rows in panels.items()},
+                      years={a: [min(r["year"] for r in rows), max(r["year"] for r in rows)]
+                             for a, rows in panels.items() if rows})
     if args.preflight:
         probe = [next(r for r in panels["fit"] if r["phase"] == p) for p in cp.PHASES
                  if any(r["phase"] == p for r in panels["fit"])]
@@ -826,7 +939,9 @@ def _stages(args, slug, state, spec, identity, exclusions):
         selection["nearest_level"] = f"L{nearest:02}"
         selection["power"] = predicted_power(
             fit_rows, selection["nearest_level"],
-            {p: support["tune"][p] + support["test"][p] for p in cp.PHASES})
+            {p: support["tune"][p] + support["test"][p] for p in cp.PHASES}, level)
+        if extension:
+            selection["form"], selection["fit_phase_gaps"] = recipe_form(selection, curve)
         selection["curve"] = curve
         selection["mode"] = "FIT_LADDER"
         save(selection_path, {"identity": identity, "selection": selection,
@@ -834,16 +949,18 @@ def _stages(args, slug, state, spec, identity, exclusions):
         print("SEQ_LOCKED", slug, selection["depth"], selection["cap"], selection["bound"], flush=True)
     report["selection"] = selection
     confirmation = panels["tune"] + panels["test"]
-    case_spec = {"candidate": ("player", selection["depth"], selection["cap"]),
-                 "control": ("control", selection["depth"], selection["cap"])}
+    recipes = phase_recipes(selection) if selection.get("form") == "phase" else None
+    limits = (recipes,) if recipes else (selection["depth"], selection["cap"])
+    case_spec = {"candidate": ("player", *limits), "control": ("control", *limits)}
     print("SEQ_CONFIRM", slug, len(confirmation), flush=True)
     rows = measure_parallel(slug, "confirm", confirmation, raw, case_spec, {"candidate"}, args, identity)
-    stats = {"pooled": confirmation_stats(rows),
-             "tune": confirmation_stats([r for r in rows if r["arm"] == "tune"]),
-             "test": confirmation_stats([r for r in rows if r["arm"] == "test"])}
+    stats = {"pooled": confirmation_stats(rows, level=level),
+             "tune": confirmation_stats([r for r in rows if r["arm"] == "tune"], level=level),
+             "test": confirmation_stats([r for r in rows if r["arm"] == "test"], level=level)}
     decision = decide(stats["pooled"])
-    report.update(confirmation=stats, decision=decision,
-                  recipe=["Seq" + spec["profile_sha256"][:16], selection["depth"], selection["cap"]])
+    if extension:
+        stats["peak"] = peak_decision(decision, rows, level)
+    report.update(confirmation=stats, decision=decision, recipe=["Seq" + spec["profile_sha256"][:16], *limits])
     if decision["outcome"] != "FAIL" and not spec.get("frozen_recheck"):
         from .roster_calibration import practical
         with tempfile.TemporaryDirectory() as tmp:
@@ -855,7 +972,11 @@ def _stages(args, slug, state, spec, identity, exclusions):
             except ValueError as exc:
                 book, book_info = None, {"unavailable": str(exc)}
             report["book_info"] = book_info
-            games = practical(chk, dest, players[alias], (alias, selection["depth"], selection["cap"]), book)
+            if recipes:
+                players[CONTROL.rodent_alias] = CONTROL
+                games = phase_clock_games(chk, dest, players[alias], recipes, book)
+            else:
+                games = practical(chk, dest, players[alias], (alias, *limits), book)
         report["clock_games"] = games
         if not all(g["usable"] for g in games):
             decision["reasons"].append("CLOCK_VALIDATION")
@@ -887,6 +1008,20 @@ def frozen_plan(bundle):
             "frozen_registry_sha256": cp.digest(assets()), "players": players}
 
 
+def extension_plan(pending, corpus, attempts):
+    """Pending players with their unchanged profile and a pinned public archive."""
+    players = {}
+    for slug, attempt in sorted(attempts.items()):
+        if slug in assets():
+            raise ValueError("Registry engines do not enter the extension: " + slug)
+        record = json.loads((Path(corpus) / f"{slug}.source.json").read_text())
+        players[slug] = {**pending["players"][slug], "extension": {"attempt": attempt, "source": {
+            "file": record["source_file"].removesuffix(".zip"), "url": record["url"],
+            "pgn_sha256": record["pgn_sha256"]}}}
+    return {"schema": EXTENSION["schema"] + "-plan", "criterion_sha256": CRITERION_SHA256,
+            "extension_sha256": EXTENSION_SHA256, "players": players}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="action", required=True)
@@ -900,6 +1035,11 @@ def main():
     pl = sub.add_parser("plan")
     pl.add_argument("--source-plan", type=Path, required=True)
     pl.add_argument("--output", type=Path, required=True)
+    xt = sub.add_parser("plan-extension")
+    xt.add_argument("--plan", type=Path, default=Path("docs/evidence/strength-equivalence-plan.json"))
+    xt.add_argument("--corpus", type=Path, required=True, help="Folder with <slug>.source.json receipts")
+    xt.add_argument("--attempt", action="append", required=True, metavar="PLAYER=N")
+    xt.add_argument("--output", type=Path, required=True)
     rn = sub.add_parser("run")
     rn.add_argument("--player", required=True)
     rn.add_argument("--plan", type=Path, required=True)
@@ -919,6 +1059,9 @@ def main():
         save(args.output, {"schema": SCHEMA + "-exclusions", "players": exclusions_from_inventory(inventory, slugs)})
     elif args.action == "plan-frozen":
         save(args.output, frozen_plan(args.bundle))
+    elif args.action == "plan-extension":
+        attempts = {s: int(n) for s, n in (a.split("=") for a in args.attempt)}
+        save(args.output, extension_plan(load_plan(args.plan), args.corpus, attempts))
     elif args.action == "plan":
         source = cp.load(args.source_plan)
         players = {s: {k: v[k] for k in ("profile_base64", "profile_sha256", "anchor", "period",

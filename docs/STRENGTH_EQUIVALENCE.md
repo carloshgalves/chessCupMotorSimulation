@@ -51,6 +51,10 @@ Registrada em 19/12/2026, enquanto todas as execuções da v1 ainda mediam FIT e
 
 O aceite de produto continua exigindo a [revisão de conversão e defesa](CONVERSION_DEFENSE.md) e a aprovação expressa do mantenedor para entrar no registro. Um resultado positivo não altera o registro automaticamente.
 
+## Extensão da amostra
+
+Os pendentes sem aprovação passam por uma amostra maior, com as mesmas margens e prioridade para as partidas do auge. As regras estão em [Partidas sérias e prioridade do auge](SERIOUS_CORPUS.md). No arquivo de disparo, o plano chama-se `extension`, com até sete segmentos por jogador.
+
 ## Homologações de 24/12/2026
 
 O mantenedor autorizou a homologação dos onze jogadores com `PRODUCT_PASS`. O registro exige também a revisão de conversão e defesa. A [revisão](https://github.com/carloshgalves/chessCupMotorSimulation/actions/runs/51479445660) jogou as mesmas 20 posições com cada motor e com o controle Simple, que converteu 13 e defendeu 7.

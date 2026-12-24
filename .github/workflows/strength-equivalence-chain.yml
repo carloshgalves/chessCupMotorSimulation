@@ -73,3 +73,39 @@ jobs:
       resume_run: ${{ inputs.resume_run }}
       source_ref: ${{ inputs.source_ref }}
       segment: 4
+  s5:
+    needs: s4
+    if: needs.s4.outputs.more == 'true'
+    uses: ./.github/workflows/strength-equivalence-slice.yml
+    with:
+      player: ${{ inputs.player }}
+      mode: ${{ inputs.mode }}
+      plan: ${{ inputs.plan }}
+      fallback_run: ${{ inputs.fallback_run }}
+      resume_run: ${{ inputs.resume_run }}
+      source_ref: ${{ inputs.source_ref }}
+      segment: 5
+  s6:
+    needs: s5
+    if: needs.s5.outputs.more == 'true'
+    uses: ./.github/workflows/strength-equivalence-slice.yml
+    with:
+      player: ${{ inputs.player }}
+      mode: ${{ inputs.mode }}
+      plan: ${{ inputs.plan }}
+      fallback_run: ${{ inputs.fallback_run }}
+      resume_run: ${{ inputs.resume_run }}
+      source_ref: ${{ inputs.source_ref }}
+      segment: 6
+  s7:
+    needs: s6
+    if: needs.s6.outputs.more == 'true'
+    uses: ./.github/workflows/strength-equivalence-slice.yml
+    with:
+      player: ${{ inputs.player }}
+      mode: ${{ inputs.mode }}
+      plan: ${{ inputs.plan }}
+      fallback_run: ${{ inputs.fallback_run }}
+      resume_run: ${{ inputs.resume_run }}
+      source_ref: ${{ inputs.source_ref }}
+      segment: 7

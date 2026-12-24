@@ -69,7 +69,7 @@ jobs:
       - name: Build and install pinned runtime
         id: setup
         run: |
-          [[ "$PLAYER" =~ ^[a-z-]+$ && "$PLAN" =~ ^strength-equivalence(-frozen)?$ ]]
+          [[ "$PLAYER" =~ ^[a-z-]+$ && "$PLAN" =~ ^strength-equivalence(-frozen|-extension)?$ ]]
           echo "previous=$((SEGMENT-1))" >> "$GITHUB_OUTPUT"
           if [[ "$MODE" == resume ]]; then
             [[ "$RESUME_RUN" =~ ^[0-9]+$ && "$SOURCE_REF" =~ ^[0-9a-f]{40}$ ]]
@@ -109,7 +109,7 @@ jobs:
           root=$PWD src=$PWD
           mkdir -p state
           # Older runs named artifacts seq-<player>-sN; keep only this player's.
-          keep() { [[ "$(basename "$1")" =~ ^seq-(strength-equivalence-)?$PLAYER-s[1-4]$ ]]; }
+          keep() { [[ "$(basename "$1")" =~ ^seq-(strength-equivalence-(extension-)?)?$PLAYER-s[1-7]$ ]]; }
           for d in v1-segments/*/ resume-segments/*/; do [[ -d "$d" ]] && ! keep "$d" && rm -rf "$d"; done
           args=()
           if [[ "$MODE" == preflight ]]; then args+=(--preflight); fi
@@ -123,13 +123,15 @@ jobs:
           if [[ "$MODE" == resume ]]; then
             src=$root/v1-source
             if (( SEGMENT == 1 )); then
-              latest=$(ls -d resume-segments/*/ | sed -E 's/.*-s([1-4])\/$/\1 &/' | sort -n | tail -1 | cut -d' ' -f2)
+              latest=$(ls -d resume-segments/*/ | sed -E 's/.*-s([1-7])\/$/\1 &/' | sort -n | tail -1 | cut -d' ' -f2)
               [[ -n "$latest" && ! -s "$latest/report.json" ]]
               echo "Resuming from $latest"
               cp -R "$latest"/. state/
             fi
           fi
           plan_dir=$src/docs/evidence
+          # The extension keeps the exclusions already frozen for the pending players.
+          exclusions=${PLAN%-extension}-exclusions.json
           minutes=330
           cd "$src"
           set +e
@@ -138,7 +140,7 @@ jobs:
           timeout --signal=TERM --kill-after=60 345m \
             python -u -m chesssim.strength_equivalence run --player "$PLAYER" \
             --plan "$plan_dir/$PLAN-plan.json" \
-            --exclusions "$plan_dir/$PLAN-exclusions.json" \
+            --exclusions "$plan_dir/$exclusions" \
             --state "$root/state" --rodent "$RUNNER_TEMP/rodent" --stockfish /usr/games/stockfish \
             --stop-file "$RUNNER_TEMP/stop" --segment-minutes "$minutes" "${args[@]}" 2>&1 | tee -a "$root/state/s$SEGMENT.log"
           code=${PIPESTATUS[0]}
@@ -166,7 +168,7 @@ jobs:
           if [[ "$MODE" == preflight ]]; then
             test -s state/preflight.json
           elif [[ ! -s state/report.json ]]; then
-            if (( SEGMENT < 4 )); then more=true; else echo "::error::No report within budget"; exit 1; fi
+            if (( SEGMENT < 7 )); then more=true; else echo "::error::No report within budget"; exit 1; fi
           fi
           echo "more=$more" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4

@@ -188,3 +188,69 @@ def test_frozen_plan_players_have_a_baseline_or_registry_binding():
         assert isinstance(se.baseline_record(slug), dict)
     with pytest.raises(ValueError, match="Missing baseline"):
         se.baseline_record("nobody")
+
+
+def test_extension_keeps_every_margin_and_only_covers_pending_players():
+    plan = se.load_plan("docs/evidence/strength-equivalence-extension-plan.json")
+    pending = json.load(open("docs/evidence/strength-equivalence-plan.json"))["players"]
+    assert plan["extension_sha256"] == se.EXTENSION_SHA256
+    assert se.EXTENSION["base_criterion_sha256"] == se.CRITERION_SHA256
+    assert len(plan["players"]) == 18 and not set(plan["players"]) & set(qr.assets())
+    for slug, spec in plan["players"].items():
+        assert {k: v for k, v in spec.items() if k != "extension"} == pending[slug]
+        assert str(spec["extension"]["attempt"]) in se.EXTENSION["interval_level_by_attempt"]
+        assert len(spec["extension"]["source"]["pgn_sha256"]) == 64
+
+
+def _pgn(year, moves, event="Linares"):
+    return (f'[Event "{event}"]\n[Site "X"]\n[Date "{year}.01.02"]\n[White "Polgar, Judit"]\n'
+            f'[Black "Other"]\n[Result "1-0"]\n\n{moves} 1-0\n\n')
+
+
+def test_extension_panel_prefers_the_peak_and_drops_rapid(monkeypatch):
+    import random
+    import chess
+    rng, text = random.Random(1), {}
+    for year, event in [(2003, "Linares")] * 6 + [(1998, "Linares")] * 6 + [(2003, "Madrid rapid")] * 4:
+        board, sans = chess.Board(), []
+        for _ in range(60):
+            if board.is_game_over():
+                break
+            move = rng.choice(list(board.legal_moves))
+            sans.append((f"{board.fullmove_number}. " if board.turn else "") + board.san(move))
+            board.push(move)
+        text[len(text)] = _pgn(year, " ".join(sans), event)
+    blob = "".join(text.values()).encode()
+    monkeypatch.setattr(se.cp, "partition", lambda slug, gid: "fit" if int(gid, 16) % 2 else "tune")
+    panels = se.select_extension_panels("judit-polgar", [blob, blob], {})
+    rows = panels["fit"] + panels["tune"]
+    assert rows and {r["year"] for r in rows} == {2003, 1998}
+    assert all(r["peak"] == (r["year"] == 2003) for r in rows)
+    assert len({r["game"] for r in rows}) <= 12 and len({r["id"] for r in rows}) == len(rows)
+    for r in rows:
+        assert se.cp.board_for(r).turn == chess.WHITE
+    monkeypatch.setitem(se.EXTENSION, "fit_positions_per_phase", 2)
+    small = se.select_extension_panels("judit-polgar", [blob], {})["fit"]
+    assert all(r["peak"] for r in small if r["phase"] == "opening")
+
+
+def test_extension_budget_form_and_peak_rule():
+    curve = {"human": {"phase": dict(opening=1.0, middlegame=1.5, endgame=1.2)},
+             "L03": {"phase": dict(opening=1.1, middlegame=1.4, endgame=1.3)},
+             "L04": {"phase": dict(opening=1.0, middlegame=0.8, endgame=1.2)}}
+    assert se.recipe_form({"nearest_level": "L03"}, curve)[0] == "single"
+    assert se.recipe_form({"nearest_level": "L04"}, curve)[0] == "phase"
+
+    def row(i, phase, peak, human):
+        return {"id": f"{i}{phase}{peak}", "game": f"{i}{peak}", "phase": phase, "peak": peak, "stable": True,
+                "moves": dict(human="a", candidate="a", control="a"),
+                "scores": {"human": {"wp_loss": human, "severe": False}, "candidate": {"wp_loss": 1.0, "severe": False}}}
+    rows = [row(i, p, peak, 0.2 if peak else 1.8) for i in range(12) for p in se.cp.PHASES for peak in (True, False)]
+    pooled = se.confirmation_stats(rows, level=0.9667)
+    assert pooled["point"]["global"] == pytest.approx(0) and pooled["ci9667"]
+    decision = {"outcome": "PRODUCT_PASS", "reasons": [], "wide": []}
+    se.peak_decision(decision, rows, 0.9667)
+    assert decision["outcome"] == "FAIL" and decision["reasons"] == ["PEAK_GLOBAL_POINT"]
+    only_peak = {"outcome": "PRODUCT_PASS", "reasons": [], "wide": []}
+    se.peak_decision(only_peak, [r for r in rows if r["peak"]], 0.95)
+    assert only_peak["outcome"] == "PRODUCT_PASS"

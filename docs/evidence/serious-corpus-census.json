@@ -1,0 +1,2359 @@
+{
+ "players": {
+  "alekhine": {
+   "duplicates": 0,
+   "games": {
+    "other": 782,
+    "peak": 293
+   },
+   "games_by_phase": {
+    "other": {
+     "endgame": 300,
+     "middlegame": 737,
+     "opening": 781
+    },
+    "peak": {
+     "endgame": 128,
+     "middlegame": 267,
+     "opening": 293
+    }
+   },
+   "identity_unresolved": 0,
+   "invalid": 0,
+   "period": [
+    1927,
+    1934
+   ],
+   "records": 1661,
+   "removed": {
+    "CASUAL": 36,
+    "CONSULTATION": 7,
+    "CORRESPONDENCE": 2,
+    "SIMUL": 541
+   },
+   "source_sha256": "d3fd8dcd9fb308d7636856c6538b386191f87738d8908ebe85fa064f48b5a8a0",
+   "years": [
+    1906,
+    1946
+   ]
+  },
+  "anand": {
+   "duplicates": 0,
+   "games": {
+    "other": 2126,
+    "peak": 364
+   },
+   "games_by_phase": {
+    "other": {
+     "endgame": 730,
+     "middlegame": 1924,
+     "opening": 2122
+    },
+    "peak": {
+     "endgame": 146,
+     "middlegame": 348,
+     "opening": 364
+    }
+   },
+   "identity_unresolved": 1,
+   "invalid": 1,
+   "period": [
+    2007,
+    2013
+   ],
+   "records": 4311,
+   "removed": {
+    "BLINDFOLD": 189,
+    "BLITZ": 656,
+    "CASUAL": 2,
+    "COMPUTER": 34,
+    "ODDS_OR_ANALYSIS": 2,
+    "ONLINE": 113,
+    "RAPID": 778,
+    "SIMUL": 40,
+    "TIEBREAK": 5
+   },
+   "source_sha256": "3f2aa841ebdfffb33ba81f3a46ab97987efb06d29b8b4cda635f35a2240c7f9a",
+   "years": [
+    1984,
+    2026
+   ]
+  },
+  "anderssen": {
+   "duplicates": 0,
+   "games": {
+    "other": 125,
+    "peak": 544
+   },
+   "games_by_phase": {
+    "other": {
+     "endgame": 35,
+     "middlegame": 121,
+     "opening": 125
+    },
+    "peak": {
+     "endgame": 116,
+     "middlegame": 496,
+     "opening": 543
+    }
+   },
+   "identity_unresolved": 0,
+   "invalid": 0,
+   "period": [
+    1851,
+    1870
+   ],
+   "records": 681,
+   "removed": {
+    "SIMUL": 11,
+    "UNFINISHED": 1
+   },
+   "source_sha256": "97927f56a2f85a01d66e2f747fc86aa61a1aaab3de45ffb8d44b3eee640cffc0",
+   "years": [
+    1844,
+    1878
+   ]
+  },
+  "aronian": {
+   "duplicates": 0,
+   "games": {
+    "other": 1210,
+    "peak": 1077
+   },
+   "games_by_phase": {
+    "other": {
+     "endgame": 515,
+     "middlegame": 1113,
+     "opening": 1205
+    },
+    "peak": {
+     "endgame": 482,
+     "middlegame": 1003,
+     "opening": 1076
+    }
+   },
+   "identity_unresolved": 1,
+   "invalid": 1,
+   "period": [
+    2005,
+    2017
+   ],
+   "records": 5610,
+   "removed": {
+    "BLINDFOLD": 72,
+    "BLITZ": 913,
+    "ONLINE": 1739,
+    "RAPID": 548,
+    "SIMUL": 14,
+    "TIEBREAK": 35
+   },
+   "source_sha256": "fac0122d3c55f8a2b09cb79dc00b1e9a906a059267fe6f5dafa0a7416898c430",
+   "years": [
+    1993,
+    2026
+   ]
+  },
+  "botvinnik": {
+   "duplicates": 0,
+   "games": {
+    "other": 643,
+    "peak": 246
+   },
+   "games_by_phase": {
+    "other": {
+     "endgame": 247,
+     "middlegame": 597,
+     "opening": 643
+    },
+    "peak": {
+     "endgame": 107,
+     "middlegame": 225,
+     "opening": 246
+    }
+   },
+   "identity_unresolved": 0,
+   "invalid": 0,
+   "period": [
+    1948,
+    1958
+   ],
+   "records": 891,
+   "removed": {
+    "CASUAL": 2
+   },
+   "source_sha256": "e3c691869be7792e15c7f821f437ad14efd2fe56d118d8750438f7556a43e7f1",
+   "years": [
+    1926,
+    1970
+   ]
+  },
+  "bronstein": {
+   "duplicates": 0,
+   "games": {
+    "other": 1376,
+    "peak": 524
+   },
+   "games_by_phase": {
+    "other": {
+     "endgame": 376,
+     "middlegame": 1146,
+     "opening": 1373
+    },
+    "peak": {
+     "endgame": 167,
+     "middlegame": 464,
+     "opening": 524
+    }
+   },
+   "identity_unresolved": 0,
+   "invalid": 0,
+   "period": [
+    1948,
+    1960
+   ],
+   "records": 1930,
+   "removed": {
+    "BLITZ": 7,
+    "RAPID": 15,
+    "SIMUL": 8
+   },
+   "source_sha256": "881f83eb2e6efb3c233ec62261b54f493dc5821b962384352e1403e8fcf42ae0",
+   "years": [
+    1944,
+    1997
+   ]
+  },
+  "capablanca": {
+   "duplicates": 0,
+   "games": {
+    "other": 363,
+    "peak": 212
+   },
+   "games_by_phase": {
+    "other": {
+     "endgame": 140,
+     "middlegame": 327,
+     "opening": 362
+    },
+    "peak": {
+     "endgame": 85,
+     "middlegame": 196,
+     "opening": 212
+    }
+   },
+   "identity_unresolved": 0,
+   "invalid": 0,
+   "period": [
+    1914,
+    1927
+   ],
+   "records": 597,
+   "removed": {
+    "CASUAL": 8,
+    "SIMUL": 14
+   },
+   "source_sha256": "fb5d46cd1ce78665b2d2ea3df03b5bbea72b6ddb643a0c930f66a686a8723a8a",
+   "years": [
+    1901,
+    1941
+   ]
+  },
+  "carlsen": {
+   "duplicates": 0,
+   "games": {
+    "other": 1487,
+    "peak": 483
+   },
+   "games_by_phase": {
+    "other": {
+     "endgame": 693,
+     "middlegame": 1421,
+     "opening": 1485
+    },
+    "peak": {
+     "endgame": 261,
+     "middlegame": 466,
+     "opening": 483
+    }
+   },
+   "identity_unresolved": 1,
+   "invalid": 0,
+   "period": [
+    2013,
+    2019
+   ],
+   "records": 7818,
+   "removed": {
+    "BLINDFOLD": 84,
+    "BLITZ": 986,
+    "ONLINE": 4268,
+    "RAPID": 459,
+    "SIMUL": 2,
+    "TIEBREAK": 48
+   },
+   "source_sha256": "ba4591237a43c27fa19a9b3539ba5ce136ea93b65a9800418865b1d0a8090853",
+   "years": [
+    2001,
+    2026
+   ]
+  },
+  "caruana": {
+   "duplicates": 0,
+   "games": {
+    "other": 1456,
+    "peak": 706
+   },
+   "games_by_phase": {
+    "other": {
+     "endgame": 579,
+     "middlegame": 1399,
+     "opening": 1455
+    },
+    "peak": {
+     "endgame": 344,
+     "middlegame": 692,
+     "opening": 706
+    }
+   },
+   "identity_unresolved": 1,
+   "invalid": 1,
+   "period": [
+    2014,
+    2022
+   ],
+   "records": 6500,
+   "removed": {
+    "BLITZ": 791,
+    "ONLINE": 3083,
+    "RAPID": 413,
+    "TIEBREAK": 49
+   },
+   "source_sha256": "e87e0b36f5b1084434735118e26be6f764785a2eafea3f5de5445b7b5dd33465",
+   "years": [
+    2002,
+    2026
+   ]
+  },
+  "chiburdanidze": {
+   "duplicates": 0,
+   "games": {
+    "other": 656,
+    "peak": 615
+   },
+   "games_by_phase": {
+    "other": {
+     "endgame": 210,
+     "middlegame": 578,
+     "opening": 655
+    },
+    "peak": {
+     "endgame": 169,
+     "middlegame": 499,
+     "opening": 611
+    }
+   },
+   "identity_unresolved": 0,
+   "invalid": 0,
+   "period": [
+    1978,
+    1991
+   ],
+   "records": 1346,
+   "removed": {
+    "BLITZ": 13,
+    "RAPID": 62
+   },
+   "source_sha256": "e2ebc58ae2567f633d2f4211da8041aaea0860c99bc06eb41d129ca1ab49c6c5",
+   "years": [
+    1973,
+    2014
+   ]
+  },
+  "chigorin": {
+   "duplicates": 0,
+   "games": {
+    "other": 217,
+    "peak": 463
+   },
+   "games_by_phase": {
+    "other": {
+     "endgame": 77,
+     "middlegame": 206,
+     "opening": 216
+    },
+    "peak": {
+     "endgame": 151,
+     "middlegame": 444,
+     "opening": 463
+    }
+   },
+   "identity_unresolved": 0,
+   "invalid": 0,
+   "period": [
+    1889,
+    1904
+   ],
+   "records": 688,
+   "removed": {
+    "CORRESPONDENCE": 1,
+    "SIMUL": 7
+   },
+   "source_sha256": "2417f6cd5cc94ec88a07b529c0b610ac9b06de5673db0f72d56670f4a2b166d0",
+   "years": [
+    1874,
+    1907
+   ]
+  },
+  "ding-liren": {
+   "duplicates": 0,
+   "games": {
+    "other": 849,
+    "peak": 335
+   },
+   "games_by_phase": {
+    "other": {
+     "endgame": 395,
+     "middlegame": 820,
+     "opening": 849
+    },
+    "peak": {
+     "endgame": 170,
+     "middlegame": 320,
+     "opening": 335
+    }
+   },
+   "identity_unresolved": 1,
+   "invalid": 1,
+   "period": [
+    2017,
+    2019
+   ],
+   "records": 2275,
+   "removed": {
+    "BLINDFOLD": 7,
+    "BLITZ": 198,
+    "ONLINE": 680,
+    "RAPID": 195,
+    "TIEBREAK": 9
+   },
+   "source_sha256": "1000edfab23ac9d9c0eb00701fbde599340de974f6ec5077b3a05b695fb2dba4",
+   "years": [
+    2001,
+    2026
+   ]
+  },
+  "euwe": {
+   "duplicates": 0,
+   "games": {
+    "other": 908,
+    "peak": 210
+   },
+   "games_by_phase": {
+    "other": {
+     "endgame": 340,
+     "middlegame": 824,
+     "opening": 907
+    },
+    "peak": {
+     "endgame": 94,
+     "middlegame": 200,
+     "opening": 210
+    }
+   },
+   "identity_unresolved": 0,
+   "invalid": 0,
+   "period": [
+    1934,
+    1939
+   ],
+   "records": 1122,
+   "removed": {
+    "SIMUL": 3,
+    "UNFINISHED": 1
+   },
+   "source_sha256": "3bc5b403eed3ea5bb8a5c5f7f0d5e5b3ef5afbdc41b24e45b6cb8739de407a0f",
+   "years": [
+    1919,
+    1980
+   ]
+  },
+  "fischer": {
+   "duplicates": 0,
+   "games": {
+    "other": 617,
+    "peak": 118
+   },
+   "games_by_phase": {
+    "other": {
+     "endgame": 253,
+     "middlegame": 575,
+     "opening": 617
+    },
+    "peak": {
+     "endgame": 58,
+     "middlegame": 114,
+     "opening": 116
+    }
+   },
+   "identity_unresolved": 0,
+   "invalid": 0,
+   "period": [
+    1970,
+    1972
+   ],
+   "records": 827,
+   "removed": {
+    "BLITZ": 42,
+    "CASUAL": 1,
+    "SIMUL": 49
+   },
+   "source_sha256": "1d8afba5a95ed42588e3714af173f8dcf2cd56e06c9814373aa773064e53edf3",
+   "years": [
+    1955,
+    1992
+   ]
+  },
+  "gaprindashvili": {
+   "duplicates": 0,
+   "games": {
+    "other": 757,
+    "peak": 429
+   },
+   "games_by_phase": {
+    "other": {
+     "endgame": 250,
+     "middlegame": 693,
+     "opening": 754
+    },
+    "peak": {
+     "endgame": 172,
+     "middlegame": 400,
+     "opening": 428
+    }
+   },
+   "identity_unresolved": 1,
+   "invalid": 1,
+   "period": [
+    1962,
+    1985
+   ],
+   "records": 1257,
+   "removed": {
+    "BLITZ": 6,
+    "RAPID": 63
+   },
+   "source_sha256": "c78972dc28b982ee0562c889f8c89e6602dbdf1ae3f904b5f8342829da0341e1",
+   "years": [
+    1959,
+    2026
+   ]
+  },
+  "gelfand": {
+   "duplicates": 0,
+   "games": {
+    "other": 1726,
+    "peak": 728
+   },
+   "games_by_phase": {
+    "other": {
+     "endgame": 693,
+     "middlegame": 1564,
+     "opening": 1723
+    },
+    "peak": {
+     "endgame": 275,
+     "middlegame": 646,
+     "opening": 726
+    }
+   },
+   "identity_unresolved": 13,
+   "invalid": 14,
+   "period": [
+    2004,
+    2013
+   ],
+   "records": 4083,
+   "removed": {
+    "BLINDFOLD": 132,
+    "BLITZ": 593,
+    "COMPUTER": 2,
+    "ONLINE": 292,
+    "RAPID": 576,
+    "TIEBREAK": 7
+   },
+   "source_sha256": "d6270736defc691e5b3ca6db21b2b939aeda2255c3cab79964756d11b7a0698c",
+   "years": [
+    1986,
+    2026
+   ]
+  },
+  "geller": {
+   "duplicates": 0,
+   "games": {
+    "other": 1102,
+    "peak": 1087
+   },
+   "games_by_phase": {
+    "other": {
+     "endgame": 285,
+     "middlegame": 891,
+     "opening": 1096
+    },
+    "peak": {
+     "endgame": 343,
+     "middlegame": 933,
+     "opening": 1084
+    }
+   },
+   "identity_unresolved": 0,
+   "invalid": 0,
+   "period": [
+    1952,
+    1972
+   ],
+   "records": 2198,
+   "removed": {
+    "CASUAL": 9
+   },
+   "source_sha256": "532c2072214c90e932459f681bfab29ac3ca760442bff09886331c3b62fa75b0",
+   "years": [
+    1947,
+    1996
+   ]
+  },
+  "gligoric": {
+   "duplicates": 0,
+   "games": {
+    "other": 1447,
+    "peak": 1450
+   },
+   "games_by_phase": {
+    "other": {
+     "endgame": 500,
+     "middlegame": 1225,
+     "opening": 1443
+    },
+    "peak": {
+     "endgame": 467,
+     "middlegame": 1225,
+     "opening": 1449
+    }
+   },
+   "identity_unresolved": 1,
+   "invalid": 1,
+   "period": [
+    1953,
+    1970
+   ],
+   "records": 2899,
+   "removed": {},
+   "source_sha256": "2c259a057fc344ff348fef4139bffd09e0e59d79f56610ac2ab744de109bfd20",
+   "years": [
+    1945,
+    2003
+   ]
+  },
+  "grischuk": {
+   "duplicates": 0,
+   "games": {
+    "other": 1341,
+    "peak": 781
+   },
+   "games_by_phase": {
+    "other": {
+     "endgame": 475,
+     "middlegame": 1194,
+     "opening": 1338
+    },
+    "peak": {
+     "endgame": 328,
+     "middlegame": 708,
+     "opening": 780
+    }
+   },
+   "identity_unresolved": 2,
+   "invalid": 2,
+   "period": [
+    2009,
+    2019
+   ],
+   "records": 6688,
+   "removed": {
+    "BLINDFOLD": 47,
+    "BLITZ": 1033,
+    "ONLINE": 2856,
+    "RAPID": 625,
+    "TIEBREAK": 1
+   },
+   "source_sha256": "c35259da5498e83778f5221dbd183aeda863a53226aabadf927679cbe3532383",
+   "years": [
+    1992,
+    2026
+   ]
+  },
+  "hou-yifan": {
+   "duplicates": 0,
+   "games": {
+    "other": 670,
+    "peak": 731
+   },
+   "games_by_phase": {
+    "other": {
+     "endgame": 282,
+     "middlegame": 657,
+     "opening": 670
+    },
+    "peak": {
+     "endgame": 343,
+     "middlegame": 713,
+     "opening": 730
+    }
+   },
+   "identity_unresolved": 2,
+   "invalid": 2,
+   "period": [
+    2010,
+    2017
+   ],
+   "records": 2559,
+   "removed": {
+    "BLINDFOLD": 14,
+    "BLITZ": 281,
+    "ONLINE": 641,
+    "RAPID": 208,
+    "TIEBREAK": 10
+   },
+   "source_sha256": "083b28ee2491ada45e085a1600f4f3c3908698181789b8fe3be9b5b8da7c66bd",
+   "years": [
+    2004,
+    2026
+   ]
+  },
+  "ivanchuk": {
+   "duplicates": 0,
+   "games": {
+    "other": 1202,
+    "peak": 2203
+   },
+   "games_by_phase": {
+    "other": {
+     "endgame": 455,
+     "middlegame": 1106,
+     "opening": 1202
+    },
+    "peak": {
+     "endgame": 762,
+     "middlegame": 1983,
+     "opening": 2200
+    }
+   },
+   "identity_unresolved": 1,
+   "invalid": 1,
+   "period": [
+    1989,
+    2013
+   ],
+   "records": 5261,
+   "removed": {
+    "BLINDFOLD": 222,
+    "BLITZ": 506,
+    "ONLINE": 455,
+    "RAPID": 630,
+    "SIMUL": 11,
+    "TIEBREAK": 30
+   },
+   "source_sha256": "cd9085bd626232d6d12b8fc129a3521fbd3dc1900b497307bdfdaec1d668cf9d",
+   "years": [
+    1985,
+    2026
+   ]
+  },
+  "judit-polgar": {
+   "duplicates": 0,
+   "games": {
+    "other": 1047,
+    "peak": 276
+   },
+   "games_by_phase": {
+    "other": {
+     "endgame": 391,
+     "middlegame": 985,
+     "opening": 1045
+    },
+    "peak": {
+     "endgame": 99,
+     "middlegame": 257,
+     "opening": 276
+    }
+   },
+   "identity_unresolved": 24,
+   "invalid": 0,
+   "period": [
+    2000,
+    2005
+   ],
+   "records": 1825,
+   "removed": {
+    "BLINDFOLD": 62,
+    "BLITZ": 134,
+    "COMPUTER": 14,
+    "ONLINE": 2,
+    "RAPID": 232,
+    "SIMUL": 25,
+    "TIEBREAK": 9
+   },
+   "source_sha256": "1206d56d5ed4ce665e17638cec9c6676a4cc761da4d3adda115b6f9e6fdf14c8",
+   "years": [
+    1987,
+    2014
+   ]
+  },
+  "kamsky": {
+   "duplicates": 0,
+   "games": {
+    "other": 1499,
+    "peak": 416
+   },
+   "games_by_phase": {
+    "other": {
+     "endgame": 566,
+     "middlegame": 1396,
+     "opening": 1494
+    },
+    "peak": {
+     "endgame": 158,
+     "middlegame": 398,
+     "opening": 414
+    }
+   },
+   "identity_unresolved": 0,
+   "invalid": 0,
+   "period": [
+    1990,
+    1996
+   ],
+   "records": 7083,
+   "removed": {
+    "BLINDFOLD": 58,
+    "BLITZ": 292,
+    "CASUAL": 10,
+    "ONLINE": 4522,
+    "RAPID": 271,
+    "TIEBREAK": 15
+   },
+   "source_sha256": "4741237ead6dd42614026c4fac5758fd5c023591b4f31e726402be495e8f8cda",
+   "years": [
+    1986,
+    2026
+   ]
+  },
+  "karjakin": {
+   "duplicates": 0,
+   "games": {
+    "other": 995,
+    "peak": 648
+   },
+   "games_by_phase": {
+    "other": {
+     "endgame": 406,
+     "middlegame": 904,
+     "opening": 990
+    },
+    "peak": {
+     "endgame": 263,
+     "middlegame": 614,
+     "opening": 648
+    }
+   },
+   "identity_unresolved": 1,
+   "invalid": 1,
+   "period": [
+    2009,
+    2016
+   ],
+   "records": 3601,
+   "removed": {
+    "BLINDFOLD": 68,
+    "BLITZ": 852,
+    "COMPUTER": 4,
+    "ONLINE": 549,
+    "RAPID": 463,
+    "TIEBREAK": 20
+   },
+   "source_sha256": "ad39fe88adf378fae06cb4d2c2e6fd442555a16813131729376282f8eb92a955",
+   "years": [
+    1934,
+    2024
+   ]
+  },
+  "karpov": {
+   "duplicates": 0,
+   "games": {
+    "other": 1855,
+    "peak": 624
+   },
+   "games_by_phase": {
+    "other": {
+     "endgame": 708,
+     "middlegame": 1666,
+     "opening": 1854
+    },
+    "peak": {
+     "endgame": 183,
+     "middlegame": 510,
+     "opening": 623
+    }
+   },
+   "identity_unresolved": 1,
+   "invalid": 0,
+   "period": [
+    1975,
+    1985
+   ],
+   "records": 3529,
+   "removed": {
+    "BLINDFOLD": 103,
+    "BLITZ": 285,
+    "CASUAL": 5,
+    "COMPUTER": 9,
+    "ONLINE": 5,
+    "RAPID": 419,
+    "SIMUL": 213,
+    "TIEBREAK": 10
+   },
+   "source_sha256": "57586ab136c38ac02bf9b745a037533ffbad0aa252e4f667632a3e7b3bc91a13",
+   "years": [
+    1961,
+    2022
+   ]
+  },
+  "kasparov": {
+   "duplicates": 0,
+   "games": {
+    "other": 928,
+    "peak": 491
+   },
+   "games_by_phase": {
+    "other": {
+     "endgame": 277,
+     "middlegame": 838,
+     "opening": 928
+    },
+    "peak": {
+     "endgame": 175,
+     "middlegame": 458,
+     "opening": 490
+    }
+   },
+   "identity_unresolved": 0,
+   "invalid": 0,
+   "period": [
+    1993,
+    2000
+   ],
+   "records": 2128,
+   "removed": {
+    "BLITZ": 161,
+    "CASUAL": 5,
+    "COMPUTER": 12,
+    "CONSULTATION": 2,
+    "ODDS_OR_ANALYSIS": 8,
+    "ONLINE": 32,
+    "RAPID": 112,
+    "SIMUL": 377
+   },
+   "source_sha256": "02d021df5ea2b2896f89ec752eb0f9db8af61f2726a6d4e75a7bb1ced9aa9a80",
+   "years": [
+    1976,
+    2013
+   ]
+  },
+  "keres": {
+   "duplicates": 0,
+   "games": {
+    "other": 505,
+    "peak": 1038
+   },
+   "games_by_phase": {
+    "other": {
+     "endgame": 155,
+     "middlegame": 403,
+     "opening": 504
+    },
+    "peak": {
+     "endgame": 358,
+     "middlegame": 941,
+     "opening": 1037
+    }
+   },
+   "identity_unresolved": 0,
+   "invalid": 0,
+   "period": [
+    1937,
+    1962
+   ],
+   "records": 1571,
+   "removed": {
+    "CASUAL": 28
+   },
+   "source_sha256": "b67e137b27e05d0a3921e98f01e2be34e01a2b3206bdbb35889b797824932822",
+   "years": [
+    1935,
+    1975
+   ]
+  },
+  "korchnoi": {
+   "duplicates": 0,
+   "games": {
+    "other": 3819,
+    "peak": 435
+   },
+   "games_by_phase": {
+    "other": {
+     "endgame": 1461,
+     "middlegame": 3503,
+     "opening": 3811
+    },
+    "peak": {
+     "endgame": 167,
+     "middlegame": 396,
+     "opening": 435
+    }
+   },
+   "identity_unresolved": 1,
+   "invalid": 0,
+   "period": [
+    1974,
+    1981
+   ],
+   "records": 4569,
+   "removed": {
+    "BLINDFOLD": 22,
+    "BLITZ": 54,
+    "CASUAL": 16,
+    "ODDS_OR_ANALYSIS": 28,
+    "ONLINE": 1,
+    "RAPID": 161,
+    "SIMUL": 30,
+    "UNFINISHED": 2
+   },
+   "source_sha256": "f271760a057cb4a1fc106daca89b263c9b13db85bc40667c046926529ea24a42",
+   "years": [
+    1950,
+    2014
+   ]
+  },
+  "kosteniuk": {
+   "duplicates": 0,
+   "games": {
+    "other": 1802,
+    "peak": 115
+   },
+   "games_by_phase": {
+    "other": {
+     "endgame": 785,
+     "middlegame": 1748,
+     "opening": 1799
+    },
+    "peak": {
+     "endgame": 45,
+     "middlegame": 114,
+     "opening": 115
+    }
+   },
+   "identity_unresolved": 2,
+   "invalid": 3,
+   "period": [
+    2008,
+    2010
+   ],
+   "records": 6235,
+   "removed": {
+    "BLINDFOLD": 13,
+    "BLITZ": 671,
+    "ONLINE": 3202,
+    "RAPID": 425,
+    "TIEBREAK": 2
+   },
+   "source_sha256": "e868405982bd0c24e4685d78f934bf31494838639da6873854689af8fb53585f",
+   "years": [
+    1994,
+    2026
+   ]
+  },
+  "kramnik": {
+   "duplicates": 0,
+   "games": {
+    "other": 1574,
+    "peak": 385
+   },
+   "games_by_phase": {
+    "other": {
+     "endgame": 619,
+     "middlegame": 1419,
+     "opening": 1570
+    },
+    "peak": {
+     "endgame": 134,
+     "middlegame": 320,
+     "opening": 385
+    }
+   },
+   "identity_unresolved": 0,
+   "invalid": 0,
+   "period": [
+    2000,
+    2007
+   ],
+   "records": 4355,
+   "removed": {
+    "BLINDFOLD": 186,
+    "BLITZ": 556,
+    "CASUAL": 1,
+    "COMPUTER": 10,
+    "ONLINE": 1151,
+    "RAPID": 405,
+    "SIMUL": 66,
+    "TIEBREAK": 21
+   },
+   "source_sha256": "22dc638c4ad28db51afb68a8805da85d32066783eefae27de187f40bb07ac455",
+   "years": [
+    1989,
+    2024
+   ]
+  },
+  "larsen": {
+   "duplicates": 0,
+   "games": {
+    "other": 1754,
+    "peak": 549
+   },
+   "games_by_phase": {
+    "other": {
+     "endgame": 781,
+     "middlegame": 1686,
+     "opening": 1750
+    },
+    "peak": {
+     "endgame": 228,
+     "middlegame": 519,
+     "opening": 545
+    }
+   },
+   "identity_unresolved": 3,
+   "invalid": 1,
+   "period": [
+    1964,
+    1971
+   ],
+   "records": 2384,
+   "removed": {
+    "BLITZ": 22,
+    "CASUAL": 1,
+    "RAPID": 32,
+    "SIMUL": 18,
+    "TIEBREAK": 4
+   },
+   "source_sha256": "1abaf5765ea688adb445e35d6bfbc340c6013aa4945774c823a94b38847ad34b",
+   "years": [
+    1952,
+    2004
+   ]
+  },
+  "lasker": {
+   "duplicates": 0,
+   "games": {
+    "other": 323,
+    "peak": 181
+   },
+   "games_by_phase": {
+    "other": {
+     "endgame": 135,
+     "middlegame": 305,
+     "opening": 322
+    },
+    "peak": {
+     "endgame": 74,
+     "middlegame": 176,
+     "opening": 181
+    }
+   },
+   "identity_unresolved": 2,
+   "invalid": 0,
+   "period": [
+    1894,
+    1907
+   ],
+   "records": 900,
+   "removed": {
+    "CONSULTATION": 2,
+    "SIMUL": 392
+   },
+   "source_sha256": "ee09c8284e60dfc4df43b19cec3a9b9bfabd11f59c1099da3613b7a160b0688c",
+   "years": [
+    1889,
+    1936
+   ]
+  },
+  "leko": {
+   "duplicates": 0,
+   "games": {
+    "other": 1190,
+    "peak": 596
+   },
+   "games_by_phase": {
+    "other": {
+     "endgame": 491,
+     "middlegame": 1099,
+     "opening": 1187
+    },
+    "peak": {
+     "endgame": 241,
+     "middlegame": 544,
+     "opening": 596
+    }
+   },
+   "identity_unresolved": 1,
+   "invalid": 0,
+   "period": [
+    2000,
+    2009
+   ],
+   "records": 2697,
+   "removed": {
+    "BLINDFOLD": 106,
+    "BLITZ": 345,
+    "CASUAL": 1,
+    "COMPUTER": 8,
+    "ONLINE": 79,
+    "RAPID": 356,
+    "SIMUL": 8,
+    "TIEBREAK": 7
+   },
+   "source_sha256": "83a5edfbe2457c714a4908ef0e6064b8e4b5db19179139755de3f89fabc3e654",
+   "years": [
+    1989,
+    2025
+   ]
+  },
+  "mamedyarov": {
+   "duplicates": 0,
+   "games": {
+    "other": 1436,
+    "peak": 637
+   },
+   "games_by_phase": {
+    "other": {
+     "endgame": 542,
+     "middlegame": 1315,
+     "opening": 1429
+    },
+    "peak": {
+     "endgame": 273,
+     "middlegame": 603,
+     "opening": 637
+    }
+   },
+   "identity_unresolved": 9,
+   "invalid": 9,
+   "period": [
+    2013,
+    2019
+   ],
+   "records": 5077,
+   "removed": {
+    "BLINDFOLD": 25,
+    "BLITZ": 1074,
+    "ONLINE": 1334,
+    "RAPID": 538,
+    "TIEBREAK": 14,
+    "UNFINISHED": 1
+   },
+   "source_sha256": "7e451fdac92fcf5ff478c6acf074d07a3d795829b8486ad760f220df98747f8f",
+   "years": [
+    1997,
+    2026
+   ]
+  },
+  "marshall": {
+   "duplicates": 0,
+   "games": {
+    "other": 429,
+    "peak": 597
+   },
+   "games_by_phase": {
+    "other": {
+     "endgame": 196,
+     "middlegame": 408,
+     "opening": 426
+    },
+    "peak": {
+     "endgame": 270,
+     "middlegame": 553,
+     "opening": 597
+    }
+   },
+   "identity_unresolved": 0,
+   "invalid": 0,
+   "period": [
+    1904,
+    1915
+   ],
+   "records": 1027,
+   "removed": {
+    "CASUAL": 1
+   },
+   "source_sha256": "07357fd22eec4d30ea0d3c95b27eec7cf1809f7987dda2d5cebbe4a6547af2b0",
+   "years": [
+    1899,
+    1941
+   ]
+  },
+  "mequinho": {
+   "duplicates": 0,
+   "games": {
+    "other": 367,
+    "peak": 232
+   },
+   "games_by_phase": {
+    "other": {
+     "endgame": 156,
+     "middlegame": 324,
+     "opening": 364
+    },
+    "peak": {
+     "endgame": 87,
+     "middlegame": 197,
+     "opening": 231
+    }
+   },
+   "identity_unresolved": 0,
+   "invalid": 0,
+   "period": [
+    1970,
+    1978
+   ],
+   "records": 626,
+   "removed": {
+    "ONLINE": 19,
+    "RAPID": 7,
+    "UNFINISHED": 1
+   },
+   "source_sha256": "77f8f8aa68737ec334099860e6c2b4d9e84abc2801926ec1374c31f668f336be",
+   "years": [
+    1966,
+    2019
+   ]
+  },
+  "morphy": {
+   "duplicates": 0,
+   "games": {
+    "other": 24,
+    "peak": 136
+   },
+   "games_by_phase": {
+    "other": {
+     "endgame": 3,
+     "middlegame": 12,
+     "opening": 24
+    },
+    "peak": {
+     "endgame": 39,
+     "middlegame": 122,
+     "opening": 136
+    }
+   },
+   "identity_unresolved": 9,
+   "invalid": 0,
+   "period": [
+    1857,
+    1863
+   ],
+   "records": 211,
+   "removed": {
+    "SIMUL": 42
+   },
+   "source_sha256": "9d439e0af24f1982dbbe8eb2f5156206983426e60cb52dee15ce7983a2c96af9",
+   "years": [
+    1848,
+    1866
+   ]
+  },
+  "najdorf": {
+   "duplicates": 0,
+   "games": {
+    "other": 1037,
+    "peak": 567
+   },
+   "games_by_phase": {
+    "other": {
+     "endgame": 281,
+     "middlegame": 902,
+     "opening": 1035
+    },
+    "peak": {
+     "endgame": 187,
+     "middlegame": 518,
+     "opening": 566
+    }
+   },
+   "identity_unresolved": 0,
+   "invalid": 0,
+   "period": [
+    1946,
+    1956
+   ],
+   "records": 1604,
+   "removed": {},
+   "source_sha256": "8f00a864707bfd8c3c4ff13561fb27f353815f2602addad3afa006e36760a2e1",
+   "years": [
+    1935,
+    1996
+   ]
+  },
+  "nakamura": {
+   "duplicates": 0,
+   "games": {
+    "other": 1129,
+    "peak": 781
+   },
+   "games_by_phase": {
+    "other": {
+     "endgame": 480,
+     "middlegame": 1073,
+     "opening": 1127
+    },
+    "peak": {
+     "endgame": 332,
+     "middlegame": 754,
+     "opening": 781
+    }
+   },
+   "identity_unresolved": 1,
+   "invalid": 1,
+   "period": [
+    2011,
+    2019
+   ],
+   "records": 10221,
+   "removed": {
+    "BLINDFOLD": 18,
+    "BLITZ": 841,
+    "ONLINE": 7008,
+    "RAPID": 383,
+    "TIEBREAK": 59
+   },
+   "source_sha256": "3ff7a8eac999be668e8be72de7517b76b5634e94bac900b6bf59c3c1b4b709af",
+   "years": [
+    1997,
+    2026
+   ]
+  },
+  "nepomniachtchi": {
+   "duplicates": 0,
+   "games": {
+    "other": 1250,
+    "peak": 393
+   },
+   "games_by_phase": {
+    "other": {
+     "endgame": 524,
+     "middlegame": 1196,
+     "opening": 1250
+    },
+    "peak": {
+     "endgame": 134,
+     "middlegame": 372,
+     "opening": 393
+    }
+   },
+   "identity_unresolved": 1,
+   "invalid": 1,
+   "period": [
+    2016,
+    2022
+   ],
+   "records": 5164,
+   "removed": {
+    "BLITZ": 810,
+    "ONLINE": 2202,
+    "RAPID": 491,
+    "TIEBREAK": 16
+   },
+   "source_sha256": "fffe7d8fa1078e8c0f2dff1d67531bca018c488e3c2e18d87439e3a97c314588",
+   "years": [
+    2000,
+    2026
+   ]
+  },
+  "nimzowitsch": {
+   "duplicates": 0,
+   "games": {
+    "other": 263,
+    "peak": 249
+   },
+   "games_by_phase": {
+    "other": {
+     "endgame": 98,
+     "middlegame": 246,
+     "opening": 262
+    },
+    "peak": {
+     "endgame": 98,
+     "middlegame": 231,
+     "opening": 249
+    }
+   },
+   "identity_unresolved": 0,
+   "invalid": 0,
+   "period": [
+    1925,
+    1931
+   ],
+   "records": 512,
+   "removed": {},
+   "source_sha256": "4c395f1f0201cdb668697c55c6b99a5d0eee6c20953eec325ea443ad12da62b2",
+   "years": [
+    1905,
+    1934
+   ]
+  },
+  "petrosian": {
+   "duplicates": 0,
+   "games": {
+    "other": 1512,
+    "peak": 356
+   },
+   "games_by_phase": {
+    "other": {
+     "endgame": 345,
+     "middlegame": 1167,
+     "opening": 1506
+    },
+    "peak": {
+     "endgame": 93,
+     "middlegame": 292,
+     "opening": 356
+    }
+   },
+   "identity_unresolved": 0,
+   "invalid": 0,
+   "period": [
+    1963,
+    1969
+   ],
+   "records": 1893,
+   "removed": {
+    "BLITZ": 6,
+    "CASUAL": 19
+   },
+   "source_sha256": "df416f7b51d52f29a93020f9ca574eb3b3597c4e62c832846f34dc75337c4733",
+   "years": [
+    1945,
+    1983
+   ]
+  },
+  "philidor": {
+   "duplicates": 0,
+   "games": {
+    "other": 0,
+    "peak": 6
+   },
+   "games_by_phase": {
+    "other": {
+     "endgame": 0,
+     "middlegame": 0,
+     "opening": 0
+    },
+    "peak": {
+     "endgame": 5,
+     "middlegame": 6,
+     "opening": 6
+    }
+   },
+   "identity_unresolved": 0,
+   "invalid": 0,
+   "period": [
+    1749,
+    1795
+   ],
+   "records": 6,
+   "removed": {},
+   "source_sha256": "23321005e3cda67536bfb1a65a55071c17f6949baa67e015d9a65ed2fce8b9e8",
+   "years": [
+    1749,
+    1794
+   ]
+  },
+  "pillsbury": {
+   "duplicates": 0,
+   "games": {
+    "other": 43,
+    "peak": 322
+   },
+   "games_by_phase": {
+    "other": {
+     "endgame": 19,
+     "middlegame": 40,
+     "opening": 42
+    },
+    "peak": {
+     "endgame": 166,
+     "middlegame": 310,
+     "opening": 322
+    }
+   },
+   "identity_unresolved": 0,
+   "invalid": 0,
+   "period": [
+    1895,
+    1904
+   ],
+   "records": 388,
+   "removed": {
+    "CONSULTATION": 1,
+    "SIMUL": 22
+   },
+   "source_sha256": "7cad875b46a45d439ca3725e6bbdb2c07a56a030b08838853a879de7dc4f0ce4",
+   "years": [
+    1892,
+    1904
+   ]
+  },
+  "polugaevsky": {
+   "duplicates": 0,
+   "games": {
+    "other": 1011,
+    "peak": 813
+   },
+   "games_by_phase": {
+    "other": {
+     "endgame": 274,
+     "middlegame": 845,
+     "opening": 1008
+    },
+    "peak": {
+     "endgame": 243,
+     "middlegame": 666,
+     "opening": 811
+    }
+   },
+   "identity_unresolved": 0,
+   "invalid": 0,
+   "period": [
+    1967,
+    1981
+   ],
+   "records": 1890,
+   "removed": {
+    "BLINDFOLD": 11,
+    "RAPID": 52,
+    "UNFINISHED": 3
+   },
+   "source_sha256": "040924ac7d2061b25dc3b4bc599c3aace6863a498b070acb13b1ea747c162f39",
+   "years": [
+    1954,
+    1994
+   ]
+  },
+  "portisch": {
+   "duplicates": 0,
+   "games": {
+    "other": 1775,
+    "peak": 1172
+   },
+   "games_by_phase": {
+    "other": {
+     "endgame": 603,
+     "middlegame": 1533,
+     "opening": 1772
+    },
+    "peak": {
+     "endgame": 383,
+     "middlegame": 1008,
+     "opening": 1170
+    }
+   },
+   "identity_unresolved": 1,
+   "invalid": 0,
+   "period": [
+    1964,
+    1980
+   ],
+   "records": 3030,
+   "removed": {
+    "BLINDFOLD": 1,
+    "BLITZ": 1,
+    "RAPID": 58,
+    "SIMUL": 17,
+    "TIEBREAK": 5
+   },
+   "source_sha256": "e67c5dd185e4fdad7fa4f23fa4cae4b2b20781ab0e89f90c6508df31b1b130eb",
+   "years": [
+    1955,
+    2014
+   ]
+  },
+  "reshevsky": {
+   "duplicates": 0,
+   "games": {
+    "other": 681,
+    "peak": 566
+   },
+   "games_by_phase": {
+    "other": {
+     "endgame": 203,
+     "middlegame": 564,
+     "opening": 680
+    },
+    "peak": {
+     "endgame": 194,
+     "middlegame": 527,
+     "opening": 564
+    }
+   },
+   "identity_unresolved": 0,
+   "invalid": 0,
+   "period": [
+    1935,
+    1960
+   ],
+   "records": 1267,
+   "removed": {
+    "BLITZ": 10,
+    "RAPID": 4,
+    "SIMUL": 6
+   },
+   "source_sha256": "c3b85b7440fe7975db121db255449beb91794705aa3e208cf554c964a460d18b",
+   "years": [
+    1922,
+    1991
+   ]
+  },
+  "reti": {
+   "duplicates": 0,
+   "games": {
+    "other": 139,
+    "peak": 473
+   },
+   "games_by_phase": {
+    "other": {
+     "endgame": 47,
+     "middlegame": 119,
+     "opening": 137
+    },
+    "peak": {
+     "endgame": 207,
+     "middlegame": 442,
+     "opening": 471
+    }
+   },
+   "identity_unresolved": 0,
+   "invalid": 0,
+   "period": [
+    1919,
+    1929
+   ],
+   "records": 646,
+   "removed": {
+    "SIMUL": 33,
+    "UNKNOWN_YEAR": 1
+   },
+   "source_sha256": "a2d1f8cfea3ebeecd09234fa4b16c8d6490d58faef82cdb863cfd951fd33f188",
+   "years": [
+    1908,
+    1928
+   ]
+  },
+  "rubinstein": {
+   "duplicates": 0,
+   "games": {
+    "other": 524,
+    "peak": 269
+   },
+   "games_by_phase": {
+    "other": {
+     "endgame": 211,
+     "middlegame": 492,
+     "opening": 523
+    },
+    "peak": {
+     "endgame": 124,
+     "middlegame": 243,
+     "opening": 269
+    }
+   },
+   "identity_unresolved": 0,
+   "invalid": 0,
+   "period": [
+    1907,
+    1914
+   ],
+   "records": 797,
+   "removed": {
+    "SIMUL": 3,
+    "UNKNOWN_YEAR": 1
+   },
+   "source_sha256": "d7aba2fadcb6c3ee19a58bcc40ce9223b24cc47f48255930be4ae8ae17ad9925",
+   "years": [
+    1903,
+    1931
+   ]
+  },
+  "shirov": {
+   "duplicates": 0,
+   "games": {
+    "other": 2295,
+    "peak": 1053
+   },
+   "games_by_phase": {
+    "other": {
+     "endgame": 829,
+     "middlegame": 2106,
+     "opening": 2283
+    },
+    "peak": {
+     "endgame": 375,
+     "middlegame": 978,
+     "opening": 1053
+    }
+   },
+   "identity_unresolved": 0,
+   "invalid": 0,
+   "period": [
+    1992,
+    2002
+   ],
+   "records": 6069,
+   "removed": {
+    "BLINDFOLD": 121,
+    "BLITZ": 219,
+    "CASUAL": 2,
+    "COMPUTER": 14,
+    "ONLINE": 1539,
+    "RAPID": 760,
+    "SIMUL": 52,
+    "TIEBREAK": 14
+   },
+   "source_sha256": "0b9922ab40beeb2b1bcc8b34c0b0849cd6a921452a475ee47c320ae3270297a2",
+   "years": [
+    1985,
+    2026
+   ]
+  },
+  "short": {
+   "duplicates": 0,
+   "games": {
+    "other": 2196,
+    "peak": 690
+   },
+   "games_by_phase": {
+    "other": {
+     "endgame": 762,
+     "middlegame": 2021,
+     "opening": 2189
+    },
+    "peak": {
+     "endgame": 225,
+     "middlegame": 630,
+     "opening": 689
+    }
+   },
+   "identity_unresolved": 12,
+   "invalid": 9,
+   "period": [
+    1987,
+    1995
+   ],
+   "records": 3318,
+   "removed": {
+    "BLINDFOLD": 11,
+    "BLITZ": 97,
+    "CONSULTATION": 1,
+    "ONLINE": 33,
+    "RAPID": 218,
+    "SIMUL": 33,
+    "TIEBREAK": 18
+   },
+   "source_sha256": "cb37d6ebb0bf5343c239c21ed083ef58a8028624bc8c57e43a5fac8e46309fc8",
+   "years": [
+    1975,
+    2026
+   ]
+  },
+  "smyslov": {
+   "duplicates": 0,
+   "games": {
+    "other": 2301,
+    "peak": 268
+   },
+   "games_by_phase": {
+    "other": {
+     "endgame": 831,
+     "middlegame": 1913,
+     "opening": 2296
+    },
+    "peak": {
+     "endgame": 90,
+     "middlegame": 226,
+     "opening": 267
+    }
+   },
+   "identity_unresolved": 0,
+   "invalid": 0,
+   "period": [
+    1953,
+    1958
+   ],
+   "records": 2627,
+   "removed": {
+    "BLITZ": 18,
+    "CASUAL": 10,
+    "RAPID": 30
+   },
+   "source_sha256": "6cc76694cd2d4a3b5d0bca9ea09518db21911a5b4bd9d2a0809aec69efac60b2",
+   "years": [
+    1939,
+    2001
+   ]
+  },
+  "spassky": {
+   "duplicates": 0,
+   "games": {
+    "other": 1796,
+    "peak": 410
+   },
+   "games_by_phase": {
+    "other": {
+     "endgame": 466,
+     "middlegame": 1382,
+     "opening": 1794
+    },
+    "peak": {
+     "endgame": 125,
+     "middlegame": 335,
+     "opening": 409
+    }
+   },
+   "identity_unresolved": 0,
+   "invalid": 0,
+   "period": [
+    1965,
+    1972
+   ],
+   "records": 2231,
+   "removed": {
+    "RAPID": 23,
+    "SIMUL": 2
+   },
+   "source_sha256": "9c495f1f8cb252d7a543d2d3ec07d9a17e0ac05c0829c4780fb1fef992edcf1b",
+   "years": [
+    1952,
+    2009
+   ]
+  },
+  "staunton": {
+   "duplicates": 0,
+   "games": {
+    "other": 48,
+    "peak": 217
+   },
+   "games_by_phase": {
+    "other": {
+     "endgame": 12,
+     "middlegame": 44,
+     "opening": 47
+    },
+    "peak": {
+     "endgame": 78,
+     "middlegame": 196,
+     "opening": 217
+    }
+   },
+   "identity_unresolved": 0,
+   "invalid": 0,
+   "period": [
+    1840,
+    1851
+   ],
+   "records": 284,
+   "removed": {
+    "SIMUL": 19
+   },
+   "source_sha256": "8894a1e8ed2b02800b0ee93df1d3b9477b588f73efa60df3f2c444796000ffb9",
+   "years": [
+    1840,
+    1858
+   ]
+  },
+  "steinitz": {
+   "duplicates": 0,
+   "games": {
+    "other": 239,
+    "peak": 316
+   },
+   "games_by_phase": {
+    "other": {
+     "endgame": 74,
+     "middlegame": 221,
+     "opening": 238
+    },
+    "peak": {
+     "endgame": 105,
+     "middlegame": 299,
+     "opening": 316
+    }
+   },
+   "identity_unresolved": 0,
+   "invalid": 0,
+   "period": [
+    1866,
+    1894
+   ],
+   "records": 590,
+   "removed": {
+    "SIMUL": 35
+   },
+   "source_sha256": "8b5fc26da97d4937cb4634a77a355f43226fc9f7e0989dd98de36ffd1144cceb",
+   "years": [
+    1859,
+    1899
+   ]
+  },
+  "svidler": {
+   "duplicates": 0,
+   "games": {
+    "other": 718,
+    "peak": 1802
+   },
+   "games_by_phase": {
+    "other": {
+     "endgame": 217,
+     "middlegame": 639,
+     "opening": 717
+    },
+    "peak": {
+     "endgame": 564,
+     "middlegame": 1582,
+     "opening": 1800
+    }
+   },
+   "identity_unresolved": 0,
+   "invalid": 0,
+   "period": [
+    1997,
+    2017
+   ],
+   "records": 4465,
+   "removed": {
+    "BLINDFOLD": 55,
+    "BLITZ": 522,
+    "ODDS_OR_ANALYSIS": 2,
+    "ONLINE": 918,
+    "RAPID": 417,
+    "SIMUL": 11,
+    "TIEBREAK": 20
+   },
+   "source_sha256": "49792a5f02cdb923855cb6a33ad50c2808f313659b32f3a646432d58fe2df108",
+   "years": [
+    1989,
+    2026
+   ]
+  },
+  "taimanov": {
+   "duplicates": 0,
+   "games": {
+    "other": 1158,
+    "peak": 942
+   },
+   "games_by_phase": {
+    "other": {
+     "endgame": 428,
+     "middlegame": 978,
+     "opening": 1149
+    },
+    "peak": {
+     "endgame": 307,
+     "middlegame": 848,
+     "opening": 942
+    }
+   },
+   "identity_unresolved": 0,
+   "invalid": 0,
+   "period": [
+    1952,
+    1971
+   ],
+   "records": 2117,
+   "removed": {
+    "CASUAL": 9,
+    "RAPID": 8
+   },
+   "source_sha256": "bfda5813e8fa8492ef417de75eaf7a73c4d74b01be71c41957fcb9f95a5f8be8",
+   "years": [
+    1946,
+    2005
+   ]
+  },
+  "tal": {
+   "duplicates": 0,
+   "games": {
+    "other": 2038,
+    "peak": 313
+   },
+   "games_by_phase": {
+    "other": {
+     "endgame": 560,
+     "middlegame": 1625,
+     "opening": 2031
+    },
+    "peak": {
+     "endgame": 111,
+     "middlegame": 285,
+     "opening": 312
+    }
+   },
+   "identity_unresolved": 0,
+   "invalid": 0,
+   "period": [
+    1957,
+    1961
+   ],
+   "records": 2431,
+   "removed": {
+    "BLITZ": 60,
+    "RAPID": 11,
+    "SIMUL": 8,
+    "UNFINISHED": 1
+   },
+   "source_sha256": "da7d473f53ac933c3a14ca4aff872bc50fe64385234f3635094cc500c0b0ad59",
+   "years": [
+    1952,
+    1992
+   ]
+  },
+  "tarrasch": {
+   "duplicates": 0,
+   "games": {
+    "other": 399,
+    "peak": 305
+   },
+   "games_by_phase": {
+    "other": {
+     "endgame": 152,
+     "middlegame": 375,
+     "opening": 396
+    },
+    "peak": {
+     "endgame": 129,
+     "middlegame": 290,
+     "opening": 305
+    }
+   },
+   "identity_unresolved": 0,
+   "invalid": 0,
+   "period": [
+    1890,
+    1908
+   ],
+   "records": 704,
+   "removed": {},
+   "source_sha256": "fb9211b29538c1ce1665cfd65839ba9d4e06a39e59ecfa431f9eade0e2e1b291",
+   "years": [
+    1879,
+    1928
+   ]
+  },
+  "timman": {
+   "duplicates": 0,
+   "games": {
+    "other": 2322,
+    "peak": 1036
+   },
+   "games_by_phase": {
+    "other": {
+     "endgame": 852,
+     "middlegame": 2083,
+     "opening": 2314
+    },
+    "peak": {
+     "endgame": 398,
+     "middlegame": 953,
+     "opening": 1036
+    }
+   },
+   "identity_unresolved": 3,
+   "invalid": 1,
+   "period": [
+    1981,
+    1993
+   ],
+   "records": 3623,
+   "removed": {
+    "BLITZ": 72,
+    "CASUAL": 1,
+    "ODDS_OR_ANALYSIS": 10,
+    "ONLINE": 9,
+    "RAPID": 122,
+    "SIMUL": 25,
+    "TIEBREAK": 22
+   },
+   "source_sha256": "e3fd7d0efaf60f5f3d11435061659764406e6758248e4b916393a200e2fa3bb5",
+   "years": [
+    1967,
+    2024
+   ]
+  },
+  "topalov": {
+   "duplicates": 0,
+   "games": {
+    "other": 1452,
+    "peak": 332
+   },
+   "games_by_phase": {
+    "other": {
+     "endgame": 523,
+     "middlegame": 1368,
+     "opening": 1452
+    },
+    "peak": {
+     "endgame": 140,
+     "middlegame": 323,
+     "opening": 332
+    }
+   },
+   "identity_unresolved": 1,
+   "invalid": 1,
+   "period": [
+    2005,
+    2010
+   ],
+   "records": 2653,
+   "removed": {
+    "BLINDFOLD": 160,
+    "BLITZ": 238,
+    "COMPUTER": 18,
+    "ONLINE": 24,
+    "RAPID": 343,
+    "SIMUL": 71,
+    "TIEBREAK": 13
+   },
+   "source_sha256": "496767693c18547e0b51482000325ca9918e61c442709a4a962c4d7786b8914a",
+   "years": [
+    1988,
+    2026
+   ]
+  },
+  "vachier-lagrave": {
+   "duplicates": 0,
+   "games": {
+    "other": 1375,
+    "peak": 779
+   },
+   "games_by_phase": {
+    "other": {
+     "endgame": 581,
+     "middlegame": 1265,
+     "opening": 1371
+    },
+    "peak": {
+     "endgame": 414,
+     "middlegame": 744,
+     "opening": 779
+    }
+   },
+   "identity_unresolved": 0,
+   "invalid": 0,
+   "period": [
+    2014,
+    2021
+   ],
+   "records": 5774,
+   "removed": {
+    "BLINDFOLD": 7,
+    "BLITZ": 865,
+    "ONLINE": 2234,
+    "RAPID": 443,
+    "SIMUL": 7,
+    "TIEBREAK": 64
+   },
+   "source_sha256": "dbe18bcb7900bff41ce614d0fef2f073f4dda274444adcca7b93c9e51cfa1f87",
+   "years": [
+    1999,
+    2026
+   ]
+  },
+  "wesley-so": {
+   "duplicates": 0,
+   "games": {
+    "other": 973,
+    "peak": 542
+   },
+   "games_by_phase": {
+    "other": {
+     "endgame": 442,
+     "middlegame": 904,
+     "opening": 969
+    },
+    "peak": {
+     "endgame": 281,
+     "middlegame": 512,
+     "opening": 540
+    }
+   },
+   "identity_unresolved": 0,
+   "invalid": 0,
+   "period": [
+    2015,
+    2022
+   ],
+   "records": 5069,
+   "removed": {
+    "BLITZ": 666,
+    "ONLINE": 2476,
+    "RAPID": 362,
+    "TIEBREAK": 50
+   },
+   "source_sha256": "09977c96474f144db2d496b2d99e78b0628460a60656a4c99ab860d239520d85",
+   "years": [
+    2004,
+    2026
+   ]
+  },
+  "zukertort": {
+   "duplicates": 0,
+   "games": {
+    "other": 63,
+    "peak": 199
+   },
+   "games_by_phase": {
+    "other": {
+     "endgame": 15,
+     "middlegame": 55,
+     "opening": 62
+    },
+    "peak": {
+     "endgame": 75,
+     "middlegame": 189,
+     "opening": 199
+    }
+   },
+   "identity_unresolved": 0,
+   "invalid": 0,
+   "period": [
+    1871,
+    1887
+   ],
+   "records": 265,
+   "removed": {
+    "SIMUL": 3
+   },
+   "source_sha256": "04f98baa7be009a45952040896304a1e334bf6edf77906462d35f98b83246e84",
+   "years": [
+    1851,
+    1887
+   ]
+  }
+ },
+ "schema": "serious-corpus-v1"
+}
