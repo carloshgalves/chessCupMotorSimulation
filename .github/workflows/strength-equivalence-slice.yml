@@ -86,8 +86,8 @@ jobs:
           make -C rodent-source/sources build
           cp rodent-source/mac/rodentIV "$RUNNER_TEMP/rodent/rodent-iv-plain.exe"
           cp -R rodent-source/personalities rodent-source/books "$RUNNER_TEMP/rodent/"
-          sudo apt-get update
-          sudo apt-get install -y stockfish
+          sudo apt-get -o Acquire::Retries=5 update
+          sudo apt-get -o Acquire::Retries=5 install -y stockfish
       - uses: actions/download-artifact@v4
         if: inputs.segment > 1
         with:

@@ -18,6 +18,7 @@ from pathlib import Path
 import re
 import tempfile
 import threading
+import time
 
 import chess
 
@@ -176,6 +177,17 @@ def starting_budgets(report, fit, confirmation):
 
 # --------------------------------------------------------------------- panels
 
+def patient(download, waits=(20, 60, 180, 420, 900)):
+    """Repeat a pinned download: one busy server must not end a chain of hours."""
+    for wait in waits:
+        try:
+            return download()
+        except OSError as exc:  # URLError, HTTPError and timeouts
+            print("SEQ_RETRY", wait, exc, flush=True)
+            time.sleep(wait)
+    return download()
+
+
 def fresh_panel(slug, sources, used, measured):
     """Unseen positions, peak first, preferring games no calibration touched."""
     period, gap = cp.PERIOD[slug], se.CRITERION["min_ply_gap_within_game_phase"]
@@ -232,7 +244,7 @@ def fresh_panel(slug, sources, used, measured):
 
 
 def build_panels(slug, data, spec, used):
-    sources = [data[0], serious.pinned_archive(spec["extension"]["source"])]
+    sources = [data[0], patient(lambda: serious.pinned_archive(spec["extension"]["source"]))]
     extension = se.select_extension_panels(slug, sources, used)
     if {a: cp.digest(rows) for a, rows in extension.items()} != spec["revision"]["training_panel_sha256"]:
         raise ValueError("The training positions differ from the measured extension panels")
@@ -361,7 +373,7 @@ def run(args):
 def _stages(args, slug, spec, identity, used):
     state, prior = args.state, se.baseline_record(slug)
     revision, level = spec["revision"], REVISION["interval_level_by_attempt"][str(spec["revision"]["attempt"])]
-    data, _ = cp.historical(slug, prior)
+    data, _ = patient(lambda: cp.historical(slug, prior))
     corpus = sha256(data[0]).hexdigest()
     if spec.get("source_sha256") and spec["source_sha256"] != corpus:
         raise ValueError("Historical corpus changed")

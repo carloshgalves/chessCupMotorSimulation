@@ -95,3 +95,22 @@ def test_fresh_panel_never_repeats_a_measured_position():
 def test_workflow_runs_the_revision_module():
     text = Path(".github/workflows/strength-equivalence-slice.yml").read_text()
     assert "module=strength_revision" in text and "(-frozen|-extension|-revision)?$" in text
+
+
+def test_a_busy_source_is_tried_again(monkeypatch):
+    from urllib.error import HTTPError
+    calls, waits = [], []
+    monkeypatch.setattr(rv.time, "sleep", waits.append)
+
+    def busy():
+        calls.append(1)
+        if len(calls) < 3:
+            raise HTTPError("https://example.com", 503, "Backend.max_conn reached", None, None)
+        return b"games"
+    assert rv.patient(busy) == b"games" and waits == [20, 60]
+
+    def changed():
+        raise ValueError("hash")
+    with pytest.raises(ValueError):
+        rv.patient(changed)
+    assert len(waits) == 2
