@@ -34,6 +34,7 @@ GROUPS = {"mobility": ("OwnMobility", "OppMobility", "Outposts"),
 # Share of the anchor's distance from Simple that each variant keeps, by group.
 VARIANTS = {"anchor": (1, 1, 1), "soft": (.5, .5, .5), "strong": (1.25, 1.25, 1.25),
             "no-mobility": (0, 1, 1), "no-attack": (1, 0, 1), "no-structure": (1, 1, 0)}
+DEFAULT_REFERENCE = {"depths": list(se.REF_DEPTHS), "cap": se.REFERENCE_NODE_CAP}
 LEVELS = {"low": 0.25, "mid": 1.0, "high": 4.0}
 
 # Registered on 2026-12-25, before any measurement of this round.
@@ -68,11 +69,11 @@ def options(text):
     return dict(re.findall(r"^\s*setoption name (\S+) value (\S+)\s*$", text, re.M))
 
 
-def profile_variants(raw, simple):
+def profile_variants(raw, simple, table=VARIANTS):
     """Distinct profiles between and just beyond Simple and the anchor."""
     text, base = raw.decode("utf-8-sig"), options(simple.decode("utf-8-sig"))
     own, result = options(text), {"anchor": raw}
-    for name, shares in VARIANTS.items():
+    for name, shares in table.items():
         if name == "anchor":
             continue
         changed = text
@@ -285,7 +286,7 @@ def verify_style(rows, expected, cases):
 
 
 def _worker(job):
-    slug, stage, shard, rows, profiles, spec, scored, rodent, stockfish, state, stop_file, identity = job
+    slug, stage, shard, rows, profiles, spec, scored, rodent, stockfish, state, stop_file, identity, reference = job
     chk = DurableMeasurements(Path(state), stop_file, identity)
     with tempfile.TemporaryDirectory() as tmp, ExitStack() as stack:
         dest = Path(tmp) / "rodent"
@@ -304,9 +305,12 @@ def _worker(job):
                                measure=lambda r, e, c, pos: style_rows(e, cases, pos),
                                verify=lambda got, want, c: verify_style(got, want, cases))
         ref = cp.reference_engine(stack, Path(stockfish))
+        if reference != DEFAULT_REFERENCE:
+            binding = {"cases": binding, "reference": reference}
+        depths, cap = tuple(reference["depths"]), reference["cap"]
         return chk.measure(name, ref, engines, binding, rows, hashes,
-                           measure=lambda r, e, c, pos: se.measure_rows(r, e, cases, pos, scored),
-                           verify=lambda got, want, c: se.verify_measured(got, want, cases, scored))
+                           measure=lambda r, e, c, pos: se.measure_rows(r, e, cases, pos, scored, depths, cap),
+                           verify=lambda got, want, c: se.verify_measured(got, want, cases, scored, depths))
 
 
 def _safe(job):
@@ -316,10 +320,11 @@ def _safe(job):
         return None
 
 
-def measure(slug, stage, rows, profiles, spec, scored, args, identity, workers=None):
+def measure(slug, stage, rows, profiles, spec, scored, args, identity, workers=None, reference=None):
     workers = workers or args.workers
     jobs = [(slug, stage, i, rows[i::workers], profiles, spec, scored, str(args.rodent), str(args.stockfish),
-             str(args.state), str(args.stop_file) if args.stop_file else None, identity)
+             str(args.state), str(args.stop_file) if args.stop_file else None, identity,
+             reference or DEFAULT_REFERENCE)
             for i in range(workers) if rows[i::workers]]
     with multiprocessing.get_context("spawn").Pool(len(jobs)) as pool:
         results = pool.map(_safe, jobs)
@@ -348,11 +353,11 @@ def locked(path, identity, compute):
     return doc["value"]
 
 
-def run(args):
+def run(args, loader=None, stages=None, seal=REVISION_SHA256):
     with exclusive(args.state):
-        slug, plan = args.player, load_plan(args.plan)
+        slug, plan = args.player, (loader or load_plan)(args.plan)
         exclusions = cp.load(args.exclusions)["players"]
-        identity = se.identity_for(args, slug, plan, exclusions) + [REVISION_SHA256]
+        identity = se.identity_for(args, slug, plan, exclusions) + [seal]
         if (args.state / "report.json").exists():
             doc = cp.load(args.state / "report.json")
             if doc["identity"] != identity:
@@ -365,9 +370,27 @@ def run(args):
         if args.stop_file:
             timer.start()
         try:
-            return _stages(args, slug, plan["players"][slug], identity, exclusions.get(slug, {}))
+            return (stages or _stages)(args, slug, plan["players"][slug], identity, exclusions.get(slug, {}))
         finally:
             timer.cancel()
+
+
+def clock_check(args, slug, prior, data, raw, recipes, identity, report, decision):
+    chk = DurableMeasurements(args.state, args.stop_file, identity)
+    with tempfile.TemporaryDirectory() as tmp:
+        dest = Path(tmp) / "rodent"
+        players, _ = cp.prepare(args.rodent, dest, slug, prior)
+        alias, _ = se.install_profile(dest, players, raw, "Seq")
+        players[se.CONTROL.rodent_alias] = se.CONTROL
+        try:
+            book, report["book_info"] = cp.historical_book(slug, data, prior)
+        except ValueError as exc:
+            book, report["book_info"] = None, {"unavailable": str(exc)}
+        games = se.phase_clock_games(chk, dest, players[alias], recipes, book)
+    report["clock_games"] = games
+    if not all(g["usable"] for g in games):
+        decision["reasons"].append("CLOCK_VALIDATION")
+        decision["outcome"] = "FAIL"
 
 
 def _stages(args, slug, spec, identity, used):
@@ -437,21 +460,7 @@ def _stages(args, slug, spec, identity, used):
     stats["peak"] = se.peak_decision(decision, rows, level)
     report.update(confirmation=stats, decision=decision)
     if decision["outcome"] != "FAIL":
-        chk = DurableMeasurements(state, args.stop_file, identity)
-        with tempfile.TemporaryDirectory() as tmp:
-            dest = Path(tmp) / "rodent"
-            players, _ = cp.prepare(args.rodent, dest, slug, prior)
-            alias, _ = se.install_profile(dest, players, raw, "Seq")
-            players[se.CONTROL.rodent_alias] = se.CONTROL
-            try:
-                book, report["book_info"] = cp.historical_book(slug, data, prior)
-            except ValueError as exc:
-                book, report["book_info"] = None, {"unavailable": str(exc)}
-            games = se.phase_clock_games(chk, dest, players[alias], recipes, book)
-        report["clock_games"] = games
-        if not all(g["usable"] for g in games):
-            decision["reasons"].append("CLOCK_VALIDATION")
-            decision["outcome"] = "FAIL"
+        clock_check(args, slug, prior, data, raw, recipes, identity, report, decision)
     report["status"] = decision["outcome"]
     save(state / "report.json", report)
     return report
@@ -481,15 +490,7 @@ def revision_plan(extension, folder, runs):
             "extension_sha256": se.EXTENSION_SHA256, "revision_sha256": REVISION_SHA256, "players": players}
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    sub = parser.add_subparsers(dest="action", required=True)
-    pl = sub.add_parser("plan")
-    pl.add_argument("--extension", type=Path, default=Path("docs/evidence/strength-equivalence-extension-plan.json"))
-    pl.add_argument("--reports", type=Path, required=True, help="Folder with <slug>/report.json and journals")
-    pl.add_argument("--run", action="append", required=True, metavar="PLAYER=RUN_ID")
-    pl.add_argument("--output", type=Path, required=True)
-    rn = sub.add_parser("run")
+def run_arguments(rn):
     rn.add_argument("--player", required=True)
     for name in ("plan", "exclusions", "state", "rodent"):
         rn.add_argument("--" + name, type=Path, required=True)
@@ -498,6 +499,17 @@ def main():
     rn.add_argument("--segment-minutes", type=float, default=330)
     rn.add_argument("--preflight", action="store_true")
     rn.add_argument("--workers", type=int, default=se.WORKERS, choices=range(1, 17))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest="action", required=True)
+    pl = sub.add_parser("plan")
+    pl.add_argument("--extension", type=Path, default=Path("docs/evidence/strength-equivalence-extension-plan.json"))
+    pl.add_argument("--reports", type=Path, required=True, help="Folder with <slug>/report.json and journals")
+    pl.add_argument("--run", action="append", required=True, metavar="PLAYER=RUN_ID")
+    pl.add_argument("--output", type=Path, required=True)
+    run_arguments(sub.add_parser("run"))
     args = parser.parse_args()
     if args.action == "plan":
         runs = {s: int(n) for s, n in (r.split("=") for r in args.run)}

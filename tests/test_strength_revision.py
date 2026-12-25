@@ -94,7 +94,7 @@ def test_fresh_panel_never_repeats_a_measured_position():
 
 def test_workflow_runs_the_revision_module():
     text = Path(".github/workflows/strength-equivalence-slice.yml").read_text()
-    assert "module=strength_revision" in text and "(-frozen|-extension|-revision)?$" in text
+    assert "module=strength_revision" in text and "(-frozen|-extension|-revision|-crossfit)?$" in text
 
 
 def test_a_busy_source_is_tried_again(monkeypatch):

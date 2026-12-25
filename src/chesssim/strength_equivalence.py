@@ -94,7 +94,7 @@ PHASE_FALLBACK = {
 }
 PHASE_FALLBACK_SHA256 = sha256(json.dumps(PHASE_FALLBACK, sort_keys=True).encode()).hexdigest()
 FALLBACK_REASONS = ("GLOBAL_POINT", "GLOBAL_INTERVAL")
-CI_KEY = {0.90: "ci90", 0.95: "ci95", 0.9667: "ci9667", 0.975: "ci975"}
+CI_KEY = {0.90: "ci90", 0.95: "ci95", 0.9667: "ci9667", 0.975: "ci975", 0.98: "ci98"}
 
 # Registered on 2026-12-24, before any extension measurement. It enlarges the
 # sample for players still outside the registry. Margins never change, and
@@ -317,10 +317,10 @@ class BoundedReference:
         return infos
 
 
-def bounded_reference(ref, board, moves):
+def bounded_reference(ref, board, moves, depths=REF_DEPTHS, cap=REFERENCE_NODE_CAP):
     """adaptive_reference, keeping only depths whose searches all finished."""
-    history, bounded = [], BoundedReference(ref)
-    for depth in REF_DEPTHS:
+    history, bounded = [], BoundedReference(ref, cap)
+    for depth in depths:
         try:
             ranked = _reference_top2(bounded, board, depth)
             roots = sorted(set(moves.values()) | {item["move"] for item in ranked})
@@ -342,7 +342,7 @@ def reference_scores(history, evaluated):
     return {k: decision_metric(best, evals[m]) for k, m in evaluated.items()}
 
 
-def measure_rows(ref, engines, cases, rows, scored):
+def measure_rows(ref, engines, cases, rows, scored, depths=REF_DEPTHS, cap=REFERENCE_NODE_CAP):
     """Engine choices for every case; reference scores only for ``scored``."""
     result = []
     for row in rows:
@@ -353,14 +353,14 @@ def measure_rows(ref, engines, cases, rows, scored):
                 recipe = (recipe[0], recipe[1][row["phase"]]["depth"], recipe[1][row["phase"]]["cap"])
             moves[label], telemetry[label] = cp.engine_move(engines[recipe[0]], board, recipe)
         evaluated = {k: v for k, v in moves.items() if k == "human" or k in scored}
-        history, truncated = bounded_reference(ref, board, evaluated)
+        history, truncated = bounded_reference(ref, board, evaluated, depths, cap)
         result.append({**row, "moves": moves, "scores": reference_scores(history, evaluated),
                        "reference": history, "reference_truncated": truncated, "telemetry": telemetry,
                        "stable": not truncated and not history[-1]["inconsistent"]})
     return result
 
 
-def verify_measured(rows, expected, cases, scored):
+def verify_measured(rows, expected, cases, scored, depths=REF_DEPTHS):
     if len(rows) != len(expected):
         raise ValueError("Measurement count mismatch")
     for r, e in zip(rows, expected):
@@ -374,9 +374,9 @@ def verify_measured(rows, expected, cases, scored):
             raise ValueError("Illegal recorded choice")
         history = r["reference"]
         truncated = r["reference_truncated"]
-        if type(truncated) is not bool or (truncated and len(history) == len(REF_DEPTHS)):
+        if type(truncated) is not bool or (truncated and len(history) == len(depths)):
             raise ValueError("Invalid reference truncation")
-        if (not history and not truncated) or [s["depth"] for s in history] != list(REF_DEPTHS[:len(history)]):
+        if (not history and not truncated) or [s["depth"] for s in history] != list(depths[:len(history)]):
             raise ValueError("Invalid reference-depth sequence")
         for step in history:
             if len(step["ranked"]) != 2 or step["inconsistent"] != _disagree(step["ranked"], step["evals"]):

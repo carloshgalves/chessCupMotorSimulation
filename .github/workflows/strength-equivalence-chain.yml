@@ -29,7 +29,7 @@ permissions:
 jobs:
   # The larger sample proves its sources and engines before the long segments.
   gate:
-    if: inputs.mode == 'run' && (inputs.plan == 'strength-equivalence-extension' || inputs.plan == 'strength-equivalence-revision')
+    if: inputs.mode == 'run' && (inputs.plan == 'strength-equivalence-extension' || inputs.plan == 'strength-equivalence-revision' || inputs.plan == 'strength-equivalence-crossfit')
     uses: ./.github/workflows/strength-equivalence-slice.yml
     with:
       player: ${{ inputs.player }}

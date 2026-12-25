@@ -19,3 +19,5 @@ O intervalo acompanha o número da tentativa: 95% na segunda, 96,67% na terceira
 Morphy, Staunton e Zukertort não têm posições suficientes: mesmo um motor exato ficaria com um intervalo global maior que a margem. A ronda serve para melhorar a receita deles, e o resultado esperado é inconclusivo. Kosteniuk tem poucas partidas de auge e hipóteses moderadas.
 
 Uma aprovação continua exigindo a [revisão de conversão e defesa](CONVERSION_DEFENSE.md) e a aprovação expressa do mantenedor.
+
+Morphy e Staunton terminaram esta ronda sem aprovação e seguem na [validação cruzada](STRENGTH_CROSSFIT.md).

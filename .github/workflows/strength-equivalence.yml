@@ -27,7 +27,7 @@ jobs:
           python-version: '3.13'
       - run: |
           python -m pip install -e '.[dev]'
-          python -m pytest -q tests/test_strength_equivalence.py tests/test_strength_revision.py tests/test_serious_corpus.py tests/test_measured_calibration.py
+          python -m pytest -q tests/test_strength_equivalence.py tests/test_strength_revision.py tests/test_strength_crossfit.py tests/test_serious_corpus.py tests/test_measured_calibration.py
       - name: Read launch file
         id: plan
         run: |
@@ -36,14 +36,15 @@ jobs:
           launch = json.load(open("docs/evidence/strength-equivalence-launch.json"))
           name = {"pending": "strength-equivalence", "frozen": "strength-equivalence-frozen",
                   "extension": "strength-equivalence-extension",
-                  "revision": "strength-equivalence-revision"}[launch.get("plan", "pending")]
+                  "revision": "strength-equivalence-revision",
+                  "crossfit": "strength-equivalence-crossfit"}[launch.get("plan", "pending")]
           plan = json.load(open(f"docs/evidence/{name}-plan.json"))
           assert launch["mode"] in ("preflight", "run", "fallback", "resume")
           fallback = str(launch.get("fallback_run", ""))
           assert (launch["mode"] == "fallback") == fallback.isdigit()
           resume = str(launch.get("resume_run", ""))
           assert (launch["mode"] == "resume") == resume.isdigit()
-          assert name != "strength-equivalence-revision" or launch["mode"] in ("preflight", "run")
+          assert name not in ("strength-equivalence-revision", "strength-equivalence-crossfit") or launch["mode"] in ("preflight", "run")
           assert launch["players"] and set(launch["players"]) <= set(plan["players"])
           print("players=" + json.dumps(sorted(launch["players"])))
           print("mode=" + launch["mode"])

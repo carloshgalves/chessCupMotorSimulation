@@ -1,15 +1,6 @@
 {
  "mode": "run",
- "plan": "revision",
- "players": [
-  "bronstein",
-  "chigorin",
-  "euwe",
-  "kosteniuk",
-  "najdorf",
-  "shirov",
-  "short",
-  "timman"
- ],
- "note": "Individual readjustment of the players whose extension decision was INCONCLUSIVE; confirmation on unseen positions, margins unchanged"
+ "plan": "crossfit",
+ "players": ["morphy", "staunton"],
+ "note": "Cross-validation over all serious games; margins unchanged, reference one depth further"
 }
