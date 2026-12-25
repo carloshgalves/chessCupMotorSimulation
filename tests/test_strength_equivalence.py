@@ -20,7 +20,7 @@ def test_criterion_is_frozen_by_hash():
 def test_strength_releases_replay_the_frozen_decision():
     released = {s: a for s, a in qr.assets().items() if a.get("partition_version") == qr.STRENGTH_PARTITION}
     assert qr.STRENGTH_CRITERION == se.CRITERION_SHA256
-    assert set(released) == {"caruana", "gelfand", "hou-yifan", "karjakin", "leko", "mequinho",
+    assert set(released) == {"aronian", "ding-liren", "geller", "keres", "wesley-so", "caruana", "gelfand", "hou-yifan", "karjakin", "leko", "mequinho",
                              "nepomniachtchi", "pillsbury", "polugaevsky", "reshevsky", "svidler"}
     launch = json.load(open("docs/evidence/conversion-review-launch.json"))["candidates"]
     for slug, asset in released.items():
@@ -37,10 +37,19 @@ def test_extension_release_keeps_its_interval_and_peak():
     assert qr.STRENGTH_EXTENSION == se.EXTENSION_SHA256
     assert {str(k): v[0] for k, v in qr.EXTENSION_INTERVALS.items()} == se.EXTENSION["interval_level_by_attempt"]
     assert all(se.CI_KEY[level] == key for level, key in qr.EXTENSION_INTERVALS.values())
+    plan = se.load_plan("docs/evidence/strength-equivalence-extension-plan.json")["players"]
+    attempts = {}
+    for slug, released in qr.assets().items():
+        if "extension" in released:
+            spec = plan[slug]["extension"]
+            assert released["extension"]["attempt"] == spec["attempt"]
+            assert released["extension"]["source"] == spec["source"]
+            assert released["period"] == plan[slug]["period"]
+            # A provisional player stays marked as such after the release.
+            assert released.get("provisional", False) == plan[slug].get("provisional", False)
+            attempts[slug] = spec["attempt"]
+    assert attempts == {"aronian": 1, "keres": 1, "mequinho": 2, "ding-liren": 2, "geller": 3, "wesley-so": 3}
     asset = qr.assets()["mequinho"]
-    plan = se.load_plan("docs/evidence/strength-equivalence-extension-plan.json")["players"]["mequinho"]["extension"]
-    assert asset["extension"]["attempt"] == plan["attempt"] == 2
-    assert asset["extension"]["source"] == plan["source"] and asset["period"] == [1970, 1978]
     qr.check_strength_release("mequinho", asset)
 
     def changed(edit, match):

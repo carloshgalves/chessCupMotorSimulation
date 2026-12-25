@@ -75,7 +75,21 @@ O mantenedor autorizou a homologação dos onze jogadores com `PRODUCT_PASS`. O 
 
 A diferença está em pontos de probabilidade de vitória. Um valor positivo indica que o motor perdeu menos que o jogador. A revisão detecta déficits grandes; com 20 posições, uma diferença pequena passa despercebida.
 
-Mequinho foi homologado depois, com a [amostra maior](SERIOUS_CORPUS.md) e o intervalo de 95% da segunda tentativa: +0,09 [-0,16; +0,36] no conjunto e +0,04 só com partidas do auge. Na [revisão](https://github.com/carloshgalves/chessCupMotorSimulation/actions/runs/51602763407), converteu 17 de 20 vantagens e defendeu 14 de 20 posições inferiores. O registro contém agora 44 motores.
+Mequinho foi homologado depois, com a [amostra maior](SERIOUS_CORPUS.md) e o intervalo de 95% da segunda tentativa: +0,09 [-0,16; +0,36] no conjunto e +0,04 só com partidas do auge. Na [revisão](https://github.com/carloshgalves/chessCupMotorSimulation/actions/runs/51602763407), converteu 17 de 20 vantagens e defendeu 14 de 20 posições inferiores.
+
+## Homologações de 25/12/2026
+
+Cinco jogadores passaram com a amostra maior e na [revisão de conversão e defesa](https://github.com/carloshgalves/chessCupMotorSimulation/actions/runs/51712744168), com o mesmo controle Simple (13 conversões e 7 defesas). O nível do intervalo depende da tentativa.
+
+| Jogador | Diferença global e intervalo | Nível | Conversão | Defesa | Decisão |
+| --- | --- | ---: | ---: | ---: | --- |
+| Aronian | -0,05 [-0,17; +0,08] | 90% | 19/20 | 13/20 | Homologado |
+| Ding Liren | -0,21 [-0,40; -0,04] | 95% | 14/20 | 11/20 | Homologado |
+| Geller | -0,04 [-0,25; +0,16] | 96,67% | 8/20 | 9/20 | Homologado |
+| Keres | +0,01 [-0,14; +0,15] | 90% | 18/20 | 14/20 | Homologado, provisório |
+| Wesley So | -0,19 [-0,36; -0,05] | 96,67% | 20/20 | 15/20 | Homologado |
+
+Geller foi homologado com a receita da terceira tentativa; a da segunda tinha sido retida. A conversão continua abaixo do controle, sem déficit demonstrado (p = 0,11). Keres mantém o caráter provisório: nenhum dos finais do seu conjunto TEST é do período de auge. O registro contém agora 49 motores.
 
 ## Reavaliação dos 33 homologados
 

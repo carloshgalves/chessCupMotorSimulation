@@ -1,12 +1,13 @@
 """Freeze reviewed strength-equivalence passes into the qualified registry.
 
-Usage: python scripts/register_strength_release.py REPORTS REVIEWS AUDIT_JSON
+Usage: python scripts/register_strength_release.py REPORTS REVIEWS AUDIT_JSON DATE
 REPORTS holds <slug>/report.json (the pinned calibration reports), REVIEWS the
 conversion-<slug> artifacts. Players with a deficit or a partial review are
-refused. Prints the APPROVALS pairs to record in conversion_policy.py.
+refused. DATE is the UTC day of the maintainer's approval. Prints the APPROVALS pairs to record in conversion_policy.py.
 """
 import json
 import sys
+from datetime import date
 from hashlib import sha256
 from pathlib import Path
 
@@ -18,7 +19,7 @@ LAUNCH = Path("docs/evidence/conversion-review-launch.json")
 PLAN = Path("docs/evidence/strength-equivalence-plan.json")
 
 
-def entry(slug, report, source, review, review_sha, period):
+def entry(slug, report, source, review, review_sha, period, approved):
     recipe = report["recipe"]
     phases = recipe[1] if isinstance(recipe[1], dict) else None
     limits = [phases] if phases else recipe[1:]
@@ -47,7 +48,7 @@ def entry(slug, report, source, review, review_sha, period):
         "conversion_review": {"schema": SCHEMA, "panel_sha256": review["panel_sha256"],
                               "report_sha256": review_sha,
                               **{role: {k: review[role][k] for k in fields} for role in ("conversion", "defense")}},
-        "decision": "Maintainer explicitly authorized the product homologation on 2026-12-24 (UTC); "
+        "decision": f"Maintainer explicitly authorized the product homologation on {approved} (UTC); "
                     "released after the paired conversion and defense review required by the project.",
         "limitations": ["Equivalence covers average move quality in the confirmation panel, not an Elo estimate"],
         "restrictions": ["Frozen exact profile, budget and repertoire; no automatic recalibration"],
@@ -61,11 +62,15 @@ def entry(slug, report, source, review, review_sha, period):
             "source": report["extension_source"], "years": report["years"],
             "peak_support": report["peak_support"], "peak_evidence": report["confirmation"]["peak"]}
         asset["limitations"].append("Other years complete the peak sample; the peak alone also met the margin")
+    if report["provisional"]:
+        asset["provisional"] = True
+        asset["limitations"].append("Provisional: independent confirmation of peak-period endgames is still missing")
     return asset
 
 
 def main():
     reports, reviews = Path(sys.argv[1]), Path(sys.argv[2])
+    approved = date.fromisoformat(sys.argv[4]).isoformat()
     audit = {r["slug"]: r for r in json.loads(Path(sys.argv[3]).read_text())["reports"]}
     periods = json.loads(PLAN.read_text())["players"]
     registry = json.loads(REGISTRY.read_text())
@@ -78,7 +83,7 @@ def main():
         path = reviews / f"conversion-{slug}" / "state/candidate" / slug / "report.json"
         try:
             asset = entry(slug, json.loads(raw), source, audit[slug],
-                          sha256(path.read_bytes()).hexdigest(), periods[slug]["period"])
+                          sha256(path.read_bytes()).hexdigest(), periods[slug]["period"], approved)
         except (ValueError, KeyError) as exc:
             print("REFUSED", slug, audit.get(slug, {}).get("status"), exc)
             continue

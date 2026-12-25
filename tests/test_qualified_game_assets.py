@@ -19,6 +19,7 @@ def test_explicitly_qualified_motor_bases_are_frozen():
                                       "chiburdanidze", "vachier-lagrave", "taimanov", "gligoric",
                                       "grischuk", "mamedyarov", "portisch", "ivanchuk", "kamsky", "capablanca", "kramnik", "carlsen", "korchnoi",
                                       "caruana", "gelfand", "hou-yifan", "karjakin", "leko", "mequinho",
+                                      "aronian", "ding-liren", "geller", "keres", "wesley-so",
                                       "nepomniachtchi", "pillsbury", "polugaevsky", "reshevsky", "svidler"}
     f=manifest["players"]["fischer"]
     assert f["status"]=="FROZEN_GAME_ASSET"
