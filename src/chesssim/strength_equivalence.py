@@ -94,7 +94,7 @@ PHASE_FALLBACK = {
 }
 PHASE_FALLBACK_SHA256 = sha256(json.dumps(PHASE_FALLBACK, sort_keys=True).encode()).hexdigest()
 FALLBACK_REASONS = ("GLOBAL_POINT", "GLOBAL_INTERVAL")
-CI_KEY = {0.90: "ci90", 0.95: "ci95", 0.9667: "ci9667"}
+CI_KEY = {0.90: "ci90", 0.95: "ci95", 0.9667: "ci9667", 0.975: "ci975"}
 
 # Registered on 2026-12-24, before any extension measurement. It enlarges the
 # sample for players still outside the registry. Margins never change, and

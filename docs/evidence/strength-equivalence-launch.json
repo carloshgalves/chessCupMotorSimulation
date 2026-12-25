@@ -1,9 +1,13 @@
 {
  "mode": "run",
- "plan": "extension",
+ "plan": "revision",
  "players": [
-  "timman",
-  "wesley-so"
+  "gaprindashvili",
+  "judit-polgar",
+  "morphy",
+  "nakamura",
+  "staunton",
+  "zukertort"
  ],
- "note": "Third and last preregistered attempt, after the inconclusive fallback run 51481254148; the other 18 players stay in run 51511774584"
+ "note": "Individual readjustment of the players whose extension decision was FAIL; confirmation on unseen positions, margins unchanged"
 }

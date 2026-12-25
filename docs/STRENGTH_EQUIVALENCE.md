@@ -55,6 +55,10 @@ O aceite de produto continua exigindo a [revisão de conversão e defesa](CONVER
 
 Os pendentes sem aprovação passam por uma amostra maior, com as mesmas margens e prioridade para as partidas do auge. As regras estão em [Partidas sérias e prioridade do auge](SERIOUS_CORPUS.md). No arquivo de disparo, o plano chama-se `extension`, com até sete segmentos por jogador.
 
+## Reajuste individual
+
+Os 14 pendentes que não passaram na extensão são reajustados um a um e confirmados com posições nunca medidas. As regras estão em [Reajuste individual dos pendentes](STRENGTH_REVISION.md). No arquivo de disparo, o plano chama-se `revision`.
+
 ## Homologações de 24/12/2026
 
 O mantenedor autorizou a homologação dos onze jogadores com `PRODUCT_PASS`. O registro exige também a revisão de conversão e defesa. A [revisão](https://github.com/carloshgalves/chessCupMotorSimulation/actions/runs/51479445660) jogou as mesmas 20 posições com cada motor e com o controle Simple, que converteu 13 e defendeu 7.

@@ -73,7 +73,7 @@ jobs:
       - name: Build and install pinned runtime
         id: setup
         run: |
-          [[ "$PLAYER" =~ ^[a-z-]+$ && "$PLAN" =~ ^strength-equivalence(-frozen|-extension)?$ ]]
+          [[ "$PLAYER" =~ ^[a-z-]+$ && "$PLAN" =~ ^strength-equivalence(-frozen|-extension|-revision)?$ ]]
           echo "previous=$((SEGMENT-1))" >> "$GITHUB_OUTPUT"
           if [[ "$MODE" == resume ]]; then
             [[ "$RESUME_RUN" =~ ^[0-9]+$ && "$SOURCE_REF" =~ ^[0-9a-f]{40}$ ]]
@@ -135,14 +135,17 @@ jobs:
           fi
           plan_dir=$src/docs/evidence
           # The extension keeps the exclusions already frozen for the pending players.
-          exclusions=${PLAN%-extension}-exclusions.json
+          base=${PLAN%-extension}
+          exclusions=${base%-revision}-exclusions.json
+          module=strength_equivalence
+          if [[ "$PLAN" == *-revision ]]; then module=strength_revision; fi
           minutes=330
           cd "$src"
           set +e
           # Soft stop at $minutes; the hard limit keeps the job clear of the
           # 358-minute timeout when one position outlasts the soft stop.
           timeout --signal=TERM --kill-after=60 345m \
-            python -u -m chesssim.strength_equivalence run --player "$PLAYER" \
+            python -u -m chesssim.$module run --player "$PLAYER" \
             --plan "$plan_dir/$PLAN-plan.json" \
             --exclusions "$plan_dir/$exclusions" \
             --state "$root/state" --rodent "$RUNNER_TEMP/rodent" --stockfish /usr/games/stockfish \
