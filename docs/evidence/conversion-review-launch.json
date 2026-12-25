@@ -1,9 +1,19 @@
 {
  "candidates": {
+  "aronian": {
+   "run": "51511774584",
+   "artifact": "seq-strength-equivalence-extension-aronian-s3",
+   "report_sha256": "c5367a91b762799dc5bd50246d4d1639e6fa3e5a37e9e33525e68281b1d798e1"
+  },
   "caruana": {
    "run": "50556249523",
    "artifact": "seq-caruana-s2",
    "report_sha256": "394a7964f3298bc63e31f800751f9c52afaf5d95d28f2e408aee577ff17676ca"
+  },
+  "ding-liren": {
+   "run": "51511774584",
+   "artifact": "seq-strength-equivalence-extension-ding-liren-s2",
+   "report_sha256": "01b59b2faaa899ada3876a83d0ebd01cda123928359a914aa74135a789ad7ed3"
   },
   "gelfand": {
    "run": "50556249523",
@@ -11,9 +21,9 @@
    "report_sha256": "62b6fcf694e32566387e4dedc464b2de8a665eca405676ea1ede7c0c5d9d24a0"
   },
   "geller": {
-   "run": "50634375526",
-   "artifact": "seq-fallback-geller-s1",
-   "report_sha256": "67cebe07480e298bf4b25e920f09342ec5f16f7396e0712b0567e8527353fead"
+   "run": "51511774584",
+   "artifact": "seq-strength-equivalence-extension-geller-s3",
+   "report_sha256": "3d421ff4b6a2609bb95252194c7093dd285c313aaac857246f893eaf1d6cc895"
   },
   "hou-yifan": {
    "run": "50556249523",
@@ -24,6 +34,11 @@
    "run": "50634057974",
    "artifact": "seq-strength-equivalence-karjakin-s1",
    "report_sha256": "0a0dfd91807172aa6fc719f64b3284b4e1f63972713d6f6cb48b7bb7a3b0316d"
+  },
+  "keres": {
+   "run": "51511774584",
+   "artifact": "seq-strength-equivalence-extension-keres-s2",
+   "report_sha256": "9de60a7f6d33868a8fd8ed38673c1049127c2cfdcc7897a63fa0611ee89ac53f"
   },
   "leko": {
    "run": "50556249523",
@@ -59,10 +74,19 @@
    "run": "50556249523",
    "artifact": "seq-svidler-s2",
    "report_sha256": "80c1151ca40ccbeb31ad137ed46146fd744afa6cec0ff825d1dd7b6cb947d1a3"
+  },
+  "wesley-so": {
+   "run": "51602763623",
+   "artifact": "seq-strength-equivalence-extension-wesley-so-s2",
+   "report_sha256": "d38dfc40106b8260cb5bd964643f73ba8bfbe3c39bd75c8ea0cec39ac34b0d3f"
   }
  },
  "note": "Conversion and defense review required before registering the strength-equivalence passes",
  "players": [
-  "mequinho"
+  "aronian",
+  "ding-liren",
+  "geller",
+  "keres",
+  "wesley-so"
  ]
 }
