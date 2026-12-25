@@ -353,7 +353,7 @@ def locked(path, identity, compute):
     return doc["value"]
 
 
-def run(args, loader=None, stages=None, seal=REVISION_SHA256):
+def run(args, loader=None, stages=None, seal=REVISION_SHA256, registry=False):
     with exclusive(args.state):
         slug, plan = args.player, (loader or load_plan)(args.plan)
         exclusions = cp.load(args.exclusions)["players"]
@@ -363,7 +363,7 @@ def run(args, loader=None, stages=None, seal=REVISION_SHA256):
             if doc["identity"] != identity:
                 raise ValueError("Stale report")
             return doc
-        if slug in assets():
+        if slug in assets() and not registry:
             raise ValueError("Registry engines are never readjusted")
         timer = threading.Timer(args.segment_minutes * 60, lambda: Path(args.stop_file).touch())
         timer.daemon = True

@@ -1,6 +1,22 @@
 {
  "mode": "run",
- "plan": "crossfit",
- "players": ["morphy", "staunton"],
- "note": "Cross-validation over all serious games; margins unchanged, reference one depth further"
+ "plan": "retune",
+ "players": [
+  "alekhine",
+  "anand",
+  "carlsen",
+  "fischer",
+  "gligoric",
+  "grischuk",
+  "kamsky",
+  "kramnik",
+  "mamedyarov",
+  "marshall",
+  "petrosian",
+  "smyslov",
+  "taimanov",
+  "topalov",
+  "vachier-lagrave"
+ ],
+ "note": "Computed per-phase budgets for the registry engines whose diagnostic was INCONCLUSIVE; margins unchanged, registry untouched"
 }

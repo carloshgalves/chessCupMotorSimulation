@@ -59,6 +59,10 @@ Os pendentes sem aprovação passam por uma amostra maior, com as mesmas margens
 
 Os 14 pendentes que não passaram na extensão são reajustados um a um e confirmados com posições nunca medidas. As regras estão em [Reajuste individual dos pendentes](STRENGTH_REVISION.md). No arquivo de disparo, o plano chama-se `revision`.
 
+## Reajuste dos motores já homologados
+
+Os 27 motores do registro que não cumpriram o critério no diagnóstico têm o orçamento de cada fase recalculado. As regras estão em [Reajuste dos motores já homologados](STRENGTH_RETUNE.md). No arquivo de disparo, o plano chama-se `retune`.
+
 ## Homologações de 24/12/2026
 
 O mantenedor autorizou a homologação dos onze jogadores com `PRODUCT_PASS`. O registro exige também a revisão de conversão e defesa. A [revisão](https://github.com/carloshgalves/chessCupMotorSimulation/actions/runs/51479445660) jogou as mesmas 20 posições com cada motor e com o controle Simple, que converteu 13 e defendeu 7.

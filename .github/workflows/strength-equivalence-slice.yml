@@ -73,7 +73,7 @@ jobs:
       - name: Build and install pinned runtime
         id: setup
         run: |
-          [[ "$PLAYER" =~ ^[a-z-]+$ && "$PLAN" =~ ^strength-equivalence(-frozen|-extension|-revision|-crossfit)?$ ]]
+          [[ "$PLAYER" =~ ^[a-z-]+$ && "$PLAN" =~ ^strength-equivalence(-frozen|-extension|-revision|-crossfit|-retune)?$ ]]
           echo "previous=$((SEGMENT-1))" >> "$GITHUB_OUTPUT"
           if [[ "$MODE" == resume ]]; then
             [[ "$RESUME_RUN" =~ ^[0-9]+$ && "$SOURCE_REF" =~ ^[0-9a-f]{40}$ ]]
@@ -141,6 +141,9 @@ jobs:
           module=strength_equivalence
           if [[ "$PLAN" == *-revision ]]; then module=strength_revision; fi
           if [[ "$PLAN" == *-crossfit ]]; then module=strength_crossfit; fi
+          if [[ "$PLAN" == *-retune ]]; then
+            module=strength_retune exclusions=strength-equivalence-frozen-exclusions.json
+          fi
           minutes=330
           cd "$src"
           set +e
