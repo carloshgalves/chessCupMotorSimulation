@@ -73,7 +73,9 @@ O mantenedor autorizou a homologação dos onze jogadores com `PRODUCT_PASS`. O 
 | Svidler | +0,17 [-0,11; +0,48] | 19/20 | 13/20 | Homologado |
 | Geller | aprovado na segunda tentativa, com orçamento por fase | 4/20 | 4/20 | Retido: `REVIEW_DEFICIT` na conversão (p = 0,002) |
 
-A diferença está em pontos de probabilidade de vitória. Um valor positivo indica que o motor perdeu menos que o jogador. O registro contém agora 43 motores. A revisão detecta déficits grandes; com 20 posições, uma diferença pequena passa despercebida.
+A diferença está em pontos de probabilidade de vitória. Um valor positivo indica que o motor perdeu menos que o jogador. A revisão detecta déficits grandes; com 20 posições, uma diferença pequena passa despercebida.
+
+Mequinho foi homologado depois, com a [amostra maior](SERIOUS_CORPUS.md) e o intervalo de 95% da segunda tentativa: +0,09 [-0,16; +0,36] no conjunto e +0,04 só com partidas do auge. Na [revisão](https://github.com/carloshgalves/chessCupMotorSimulation/actions/runs/51602763407), converteu 17 de 20 vantagens e defendeu 14 de 20 posições inferiores. O registro contém agora 44 motores.
 
 ## Reavaliação dos 33 homologados
 

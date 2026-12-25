@@ -4528,6 +4528,258 @@
       "restrictions": [
         "Frozen exact profile, budget and repertoire; no automatic recalibration"
       ]
+    },
+    "mequinho": {
+      "status": "FROZEN_GAME_ASSET",
+      "profile": "Seq4a1613815ca0c478",
+      "alias": "Seq4a1613815ca0c478",
+      "wave_variant": "strength-first-v1-extension",
+      "depth": 24,
+      "uci_node_cap": 1980000,
+      "period": [
+        1970,
+        1978
+      ],
+      "internal_opening_book": false,
+      "phase_adaptive_depth": false,
+      "neural_override": false,
+      "release_scope": "MAINTAINER_APPROVED_PRODUCT",
+      "partition_version": "strength-equivalence-v1",
+      "criterion_sha256": "525a5fc6086ee5e2e23b949d28aa722abce93f3ee0565a43242b9c4db32bac6f",
+      "hashes": {
+        "rodent": "c2ccc7a99b442dcaa2aa2dc06e020f0182fe7a198c6f080f45f555c126cdcd95",
+        "profile": "4a1613815ca0c4782686b1beb79b78c2211382eb594389dd273e1ffad8a4b452"
+      },
+      "profile_base64": "OyBTaW1wbGUgcGVyc29uYWxpdHkgZm9yIFJvZGVudCBJViBjaGVzcyBlbmdpbmUKOyBGcnVpdCBwaWVjZS9zcXVhcmUgdGFibGVzLCBzb21lIGFkdmFuY2VkIGZlYXR1cmVzIHN3aXRjaGVkIG9mZgpzZXRvcHRpb24gbmFtZSBQYXduVmFsdWVNZyB2YWx1ZSA5MApzZXRvcHRpb24gbmFtZSBLbmlnaHRWYWx1ZU1nIHZhbHVlIDMyNQpzZXRvcHRpb24gbmFtZSBCaXNob3BWYWx1ZU1nIHZhbHVlIDMyNQpzZXRvcHRpb24gbmFtZSBSb29rVmFsdWVNZyB2YWx1ZSA1MDAKc2V0b3B0aW9uIG5hbWUgUXVlZW5WYWx1ZU1nIHZhbHVlIDk3NQpzZXRvcHRpb24gbmFtZSBQYXduVmFsdWVFZyB2YWx1ZSAxMDAKc2V0b3B0aW9uIG5hbWUgS25pZ2h0VmFsdWVFZyB2YWx1ZSAzMzUKc2V0b3B0aW9uIG5hbWUgQmlzaG9wVmFsdWVFZyB2YWx1ZSAzMzUKc2V0b3B0aW9uIG5hbWUgUm9va1ZhbHVlRWcgdmFsdWUgNTEwCnNldG9wdGlvbiBuYW1lIFF1ZWVuVmFsdWVFZyB2YWx1ZSA5ODUKc2V0b3B0aW9uIG5hbWUgS2VlcFBhd24gdmFsdWUgMApzZXRvcHRpb24gbmFtZSBLZWVwS25pZ2h0IHZhbHVlIDAKc2V0b3B0aW9uIG5hbWUgS2VlcEJpc2hvcCB2YWx1ZSAwCnNldG9wdGlvbiBuYW1lIEtlZXBSb29rIHZhbHVlIDAKc2V0b3B0aW9uIG5hbWUgS2VlcFF1ZWVuIHZhbHVlIC0xMApzZXRvcHRpb24gbmFtZSBCaXNob3BQYWlyTWcgdmFsdWUgNTAKc2V0b3B0aW9uIG5hbWUgQmlzaG9wUGFpckVnIHZhbHVlIDUwCnNldG9wdGlvbiBuYW1lIEtuaWdodFBhaXIgdmFsdWUgMApzZXRvcHRpb24gbmFtZSBSb29rUGFpciB2YWx1ZSAwCnNldG9wdGlvbiBuYW1lIEtuaWdodExpa2VzQ2xvc2VkIHZhbHVlIDAKc2V0b3B0aW9uIG5hbWUgUm9va0xpa2VzT3BlbiB2YWx1ZSAwCnNldG9wdGlvbiBuYW1lIEV4Y2hhbmdlSW1iYWxhbmNlIHZhbHVlIDAKc2V0b3B0aW9uIG5hbWUgTWlub3JWc1F1ZWVuIHZhbHVlIDAKc2V0b3B0aW9uIG5hbWUgTWF0ZXJpYWwgdmFsdWUgMTA1CnNldG9wdGlvbiBuYW1lIE93bkF0dGFjayB2YWx1ZSAxMjAKc2V0b3B0aW9uIG5hbWUgT3BwQXR0YWNrIHZhbHVlIDEwMApzZXRvcHRpb24gbmFtZSBPd25Nb2JpbGl0eSB2YWx1ZSA5NQpzZXRvcHRpb24gbmFtZSBPcHBNb2JpbGl0eSB2YWx1ZSAxMjAKc2V0b3B0aW9uIG5hbWUgRmxhdE1vYmlsaXR5IHZhbHVlIDEwMApzZXRvcHRpb24gbmFtZSBLaW5nVHJvcGlzbSB2YWx1ZSAwCnNldG9wdGlvbiBuYW1lIFByaW1hcnlQc3RXZWlnaHQgdmFsdWUgNTAKc2V0b3B0aW9uIG5hbWUgU2Vjb25kYXJ5UHN0V2VpZ2h0IHZhbHVlIDUwCnNldG9wdGlvbiBuYW1lIFBpZWNlUHJlc3N1cmUgdmFsdWUgMTI1CnNldG9wdGlvbiBuYW1lIFBhc3NlZFBhd25zIHZhbHVlIDE0MApzZXRvcHRpb24gbmFtZSBQYXduU3RydWN0dXJlIHZhbHVlIDE1NQpzZXRvcHRpb24gbmFtZSBMaW5lcyB2YWx1ZSAxMDAKc2V0b3B0aW9uIG5hbWUgT3V0cG9zdHMgdmFsdWUgMTE1CnNldG9wdGlvbiBuYW1lIFNwYWNlIHZhbHVlIDAKc2V0b3B0aW9uIG5hbWUgUGF3blNoaWVsZCB2YWx1ZSAxMjAKc2V0b3B0aW9uIG5hbWUgUGF3blN0b3JtIHZhbHVlIDEwMApzZXRvcHRpb24gbmFtZSBEb3VibGVkUGF3bk1nIHZhbHVlIC0xMApzZXRvcHRpb24gbmFtZSBEb3VibGVkUGF3bkVnIHZhbHVlIC0yMApzZXRvcHRpb24gbmFtZSBJc29sYXRlZFBhd25NZyB2YWx1ZSAtMTAKc2V0b3B0aW9uIG5hbWUgSXNvbGF0ZWRQYXduRWcgdmFsdWUgLTIwCnNldG9wdGlvbiBuYW1lIElzb2xhdGVkT25PcGVuTWcgdmFsdWUgLTEwCnNldG9wdGlvbiBuYW1lIEJhY2t3YXJkUGF3bk1nIHZhbHVlIC04CnNldG9wdGlvbiBuYW1lIEJhY2t3YXJkUGF3bkVnIHZhbHVlIC0xMApzZXRvcHRpb24gbmFtZSBCYWNrd2FyZE9uT3Blbk1nIHZhbHVlIC04CnNldG9wdGlvbiBuYW1lIEZpYW5jaEJhc2UgdmFsdWUgNwpzZXRvcHRpb24gbmFtZSBGaWFuY2hLaW5nIHZhbHVlIDEwCnNldG9wdGlvbiBuYW1lIFJldHVybmluZ0IgdmFsdWUgNQpzZXRvcHRpb24gbmFtZSBQYXduTWFzcyB2YWx1ZSAwCnNldG9wdGlvbiBuYW1lIFBhd25DaGFpbnMgdmFsdWUgMTAwCnNldG9wdGlvbiBuYW1lIFByaW1hcnlQc3RTdHlsZSB2YWx1ZSAxCnNldG9wdGlvbiBuYW1lIFNlY29uZGFyeVBzdFN0eWxlIHZhbHVlIDEKOyBsaXR0bGUgdGhpbmdzLCBub3QgYWNjZXNzaWJsZSB2aWEgVUNJIG9wdGlvbnMKc2V0b3B0aW9uIG5hbWUgYmxvY2tlZGNwYXduIHZhbHVlIC0xNwo7IG5vbi1ldmFsIHN0dWZmCnNldG9wdGlvbiBuYW1lIENvbnRlbXB0IHZhbHVlIC01CnNldG9wdGlvbiBuYW1lIFNsb3dNb3ZlciB2YWx1ZSAxMDAKc2V0b3B0aW9uIG5hbWUgU2VsZWN0aXZpdHkgdmFsdWUgMTc1CnNldG9wdGlvbiBuYW1lIFNlYXJjaFNraWxsIHZhbHVlIDEwCnNldG9wdGlvbiBuYW1lIEJvb2tGaWx0ZXIgdmFsdWUgMjAKc2V0b3B0aW9uIG5hbWUgR3VpZGVCb29rRmlsZSB2YWx1ZSBndWlkZS9zaW1wbGUuYmluCnNldG9wdGlvbiBuYW1lIE1haW5Cb29rRmlsZSB2YWx1ZSByb2RlbnQuYmluCg==",
+      "historical_source_sha256": "8d668a791707c1ec17a21c776c76e07ab306c2445222c3ed9cef0184b13315f0",
+      "historical_book_digest": "af51ba4ee31761063c8a1432754e7bdf2843fb43ed42b7710e372b96316f41cb",
+      "qualification_run_id": 51511774584,
+      "qualification_artifact": "seq-strength-equivalence-extension-mequinho-s2",
+      "qualification_report_sha256": "581a7b4eb6784392f9df6659cfec7b829f8b30c0cbec981ce85ed3241391d9af",
+      "test_gate": "PRODUCT_PASS",
+      "evidence": {
+        "ci95": {
+          "global": [
+            -0.16497790909772259,
+            0.3640315340388582
+          ],
+          "phase": {
+            "endgame": [
+              -0.6639840411764707,
+              0.22335002499999995
+            ],
+            "middlegame": [
+              -0.15723481538461542,
+              0.9037509590643275
+            ],
+            "opening": [
+              -0.17087079656862744,
+              0.5052889356435644
+            ]
+          },
+          "severe": [
+            -0.01434878587196468,
+            0.0022935779816513763
+          ],
+          "style": [
+            -0.023026315789473683,
+            0.018763796909492272
+          ]
+        },
+        "coverage": 0.9706521739130435,
+        "games": 206,
+        "interval_level": 0.95,
+        "point": {
+          "control_match": 0.5722284434490481,
+          "engine": 0.8815051082410815,
+          "global": 0.09066537593184248,
+          "human": 0.9721704841729241,
+          "match": 0.5699888017917133,
+          "phase": {
+            "endgame": -0.1958121012658228,
+            "middlegame": 0.3329282265861027,
+            "opening": 0.13488000247524753
+          },
+          "severe": -0.005599104143337066,
+          "style": -0.0022396416573348264,
+          "support": {
+            "endgame": 158,
+            "middlegame": 331,
+            "opening": 404
+          }
+        },
+        "positions": 920,
+        "stable": 893
+      },
+      "practical_evidence": {
+        "clock": "10+2",
+        "opponent": "Simple",
+        "opponent_depths": [
+          10,
+          10,
+          16,
+          16
+        ],
+        "games": [
+          {
+            "status": "COMPLETED",
+            "termination": "CHECKMATE",
+            "result": "1-0",
+            "plies": 111,
+            "usable": true
+          },
+          {
+            "status": "COMPLETED",
+            "termination": "CHECKMATE",
+            "result": "0-1",
+            "plies": 142,
+            "usable": true
+          },
+          {
+            "status": "COMPLETED",
+            "termination": "THREEFOLD_REPETITION",
+            "result": "1/2-1/2",
+            "plies": 101,
+            "usable": true
+          },
+          {
+            "status": "COMPLETED",
+            "termination": "CHECKMATE",
+            "result": "1-0",
+            "plies": 177,
+            "usable": true
+          }
+        ]
+      },
+      "conversion_review": {
+        "schema": "chesscup-conversion-defense-v1",
+        "panel_sha256": "86c2a4d5a7c48c27a1404ade58ff73bbf1ce1ecc8d96d38db5a63a577059372b",
+        "report_sha256": "51c1d32252a5cdbbf49647f9bc19827a43dfd31d35ec234fefb5da047f735cef",
+        "conversion": {
+          "games": 20,
+          "successes": 17,
+          "control_successes": 13,
+          "p_worse": 0.96484375,
+          "wins": 17,
+          "draws": 3,
+          "losses": 0,
+          "gains": 6,
+          "setbacks": 2
+        },
+        "defense": {
+          "games": 20,
+          "successes": 14,
+          "control_successes": 7,
+          "p_worse": 0.994140625,
+          "wins": 1,
+          "draws": 13,
+          "losses": 6,
+          "gains": 9,
+          "setbacks": 2
+        }
+      },
+      "decision": "Maintainer explicitly authorized the product homologation on 2026-12-24 (UTC); released after the paired conversion and defense review required by the project.",
+      "limitations": [
+        "Equivalence covers average move quality in the confirmation panel, not an Elo estimate",
+        "Other years complete the peak sample; the peak alone also met the margin"
+      ],
+      "restrictions": [
+        "Frozen exact profile, budget and repertoire; no automatic recalibration"
+      ],
+      "extension": {
+        "sha256": "ba429cd52dbe3d1414d04ac8dce69e9da8a33abcd529bc673a482118e443ea12",
+        "attempt": 2,
+        "source": {
+          "file": "Mecking",
+          "pgn_sha256": "77f8f8aa68737ec334099860e6c2b4d9e84abc2801926ec1374c31f668f336be",
+          "url": "https://www.pgnmentor.com/players/Mecking.zip"
+        },
+        "years": {
+          "fit": [
+            1966,
+            1995
+          ],
+          "test": [
+            1966,
+            2018
+          ],
+          "tune": [
+            1966,
+            2017
+          ]
+        },
+        "peak_support": {
+          "fit": {
+            "endgame": 66,
+            "middlegame": 197,
+            "opening": 254
+          },
+          "test": {
+            "endgame": 28,
+            "middlegame": 63,
+            "opening": 80
+          },
+          "tune": {
+            "endgame": 60,
+            "middlegame": 107,
+            "opening": 122
+          }
+        },
+        "peak_evidence": {
+          "ci95": {
+            "global": [
+              -0.2630358703425805,
+              0.3445309868962076
+            ],
+            "phase": {
+              "endgame": [
+                -0.7134638831168831,
+                0.19940038372093025
+              ],
+              "middlegame": [
+                -0.26234504733727815,
+                0.6747455975609756
+              ],
+              "opening": [
+                -0.3294171188118812,
+                0.8696504088669952
+              ]
+            },
+            "severe": [
+              -0.015486725663716814,
+              0.006437768240343348
+            ],
+            "style": [
+              -0.03153153153153153,
+              0.02823529411764706
+            ]
+          },
+          "coverage": 0.9652173913043478,
+          "games": 102,
+          "interval_level": 0.95,
+          "point": {
+            "control_match": 0.5608108108108109,
+            "engine": 0.8672597822139357,
+            "global": 0.03532633768233967,
+            "human": 0.9025861198962754,
+            "match": 0.5585585585585585,
+            "phase": {
+              "endgame": -0.25809225974025973,
+              "middlegame": 0.18439897575757577,
+              "opening": 0.17967229702970297
+            },
+            "severe": -0.0045045045045045045,
+            "style": -0.0022522522522522522,
+            "support": {
+              "endgame": 77,
+              "middlegame": 165,
+              "opening": 202
+            }
+          },
+          "positions": 460,
+          "stable": 444
+        }
+      }
     }
   }
 }

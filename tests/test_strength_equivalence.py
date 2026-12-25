@@ -20,17 +20,38 @@ def test_criterion_is_frozen_by_hash():
 def test_strength_releases_replay_the_frozen_decision():
     released = {s: a for s, a in qr.assets().items() if a.get("partition_version") == qr.STRENGTH_PARTITION}
     assert qr.STRENGTH_CRITERION == se.CRITERION_SHA256
-    assert set(released) == {"caruana", "gelfand", "hou-yifan", "karjakin", "leko", "nepomniachtchi",
-                             "pillsbury", "polugaevsky", "reshevsky", "svidler"}
+    assert set(released) == {"caruana", "gelfand", "hou-yifan", "karjakin", "leko", "mequinho",
+                             "nepomniachtchi", "pillsbury", "polugaevsky", "reshevsky", "svidler"}
     launch = json.load(open("docs/evidence/conversion-review-launch.json"))["candidates"]
     for slug, asset in released.items():
         assert se.decide(asset["evidence"])["outcome"] == "PRODUCT_PASS"
         assert asset["qualification_report_sha256"] == launch[slug]["report_sha256"]
         assert asset["qualification_run_id"] == int(launch[slug]["run"])
         bad = json.loads(json.dumps(asset))
-        bad["evidence"]["ci90"]["global"][1] = 0.6
+        bad["evidence"][se.CI_KEY[asset["evidence"].get("interval_level", 0.90)]]["global"][1] = 0.6
         with pytest.raises(ValueError, match="evidence"):
             qr.check_strength_release(slug, bad)
+
+
+def test_extension_release_keeps_its_interval_and_peak():
+    assert qr.STRENGTH_EXTENSION == se.EXTENSION_SHA256
+    assert {str(k): v[0] for k, v in qr.EXTENSION_INTERVALS.items()} == se.EXTENSION["interval_level_by_attempt"]
+    assert all(se.CI_KEY[level] == key for level, key in qr.EXTENSION_INTERVALS.values())
+    asset = qr.assets()["mequinho"]
+    plan = se.load_plan("docs/evidence/strength-equivalence-extension-plan.json")["players"]["mequinho"]["extension"]
+    assert asset["extension"]["attempt"] == plan["attempt"] == 2
+    assert asset["extension"]["source"] == plan["source"] and asset["period"] == [1970, 1978]
+    qr.check_strength_release("mequinho", asset)
+
+    def changed(edit, match):
+        bad = json.loads(json.dumps(asset))
+        edit(bad)
+        with pytest.raises(ValueError, match=match):
+            qr.check_strength_release("mequinho", bad)
+    changed(lambda a: a["extension"].update(attempt=3), "evidence")
+    changed(lambda a: a["extension"].update(sha256="0" * 64), "Unknown")
+    changed(lambda a: a["extension"]["peak_evidence"]["point"].update({"global": 0.6}), "peak")
+    changed(lambda a: a.pop("extension"), "evidence")
 
 
 def test_win_probability_compresses_decided_positions():
@@ -195,7 +216,9 @@ def test_extension_keeps_every_margin_and_only_covers_pending_players():
     pending = json.load(open("docs/evidence/strength-equivalence-plan.json"))["players"]
     assert plan["extension_sha256"] == se.EXTENSION_SHA256
     assert se.EXTENSION["base_criterion_sha256"] == se.CRITERION_SHA256
-    assert len(plan["players"]) == 20 and not set(plan["players"]) & set(qr.assets())
+    assert len(plan["players"]) == 20
+    # Only players released through this extension may also be in the registry.
+    assert set(plan["players"]) & set(qr.assets()) == {s for s, a in qr.assets().items() if "extension" in a}
     for slug, spec in plan["players"].items():
         assert {k: v for k, v in spec.items() if k != "extension"} == pending[slug]
         assert str(spec["extension"]["attempt"]) in se.EXTENSION["interval_level_by_attempt"]

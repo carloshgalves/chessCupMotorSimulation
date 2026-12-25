@@ -54,6 +54,13 @@ def entry(slug, report, source, review, review_sha, period):
     }
     if phases:
         asset["phase_recipes"] = phases
+    if "extension_sha256" in report:
+        asset["wave_variant"] = "strength-first-v1-extension" + ("-phase" if phases else "")
+        asset["extension"] = {
+            "sha256": report["extension_sha256"], "attempt": report["attempt"],
+            "source": report["extension_source"], "years": report["years"],
+            "peak_support": report["peak_support"], "peak_evidence": report["confirmation"]["peak"]}
+        asset["limitations"].append("Other years complete the peak sample; the peak alone also met the margin")
     return asset
 
 
@@ -62,7 +69,9 @@ def main():
     audit = {r["slug"]: r for r in json.loads(Path(sys.argv[3]).read_text())["reports"]}
     periods = json.loads(PLAN.read_text())["players"]
     registry = json.loads(REGISTRY.read_text())
-    for slug, source in json.loads(LAUNCH.read_text())["candidates"].items():
+    launch = json.loads(LAUNCH.read_text())
+    for slug in launch["players"]:  # earlier releases stay exactly as approved
+        source = launch["candidates"][slug]
         raw = (reports / slug / "report.json").read_bytes()
         if sha256(raw).hexdigest() != source["report_sha256"]:
             raise ValueError("Wrong calibration report: " + slug)

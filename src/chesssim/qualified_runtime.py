@@ -18,6 +18,9 @@ MODE = "qualified"
 STRENGTH_PARTITION = "strength-equivalence-v1"
 # strength_equivalence.CRITERION_SHA256; that module imports this one.
 STRENGTH_CRITERION = "525a5fc6086ee5e2e23b949d28aa722abce93f3ee0565a43242b9c4db32bac6f"
+# Larger serious-game sample: the attempt sets the interval of the decision.
+STRENGTH_EXTENSION = "ba429cd52dbe3d1414d04ac8dce69e9da8a33abcd529bc673a482118e443ea12"
+EXTENSION_INTERVALS = {1: (0.90, "ci90"), 2: (0.95, "ci95"), 3: (0.9667, "ci9667")}
 # Releases whose exact profile bytes live in the registry.
 EMBEDDED_PARTITIONS = frozenset(("cp-global-recovery-v3", STRENGTH_PARTITION))
 VERSION = "qualified-product-v1"
@@ -124,6 +127,14 @@ def check_strength_release(slug, a):
     # rule is replayed against strength_equivalence.decide in the tests.
     level, key = (0.95, "ci95") if recipes else (0.90, "ci90")
     evidence = a["evidence"]
+    if "extension" in a:
+        extension = a["extension"]
+        if extension["sha256"] != STRENGTH_EXTENSION or extension["attempt"] not in EXTENSION_INTERVALS:
+            raise ValueError("Unknown strength extension: " + slug)
+        level, key = EXTENSION_INTERVALS[extension["attempt"]]
+        peak = extension["peak_evidence"]["point"]
+        if peak and min(peak["support"].values()) >= 8 and abs(peak["global"]) > 0.5:
+            raise ValueError("Strength evidence invalid at the peak: " + slug)
     if (evidence.get("interval_level", 0.90) != level or evidence["games"] < 20
             or not all(abs(v) <= 0.5 for v in (evidence["point"]["global"], *evidence[key]["global"]))
             or not all(abs(v) <= 1 for v in evidence["point"]["phase"].values())

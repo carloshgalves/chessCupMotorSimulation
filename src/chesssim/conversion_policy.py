@@ -19,6 +19,8 @@ APPROVALS = {
         "9f7283941d4eacc3a375a6ef13552077eace10ef538a0445d915ba4861e1514b"),
     "leko": ("ef205c2b3ccb60e685eb5f90922f89a45cfbab1f546503b2effd07aa6619533f",
         "e51e65cd7e4ebbe54201b41c065aa3b3aabfd1b99b850f68a4f2e05470dee5d6"),
+    "mequinho": ("f620ee220e0e202eae218fdaecb14afa2b33c19438228f43f7a8b9eacdeda6df",
+        "51c1d32252a5cdbbf49647f9bc19827a43dfd31d35ec234fefb5da047f735cef"),
     "nepomniachtchi": ("dd8a877e03af9eeec1cf14841ed9da97614e5712ce4b5a4b368eb9d9f3edd901",
         "da3c81081ee2bc69a7bd0d3005e18376cfb3859c090b44acdafeece97e67fcbf"),
     "pillsbury": ("0a93ae753f52a30b0d48cc21f3df2c631c65bc75e452e1ca6d4eab629b72e2b5",
