@@ -26,7 +26,7 @@ from .matches import _open_engine, file_hash, validate
 from .pioneer_corpus_audit import SOURCES, fetch, merge_standard
 from .product_peak_profiles import PEAKS, render, split_label
 from .product_repertoires import PERIODS, build, audit
-from .qualified_runtime import assets, PROFILE_KEYS, LEGACY_SLUGS, player_for, book_digest
+from .qualified_runtime import EMBEDDED_PARTITIONS, assets, PROFILE_KEYS, LEGACY_SLUGS, player_for, book_digest
 from .real85_neural_stream import neural_arm
 from .real_training_cohorts import _scan, _iter_verified_games
 from .registry import add_to_first_set, registered_aliases
@@ -234,7 +234,7 @@ def prepare(root, dest, slug, prior):
         if file_hash(path) != RODENT_HASHES[name]:
             raise ValueError("Unpinned Rodent assets")
     asset = assets().get(slug)
-    if asset and asset.get("partition_version") == "cp-global-recovery-v3":
+    if asset and asset.get("partition_version") in EMBEDDED_PARTITIONS:
         shutil.copytree(root, dest)
         p = player_for(slug, asset)
         directory = dest / "personalities"

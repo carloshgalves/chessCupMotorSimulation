@@ -18,7 +18,8 @@ def test_complete_pending_roster_and_two_running_pilots():
     assert len(doc["players"]) == 31
     assert ["caruana"] in doc["pairs"]
     assert "korchnoi" not in doc["players"]
-    assert set(scheduled).isdisjoint(cp.assets())
+    released = {s for s, a in cp.assets().items() if a.get("partition_version") == plan.STRENGTH_PARTITION}
+    assert set(doc["players"]) & set(cp.assets()) == released
     assert set(doc["players"]) - set(scheduled) == {"leko", "mequinho"}
     assert doc["existing_run"] == 48900632387
 

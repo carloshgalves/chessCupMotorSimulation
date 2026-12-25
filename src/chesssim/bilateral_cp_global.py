@@ -17,6 +17,7 @@ from . import bilateral_cp_recovery as recovery
 from . import cp_global_policy as policy
 from . import cp_directional as directional
 from . import cp_product_policy as product
+from .conversion_policy import SCHEMA as REVIEW_SCHEMA
 from .cp_checkpoints import Checkpoints, Paused
 from . import cp_measure_reuse as reuse
 from . import cp_sensitivity as sensitivity
@@ -518,6 +519,7 @@ def run(slug, root, stockfish, out, checkpoint_dir, stop_file, prior_fit=None, r
                   "profile_base64": base64.b64encode(profile).decode(),
                   "alias": players[recipe[0]].rodent_alias, "book": book, "book_info": book_info,
                   "global_policy": policy.classify(fit_stats[selected], tune_stats[selected], test),
+                  "required_practical_review": REVIEW_SCHEMA,
                   "product_assessment": product.assess(fit_stats[selected], tune_stats[selected], test),
                   "test_scope": ("REUSED_RESERVED_DIAGNOSTIC"
                                  if previous is not None and (previous.get("test") is not None

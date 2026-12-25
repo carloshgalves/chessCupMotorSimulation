@@ -13,6 +13,7 @@ from .catalog import find_player
 from .competition_observer import publish
 from .matches import _open_engine
 from .qualified_runtime import MODE, node_caps, resolve, headers, search_limit, verify_openings
+from .qualified_runtime import turn_limit as qualified_turn_limit
 from .opening_books import select_book_move
 
 
@@ -102,9 +103,13 @@ def play_cup_game(root, spec: dict, config: dict, resources: dict,
                 termination = "WallTimeLimit"
                 break
             idx = 0 if board.turn else 1
+            depth = depths[white.slug if idx == 0 else black.slug] if depths else config["depth"]
+            nodes = caps[white.slug if idx == 0 else black.slug] if caps is not None else None
+            if books is not None and resources.get("phase_recipes"):
+                depth, nodes = qualified_turn_limit(resources, white.slug if idx == 0 else black.slug, board)
             limit = chess.engine.Limit(
-                depth=depths[white.slug if idx == 0 else black.slug] if depths else config["depth"],
-                nodes=caps[white.slug if idx == 0 else black.slug] if caps is not None else None,
+                depth=depth,
+                nodes=nodes,
                 white_clock=max(0.001, clocks[0]),
                 black_clock=max(0.001, clocks[1]),
                 white_inc=inc, black_inc=inc,

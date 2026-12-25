@@ -1,0 +1,150 @@
+name: Homologação · Conversão e defesa
+run-name: Conversão e defesa · ${{ github.event.head_commit.message }}
+on:
+  push:
+    branches: [feat/strength-equivalence]
+    paths:
+      - 'docs/evidence/conversion-review-launch.json'
+permissions:
+  contents: read
+  actions: read
+env:
+  GH_TOKEN: ${{ github.token }}
+  LAUNCH: docs/evidence/conversion-review-launch.json
+jobs:
+  protocol:
+    runs-on: ubuntu-latest
+    outputs:
+      players: ${{ steps.plan.outputs.players }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - run: |
+          python -m pip install -e '.[dev]'
+          python -m pytest -q tests/test_conversion_review.py
+      - id: plan
+        run: |
+          jq -e '(.players - (.candidates | keys)) == [] and (.players | length) > 0' "$LAUNCH"
+          echo "players=$(jq -c '["control"] + .players' "$LAUNCH")" >> "$GITHUB_OUTPUT"
+  review:
+    needs: protocol
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        player: ${{ fromJSON(needs.protocol.outputs.players) }}
+    env:
+      PLAYER: ${{ matrix.player }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - uses: actions/checkout@v5
+        with:
+          repository: nescitus/rodent-iv
+          ref: e8d84c8c8c189a1cf4eb27c578fc573af3b916d2
+          path: rodent-source
+          persist-credentials: false
+      - &runtime
+        name: Build pinned runtime and fetch panel sources
+        run: |
+          python -m pip install -e .
+          mkdir -p rodent-source/mac "$RUNNER_TEMP/rodent" sources
+          make -C rodent-source/sources build
+          cp rodent-source/mac/rodentIV "$RUNNER_TEMP/rodent/rodent-iv-plain.exe"
+          cp -R rodent-source/personalities rodent-source/books "$RUNNER_TEMP/rodent/"
+          for id in $(jq -r '[.sources[].artifact_id] | unique[]' src/chesssim/data/conversion_baseline.json); do
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "sources/$id.zip"
+          done
+      - name: Play the paired panel
+        run: |
+          [[ "$PLAYER" =~ ^[a-z-]+$ ]]
+          mkdir -p state
+          if [[ "$PLAYER" == control ]]; then
+            python -u - <<'PY'
+          import os
+          from pathlib import Path
+          from chesssim.conversion_audit import reference
+          from chesssim.conversion_review import panel_from_artifacts
+          reference(Path(os.environ["RUNNER_TEMP"]) / "rodent", Path("state/control"),
+                    panel_from_artifacts(Path("sources")))
+          PY
+            exit 0
+          fi
+          run=$(jq -r --arg p "$PLAYER" '.candidates[$p].run' "$LAUNCH")
+          artifact=$(jq -r --arg p "$PLAYER" '.candidates[$p].artifact' "$LAUNCH")
+          expected=$(jq -r --arg p "$PLAYER" '.candidates[$p].report_sha256' "$LAUNCH")
+          gh run download "$run" -R "$GITHUB_REPOSITORY" -n "$artifact" -D candidate
+          echo "$expected  candidate/report.json" | sha256sum -c
+          jq -e --arg p "$PLAYER" '.slug == $p and .status == "PRODUCT_PASS"' candidate/report.json
+          review() {
+            python -u -m chesssim.conversion_review --artifacts sources --bundle "$RUNNER_TEMP/rodent" \
+              --candidate candidate/report.json "$@"
+          }
+          pids=()
+          for k in 0 1 2 3; do
+            mkdir -p "shards/$k"
+            review --state "shards/$k" --shards 4 --shard "$k" &
+            pids+=($!)
+          done
+          for pid in "${pids[@]}"; do wait "$pid"; done
+          mkdir -p "state/candidate/$PLAYER"
+          cp shards/*/candidate/"$PLAYER"/[0-9][0-9]-*.json "state/candidate/$PLAYER/"
+          [[ $(ls "state/candidate/$PLAYER" | wc -l) -eq 40 ]]
+          review --state state
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: conversion-${{ matrix.player }}
+          path: |
+            state/
+            shards/
+          if-no-files-found: error
+          retention-days: 90
+  audit:
+    needs: review
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - uses: actions/checkout@v5
+        with:
+          repository: nescitus/rodent-iv
+          ref: e8d84c8c8c189a1cf4eb27c578fc573af3b916d2
+          path: rodent-source
+          persist-credentials: false
+      - *runtime
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: conversion-*
+          path: reviews
+      - name: Replay every game and compare with the control
+        run: |
+          mkdir -p state/candidate audit
+          for d in reviews/conversion-*/state/candidate/*/; do
+            if [[ -s "$d/report.json" ]]; then cp -R "$d" state/candidate/; fi
+          done
+          cp -R reviews/conversion-control/state/control audit/control
+          python -u -m chesssim.conversion_audit --artifacts sources --bundle "$RUNNER_TEMP/rodent" \
+            --state state --output audit
+          cat audit/progress.csv
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: conversion-audit
+          path: audit/
+          retention-days: 90

@@ -6,6 +6,8 @@ A [matriz do grupo original de 32 jogadores](ROSTER32.md) detalha a estratégia 
 
 ## Escolha da estratégia
 
+Para os 31 pendentes, a estratégia vigente é a [calibração por força primeiro com equivalência pré-registrada](STRENGTH_EQUIVALENCE.md). Ela preserva o perfil de estilo, ajusta apenas o orçamento de busca em FIT e decide em TUNE e TEST com intervalos por partida. A tabela abaixo continua valendo para diagnosticar falhas dessa calibração.
+
 | Evidência em desenvolvimento | Estratégia aplicável |
 | --- | --- |
 | A força está acima ou abaixo do alvo e o efeito aparece de forma semelhante nas fases. | Use a busca direcional de Rodent em profundidade, nós efetivos e pesos. Compare contra a âncora, preserve receitas com lances diferentes e use o limite de passagens do protocolo. |
@@ -28,4 +30,8 @@ A [V5](https://github.com/carloshgalves/chessCupMotorSimulation/actions/runs/487
 
 Confirme a receita selecionada com partidas históricas novas. Avalie repertório, tendências e qualidade por abertura, meio-jogo e finais. Compare partidas completas com cores invertidas contra adversários comuns, em duas séries. A primeira começa da posição inicial com o livro histórico. A segunda parte de posições compartilhadas fora do livro. Registre resultados, conversão, defesa de posições inferiores, mudanças de estrutura e erros por fase. Use o [protocolo de adversários graduados](REAL85_GRADED_PHASE_ATTRIBUTION.md) para montar o painel competitivo.
 
-O relatório de cada jogador deve separar evidência histórica, desempenho prático, identidade e decisão de produto. Revisite os 33 congelados com a mesma matriz de evidência quando houver cobertura. Para as lacunas de Morphy, Keres e Philidor, siga a [aquisição suplementar](HISTORICAL_CORPUS_ACQUISITION.md).
+O relatório de cada jogador deve separar evidência histórica, desempenho prático, identidade e decisão de produto. Revisite os 33 congelados antes do protocolo de força com a mesma matriz de evidência quando houver cobertura. Para as lacunas de Morphy, Keres e Philidor, siga a [aquisição suplementar](HISTORICAL_CORPUS_ACQUISITION.md).
+
+## Conversão e defesa
+
+A [revisão de conversão e defesa](CONVERSION_DEFENSE.md) aplica-se às receitas em calibração, às novas candidatas e aos perfis congelados. A promoção exige evidência das duas competências além dos critérios já descritos.

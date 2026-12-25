@@ -15,6 +15,14 @@ from .opening_books import load_opening_book, select_book_move
 from .registry import add_to_first_set, registered_aliases
 
 MODE = "qualified"
+STRENGTH_PARTITION = "strength-equivalence-v1"
+# strength_equivalence.CRITERION_SHA256; that module imports this one.
+STRENGTH_CRITERION = "525a5fc6086ee5e2e23b949d28aa722abce93f3ee0565a43242b9c4db32bac6f"
+# Larger serious-game sample: the attempt sets the interval of the decision.
+STRENGTH_EXTENSION = "ba429cd52dbe3d1414d04ac8dce69e9da8a33abcd529bc673a482118e443ea12"
+EXTENSION_INTERVALS = {1: (0.90, "ci90"), 2: (0.95, "ci95"), 3: (0.9667, "ci9667")}
+# Releases whose exact profile bytes live in the registry.
+EMBEDDED_PARTITIONS = frozenset(("cp-global-recovery-v3", STRENGTH_PARTITION))
 VERSION = "qualified-product-v1"
 NODE_CAP = 5_000_000
 LEGACY_SLUGS = frozenset(("fischer", "tal", "karpov", "kasparov"))
@@ -51,24 +59,104 @@ def node_caps(resources, slugs):
     return expected
 
 
+PHASES = ("opening", "middlegame", "endgame")
+
+
+def asset_phase_recipes(asset):
+    """Optional per-phase depth and node cap from a strength-equivalence fallback."""
+    recipes = asset.get("phase_recipes")
+    if recipes is None:
+        return None
+    if (not isinstance(recipes, dict) or set(recipes) != set(PHASES)
+            or any(not isinstance(r, dict) or set(r) != {"depth", "cap"}
+                   or type(r["depth"]) is not int or not 1 <= r["depth"] <= 24
+                   or type(r["cap"]) is not int or not 10_000 <= r["cap"] <= NODE_CAP
+                   for r in recipes.values())):
+        raise ValueError("Invalid qualified phase recipes")
+    return {p: {"depth": recipes[p]["depth"], "cap": recipes[p]["cap"]} for p in PHASES}
+
+
+def phase_recipes(resources, slugs):
+    """Validate recorded per-phase budgets against the frozen registry."""
+    registry = assets()
+    expected = {s: asset_phase_recipes(registry[s]) for s in slugs}
+    recorded = resources.get("phase_recipes") or {}
+    if any(recorded.get(s) != v for s, v in expected.items()):
+        raise ValueError("Qualified phase recipes mismatch")
+    return expected
+
+
+def turn_limit(resources, slug, board):
+    """Depth and node cap for the side to move, honoring per-phase recipes."""
+    recipes = phase_recipes(resources, (slug,))[slug]
+    if recipes is None:
+        return resources["depths"][slug], node_caps(resources, (slug,))[slug]
+    from .fischer_baseline import phase
+    chosen = recipes[phase(board)]
+    return chosen["depth"], chosen["cap"]
+
+
 def search_limit(resources, white, black):
     caps = node_caps(resources, (white, black))
     depths = resources["depths"]
     prefix = f"depth-white={depths[white]};depth-black={depths[black]};"
+    recipes = phase_recipes(resources, (white, black))
+    suffix = "".join(f";phase-{side}={_compact(recipes[slug])}"
+                     for side, slug in (("white", white), ("black", black)) if recipes[slug])
     if caps[white] == caps[black]:
-        return prefix + f"nodes={caps[white]}"
-    return prefix + f"nodes-white={caps[white]};nodes-black={caps[black]}"
+        return prefix + f"nodes={caps[white]}" + suffix
+    return prefix + f"nodes-white={caps[white]};nodes-black={caps[black]}" + suffix
+
+
+def _compact(recipes):
+    return ",".join(f"{p}:{recipes[p]['depth']}/{recipes[p]['cap']}" for p in PHASES)
+
+
+def check_strength_release(slug, a):
+    """A strength-equivalence pass keeps its confirmed statistics and recipe."""
+    required = ("alias", "historical_source_sha256", "historical_book_digest", "qualification_run_id",
+                "qualification_artifact", "qualification_report_sha256", "profile_base64", "practical_evidence")
+    if (a.get("release_scope") != "MAINTAINER_APPROVED_PRODUCT" or a.get("test_gate") != "PRODUCT_PASS"
+            or a.get("criterion_sha256") != STRENGTH_CRITERION or any(not a.get(k) for k in required)):
+        raise ValueError("Incomplete strength release: " + slug)
+    profile = sha256(base64.b64decode(a["profile_base64"], validate=True)).hexdigest()
+    if profile != a["hashes"]["profile"] or a["alias"] != "Seq" + profile[:16]:
+        raise ValueError("Frozen profile bytes mismatch: " + slug)
+    recipes = asset_phase_recipes(a)
+    # Fallback releases use the preregistered 95% interval. The full decision
+    # rule is replayed against strength_equivalence.decide in the tests.
+    level, key = (0.95, "ci95") if recipes else (0.90, "ci90")
+    evidence = a["evidence"]
+    if "extension" in a:
+        extension = a["extension"]
+        if extension["sha256"] != STRENGTH_EXTENSION or extension["attempt"] not in EXTENSION_INTERVALS:
+            raise ValueError("Unknown strength extension: " + slug)
+        level, key = EXTENSION_INTERVALS[extension["attempt"]]
+        peak = extension["peak_evidence"]["point"]
+        if peak and min(peak["support"].values()) >= 8 and abs(peak["global"]) > 0.5:
+            raise ValueError("Strength evidence invalid at the peak: " + slug)
+    if (evidence.get("interval_level", 0.90) != level or evidence["games"] < 20
+            or not all(abs(v) <= 0.5 for v in (evidence["point"]["global"], *evidence[key]["global"]))
+            or not all(abs(v) <= 1 for v in evidence["point"]["phase"].values())
+            or not all(g["usable"] for g in a["practical_evidence"]["games"])
+            or len(a["practical_evidence"]["games"]) != 4):
+        raise ValueError("Strength evidence invalid: " + slug)
 
 
 def assets():
+    from .conversion_policy import require_review
     doc = json.loads(files("chesssim.data").joinpath("qualified_game_assets.json").read_text())
     result = doc["players"]
     if not LEGACY_SLUGS <= set(result) or any(a["status"] != "FROZEN_GAME_ASSET" for a in result.values()):
         raise ValueError("Qualified roster is not frozen")
-    for asset in result.values():
+    for slug, asset in result.items():
+        require_review(slug, asset)
         asset_node_cap(asset)
     for slug in set(result) - LEGACY_SLUGS:
         a = result[slug]
+        if a.get("partition_version") == STRENGTH_PARTITION:
+            check_strength_release(slug, a)
+            continue
         if a.get("partition_version") == "cp-global-recovery-v3":
             if (a.get("release_scope") != "MAINTAINER_APPROVED_PRODUCT"
                     or not a.get("qualification_run_id") or not a.get("qualification_artifact_id")
@@ -181,7 +269,7 @@ def prepare(root):
         for slug, asset in registry.items():
             original = find_player(slug)
             p = player_for(slug, asset)
-            if asset.get("partition_version") == "cp-global-recovery-v3":
+            if asset.get("partition_version") in EMBEDDED_PARTITIONS:
                 from .roster_product_wave import source as wave_source, product_book
                 data = wave_source(slug)
                 if sha256(data[0]).hexdigest() != asset["historical_source_sha256"]:
@@ -277,6 +365,9 @@ def resolve_bundle(folder, slugs):
                  "book_sha256": book_hashes, "depths": depths,
                  "personality_mode": MODE, "version": VERSION}
     caps = {slug: asset_node_cap(registry[slug]) for slug in slugs}
+    recipes = {slug: asset_phase_recipes(registry[slug]) for slug in slugs}
+    if any(recipes.values()):
+        resources["phase_recipes"] = {s: r for s, r in recipes.items() if r}
     if all(v == NODE_CAP for v in caps.values()):
         resources["node_cap"] = NODE_CAP
     else:
@@ -301,6 +392,12 @@ def headers(game, white, black, resources, seed, number):
         "ProductDepthBlack": str(resources["depths"][black]),
         "OpeningSeed": str(seed), "OpeningGameNumber": str(number),
     })
+    recipes = phase_recipes(resources, (white, black))
+    for side, slug in (("White", white), ("Black", black)):
+        if recipes[slug]:
+            game.headers[f"PhaseRecipes{side}"] = _compact(recipes[slug])
+        else:
+            game.headers.pop(f"PhaseRecipes{side}", None)
     if caps[white] == caps[black] == NODE_CAP:
         game.headers["NodeCap"] = str(NODE_CAP)
         game.headers.pop("NodeCapWhite", None)
@@ -327,7 +424,8 @@ def verify_headers(game, white, black, resources, seed, number):
     expected = chess.pgn.Game()
     headers(expected, white, black, resources, seed, number)
     for key in ("PersonalityMode", "WhiteBookSHA256", "BlackBookSHA256",
-                "ProductDepthWhite", "ProductDepthBlack", "NodeCap", "NodeCapWhite", "NodeCapBlack", "OpeningSeed",
+                "ProductDepthWhite", "ProductDepthBlack", "NodeCap", "NodeCapWhite", "NodeCapBlack",
+                "PhaseRecipesWhite", "PhaseRecipesBlack", "OpeningSeed",
                 "OpeningGameNumber"):
         if game.headers.get(key) != expected.headers.get(key):
             raise ValueError("Proveniência homologada divergente: " + key)

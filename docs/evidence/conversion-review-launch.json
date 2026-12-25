@@ -1,0 +1,92 @@
+{
+ "candidates": {
+  "aronian": {
+   "run": "51511774584",
+   "artifact": "seq-strength-equivalence-extension-aronian-s3",
+   "report_sha256": "c5367a91b762799dc5bd50246d4d1639e6fa3e5a37e9e33525e68281b1d798e1"
+  },
+  "caruana": {
+   "run": "50556249523",
+   "artifact": "seq-caruana-s2",
+   "report_sha256": "394a7964f3298bc63e31f800751f9c52afaf5d95d28f2e408aee577ff17676ca"
+  },
+  "ding-liren": {
+   "run": "51511774584",
+   "artifact": "seq-strength-equivalence-extension-ding-liren-s2",
+   "report_sha256": "01b59b2faaa899ada3876a83d0ebd01cda123928359a914aa74135a789ad7ed3"
+  },
+  "gelfand": {
+   "run": "50556249523",
+   "artifact": "seq-gelfand-s1",
+   "report_sha256": "62b6fcf694e32566387e4dedc464b2de8a665eca405676ea1ede7c0c5d9d24a0"
+  },
+  "geller": {
+   "run": "51511774584",
+   "artifact": "seq-strength-equivalence-extension-geller-s3",
+   "report_sha256": "3d421ff4b6a2609bb95252194c7093dd285c313aaac857246f893eaf1d6cc895"
+  },
+  "hou-yifan": {
+   "run": "50556249523",
+   "artifact": "seq-hou-yifan-s2",
+   "report_sha256": "638bae5ce43e508ddd0ac472685cb9538e5fba45362b23668568ebeae5f5652f"
+  },
+  "karjakin": {
+   "run": "50634057974",
+   "artifact": "seq-strength-equivalence-karjakin-s1",
+   "report_sha256": "0a0dfd91807172aa6fc719f64b3284b4e1f63972713d6f6cb48b7bb7a3b0316d"
+  },
+  "keres": {
+   "run": "51511774584",
+   "artifact": "seq-strength-equivalence-extension-keres-s2",
+   "report_sha256": "9de60a7f6d33868a8fd8ed38673c1049127c2cfdcc7897a63fa0611ee89ac53f"
+  },
+  "leko": {
+   "run": "50556249523",
+   "artifact": "seq-leko-s2",
+   "report_sha256": "cd2808294cd6fba7318af42eb15931c66ebf133daebfaec3fafe729b3d215089"
+  },
+  "mequinho": {
+   "run": "51511774584",
+   "artifact": "seq-strength-equivalence-extension-mequinho-s2",
+   "report_sha256": "581a7b4eb6784392f9df6659cfec7b829f8b30c0cbec981ce85ed3241391d9af"
+  },
+  "nepomniachtchi": {
+   "run": "50556249523",
+   "artifact": "seq-nepomniachtchi-s2",
+   "report_sha256": "3877628b37b0454913b7a511401705a0dca4950815ca83ede41dc50b20f09b01"
+  },
+  "pillsbury": {
+   "run": "50556249523",
+   "artifact": "seq-pillsbury-s2",
+   "report_sha256": "39c848b5aaba1b4c2ba13bd92d0f145f65e87d52c39f383f12e4ea7bcdc3c525"
+  },
+  "polugaevsky": {
+   "run": "50556249523",
+   "artifact": "seq-polugaevsky-s1",
+   "report_sha256": "f353d3c18d17ad799472f368b683fda2b461e5dc32dc042073150a3df5eaf920"
+  },
+  "reshevsky": {
+   "run": "50634057974",
+   "artifact": "seq-strength-equivalence-reshevsky-s1",
+   "report_sha256": "b201c13844e252c026156a9b832c1a11995920e84b2b0cf7e0ef55542437fcd6"
+  },
+  "svidler": {
+   "run": "50556249523",
+   "artifact": "seq-svidler-s2",
+   "report_sha256": "80c1151ca40ccbeb31ad137ed46146fd744afa6cec0ff825d1dd7b6cb947d1a3"
+  },
+  "wesley-so": {
+   "run": "51602763623",
+   "artifact": "seq-strength-equivalence-extension-wesley-so-s2",
+   "report_sha256": "d38dfc40106b8260cb5bd964643f73ba8bfbe3c39bd75c8ea0cec39ac34b0d3f"
+  }
+ },
+ "note": "Conversion and defense review required before registering the strength-equivalence passes",
+ "players": [
+  "aronian",
+  "ding-liren",
+  "geller",
+  "keres",
+  "wesley-so"
+ ]
+}

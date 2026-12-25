@@ -9,13 +9,16 @@ from . import bilateral_cp as cp
 from . import cp_directional as direction
 from . import cp_v5 as v5
 from .cp_preference_pilot import FEATURES, PLAYERS, feature_rows
+from .qualified_runtime import STRENGTH_PARTITION
 
 MANIFEST = Path("docs/evidence/roster32-calibration.json")
 
 
 def manifest():
     doc = cp.load(MANIFEST)
-    pending = {p.slug for p in cp.load_roster()} - set(cp.assets())
+    # This manifest predates the strength-equivalence releases and still lists them.
+    earlier = {s for s, a in cp.assets().items() if a.get("partition_version") != STRENGTH_PARTITION}
+    pending = {p.slug for p in cp.load_roster()} - earlier
     pairs = doc["pairs"]
     scheduled = [s for pair in pairs for s in pair]
     if (doc["schema"] != "roster-calibration-v1"

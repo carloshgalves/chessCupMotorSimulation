@@ -1,0 +1,184 @@
+name: Strength equivalence segment
+on:
+  workflow_call:
+    inputs:
+      player:
+        required: true
+        type: string
+      mode:
+        required: true
+        type: string
+      plan:
+        required: true
+        type: string
+      fallback_run:
+        required: false
+        type: string
+        default: ''
+      resume_run:
+        required: false
+        type: string
+        default: ''
+      source_ref:
+        required: false
+        type: string
+        default: ''
+      artifact:
+        required: false
+        type: string
+        default: ''
+      segment:
+        required: true
+        type: number
+    outputs:
+      more:
+        value: ${{ jobs.segment.outputs.more }}
+permissions:
+  contents: read
+  actions: read
+jobs:
+  segment:
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ inputs.mode == 'preflight' && 45 || 358 }}
+    outputs:
+      more: ${{ steps.calibrate.outputs.more }}
+    env:
+      PLAYER: ${{ inputs.player }}
+      MODE: ${{ inputs.mode }}
+      SEGMENT: ${{ inputs.segment }}
+      PLAN: ${{ inputs.plan }}
+      FALLBACK_RUN: ${{ inputs.fallback_run }}
+      RESUME_RUN: ${{ inputs.resume_run }}
+      SOURCE_REF: ${{ inputs.source_ref }}
+      PREFIX: ${{ inputs.artifact != '' && inputs.artifact || inputs.mode == 'fallback' && 'seq-fallback' || format('seq-{0}', inputs.plan) }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        if: inputs.mode == 'resume'
+        with:
+          ref: ${{ inputs.source_ref }}
+          path: v1-source
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - uses: actions/checkout@v5
+        with:
+          repository: nescitus/rodent-iv
+          ref: e8d84c8c8c189a1cf4eb27c578fc573af3b916d2
+          path: rodent-source
+          persist-credentials: false
+      - name: Build and install pinned runtime
+        id: setup
+        run: |
+          [[ "$PLAYER" =~ ^[a-z-]+$ && "$PLAN" =~ ^strength-equivalence(-frozen|-extension)?$ ]]
+          echo "previous=$((SEGMENT-1))" >> "$GITHUB_OUTPUT"
+          if [[ "$MODE" == resume ]]; then
+            [[ "$RESUME_RUN" =~ ^[0-9]+$ && "$SOURCE_REF" =~ ^[0-9a-f]{40}$ ]]
+            [[ "$(git -C v1-source rev-parse HEAD)" == "$SOURCE_REF" ]]
+            python -m pip install -e v1-source
+          else
+            python -m pip install -e .
+          fi
+          mkdir -p rodent-source/mac "$RUNNER_TEMP/rodent"
+          make -C rodent-source/sources build
+          cp rodent-source/mac/rodentIV "$RUNNER_TEMP/rodent/rodent-iv-plain.exe"
+          cp -R rodent-source/personalities rodent-source/books "$RUNNER_TEMP/rodent/"
+          sudo apt-get update
+          sudo apt-get install -y stockfish
+      - uses: actions/download-artifact@v4
+        if: inputs.segment > 1
+        with:
+          name: ${{ env.PREFIX }}-${{ inputs.player }}-s${{ steps.setup.outputs.previous }}
+          path: state
+      - uses: actions/download-artifact@v4
+        if: inputs.mode == 'fallback'
+        with:
+          pattern: seq-*${{ inputs.player }}-s*
+          path: v1-segments
+          run-id: ${{ inputs.fallback_run }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        if: inputs.mode == 'resume' && inputs.segment == 1
+        with:
+          pattern: seq-*${{ inputs.player }}-s*
+          path: resume-segments
+          run-id: ${{ inputs.resume_run }}
+          github-token: ${{ github.token }}
+      - name: Calibrate
+        id: calibrate
+        run: |
+          root=$PWD src=$PWD
+          mkdir -p state
+          # Older runs named artifacts seq-<player>-sN; keep only this player's.
+          keep() { [[ "$(basename "$1")" =~ ^seq-(strength-equivalence-(extension-)?)?$PLAYER-s[1-7]$ ]]; }
+          for d in v1-segments/*/ resume-segments/*/; do [[ -d "$d" ]] && ! keep "$d" && rm -rf "$d"; done
+          args=()
+          if [[ "$MODE" == preflight ]]; then args+=(--preflight); fi
+          if [[ "$MODE" == fallback ]]; then
+            [[ "$FALLBACK_RUN" =~ ^[0-9]+$ ]]
+            reports=(v1-segments/*/report.json)
+            [[ ${#reports[@]} -eq 1 && -s "${reports[0]}" ]]
+            source=$(dirname "${reports[0]}")
+            args+=(--fallback-from "$root/$source")
+          fi
+          if [[ "$MODE" == resume ]]; then
+            src=$root/v1-source
+            if (( SEGMENT == 1 )); then
+              latest=$(ls -d resume-segments/*/ | sed -E 's/.*-s([1-7])\/$/\1 &/' | sort -n | tail -1 | cut -d' ' -f2)
+              [[ -n "$latest" && ! -s "$latest/report.json" ]]
+              echo "Resuming from $latest"
+              cp -R "$latest"/. state/
+            fi
+          fi
+          plan_dir=$src/docs/evidence
+          # The extension keeps the exclusions already frozen for the pending players.
+          exclusions=${PLAN%-extension}-exclusions.json
+          minutes=330
+          cd "$src"
+          set +e
+          # Soft stop at $minutes; the hard limit keeps the job clear of the
+          # 358-minute timeout when one position outlasts the soft stop.
+          timeout --signal=TERM --kill-after=60 345m \
+            python -u -m chesssim.strength_equivalence run --player "$PLAYER" \
+            --plan "$plan_dir/$PLAN-plan.json" \
+            --exclusions "$plan_dir/$exclusions" \
+            --state "$root/state" --rodent "$RUNNER_TEMP/rodent" --stockfish /usr/games/stockfish \
+            --stop-file "$RUNNER_TEMP/stop" --segment-minutes "$minutes" "${args[@]}" 2>&1 | tee -a "$root/state/s$SEGMENT.log"
+          code=${PIPESTATUS[0]}
+          set -e
+          cd "$root"
+          if (( code == 124 || code == 137 )); then
+            echo "::warning::Hard stop after 345 minutes; state kept for the next segment"
+            pkill -KILL -f 'multiprocessing.spawn|rodent-iv-plain|/usr/games/stockfish' || true
+            sleep 2
+            rm -f "$root"/state/*.tmp
+            # Each journal row is fsynced whole; drop only an unfinished last row.
+            python - "$root/state" <<'PY'
+          import sys
+          from pathlib import Path
+          for path in Path(sys.argv[1]).glob("*.jsonl"):
+              data = path.read_bytes()
+              if data and not data.endswith(b"\n"):
+                  path.write_bytes(data[:data.rfind(b"\n") + 1])
+                  print("trimmed", path.name)
+          PY
+          elif (( code != 0 )); then
+            exit "$code"
+          fi
+          more=false
+          if [[ "$MODE" == preflight ]]; then
+            test -s state/preflight.json
+          elif [[ ! -s state/report.json ]]; then
+            if (( SEGMENT < 7 )); then more=true; else echo "::error::No report within budget"; exit 1; fi
+          fi
+          echo "more=$more" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ env.PREFIX }}-${{ inputs.player }}-s${{ inputs.segment }}
+          path: state/
+          if-no-files-found: error
+          retention-days: 90
