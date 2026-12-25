@@ -2,21 +2,18 @@
  "mode": "run",
  "plan": "retune",
  "players": [
-  "alekhine",
-  "anand",
-  "carlsen",
-  "fischer",
-  "gligoric",
-  "grischuk",
-  "kamsky",
-  "kramnik",
-  "mamedyarov",
-  "marshall",
-  "petrosian",
-  "smyslov",
-  "taimanov",
-  "topalov",
-  "vachier-lagrave"
+  "anderssen",
+  "botvinnik",
+  "karpov",
+  "kasparov",
+  "larsen",
+  "lasker",
+  "nimzowitsch",
+  "reti",
+  "rubinstein",
+  "steinitz",
+  "tal",
+  "tarrasch"
  ],
- "note": "Computed per-phase budgets for the registry engines whose diagnostic was INCONCLUSIVE; margins unchanged, registry untouched"
+ "note": "Computed per-phase budgets for the registry engines whose diagnostic was FAIL; margins unchanged, registry untouched"
 }
