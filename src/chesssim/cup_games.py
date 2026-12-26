@@ -10,6 +10,7 @@ import chess.engine
 import chess.pgn
 
 from .catalog import find_player
+from .clock_guard import DESCRIPTION as CLOCK_GUARD, guard
 from .competition_observer import publish
 from .matches import _open_engine
 from .qualified_runtime import MODE, node_caps, resolve, headers, search_limit, verify_openings
@@ -71,6 +72,7 @@ def play_cup_game(root, spec: dict, config: dict, resources: dict,
             "CupGame": spec["id"],
             "RulesVersion": config["rules_version"],
             "SearchLimit": f"depth={config['depth']}",
+            "ClockGuard": CLOCK_GUARD,
         })
         if books is not None:
             headers(game, white.slug, black.slug, resources, opening_seed, spec["round"])
@@ -114,6 +116,7 @@ def play_cup_game(root, spec: dict, config: dict, resources: dict,
                 black_clock=max(0.001, clocks[1]),
                 white_inc=inc, black_inc=inc,
             )
+            guard(limit, clocks[idx], inc)
             before = monotonic()
             move = (select_book_move(books[white.slug if idx == 0 else black.slug], board,
                                      seed=opening_seed, game_number=spec["round"])

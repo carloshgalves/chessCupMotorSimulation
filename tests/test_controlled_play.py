@@ -423,6 +423,8 @@ def test_search_depth_cap_and_game_clock_pass_to_uci_together(engine_fixture,mon
     assert len(seen)==2
     assert all(limit.depth==16 and limit.white_clock is not None and
                limit.black_clock is not None for limit in seen)
+    assert all(limit.time is not None and limit.time <= 3 for limit in seen)
+    assert game.headers["ClockGuard"]
     assert all(engine.closed for engine in engines)
 
 

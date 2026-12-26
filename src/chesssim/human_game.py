@@ -21,6 +21,7 @@ import chess.engine
 import chess.pgn
 
 from .catalog import find_player, load_roster
+from .clock_guard import guard
 from .matches import _atomic_text, _open_engine, file_hash, validate, official_book_hashes
 from .peak_windows import CLOCK_PRESETS
 from .registry import registered_aliases
@@ -324,6 +325,8 @@ class HumanGame:
                     black_clock=max(.001, limits[1]) if limits else None,
                     white_inc=conf["clock"][1] if limits else None,
                     black_inc=conf["clock"][1] if limits else None)
+                if limits:
+                    guard(limit, limits[0 if board.turn else 1], conf["clock"][1])
             opponent = find_player(conf["opponent"])
             effective, exe, profiles, source = resolve_human_profile(self.root, opponent)
             if (source != conf.get("profile_source", "individual") or
