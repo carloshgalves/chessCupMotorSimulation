@@ -1,10 +1,22 @@
 {
  "mode": "run",
- "plan": "crossfit",
+ "plan": "retune",
  "players": [
-  "euwe",
-  "kosteniuk",
-  "zukertort"
+  "alekhine",
+  "anand",
+  "carlsen",
+  "fischer",
+  "gligoric",
+  "grischuk",
+  "kamsky",
+  "kramnik",
+  "mamedyarov",
+  "marshall",
+  "petrosian",
+  "smyslov",
+  "taimanov",
+  "topalov",
+  "vachier-lagrave"
  ],
- "note": "Cross-validation for three more pending players with few games; margins unchanged"
+ "note": "Amended correction for the registry engines whose diagnostic was INCONCLUSIVE; training rows of the cancelled launch are carried over; margins unchanged, registry untouched"
 }
