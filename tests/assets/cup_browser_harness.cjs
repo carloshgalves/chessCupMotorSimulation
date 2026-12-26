@@ -297,6 +297,12 @@ async function flush(){
   await flush();
   assert.strictEqual($("cup-calendar").children[0],expanded,
     "Polling unchanged data must preserve expanded rounds and keyboard focus");
+  const shown=[];
+  window.EventStats={show:(...args)=>shown.push(args)};
+  $("cup-tab-stats").events.click();
+  assert.equal($("cup-pane-stats").hidden,false);
+  assert.equal($("cup-pane-calendar").hidden,true);
+  assert.deepEqual([shown[0][0]===$("cup-pane-stats"),shown[0][1],shown[0][2]],[true,"cups",cid]);
   $("cup-tab-rules").events.click();
   assert.equal($("cup-pane-rules").hidden,false);
   assert($("cup-rules-content").children.length>=8);

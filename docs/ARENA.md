@@ -103,6 +103,17 @@ Copas, Ligas e Campeonatos dividem as mesmas vagas: até 6 partidas ao mesmo tem
 
 No clássico e no rápido, cada lance costuma ter um orçamento fixo de cálculo, e a simultaneidade só muda a duração. Em ritmos curtos o relógio limita o cálculo; por isso as vagas não passam do que o processador comporta.
 
+## Estatísticas do evento
+
+A aba **Estatísticas** de cada Copa, Liga ou Campeonato mostra fase, posição, Elo inicial e atual (final quando o evento termina), variação, performance e campanha de cada enxadrista. Ela se atualiza a cada partida concluída ou iniciada.
+
+- **Elo inicial:** o que o jogador tinha quando a primeira partida do evento começou. Outro torneio simultâneo não o altera.
+- **Elo atual:** o inicial mais as partidas deste evento. Pode diferir do Elo geral da História, que soma todos os eventos. Cada ritmo tem o seu, e a Copa permite escolher entre os que já foram jogados; o armagedom não conta.
+- **Performance:** média do Elo inicial dos adversários mais a diferença correspondente ao aproveitamento, limitada a 800 pontos.
+- **Posição na Copa:** campeão, quem segue na disputa e eliminados; em cada grupo, rodada alcançada, aproveitamento e vitórias. Empates em tudo dividem a posição.
+
+Simulações rápidas não têm Elo nem performance.
+
 ## Empates sem material
 
 Copas, Ligas, Campeonatos, Duelos com personalidades homologadas e Jogar terminam em empate

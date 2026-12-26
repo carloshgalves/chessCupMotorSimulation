@@ -33,6 +33,7 @@ from .cups import CupManager, CupBusy
 from .cup_rules import CupInput, presets as cup_presets
 from .live_board import SCHEMA, make_handler, snapshot
 from .event_journal import EventJournal
+from .event_stats import EventStatistics
 from .live_eval import LiveEvaluator
 from .live_events import MAX_EVENT_CLIENTS, same_origin, stream_events, stream_events_v2
 from .matches import _atomic_text, play_duel
@@ -219,6 +220,8 @@ class ArenaManager:
                 try:
                     self.cups = CupManager(self.root, self.workspace, slots=self.slots)
                     self.representation = RepresentationLab(self.root, self.workspace)
+                    self.event_stats = EventStatistics(self.workspace, self.cups,
+                                                       self.leagues)
                 except BaseException:
                     self.leagues.shutdown()
                     raise
@@ -585,6 +588,16 @@ def make_arena_handler(manager: ArenaManager, token: str):
                 except (ValueError, OSError, KeyError, TypeError,
                         json.JSONDecodeError):
                     self._json(503, {"error": "Replay da Copa indisponível"})
+            elif re.fullmatch(r"/api/(cups/cup|leagues/league)-[a-f0-9]{16}/stats",
+                              url.path) and not url.query:
+                _, _, kind, ident, _ = url.path.split("/")
+                try:
+                    self._json(200, (manager.event_stats.cup if kind == "cups" else
+                                     manager.event_stats.league)(ident))
+                except (CupInput, LeagueInput) as exc:
+                    self._json(404, {"error": str(exc)})
+                except (OSError, ValueError, KeyError, TypeError, json.JSONDecodeError):
+                    self._json(503, {"error": "Estatísticas indisponíveis no momento"})
             elif url.path.startswith("/api/cups/") and not url.query:
                 suffix=url.path.removeprefix("/api/cups/")
                 export=re.fullmatch(r"(cup-[a-f0-9]{16})/export/(json|pgn)",suffix)
@@ -891,7 +904,7 @@ def make_arena_handler(manager: ArenaManager, token: str):
                 else:
                     stream_events(self, report, manager.state)
             elif url.path in ("/", "/arena.js", "/arena.css", "/history.js", "/history_replay.js", "/history_stats.js", "/competition_rating.js", "/history.css", "/chess-board.js", "/chess-board.css", "/board-preferences.js", "/human-play.js", "/league.js", "/league.css", "/layout.css",
-                              "/cup.js", "/cup.css", "/competition-observer.js", "/eval-bar.js", "/eval-bar.css", "/representation.js", "/representation.css",
+                              "/cup.js", "/cup.css", "/competition-observer.js", "/event-stats.js", "/event-stats.css", "/eval-bar.js", "/eval-bar.css", "/representation.js", "/representation.css",
                               "/history_archive.js", "/history_archive.css", "/my-games.js", "/my-games.css", "/viewer"):
                 asset = {"/": "arena.html", "/arena.js": "arena.js",
                          "/arena.css": "arena.css", "/history.js": "history.js",
@@ -906,6 +919,7 @@ def make_arena_handler(manager: ArenaManager, token: str):
                          "/league.css": "league.css", "/layout.css": "layout.css",
                          "/cup.js": "cup.js", "/cup.css": "cup.css",
                          "/competition-observer.js": "competition_observer.js",
+                         "/event-stats.js": "event_stats.js", "/event-stats.css": "event_stats.css",
                          "/eval-bar.js": "eval_bar.js", "/eval-bar.css": "eval_bar.css",
                          "/representation.js": "representation.js",
                          "/representation.css": "representation.css",

@@ -385,12 +385,14 @@ function createBoard(kind){
       g.status==="FAILED"?(g.message||"A partida não pôde ser concluída."):"";
     updateTabs();
     if(state.tab==="standings")drawTable();
+    if(state.tab==="stats")window.EventStats.show($("league-pane-stats"),"leagues",
+      g.id,[g.completed_games,g.status,g.live].join());
     if(state.tab==="rounds")drawRounds();
     if(state.tab==="games")drawGames();
     if(state.tab==="details")drawDetails();
   }
   function updateTabs(){
-    for(const name of ["standings","rounds","games","details"]){
+    for(const name of ["standings","stats","rounds","games","details"]){
       const selected=state.tab===name;
       $("league-tab-"+name).setAttribute("aria-pressed",String(selected));
       $("league-tab-"+name).classList.toggle("selected",selected);
@@ -398,12 +400,12 @@ function createBoard(kind){
     }
   }
   function setTab(name){
-    if(!["standings","rounds","games","details"].includes(name))return;
+    if(!["standings","stats","rounds","games","details"].includes(name))return;
     state.tab=name;
     state.lastRoundKey=null;state.lastHistoryKey=null;
     render();
   }
-  for(const name of ["standings","rounds","games","details"])
+  for(const name of ["standings","stats","rounds","games","details"])
     $("league-tab-"+name).addEventListener("click",()=>setTab(name));
   const number=value=>String(value).replace(".",",");
   function drawTable(){

@@ -229,6 +229,12 @@ const flush=async()=>{
   assert.equal($("league-pane-games").hidden,false);
   assert.equal($("league-games-list").children.length,1);
   assert(historyCalls>0);
+  const shown=[];
+  window.EventStats={show:(...args)=>shown.push(args)};
+  $("league-tab-stats").events.click();
+  assert.equal($("league-pane-stats").hidden,false);
+  assert.equal($("league-pane-games").hidden,true);
+  assert.deepEqual([shown[0][1],shown[0][2]],["leagues",id]);
   $("league-tab-details").events.click();
   assert.equal($("league-pane-details").hidden,false);
   assert($("league-detail-facts").children.length>=8);

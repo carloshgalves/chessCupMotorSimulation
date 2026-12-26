@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="/my-games.css">
   <link rel="stylesheet" href="/league.css">
   <link rel="stylesheet" href="/cup.css">
+  <link rel="stylesheet" href="/event-stats.css">
   <link rel="stylesheet" href="/layout.css">
   <script src="/arena.js" defer></script>
   <script src="/chess-board.js" defer></script>
@@ -26,6 +27,7 @@
   <script src="/representation.js" defer></script>
   <script src="/history_archive.js" defer></script>
   <script src="/my-games.js" defer></script>
+  <script src="/event-stats.js" defer></script>
   <script src="/league.js" defer></script>
   <script src="/competition-observer.js" defer></script>
   <script src="/cup.js" defer></script>
@@ -349,6 +351,7 @@
             <nav class="cup-tabs" aria-label="Áreas da Copa">
               <button type="button" id="cup-tab-bracket" aria-pressed="true" class="active">♜ Chaveamento</button>
               <button type="button" id="cup-tab-matches" aria-pressed="false">▦ Confrontos</button>
+              <button type="button" id="cup-tab-stats" aria-pressed="false">▤ Estatísticas</button>
               <button type="button" id="cup-tab-calendar" aria-pressed="false">◷ Calendário</button>
               <button type="button" id="cup-tab-rules" aria-pressed="false">ⓘ Regras</button>
             </nav>
@@ -360,6 +363,7 @@
             <section id="cup-pane-matches" class="cup-pane" hidden>
               <div id="cup-matches" class="cup-match-list"></div>
             </section>
+            <section id="cup-pane-stats" class="cup-pane" hidden aria-label="Estatísticas"></section>
             <section id="cup-pane-calendar" class="cup-pane" hidden>
               <p class="cup-muted">Abra uma rodada para ver os confrontos.</p>
               <div id="cup-calendar" class="cup-match-list"></div>
@@ -589,6 +593,7 @@
             </header>
             <div class="league-tabs" role="group" aria-label="Áreas da liga">
               <button type="button" id="league-tab-standings" class="selected" aria-pressed="true">▥ Classificação</button>
+              <button type="button" id="league-tab-stats" aria-pressed="false">▤ Estatísticas</button>
               <button type="button" id="league-tab-rounds" aria-pressed="false">▦ Rodadas</button>
               <button type="button" id="league-tab-games" aria-pressed="false">☷ Partidas</button>
               <button type="button" id="league-tab-details" aria-pressed="false">ⓘ Detalhes</button>
@@ -624,6 +629,7 @@
                 <button type="button" id="league-games-next">Próximos →</button>
               </div>
             </div>
+            <div id="league-pane-stats" class="league-pane" hidden></div>
             <div id="league-pane-details" class="league-pane" hidden>
               <dl id="league-detail-facts" class="league-facts"></dl>
             </div>
@@ -744,6 +750,7 @@
             </header>
             <div class="league-tabs" role="group" aria-label="Áreas do campeonato">
               <button type="button" id="swiss-tab-standings" class="selected" aria-pressed="true">▥ Classificação</button>
+              <button type="button" id="swiss-tab-stats" aria-pressed="false">▤ Estatísticas</button>
               <button type="button" id="swiss-tab-rounds" aria-pressed="false">▦ Rodadas</button>
               <button type="button" id="swiss-tab-games" aria-pressed="false">☷ Partidas</button>
               <button type="button" id="swiss-tab-details" aria-pressed="false">ⓘ Detalhes</button>
@@ -779,6 +786,7 @@
                 <button type="button" id="swiss-games-next">Próximos →</button>
               </div>
             </div>
+            <div id="swiss-pane-stats" class="league-pane" hidden></div>
             <div id="swiss-pane-details" class="league-pane" hidden>
               <dl id="swiss-detail-facts" class="league-facts"></dl>
             </div>

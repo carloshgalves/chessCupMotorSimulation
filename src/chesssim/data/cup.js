@@ -470,9 +470,9 @@
     }
   }
   function setPane(pane,renderNow=false){
-    if(!["bracket","matches","calendar","rules"].includes(pane))return;
+    if(!["bracket","matches","stats","calendar","rules"].includes(pane))return;
     state.pane=pane;
-    for(const name of ["bracket","matches","calendar","rules"]){
+    for(const name of ["bracket","matches","stats","calendar","rules"]){
       $("cup-tab-"+name).setAttribute("aria-pressed",String(name===pane));
       $("cup-tab-"+name).classList.toggle("active",name===pane);
       $("cup-pane-"+name).hidden=name!==pane;
@@ -486,10 +486,12 @@
         womenTable();
       }else bracket();
     }else if(pane==="matches")matches();
+    else if(pane==="stats")window.EventStats.show($("cup-pane-stats"),"cups",
+      state.detail.id,[state.detail.completed_games,state.detail.status,live()].join());
     else if(pane==="calendar")calendar();
     else if(pane==="rules")rules();
   }
-  for(const pane of ["bracket","matches","calendar","rules"])
+  for(const pane of ["bracket","matches","stats","calendar","rules"])
     $("cup-tab-"+pane).addEventListener("click",()=>setPane(pane));
   function selectMatch(id){
     state.selectedMatch=id;
