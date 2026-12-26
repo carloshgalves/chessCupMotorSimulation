@@ -414,6 +414,11 @@ class CupManager:
                 champion=matches[0]["winner"]
         if set(rows)!=expected_ids:
             raise ValueError("Existem jogos não programados ou duplicados após conclusão")
+        # A pairing already under way is decided before another one starts.
+        under_way=[m for rd in brackets for m in rd["matches"] if m["games"] and m["next_game"]]
+        if under_way:
+            next_game=max(under_way,
+                          key=lambda m:m["games"][-1]["finished_utc"])["next_game"]
         return {"bracket":brackets,"champion":champion,
                 "completed_matches":completed_matches,
                 "completed_games":games_count,
@@ -611,22 +616,26 @@ class CupManager:
         raise CupInput("Confronto não encontrado nesta Copa")
 
     @staticmethod
-    def _following(computed:dict, spec:dict) -> dict | None:
-        """Finish the pairing being played before returning to the bracket order."""
+    def _undecided(computed:dict, spec:dict) -> dict | None:
+        """The next game of the pairing just played: tie-breaks up to armageddon."""
         for rd in computed.get("bracket", []):
             for match in rd["matches"]:
                 if match["id"] == spec.get("match_id") and match["next_game"]:
                     return match["next_game"]
-        return computed["next_game"]
+        return None
 
     def _after(self, computed:dict, spec:dict) -> dict | None:
+        """A queued pairing waits until the current one has a winner."""
+        pending = self._undecided(computed, spec)
+        if pending is not None:
+            return pending
         target, self._queued = self._queued, None
         if target is not None:
             try:
                 return self._choose(computed, target)
             except CupInput:
                 pass  # Decided by the game that just ended.
-        return self._following(computed, spec)
+        return computed["next_game"]
 
     def run(self, ident:str,*, match:str|None=None, auto:bool=False,
             arena_busy=False) -> dict:

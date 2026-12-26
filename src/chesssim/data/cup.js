@@ -888,7 +888,8 @@
     const id=state.id;
     const start=await post("/api/cups/"+id+"/run",body);
     state.lastRun={id};
-    note(start.queued?"Este confronto será o próximo.":"");
+    note(start.queued?(state.detail?.format==="double_round_robin"?"Esta partida será a próxima.":
+      "Este confronto começa assim que o atual tiver um vencedor."):"");
   });
   $("cup-run").addEventListener("click",()=>play({}));
   $("cup-run-match").addEventListener("click",()=>{

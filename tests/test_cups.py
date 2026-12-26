@@ -549,9 +549,60 @@ def test_a_pairing_can_be_queued_while_the_cup_is_running(manager,monkeypatch):
             manager.run(ident,match="r02-m01",auto=True)
         assert manager.run(ident,match=second,auto=True)["queued"]==second
         assert manager.detail(ident)["queued"]==second
+        # The pairing being played is still undecided, so the queue keeps waiting.
         computed=manager._state(manager._manifest(ident))
-        assert manager._after(computed,computed["next_game"])["match_id"]==second
-        assert manager._after(computed,computed["next_game"])["id"]==computed["next_game"]["id"]
+        first=computed["next_game"]
+        assert manager._after(computed,first)["id"]==first["id"]
+        assert manager._queued==second
+        # Once it has a winner, the queued pairing starts and leaves the queue.
+        computed["bracket"][0]["matches"][0]["next_game"]=None
+        assert manager._after(computed,first)["match_id"]==second
+        assert manager._queued is None
     finally:
         manager.pause(ident);manager.pause(ident)
         await_game(manager,ident)
+
+
+FOUR=("fischer","tal","karpov","kasparov")
+
+
+def scripted(monkeypatch, tied):
+    """Pairing `tied` draws every game until armageddon; the others end 2-0."""
+    def result(config,spec):
+        if spec["match_id"]==tied:
+            return "1/2-1/2"
+        return "1-0" if spec["white"]<spec["black"] else "0-1"
+    monkeypatch.setattr(cups,"projected_game",result)
+
+
+def played(detail):
+    return [g["id"] for g in sorted(detail["recent"],key=lambda g:g["finished_utc"])]
+
+
+def test_a_tie_goes_through_every_tiebreak_before_the_queued_pairing(manager,monkeypatch):
+    scripted(monkeypatch,"r01-m01")
+    ident=manager.create(settings(players=FOUR))["id"]
+    original=manager._play_game
+    def queue_during_first_game(ident,spec,*args):
+        if spec["id"]=="r01-m01-s0-g1":
+            manager.run(ident,match="r01-m02",auto=True)
+        return original(ident,spec,*args)
+    monkeypatch.setattr(manager,"_play_game",queue_during_first_game)
+    manager.run(ident,auto=True)
+    order=played(await_game(manager,ident))
+    assert [g[:7] for g in order[:11]]==["r01-m01"]*11
+    assert order[10]=="r01-m01-s5-g1"
+    assert order[11]=="r01-m02-s0-g1"
+
+
+def test_continuing_a_cup_resumes_the_pairing_left_undecided(manager,monkeypatch):
+    scripted(monkeypatch,"r01-m02")
+    ident=manager.create(settings(players=FOUR))["id"]
+    for _ in range(2):
+        manager.run(ident,match="r01-m02");await_game(manager,ident)
+    detail=manager.detail(ident)
+    assert detail["next_game"]["id"]=="r01-m02-s1-g1"
+    manager.run(ident,auto=True)
+    order=played(await_game(manager,ident))
+    assert [g[:7] for g in order[:11]]==["r01-m02"]*11
+    assert order[11]=="r01-m01-s0-g1"
