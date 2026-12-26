@@ -33,7 +33,7 @@ def test_human_duel_html_contract_and_no_clear_button():
     required={
         "arena-mode-duel","arena-mode-human","duel-form","human-form",
         "duel-viewer","human-viewer","human-opponent","human-side-buttons",
-        "human-clock","human-depth","human-board","human-moves",
+        "human-clock","human-board","human-moves",
         "human-white-clock","human-black-clock","human-launch",
         "human-draw","human-resign","human-claim","human-interrupt",
         "human-resume","human-promotion",

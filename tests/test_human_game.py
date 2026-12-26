@@ -12,6 +12,7 @@ import chess
 import chess.pgn
 import pytest
 
+import qualified_stub
 from chesssim import arena, human_game
 
 
@@ -64,18 +65,15 @@ for raw in sys.stdin:
         break
 ''', encoding="utf-8")
     executable.chmod(0o700)
-    profile = root / "Fischer.txt"
-    profile.write_text("synthetic UCI profile\n", encoding="utf-8")
+    original = executable.read_bytes()
 
-    def synthetic_validate(root_arg, a, b):
+    def resolve(root_arg, slugs):
         assert root_arg == root
-        assert a.slug == b.slug
-        if not a.rodent_alias:
-            raise ValueError("Perfil não disponível")
-        return executable, {a.slug: profile}
+        if executable.read_bytes() != original:
+            raise ValueError("Motor divergente")
+        return qualified_stub.resolve(root_arg, slugs)
 
-    monkeypatch.setattr(human_game, "validate", synthetic_validate)
-    monkeypatch.setattr(human_game, "official_book_hashes", lambda *args: {})
+    monkeypatch.setattr(human_game.qualified_runtime, "resolve", resolve)
     workspace=tmp_path / "arena"
     workspace.mkdir()
     return root, workspace
@@ -110,8 +108,7 @@ def post(base, path, data, token, *, origin=None, mime="application/json"):
     return urlopen(req,timeout=15)
 
 
-GOOD = {"opponent":"fischer","color":"white","depth":3,
-        "preset":"blitz","opening_mode":"none"}
+GOOD = {"opponent":"fischer","color":"white","preset":"blitz"}
 
 
 def test_human_config_rejects_invalid_values_and_untrusted_params():
@@ -120,13 +117,12 @@ def test_human_config_rejects_invalid_values_and_untrusted_params():
     assert valid["clock"] == [180,2]
     for changes in (
         {"opponent":"bogus"}, {"opponent":"fischer/../../etc"},
-        {"depth":0}, {"depth":17}, {"depth":True}, {"depth":"3"},
+        {"depth":3}, {"opening_mode":"none"}, {"personality_mode":"legacy"},
         {"color":"green"}, {"preset":"bad"}, {"preset":"custom"},
         {"preset":"blitz","initial_seconds":180},
         {"preset":"custom","initial_seconds":30,"increment_seconds":3},
         {"preset":"custom","initial_seconds":600,"increment_seconds":False},
-        {"opening_mode":"historical"}, {"exe":"/etc/passwd"},
-        {"depth":3.5},
+        {"exe":"/etc/passwd"},
     ):
         with pytest.raises(human_game.HumanInput):
             human_game.normalize_human({**GOOD,**changes})
@@ -196,8 +192,7 @@ def test_human_uci_subprocess_legal_move_pgn_clock_and_resignation(synthetic_uci
         assert arena_status["duel_busy"] is False
         with pytest.raises(HTTPError) as error:
             post(base,"/api/arena/launch",{
-                "white":"fischer","black":"tal","mode":"depth",
-                "depth":3,"reverse":True,"opening_mode":"none",
+                "white":"fischer","black":"tal","reverse":True,
                 "max_plies":80},token)
         assert error.value.code==409
         end=time.monotonic()+12
@@ -471,75 +466,30 @@ def test_restart_rejects_pgn_identity_or_clock_mismatch(synthetic_uci,field,bad)
         human_game.HumanGame(root,workspace)
 
 
-def test_shared_simple_human_roster_and_pgn(synthetic_uci, monkeypatch):
-    from chesssim import matches
-    from chesssim.catalog import load_roster
-    root, _ = synthetic_uci
-    personalities = root / "personalities"
-    personalities.mkdir()
-    registry = personalities / "basic.ini"
-    registered = {p.rodent_alias: p.profile_filename for p in load_roster() if p.rodent_alias}
-    registered["Simple"] = "simple.txt"
-    registry.write_text("".join(f"{key}={value}\n" for key, value in registered.items()), encoding="utf-8")
-    for filename in registered.values():
-        (personalities / filename).write_text("synthetic profile " + filename, encoding="utf-8")
-    monkeypatch.setattr(human_game, "validate", matches.validate)
-    with server_context(synthetic_uci) as (server, base):
-        token = server.arena_token
-        players = get(base, "/api/arena")["players"]
-        assert len(players) == 64
-        assert all(p["human_playable"] for p in players)
-        assert sum(p["human_profile_source"] == "shared_simple" for p in players) == 43
-        assert sum(p["installed"] for p in players) == 21
-        shared = next(p for p in players if p["human_profile_source"] == "shared_simple")
-        simple = personalities / "simple.txt"
-        original = simple.read_text(encoding="utf-8")
-        simple.unlink()
-        unavailable = get(base, "/api/arena")["players"]
-        assert sum(p["human_playable"] for p in unavailable) == 21
-        with pytest.raises(HTTPError) as error:
-            post(base, "/api/arena/human/start",
-                 {**GOOD, "opponent": shared["slug"]}, token)
-        assert error.value.code == 400
-        simple.write_text(original, encoding="utf-8")
-        named = next(p for p in load_roster() if p.slug == "fischer")
-        named_path = personalities / named.profile_filename
-        named_original = named_path.read_text(encoding="utf-8")
-        named_path.unlink()
-        availability = get(base, "/api/arena")["players"]
-        assert sum(p["human_playable"] for p in availability) == 63
-        fischer = next(p for p in availability if p["slug"] == "fischer")
-        assert fischer["human_profile_source"] is None
-        with pytest.raises(HTTPError) as error:
-            post(base, "/api/arena/human/start", GOOD, token)
-        assert error.value.code == 400
-        named_path.write_text(named_original, encoding="utf-8")
-        with pytest.raises(HTTPError) as error:
-            post(base, "/api/arena/human/start",
-                 {**GOOD, "opponent": shared["slug"], "opening_mode": "internal"}, token)
-        assert error.value.code == 400
-        with post(base, "/api/arena/human/start",
-                  {**GOOD, "opponent": shared["slug"], "color": "black"}, token) as response:
-            assert response.status == 201
-        deadline = time.monotonic() + 5
-        game = get(base)["game"]
-        while game["revision"] == 0 and time.monotonic() < deadline:
-            time.sleep(.02)
-            game = get(base)["game"]
-        assert game["revision"] == 1
-        assert game["config"]["profile_source"] == "shared_simple"
-        assert game["config"]["opponent"] == shared["slug"]
-        pgn = server.arena_manager.workspace / "human-games" / game["id"] / "game.pgn"
-        with pgn.open(encoding="utf-8") as stream:
-            record = chess.pgn.read_game(stream)
-        assert record.headers["EngineProfileSource"] == "shared_simple"
-        assert record.headers["EngineSlug"] == shared["slug"]
-        assert record.headers["EngineProfileSHA256"] == matches.file_hash(personalities / "simple.txt")
-        assert next(iter(record.mainline_moves())).uci() == "e2e4"
-        with post(base, "/api/arena/human/action",
-                  {"id": game["id"], "action": "interrupt"}, token) as response:
-            assert json.load(response)["status"] == "INTERRUPTED"
-        simple.write_text(original + "\nchanged", encoding="utf-8")
-        with pytest.raises(HTTPError) as error:
-            post(base, "/api/arena/human/resume", {"id": game["id"]}, token)
-        assert error.value.code == 400
+def test_interrupted_legacy_game_stays_readable_but_cannot_resume(synthetic_uci):
+    root,workspace=synthetic_uci
+    game=human_game.HumanGame(root,workspace)
+    ident=game.start(GOOD)["id"]
+    game.move({"id":ident,"revision":0,"uci":"e2e4"})
+    game.action({"id":ident,"action":"interrupt"})
+    game.shutdown()
+    folder=workspace/"human-games"/ident
+    saved=json.loads((folder/"state.json").read_text(encoding="utf-8"))
+    for key in ("personality_mode","qualified_resources","seed"):
+        del saved["config"][key]
+    saved["config"].update(profile_source="individual",opening_mode="none",depth=6)
+    (folder/"state.json").write_text(json.dumps(saved),encoding="utf-8")
+    with (folder/"game.pgn").open(encoding="utf-8") as stream:
+        pgn=chess.pgn.read_game(stream)
+    pgn.headers["EngineProfileSource"]="individual"
+    for key in ("PersonalityMode","EngineBookSHA256","OpeningSeed"):
+        del pgn.headers[key]
+    (folder/"game.pgn").write_text(str(pgn)+"\n",encoding="utf-8")
+    old=human_game.HumanGame(root,workspace)
+    try:
+        assert old.state()["game"]["status"]=="INTERRUPTED"
+        with pytest.raises(human_game.HumanInput,match="Legado"):
+            old.resume({"id":ident})
+        assert old.start(GOOD)["status"]=="RUNNING"
+    finally:
+        old.shutdown()

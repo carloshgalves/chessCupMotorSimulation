@@ -10,6 +10,7 @@ import chess
 import chess.pgn
 import pytest
 
+import qualified_stub
 from chesssim import leagues
 from chesssim.catalog import find_player
 
@@ -19,7 +20,8 @@ def config(n=4, fmt="double", execution="fast_statistical", **changes):
     value={
         "name":"Liga dos Imortais", "season":"Temporada 1",
         "format":fmt, "modality":"rapid", "execution_mode":execution,
-        "participants":[p.slug for p in load_roster()[:n]],
+        "participants":[p.slug for p in load_roster() if execution!="engine_full"
+                        or p.slug in qualified_stub.qr.SLUGS][:n],
         "depth":3, "points":{"win":3,"draw":1,"loss":0}, "seed":17,
     }
     value.update(changes)
@@ -213,14 +215,7 @@ def test_receipt_reconciliation_does_not_reexecute_or_double_count(manager,monke
 
 
 def test_engine_provenance_true_pgn_and_cannot_change_profiles(manager,monkeypatch):
-    root=manager.root
-    exe=root/"rodent-iv-plain.exe";exe.write_bytes(b"uci synthetic")
-    players=config()["participants"]
-    for slug in players:(root/(slug+".txt")).write_bytes(slug.encode())
-    def validate_stub(root_arg,white,black):
-        return (exe,{white.slug:root/(white.slug+".txt"),
-                     black.slug:root/(black.slug+".txt")})
-    monkeypatch.setattr(leagues,"validate",validate_stub)
+    monkeypatch.setattr(leagues,"resolve_qualified",qualified_stub.resolve)
     def runner(root_arg,match,conf,stop_check):
         game=chess.pgn.Game()
         game.headers.update({
@@ -229,10 +224,8 @@ def test_engine_provenance_true_pgn_and_cannot_change_profiles(manager,monkeypat
             "Round":str(match["round"]),
             "Result":"0-1","Termination":"CHECKMATE",
             "TimeControl":f"{conf['clock'][0]}+{conf['clock'][1]}",
-            "EngineSHA256":leagues.file_hash(exe),
-            "WhiteProfileSHA256":leagues.file_hash(root/(match["white"]+".txt")),
-            "BlackProfileSHA256":leagues.file_hash(root/(match["black"]+".txt"))
         })
+        qualified_stub.sign(game,match,conf)
         node=game
         board=game.board()
         for uci in ("f2f3","e7e5","g2g4","d8h4"):
@@ -265,7 +258,11 @@ def test_engine_provenance_true_pgn_and_cannot_change_profiles(manager,monkeypat
     assert not reads, "Repeated status requests should not parse unchanged PGNs"
     manager.export(ident,"json")
     assert reads, "Export must revalidate PGNs from bytes"
-    (root/(players[0]+".txt")).write_bytes(b"tampered")
+    def changed(root_arg,slugs):
+        result=qualified_stub.resolve(root_arg,slugs)
+        result[-1]["engine_sha256"]="0"*64
+        return result
+    monkeypatch.setattr(leagues,"resolve_qualified",changed)
     with pytest.raises(leagues.LeagueInput,match="mudaram"):
         manager.run(ident)
     pgn=manager._dir(ident)/"games"/(items[0]["match_id"]+".pgn")
@@ -290,12 +287,7 @@ def test_tampered_ledger_and_missing_receipt_fail_closed(manager):
 
 
 def test_failed_or_incomplete_engine_game_never_scores(manager,monkeypatch):
-    root=manager.root
-    exe=root/"rodent-iv-plain.exe";exe.write_bytes(b"synthetic")
-    for slug in config()["participants"]:
-        (root/(slug+".txt")).write_text(slug)
-    monkeypatch.setattr(leagues,"validate",lambda r,w,b:(
-        exe,{w.slug:root/(w.slug+".txt"),b.slug:root/(b.slug+".txt")}))
+    monkeypatch.setattr(leagues,"resolve_qualified",qualified_stub.resolve)
     manager.runner=lambda *args:(None,{"status":"INCOMPLETE",
                                        "result":"*","termination":"PlyLimit"})
     ident=manager.create(config(execution="engine_full"))["id"]
@@ -313,12 +305,7 @@ def test_pause_and_busy_between_rounds(manager,monkeypatch):
         entered.set()
         assert release.wait(8)
         raise RuntimeError("synthetic failure")
-    root=manager.root
-    exe=root/"rodent-iv-plain.exe";exe.write_bytes(b"synthetic")
-    for slug in config()["participants"]:
-        (root/(slug+".txt")).write_text(slug)
-    monkeypatch.setattr(leagues,"validate",lambda r,w,b:(
-        exe,{w.slug:root/(w.slug+".txt"),b.slug:root/(b.slug+".txt")}))
+    monkeypatch.setattr(leagues,"resolve_qualified",qualified_stub.resolve)
     manager.runner=blocked
     ident=manager.create(config(execution="engine_full"))["id"]
     manager.run(ident)
@@ -410,12 +397,7 @@ def test_completed_season_missing_all_artifacts_fails_closed(manager):
 
 
 def test_time_forfeit_cannot_claim_result_without_clock_proof(manager,monkeypatch):
-    root=manager.root
-    exe=root/"rodent-iv-plain.exe";exe.write_bytes(b"uci synthetic")
-    for slug in config()["participants"]:
-        (root/(slug+".txt")).write_text(slug)
-    monkeypatch.setattr(leagues,"validate",lambda r,w,b:(
-        exe,{w.slug:root/(w.slug+".txt"),b.slug:root/(b.slug+".txt")}))
+    monkeypatch.setattr(leagues,"resolve_qualified",qualified_stub.resolve)
     def result_by_time(root_arg,match,conf,stop_check):
         game=chess.pgn.Game()
         game.headers.update({
@@ -424,10 +406,8 @@ def test_time_forfeit_cannot_claim_result_without_clock_proof(manager,monkeypatc
             "Round":str(match["round"]), "Result":"0-1",
             "Termination":"TimeForfeit",
             "TimeControl":f"{conf['clock'][0]}+{conf['clock'][1]}",
-            "EngineSHA256":leagues.file_hash(exe),
-            "WhiteProfileSHA256":leagues.file_hash(root/(match["white"]+".txt")),
-            "BlackProfileSHA256":leagues.file_hash(root/(match["black"]+".txt")),
         })
+        qualified_stub.sign(game,match,conf)
         return game,{
             "status":"COMPLETED","result":"0-1",
             "termination":"TimeForfeit","clock_left":[0.0,900.0]
@@ -453,21 +433,17 @@ def test_time_forfeit_cannot_claim_result_without_clock_proof(manager,monkeypatc
 
 def test_engine_mode_without_registered_profiles_fails_with_clear_reason(manager):
     ident=manager.create(config(execution="engine_full"))["id"]
-    with pytest.raises(leagues.LeagueInput,match="Perfis Rodent IV indisponíveis"):
+    with pytest.raises(leagues.LeagueInput,match="qualified_runtime prepare"):
         manager.run(ident)
     assert manager.detail(ident)["completed_games"]==0
 
 
-def test_64_engine_receipt_scopes_profile_hashes_to_participants(manager):
-    """A 4,032-game ledger must not repeat the 64-profile catalog per game."""
-    cfg=config(n=64,fmt="double",execution="engine_full")
+def test_engine_receipt_scopes_profile_hashes_to_participants(manager):
+    """A 4,032-game ledger must not repeat the whole roster per game."""
+    cfg=config(n=48,fmt="double",execution="engine_full")
     ident=manager.create(cfg)["id"]
     state=manager._load(ident)
-    state["resources"]={
-        "engine_sha256":"a"*64,
-        "profile_sha256":{slug:format(i,"064x")
-                          for i,slug in enumerate(cfg["participants"],1)},
-    }
+    state["resources"]=qualified_stub.snapshot(cfg["participants"])
     manager._save(state)
     game_match=leagues.schedule(cfg["participants"],"double")[0][0]
     white=game_match["white"]
@@ -480,10 +456,8 @@ def test_64_engine_receipt_scopes_profile_hashes_to_participants(manager):
         "Result":"0-1",
         "Termination":"CHECKMATE",
         "TimeControl":"900+10",
-        "EngineSHA256":state["resources"]["engine_sha256"],
-        "WhiteProfileSHA256":state["resources"]["profile_sha256"][white],
-        "BlackProfileSHA256":state["resources"]["profile_sha256"][black],
     })
+    qualified_stub.sign(game,game_match,state["config"])
     node=game
     position=game.board()
     for uci in ("f2f3","e7e5","g2g4","d8h4"):
@@ -497,7 +471,7 @@ def test_64_engine_receipt_scopes_profile_hashes_to_participants(manager):
     ledger=manager._ledger(state)
     entry=ledger[game_match["id"]]
     assert set(entry["engine"]["profile_sha256"])=={white,black}
-    assert entry["engine"]["engine_sha256"]=="a"*64
+    assert entry["engine"]["engine_sha256"]==state["resources"]["engine_sha256"]
     assert len(leagues.canonical(entry))<2048
     assert len(leagues.canonical(entry))*4032<leagues.MAX_LEDGER_BYTES
     assert manager.detail(ident)["completed_games"]==1
@@ -529,6 +503,8 @@ def test_games_directory_symlink_is_never_written(manager, tmp_path):
     game.headers["Black"] = find_player(match["black"]).name
     game.headers["Result"] = "1/2-1/2"
     game.headers["Termination"] = "TEST"
+    state["resources"] = qualified_stub.snapshot(state["config"]["participants"])
+    qualified_stub.sign(game, match, state["config"])
     with pytest.raises(ValueError, match="redirecionado"):
         manager._record(state, match, "1/2-1/2",
                         leagues.utc(), pgn=game, termination="TEST")

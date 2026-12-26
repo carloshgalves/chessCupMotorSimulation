@@ -7,6 +7,7 @@ from types import SimpleNamespace
 import chess
 import pytest
 
+import qualified_stub
 from chesssim import cups
 from chesssim import cup_games
 from chesssim.competition_rating import build_rating_ledger, rating_report
@@ -51,20 +52,8 @@ def local_cups(tmp_path, monkeypatch):
     root.mkdir()
     workspace = tmp_path / "local"
     workspace.mkdir()
-    exe = root / "rodent-iv-plain.exe"
-    exe.write_bytes(b"fixture legal UCI")
-    profiles = {}
-    for slug in ("fischer", "tal"):
-        p = root / (slug + ".txt")
-        p.write_text("Rodent profile for " + slug, encoding="utf-8")
-        profiles[slug] = p
-
-    def validate(root_arg, white, black):
-        assert root_arg == root
-        return exe, {white.slug: profiles[white.slug],
-                     black.slug: profiles[black.slug]}
-
-    monkeypatch.setattr(cups, "validate", validate)
+    monkeypatch.setattr(cups,"resolve_qualified",qualified_stub.resolve)
+    monkeypatch.setattr(cup_games,"resolve",qualified_stub.resolve)
     manager = cups.CupManager(root, workspace)
     manager.runner = lambda root_arg, spec, cfg, resources, stop: (
         cup_games.play_cup_game(
@@ -311,6 +300,12 @@ def test_existing_cup_gets_rematch_protection_without_rewriting_old_results(loca
     row = json.loads(receipt_path.read_text())
     for key in ("variation_policy", "opening_seed", "opening_attempt", "sha256"):
         row.pop(key, None)
+    # Before the upgrade every game opened with the cup's own seed.
+    pgn = folder / row["pgn"]
+    lines = [f'[OpeningSeed "{state["config"]["seed"]}"]' if line.startswith("[OpeningSeed ")
+             else line for line in pgn.read_text().splitlines()]
+    pgn.write_text("\n".join(lines) + "\n")
+    row["pgn_sha256"] = cups.file_hash(pgn)
     row["sha256"] = cups.checksum(row)
     receipt_path.write_text(json.dumps(row))
     # This models a pre-upgrade manifest and receipt. Neither is migrated.

@@ -95,7 +95,7 @@ def setup_official(root: Path, *, apply: bool = False, books: bool = False,
         if not path.is_file():
             missing.append("personalities/" + name)
 
-    # Optional human-only shared profile; never materialize 43 copies.
+    # Optional Simple control: the homologated bundle is prepared from it.
     if human_roster:
         simple = root / "personalities" / "simple.txt"
         if aliases.get("Simple") not in (None, "simple.txt"):

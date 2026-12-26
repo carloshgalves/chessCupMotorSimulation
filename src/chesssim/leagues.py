@@ -19,7 +19,7 @@ import chess.pgn
 
 from .catalog import find_player, load_roster
 from .matches import _play_one, _atomic_text, file_hash, validate
-from .qualified_runtime import MODE, resolve as resolve_qualified, validate_mode, verify_headers, verify_openings
+from .qualified_runtime import MODE, RETIRED, UNAVAILABLE, is_retired, new_event, resolve as resolve_qualified, validate_mode, verify_headers, verify_openings
 from .peak_windows import CLOCK_PRESETS
 
 SCHEMA = "chesssim-league-v1"
@@ -222,12 +222,8 @@ def projected_result(config: dict, match: dict) -> str:
 def default_engine_runner(root: Path, match: dict, config: dict,
                           stop_check: Callable[[], bool]) -> tuple:
     white, black = find_player(match["white"]), find_player(match["black"])
-    kwargs = {}
-    if config.get("personality_mode") == MODE:
-        root, players, books, depths, resources = resolve_qualified(root, (white.slug, black.slug))
-        white, black = players[white.slug], players[black.slug]
-        kwargs.update(historical_openings=books, opening_seed=config["seed"], node_cap=resources.get("node_cap"),
-                      product_depths=depths, qualified_resources=resources)
+    root, players, books, depths, resources = resolve_qualified(root, (white.slug, black.slug))
+    white, black = players[white.slug], players[black.slug]
     exe, paths = validate(root, white, black)
     hashes = {"exe": file_hash(exe), white.slug: file_hash(paths[white.slug]),
               black.slug: file_hash(paths[black.slug])}
@@ -236,9 +232,11 @@ def default_engine_runner(root: Path, match: dict, config: dict,
                            400, match["round"], hashes, clock=clock,
                            use_books=False, stop_check=stop_check,
                            max_wall_seconds=min(86400, 2 * clock[0] +
-                                                400 * clock[1] + 600), **kwargs)
-    if kwargs:
-        verify_openings(game, white.slug, black.slug, books, config["seed"], match["round"])
+                                                400 * clock[1] + 600),
+                           historical_openings=books, opening_seed=config["seed"],
+                           node_cap=resources.get("node_cap"), product_depths=depths,
+                           qualified_resources=resources)
+    verify_openings(game, white.slug, black.slug, books, config["seed"], match["round"])
     return game, meta
 
 
@@ -310,7 +308,12 @@ class LeagueManager:
                                 allow_nan=False, indent=2) + "\n")
 
     def create(self, raw: object) -> dict:
-        config = normalize_config(raw)
+        try:
+            config = normalize_config(new_event(raw))
+        except LeagueInput:
+            raise
+        except ValueError as exc:
+            raise LeagueInput(str(exc)) from exc
         with self._lock:
             if self._shutdown.is_set():
                 raise LeagueBusy("Arena em encerramento")
@@ -699,19 +702,7 @@ class LeagueManager:
                     } for r in page]}
 
     def _resources(self, config: dict) -> dict:
-        if config.get("personality_mode") == MODE:
-            return resolve_qualified(self.root, config["participants"])[-1]
-        profiles = {}
-        executable = None
-        for slug in config["participants"]:
-            player = find_player(slug)
-            exe, paths = validate(self.root, player, player)
-            if executable is not None and exe != executable:
-                raise LeagueInput("Executáveis inconsistentes")
-            executable = exe
-            profiles[slug] = file_hash(paths[slug])
-        return {"engine_sha256": file_hash(executable),
-                "profile_sha256": profiles}
+        return resolve_qualified(self.root, config["participants"])[-1]
 
     def run(self, ident: str, *, arena_busy: bool = False) -> dict:
         with self._lock:
@@ -722,13 +713,13 @@ class LeagueManager:
                 raise LeagueInput("Temporada já concluída")
             completed = self._ledger(state, reconcile=True)
             config = state["config"]
+            if is_retired(config):
+                raise LeagueInput(RETIRED)
             if config["execution_mode"] == "engine_full":
                 try:
                     resources = self._resources(config)
                 except (FileNotFoundError, OSError, ValueError) as exc:
-                    raise LeagueInput(
-                        "Perfis Rodent IV indisponíveis. Instale e registre todos "
-                        "os enxadristas selecionados antes de executar.") from exc
+                    raise LeagueInput(UNAVAILABLE) from exc
                 if state["resources"] is not None and resources != state["resources"]:
                     raise LeagueInput("Motor ou perfis mudaram desde o início da temporada")
                 state["resources"] = resources

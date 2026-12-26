@@ -8,9 +8,10 @@ import pytest
 
 from chesssim.arena import ArenaManager, normalize_config
 from chesssim.catalog import load_roster
+from chesssim.cups import CupManager
 from chesssim.cup_games import play_cup_game
 from chesssim.cup_rules import normalize, stage_game
-from chesssim.leagues import default_engine_runner, normalize_config as league_config
+from chesssim.leagues import LeagueManager, default_engine_runner, normalize_config as league_config
 from chesssim.matches import play_duel
 from chesssim.qualified_runtime import (
     BOOKS, MODE, NODE_CAP, PROFILE_KEYS, SLUGS, VERSION, assets, headers,
@@ -18,9 +19,37 @@ from chesssim.qualified_runtime import (
 )
 
 
-def test_legacy_shape_preserved_and_qualified_is_explicit():
-    raw = {"white": "fischer", "black": "tal", "mode": "depth", "depth": 6}
-    assert "personality_mode" not in normalize_config(raw)
+@pytest.mark.parametrize("manager", [CupManager, LeagueManager])
+def test_new_real_events_are_homologated_and_legacy_ones_read_only(tmp_path, manager):
+    service = manager(tmp_path, tmp_path)
+    try:
+        raw = {"name": "Evento novo", "participants": ["fischer", "tal"]}
+        ident = service.create(raw)["id"]
+        assert service.detail(ident)["config"]["personality_mode"] == MODE
+        with pytest.raises(ValueError, match="Apenas personalidades homologadas"):
+            service.create({**raw, "personality_mode": "legacy"})
+        projected = service.create({**raw, "execution_mode": "fast_statistical"})["id"]
+        assert "personality_mode" not in service.detail(projected)["config"]
+        # A legacy event saved before the removal: listed and opened, never played.
+        folder = service._dir(ident)
+        path = next(folder.glob("*.json"))
+        saved = json.loads(path.read_text())
+        del saved["config"]["personality_mode"]
+        if "rules_digest" in saved:
+            from chesssim.cup_rules import checksum
+            saved["rules_digest"] = checksum(saved["config"])
+        path.write_text(json.dumps(saved))
+        before = path.read_bytes()
+        assert service.detail(ident)["status"] == "READY"
+        with pytest.raises(ValueError, match="Legado"):
+            service.run(ident)
+        assert path.read_bytes() == before
+    finally:
+        service.shutdown()
+
+
+def test_duel_is_homologated_by_default():
+    assert normalize_config({"white": "fischer", "black": "tal"})["mode"] == MODE
     raw = {"white": "fischer", "black": "kasparov", "personality_mode": MODE}
     assert normalize_config(raw)["mode"] == MODE
     with pytest.raises(ValueError):

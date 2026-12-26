@@ -8,6 +8,7 @@ const source = fs.readFileSync(process.argv[2], "utf8");
 const token = "arena-capability-token-that-is-secret-and-long";
 const calls = [];
 let current = null;
+let qualifiedReady = true;
 let customCatalogUnavailable = false;
 let customCatalogHang = false;
 let timeoutNextId = 0;
@@ -19,14 +20,14 @@ const fictional = [{
   revision:2,installed:false,uci_eligible:false,historically_validated:false
 }];
 const players = [
-  {slug:"fischer",name:"Bobby Fischer",installed:true,alias:"Fischer",
+  {slug:"fischer",name:"Bobby Fischer",installed:true,qualified:true,alias:"Fischer",
    historically_validated:false,reference_period:"1970–1972",
    reference_status:"RESEARCH_HYPOTHESIS",reference_note:"Hipótese de pesquisa",
    provenance:"Alias Rodent IV reconhecido"},
-  {slug:"tal",name:"Mikhail Tal",installed:true,alias:"Tal",
+  {slug:"tal",name:"Mikhail Tal",installed:true,qualified:true,alias:"Tal",
    historically_validated:false,reference_period:null,reference_status:"UNREVIEWED",
    reference_note:"Não revisado",provenance:"Alias Rodent IV reconhecido"},
-  {slug:"mequinho",name:"Henrique Mecking",installed:false,alias:null,
+  {slug:"mequinho",name:"Henrique Mecking",installed:false,qualified:false,alias:null,
    historically_validated:false,reference_period:"1973–1978",
    reference_status:"CATALOG_REFERENCE_UNVERIFIED",reference_note:"Metadado do catálogo",
    provenance:"Não registrado"}
@@ -47,9 +48,9 @@ class Element {
 }
 const map=new Map();
 const defaults={
-  mode:"depth",depth:"6",movetime:"0.5",preset:"none",
+  preset:"none",
   "custom-minutes":"30","custom-increment":"5",
-  opening:"none",seed:"2029","max-plies":"400",
+  seed:"2029","max-plies":"400",
   reverse:true
 };
 const document={
@@ -87,7 +88,7 @@ const fetch=async(path,request={})=>{
   }
   if(path==="/api/arena"){
     return {ok:true,json:async()=>({
-      busy:!!current,duel_busy:!!current,human_busy:false,session:current,players,opening_books_configured:false
+      busy:!!current,duel_busy:!!current,human_busy:false,session:current,players:qualifiedReady?players:players.map(p=>({...p,installed:false})),qualified_ready:qualifiedReady
     })};
   }
   calls.push({path,request});
@@ -154,45 +155,42 @@ const flush=()=>new Promise(resolve=>setImmediate(resolve));
   assert.equal($("black").value,"fischer");
   $("swap").events.click();
 
-  // Depth and a selected clock must coexist without hiding either field.
-  $("depth").value="16";
-  $("preset").value="bullet";
-  $("preset").events.change();
-  assert.equal($("mode").disabled,false);
-  assert.equal($("depth-wrap").hidden,false);
-  const bullet=vm.runInContext("configFromForm()",ctx);
-  assert.equal(bullet.mode,"depth");
-  assert.equal(bullet.depth,16);
-  assert.equal(bullet.preset,"bullet");
+  const pending=$("white").children.find(o=>o.value==="mequinho");
+  assert.equal(pending.disabled,true);
+  assert(pending.textContent.includes("homologação pendente"));
+  const free=vm.runInContext("configFromForm()",ctx);
+  assert.equal(free.personality_mode,"qualified");
+  assert(!("preset" in free)&&!("depth" in free)&&!("mode" in free)&&!("opening_mode" in free),
+    "the recipe is not the browser's choice");
   $("preset").value="custom";
   $("preset").events.change();
   assert.equal($("custom-clock-wrap").hidden,false);
   const custom=vm.runInContext("configFromForm()",ctx);
-  assert.equal(custom.mode,"depth");
-  assert.equal(custom.depth,16);
   assert.equal(custom.initial_seconds,1800);
   assert.equal(custom.increment_seconds,5);
-  $("preset").value="official";
+  $("reverse").checked=false;
+  $("preset").value="blitz";
   $("preset").events.change();
-  assert.equal($("mode").disabled,true);
-  assert.equal($("opening").value,"internal");
-  assert.equal($("opening").disabled,true);
+  assert.equal($("custom-clock-wrap").hidden,true);
   assert.equal($("reverse").checked,true);
   assert.equal($("reverse").disabled,true);
-  assert.equal($("max-plies").value,"600");
+
+  // Without the bundle nothing can start and the page says how to install it.
+  qualifiedReady=false;
+  await vm.runInContext("refresh()",ctx);
+  assert.equal($("launch").disabled,true);
+  assert($("search-note").textContent.includes("qualified_runtime prepare"));
+  qualifiedReady=true;
+  await vm.runInContext("refresh()",ctx);
+  assert.equal($("launch").disabled,false);
 
   await $("duel-form").events.submit({preventDefault(){}});
   await flush();
   assert.equal(calls.length,1);
   assert.equal(calls[0].path,"/api/arena/launch");
   const payload=JSON.parse(calls[0].request.body);
-  assert.equal(payload.white,"fischer");
-  assert.equal(payload.black,"tal");
-  assert.equal(payload.mode,"preset");
-  assert.equal(payload.preset,"official");
-  assert.equal(payload.opening_mode,"internal");
-  assert.equal(payload.seed,undefined);
-  assert.equal(payload.max_plies,600);
+  assert.deepEqual(payload,{white:"fischer",black:"tal",personality_mode:"qualified",
+    reverse:true,max_plies:400,seed:2029,preset:"blitz"});
   assert.equal($("stop").disabled,false);
   assert.equal($("launch").disabled,true);
 

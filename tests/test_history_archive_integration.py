@@ -11,6 +11,7 @@ from urllib.request import urlopen
 import chess
 import pytest
 
+import qualified_stub
 from chesssim import arena, cup_games, cups
 from chesssim import history_archive as archive
 
@@ -43,17 +44,8 @@ def await_complete(manager,ident):
 def verified_cup(tmp_path,monkeypatch):
     root=tmp_path/"engine";root.mkdir()
     workspace=tmp_path/"workspace";workspace.mkdir()
-    exe=root/"rodent-iv-plain.exe"
-    exe.write_bytes(b"local test engine")
-    personalities=root/"personalities";personalities.mkdir()
-    for slug in ("fischer","tal"):
-        (personalities/(slug+".txt")).write_text("profile",encoding="utf-8")
-
-    def validate(root_arg,white,black):
-        assert root_arg==root
-        return exe,{slug:(personalities/(slug+".txt"))
-                    for slug in (white.slug,black.slug)}
-    monkeypatch.setattr(cups,"validate",validate)
+    monkeypatch.setattr(cups,"resolve_qualified",qualified_stub.resolve)
+    monkeypatch.setattr(cup_games,"resolve",qualified_stub.resolve)
     manager=cups.CupManager(root,workspace)
     manager.runner=lambda root_arg,spec,config,resources,stop:(
         cup_games.play_cup_game(root_arg,spec,config,resources,stop,

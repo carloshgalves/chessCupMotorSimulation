@@ -1,9 +1,9 @@
-"""Installation and audit regressions without network or external binaries."""
+"""Installation regressions without network or external binaries."""
 from pathlib import Path
 
 import pytest
 
-from chesssim import human_roster, rodent
+from chesssim import rodent
 from chesssim.catalog import load_roster
 from chesssim.registry import RegistryError, registered_aliases
 
@@ -39,7 +39,6 @@ def test_install_preserves_21_and_only_adds_simple(installation, monkeypatch):
     assert preview["missing_profiles"] == ["personalities/simple.txt"]
     assert preview["new_aliases"] == {"Simple": "simple.txt"}
     assert calls == [] and not (base / "simple.txt").exists()
-    assert human_roster.audit_human_roster(root)["available"] == 21
     applied = rodent.setup_official(root, apply=True, human_roster=True)
     assert calls == ["personalities/simple.txt"]
     assert Path(applied["backup"]).is_file()
@@ -48,7 +47,6 @@ def test_install_preserves_21_and_only_adds_simple(installation, monkeypatch):
     assert len(list(base.glob("*.txt"))) == 22
     assert not rodent.setup_official(root, apply=True, human_roster=True)["downloads"]
     assert len(calls) == 1
-    assert human_roster.audit_human_roster(root)["status"] == "FILES_READY"
 
 
 def test_conflicting_simple_is_not_overwritten(installation):
@@ -73,23 +71,3 @@ def test_simple_directory_is_rejected_before_network_or_mutation(installation, m
         rodent.setup_official(installation, apply=True, human_roster=True)
     assert ini.read_bytes() == before
     assert not (base / "_backups").exists()
-
-
-def test_probe_counts_unique_aliases_and_fails_closed(installation, monkeypatch):
-    base = installation / "personalities"
-    ini = base / "basic.ini"
-    ini.write_text(ini.read_text() + "Simple=simple.txt\n", encoding="utf-8")
-    (base / "simple.txt").write_text("generic", encoding="utf-8")
-    probes = []
-    def probe(root, exe, alias):
-        probes.append(alias)
-        return {"uci": "FAIL"} if alias == "Simple" else {"uci": "PASS", "legal_move": "e2e4"}
-    monkeypatch.setattr(human_roster, "_probe", probe)
-    result = human_roster.audit_human_roster(installation, probe=True)
-    assert result["available"] == 64 and result["uci_verified"] == 21
-    assert result["status"] == "UCI_INCOMPLETE"
-    assert result["distinct_uci_probes"] == len(probes) == 22
-    assert probes.count("Simple") == 1
-    assert not result["historically_validated"]
-    monkeypatch.setattr(human_roster, "_probe", lambda *args: {"uci": "PASS"})
-    assert human_roster.audit_human_roster(installation, probe=True)["status"] == "UCI_READY"

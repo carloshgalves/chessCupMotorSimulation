@@ -93,60 +93,34 @@
   function fillOpponents(players) {
     const select=el("human-opponent");
     const existing=select.value || "fischer";
-    const qualified=isQualified();
     select.replaceChildren();
-    let available=0;
-    const listed=qualified?players.filter(p=>p.qualified===true)
-      .map(p=>({...p,human_playable:true,human_profile_source:"qualified"})):players;
+    const listed=players.filter(p=>p.qualified===true);
     for(const p of listed) {
       const option=document.createElement("option");
       option.value=p.slug;
-      option.disabled=!p.human_playable;
-      option.dataset.profileSource=p.human_profile_source||"";
-      option.textContent=p.name+(qualified?"":p.human_profile_source==="shared_simple"?
-        " · motor-base compartilhado (não calibrado)":p.human_playable?
-        " · perfil individual (não homologado)":" · instalação necessária");
-      if(p.human_playable) available++;
+      option.disabled=!state.qualifiedReady;
+      option.textContent=p.name;
       select.appendChild(option);
     }
-    const selectable=listed.find(p=>p.slug===existing&&p.human_playable);
-    select.value=selectable?existing:(listed.find(p=>p.human_playable)?.slug||"");
-    syncOpeningMode();
-    state.ready=available>0;
-    el("human-availability").textContent=qualified?available+
-      " personalidades homologadas. Repertório e busca são fixos, definidos na homologação de cada uma.":available+
-      "/64 adversários jogáveis. Motor-base compartilhado não representa estilo ou força histórica."+
-      (state.qualifiedReady?"":" Homologadas indisponíveis nesta instalação: execute "+
-       "python -m chesssim.qualified_runtime prepare --rodent com a pasta do Rodent.");
+    select.value=(listed.find(p=>p.slug===existing)||listed[0])?.slug||"";
+    state.ready=state.qualifiedReady&&listed.length>0;
+    el("human-availability").textContent=state.qualifiedReady?listed.length+
+      " personalidades homologadas. Repertório e busca são fixos, definidos na homologação de cada uma.":
+      "Motores homologados não instalados. Execute "+
+      "python -m chesssim.qualified_runtime prepare --rodent com a pasta do Rodent.";
   }
-  function isQualified() {return el("human-personality").value==="qualified";}
-  function syncPersonalities(arena) {
+  function syncOpponents(arena) {
     const ready=arena.qualified_ready===true;
-    if(state.ready&&ready===state.qualifiedReady)return;
+    if(state.players?.length&&ready===state.qualifiedReady)return;
     state.qualifiedReady=ready;
     state.players=arena.players;
-    const personality=el("human-personality");
-    for(const option of personality.children)
-      if(option.value==="qualified")option.disabled=!ready;
-    personality.value=ready?"qualified":"legacy";
     fillOpponents(state.players);
-  }
-  function syncOpeningMode() {
-    const qualified=isQualified();
-    const shared=el("human-opponent").selectedOptions[0]?.dataset.profileSource==="shared_simple";
-    el("human-search-fields").hidden=qualified;
-    el("human-depth").disabled=qualified;
-    const opening=el("human-opening");
-    if(shared) opening.value="none";
-    opening.disabled=shared||qualified;
   }
   function currentConfig() {
     const preset=el("human-clock").value;
     const config={
       opponent:el("human-opponent").value, color:state.side, preset,
-      ...(isQualified()?{personality_mode:"qualified"}:{
-        depth:Number(el("human-depth").value),
-        opening_mode:el("human-opening").value}),
+      personality_mode:"qualified",
     };
     if (preset==="custom") {
       config.initial_seconds=Number(el("human-minutes").value)*60;
@@ -178,7 +152,7 @@
       const arena=await arenaResponse.json();
       const human=await humanResponse.json();
       if(seq!==state.updateSeq) return;
-      syncPersonalities(arena);
+      syncOpponents(arena);
       state.game=human.game;
       state.snapshotAt=Date.now();
       syncPlayback();
@@ -989,8 +963,6 @@
       }
     });
   }
-  el("human-opponent").addEventListener("change",syncOpeningMode);
-  el("human-personality").addEventListener("change",()=>fillOpponents(state.players));
   el("human-clock").addEventListener("change",()=>{
     el("human-custom-clock").hidden=el("human-clock").value!=="custom";
   });

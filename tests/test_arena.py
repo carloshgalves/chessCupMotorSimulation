@@ -16,7 +16,8 @@ import chess
 import chess.pgn
 import pytest
 
-from chesssim import arena, matches
+import qualified_stub
+from chesssim import arena, matches, qualified_runtime
 
 
 FOOLS_MATE = ("f2f3", "e7e5", "g2g4", "d8h4")
@@ -46,7 +47,8 @@ def fake_duel(root, destination, white, black, **kwargs):
     # to a concurrent arena status poll.
     from chesssim.matches import _atomic_text
     _atomic_text(out / "summary.json",
-                 json.dumps({"status": "COMPLETED", "games": results}))
+                 json.dumps({"status": "COMPLETED", "games": results,
+                             "qualified_resources": kwargs["qualified_resources"]}))
     return out
 
 
@@ -55,14 +57,8 @@ def rodent_stub(tmp_path, monkeypatch):
     root = tmp_path / "rodent"
     root.mkdir()
     (root / "rodent-iv-plain.exe").write_bytes(b"fake binary")
-    def validate(root_arg, a, b):
-        assert root_arg == root
-        if a.rodent_alias is None or b.rodent_alias is None:
-            raise ValueError("Indisponível")
-        return (root / "rodent-iv-plain.exe",
-                {a.slug: root / "fischer.txt", b.slug: root / "tal.txt"})
-    monkeypatch.setattr(arena, "validate", validate)
-    monkeypatch.setattr(arena, "official_book_hashes", lambda *args: {})
+    (root / qualified_runtime.bundle_name()).mkdir()
+    monkeypatch.setattr(arena, "resolve_qualified", qualified_stub.resolve)
     return root, tmp_path / "runs"
 
 
@@ -105,8 +101,8 @@ def wait_for(manager, status, seconds=3):
     raise AssertionError(f"Status {status} não alcançado")
 
 
-GOOD = {"white":"fischer", "black":"tal", "mode":"depth", "depth":3,
-        "reverse":True, "opening_mode":"none", "max_plies":80}
+PENDING = next(p.slug for p in arena.load_roster() if p.slug not in qualified_runtime.SLUGS)
+GOOD = {"white":"fischer", "black":"tal", "reverse":True, "max_plies":80}
 
 
 def test_profile_catalog_provenance_not_historical_authentication(rodent_stub):
@@ -116,11 +112,14 @@ def test_profile_catalog_provenance_not_historical_authentication(rodent_stub):
         assert len(data["players"]) == 64
         fischer = next(p for p in data["players"] if p["slug"] == "fischer")
         mecking = next(p for p in data["players"] if p["slug"] == "mequinho")
+        pending = next(p for p in data["players"] if p["slug"] == PENDING)
         assert fischer["installed"] is True
         assert fischer["historically_validated"] is False
         assert fischer["reference_status"] == "RESEARCH_HYPOTHESIS"
-        assert fischer["model_status"].endswith("NOT_VALIDATED")
-        assert mecking["installed"] is False
+        assert fischer["model_status"] == "QUALIFIED_PRODUCT"
+        assert sum(p["installed"] for p in data["players"]) == len(qualified_runtime.SLUGS)
+        assert pending["installed"] is pending["qualified"] is False
+        assert pending["model_status"] == "PENDING_QUALIFICATION"
         assert mecking["reference_period"] == "1973-1978"
         assert mecking["reference_status"] == "CATALOG_REFERENCE_UNVERIFIED"
 
@@ -128,18 +127,12 @@ def test_profile_catalog_provenance_not_historical_authentication(rodent_stub):
 @pytest.mark.parametrize("changes", [
     {"white":"fischer", "black":"fischer"},
     {"white":"nonexistent"},
-    {"mode":"not-a-mode"},
-    {"mode":"depth", "depth":0},
-    {"mode":"depth", "depth":True},
-    {"mode":"movetime", "movetime":float("nan")},
-    {"mode":"movetime", "movetime":100},
-    {"mode":"preset", "preset":"official", "opening_mode":"none"},
-    {"mode":"preset", "preset":"official", "opening_mode":"internal", "reverse":False},
-    {"mode":"preset", "preset":"official", "opening_mode":"internal", "max_plies":40},
-    {"mode":"preset", "preset":[]},
+    {"mode":"depth"}, {"depth":6}, {"movetime":0.5},
+    {"preset":"official"}, {"preset":[]}, {"preset":"blitz", "reverse":False},
+    {"personality_mode":"legacy"}, {"personality_mode":[]},
     {"reverse":1},
     {"max_plies":9000},
-    {"seed":2029},
+    {"seed":-1},
     {"opening_mode":"historical"},
     {"unknown":"anything"}
 ])
@@ -150,18 +143,31 @@ def test_invalid_configs_fail_without_creating_sessions(rodent_stub, changes):
     assert not rodent_stub[1].exists()
 
 
-def test_depth_movetime_official_and_seed_semantics():
-    depth = arena.normalize_config(GOOD)
-    assert depth["depth"] == 3 and depth["seed"] is None
-    data = {k:v for k,v in GOOD.items() if k != "depth"}
-    data.update({"mode":"movetime","movetime":0.4})
-    assert arena.normalize_config(data)["movetime"] == 0.4
-    data = {k:v for k,v in GOOD.items() if k != "depth"}
-    data.update({"mode":"preset","preset":"official","opening_mode":"internal",
-                 "max_plies":600})
-    assert arena.normalize_config(data)["preset"] == "official"
-    data = {**GOOD, "opening_mode":"historical","seed":2029}
-    assert arena.normalize_config(data)["seed"] == 2029
+def test_duel_is_always_homologated_and_the_recipe_is_not_a_choice():
+    config = arena.normalize_config(GOOD)
+    assert config["mode"] == config["personality_mode"] == "qualified"
+    assert config["seed"] == 2029 and config["preset"] is None
+    assert arena.normalize_config({**GOOD, "seed": 7})["seed"] == 7
+    for retired in ({"personality_mode": "legacy"}, {"depth": 6}, {"mode": "depth"},
+                    {"movetime": 0.4}, {"opening_mode": "internal"}, {"preset": "official"},
+                    {"white": PENDING}):
+        with pytest.raises(arena.BadLaunch):
+            arena.normalize_config({**GOOD, **retired})
+
+
+def test_missing_bundle_explains_how_to_install(rodent_stub, monkeypatch):
+    def missing(root, slugs):
+        raise ValueError("Bundle homologado indisponível")
+    monkeypatch.setattr(arena, "resolve_qualified", missing)
+    (rodent_stub[0] / qualified_runtime.bundle_name()).rmdir()
+    with arena_server(rodent_stub) as (server, base):
+        state = api(base)
+        assert state["qualified_ready"] is False
+        assert not any(p["installed"] for p in state["players"])
+        with pytest.raises(HTTPError) as error:
+            post(base, "/api/arena/launch", GOOD, server.arena_token)
+        assert error.value.code == 400
+        assert "qualified_runtime prepare" in json.load(error.value)["error"]
 
 
 def test_http_never_allows_launch_without_local_capability(rodent_stub):
@@ -196,7 +202,8 @@ def test_launch_persists_configuration_and_replay_after_reload(rodent_stub):
             launch = json.load(response)
         done = wait_for(server.arena_manager, "COMPLETED")
         assert launch["id"] == done["id"]
-        assert done["config"]["seed"] is None
+        assert done["config"]["seed"] == 2029
+        assert done["config"]["personality_mode"] == "qualified"
         assert done["config"]["white"] == "fischer"
         assert done["duel"]["results"] == ["0-1", "0-1"]
         board = api(base, "/api/state")
@@ -310,7 +317,7 @@ def test_arena_viewer_events_share_read_only_contract(rodent_stub):
 def test_bad_request_schema_is_not_executed(rodent_stub):
     with arena_server(rodent_stub) as (server, base):
         with pytest.raises(HTTPError) as exc:
-            post(base, "/api/arena/launch", {**GOOD, "black":"mequinho"},
+            post(base, "/api/arena/launch", {**GOOD, "black":PENDING},
                  server.arena_token)
         assert exc.value.code == 400
         assert not list(rodent_stub[1].glob("session-*"))
@@ -330,38 +337,20 @@ def test_unexpected_aborted_session_is_never_replayed_automatically(rodent_stub)
     assert manager.status()["busy"] is False
 
 
-def test_official_launch_requires_internal_books_and_reverse(rodent_stub):
-    data = {k:v for k,v in GOOD.items() if k!="depth"}
-    data.update({"mode":"preset", "preset":"official", "opening_mode":"internal",
-                 "max_plies":600})
-    with arena_server(rodent_stub) as (server, base):
-        with post(base,"/api/arena/launch",data,server.arena_token) as response:
-            assert response.status == 202
-        finished = wait_for(server.arena_manager,"COMPLETED")
-        assert finished["config"]["preset"] == "official"
-        assert finished["config"]["reverse"] is True
-
-
-def test_external_historical_books_are_explicit_and_seeded(rodent_stub, tmp_path):
-    book_dir=tmp_path/"opening-books"
-    book_dir.mkdir()
-    for slug in ("fischer","tal"):
-        (book_dir / f"{slug}.json").write_text(json.dumps({
-            "schema":"chesssim-opening-v9", "player":slug,
-            "policy":{"max_plies":16}, "positions":{"white":{},"black":{}}
-        }),encoding="utf-8")
+def test_runner_receives_the_frozen_recipe_and_seed(rodent_stub):
     calls=[]
     def capture(root, output, white, black, **kwargs):
         calls.append(kwargs)
         return fake_duel(root,output,white,black,**kwargs)
-    data={**GOOD,"opening_mode":"historical","seed":2030}
-    with arena_server(rodent_stub,runner=capture,opening_books=book_dir) as (server,base):
-        with post(base,"/api/arena/launch",data,server.arena_token) as response:
+    with arena_server(rodent_stub,runner=capture) as (server,base):
+        with post(base,"/api/arena/launch",{**GOOD,"seed":2030},server.arena_token) as response:
             assert response.status == 202
         wait_for(server.arena_manager,"COMPLETED")
     assert calls[0]["opening_seed"]==2030
     assert set(calls[0]["historical_openings"])=={"fischer","tal"}
     assert calls[0]["use_books"] is False
+    assert calls[0]["product_depths"]==qualified_stub.snapshot(("fischer","tal"))["depths"]
+    assert calls[0]["qualified_resources"]==qualified_stub.snapshot(("fischer","tal"))
 
 
 def test_workspace_lock_rejects_second_server_even_on_other_port(rodent_stub):
@@ -448,7 +437,7 @@ for raw in sys.stdin:
     cmd = raw.strip()
     if cmd == "uci":
         print("id name Arena Test UCI")
-        print("option name Personality type combo default Fischer var Fischer var Tal")
+        print("option name Personality type combo default Fischer var Fischer var TalBalanced")
         print("option name Threads type spin default 1 min 1 max 8")
         print("option name Hash type spin default 64 min 1 max 1024")
         print("option name UseBook type check default false")
@@ -473,8 +462,14 @@ for raw in sys.stdin:
             black.slug: root / f"{black.slug}.txt",
         }
 
-    monkeypatch.setattr(arena, "validate", preflight)
+    # The recorded identity is the registry's; the process is a synthetic one.
+    pinned = qualified_stub.snapshot(("fischer", "tal"))
+    digests = {engine: pinned["engine_sha256"], **{
+        root / f"{slug}.txt": value for slug, value in pinned["profile_sha256"].items()}}
     monkeypatch.setattr(matches, "validate", preflight)
+    monkeypatch.setattr(matches, "file_hash", lambda path: digests[path])
+    monkeypatch.setattr(qualified_runtime, "book_digest",
+                        lambda book, slug: pinned["book_sha256"][slug])
     with arena_server(rodent_stub, runner=matches.play_duel) as (server, base):
         with post(base, "/api/arena/launch", GOOD, server.arena_token) as response:
             assert response.status == 202
@@ -593,7 +588,8 @@ def test_partial_live_checkpoint_is_not_reported_as_corrupt_completed_game(roden
         assert release.wait(timeout=4)
         from chesssim.matches import _atomic_text
         _atomic_text(folder / "summary.json",
-                     json.dumps({"status": "COMPLETED", "games": []}))
+                     json.dumps({"status": "COMPLETED", "games": [],
+                                 "qualified_resources": kwargs["qualified_resources"]}))
         return folder
 
     with arena_server(rodent_stub, runner=legacy_runner) as (server, base):
@@ -629,9 +625,7 @@ def test_corrupt_completed_duel_summary_fails_closed_in_api(rodent_stub):
 
 
 def test_custom_clock_validation_and_runner_receives_exact_values(rodent_stub):
-    raw={k:v for k,v in GOOD.items() if k != "depth"}
-    raw.update({"mode":"preset","preset":"custom",
-                "initial_seconds":1800,"increment_seconds":20})
+    raw={**GOOD,"preset":"custom","initial_seconds":1800,"increment_seconds":20}
     normalized=arena.normalize_config(raw)
     assert normalized["initial_seconds"] == 1800
     assert normalized["increment_seconds"] == 20
@@ -644,6 +638,8 @@ def test_custom_clock_validation_and_runner_receives_exact_values(rodent_stub):
             arena.normalize_config({**raw,**changes})
     with pytest.raises(arena.BadLaunch):
         arena.normalize_config({**raw,"preset":"rapid"})
+    with pytest.raises(arena.BadLaunch,match="ambas as cores"):
+        arena.normalize_config({**raw,"reverse":False})
     seen=[]
     def capture(root,destination,white,black,**kwargs):
         seen.append(kwargs["clock"])
@@ -657,50 +653,24 @@ def test_custom_clock_validation_and_runner_receives_exact_values(rodent_stub):
     assert seen == [(1800,20)]
 
 
-@pytest.mark.parametrize(("config","depth","clock"), [
-    ({"preset":"bullet","depth":16},16,"bullet"),
-    ({"preset":"blitz","depth":8},8,"blitz"),
-    ({"preset":"custom","depth":16,"initial_seconds":1800,
-      "increment_seconds":20},16,"custom"),
-])
-def test_depth_cap_and_clock_are_independent(config,depth,clock):
-    normalized=arena.normalize_config({**GOOD,**config})
-    assert normalized["mode"] == "depth"
-    assert normalized["depth"] == depth
-    assert normalized["preset"] == clock
-    assert normalized["movetime"] is None
-
-
-def test_official_protocol_remains_depth_free_and_movetime_clock_is_rejected():
-    with pytest.raises(arena.BadLaunch, match="official"):
-        arena.normalize_config({**GOOD,"preset":"official",
-                                "opening_mode":"internal","max_plies":600})
-    with pytest.raises(arena.BadLaunch, match="Tempo fixo"):
-        arena.normalize_config({
-            **{k:v for k,v in GOOD.items() if k != "depth"},
-            "mode":"movetime","movetime":0.5,"preset":"blitz",
-        })
-
-
-def test_depth_plus_bullet_is_forwarded_to_duel_without_losing_clock(rodent_stub):
+def test_clock_and_wall_budget_reach_the_homologated_duel(rodent_stub):
     observed=[]
     def capture(root,destination,white,black,**kwargs):
         observed.append(kwargs.copy())
         return fake_duel(root,destination,white,black,**kwargs)
     with arena_server(rodent_stub,runner=capture) as (server,base):
-        config={**GOOD,"preset":"bullet","depth":16}
-        with post(base,"/api/arena/launch",config,server.arena_token) as response:
-            assert response.status == 202
-        finished=wait_for(server.arena_manager,"COMPLETED")
-        assert finished["config"]["mode"]=="depth"
-        assert finished["config"]["depth"]==16
-        assert finished["config"]["preset"]=="bullet"
-    assert len(observed)==1
-    assert observed[0]["depth"]==16
-    assert observed[0]["clock"]==(60,0)
-    assert observed[0]["movetime"] is None
-
-
+        for preset in ("bullet","classical"):
+            with post(base,"/api/arena/launch",{**GOOD,"preset":preset},
+                      server.arena_token) as response:
+                assert response.status == 202
+            finished=wait_for(server.arena_manager,"COMPLETED")
+            while server.arena_manager.status()["busy"]:
+                time.sleep(.01)
+            assert finished["config"]["mode"]=="qualified"
+            assert finished["config"]["preset"]==preset
+    assert [k["clock"] for k in observed]==[(60,0),(3600,30)]
+    assert observed[0]["max_wall_seconds"]==3600
+    assert observed[1]["max_wall_seconds"]>=2*3600+80*30
 
 def test_arena_v2_event_reconnect_is_read_only_and_backward_compatible(
         rodent_stub, monkeypatch):

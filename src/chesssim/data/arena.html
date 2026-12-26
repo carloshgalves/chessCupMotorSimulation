@@ -154,31 +154,19 @@
               </div>
             </div>
             <fieldset>
-              <legend>Busca do motor</legend>
-              <label>Personalidades<select id="duel-personality"><option value="legacy">Legado</option><option value="qualified">Homologadas</option></select></label>
-              <p class="note">Homologadas: somente personalidades aprovadas; repertório e busca fixos.</p>
+              <legend>Personalidades homologadas</legend>
+              <p id="search-note" class="note">Cada personalidade joga com o perfil, o repertório e a busca da própria homologação.</p>
               <div class="field-grid">
                 <div>
-                  <label for="mode">Critério de busca</label>
-                  <select id="mode">
-                    <option value="depth">Profundidade máxima por lance</option>
-                    <option value="movetime">Tempo fixo por lance (sem relógio)</option>
-                  </select>
-                </div>
-                <div id="depth-wrap">
-                  <label for="depth">Profundidade máxima (1–16)</label>
-                  <input type="number" id="depth" value="6" min="1" max="16" step="1">
-                </div>
-                <div id="movetime-wrap" hidden>
-                  <label for="movetime">Segundos por lance (0,05–10)</label>
-                  <input type="number" id="movetime" value="0.5" min="0.05" max="10" step="0.05">
+                  <label for="max-plies">Limite de meios-lances</label>
+                  <input type="number" id="max-plies" value="600" min="40" max="600" step="1">
                 </div>
                 <div>
-                  <label for="max-plies">Limite de meios-lances</label>
-                  <input type="number" id="max-plies" value="400" min="40" max="600" step="1">
+                  <label for="seed">Semente de abertura</label>
+                  <input type="number" id="seed" min="0" max="2147483647" value="2029" step="1">
                 </div>
               </div>
-              <p id="search-note" class="note">A profundidade é um teto de busca; não define a duração da partida.</p>
+              <p id="opening-note" class="note">Outra semente sorteia outras linhas do repertório de cada jogador.</p>
             </fieldset>
             <fieldset>
               <legend>Relógio da partida</legend>
@@ -187,7 +175,6 @@
                   <label for="preset">Controle de tempo (por jogador)</label>
                   <select id="preset">
                     <option value="none">Sem relógio</option>
-                    <option value="official">Protocolo oficial do projeto · 10+2</option>
                     <option value="classical">Clássico · 60+30</option>
                     <option value="rapid">Rápido · 15+10</option>
                     <option value="blitz">Blitz · 3+2</option>
@@ -202,25 +189,11 @@
                   <input type="number" id="custom-increment" value="5" min="0" max="120" step="1">
                 </div>
               </div>
-              <p id="clock-note" class="note">Opcional. Profundidade e relógio podem coexistir (ex.: profundidade 16 com 1+0). O protocolo oficial mantém suas regras fixas.</p>
+              <p id="clock-note" class="note">Opcional. Com relógio, o confronto tem uma partida com cada cor.</p>
               <label class="checkbox">
                 <input type="checkbox" id="reverse" checked>
                 <span>Disputar também a partida com cores invertidas</span>
               </label>
-            </fieldset>
-            <fieldset>
-              <legend>Política de abertura</legend>
-              <label for="opening">Repertório</label>
-              <select id="opening">
-                <option value="none">Sem livro de abertura</option>
-                <option value="internal">Livro interno UCI do Rodent</option>
-                <option value="historical">Repertórios externos condicionados (exploratório)</option>
-              </select>
-              <div id="seed-wrap" hidden>
-                <label for="seed">Semente de abertura</label>
-                <input type="number" id="seed" min="0" max="2147483647" value="2029" step="1">
-              </div>
-              <p id="opening-note" class="note">Sementes só alteram a política externa de abertura quando ativada.</p>
             </fieldset>
             <div class="actions">
               <button id="launch" type="submit" class="primary">Iniciar confronto</button>
@@ -230,14 +203,9 @@
           </form>
           <form id="human-form" hidden>
             <h3>Configuração da partida</h3>
-            <label for="human-personality">Personalidades</label>
-            <select id="human-personality">
-              <option value="qualified">Homologadas</option>
-              <option value="legacy">Legado</option>
-            </select>
             <label for="human-opponent">Adversário (Rodent IV)</label>
             <select id="human-opponent" required></select>
-            <p id="human-availability" class="note">Apenas perfis UCI efetivamente instalados podem jogar.</p>
+            <p id="human-availability" class="note">Consultando personalidades homologadas…</p>
             <fieldset class="human-fieldset">
               <legend>Você joga com</legend>
               <div id="human-side-buttons" class="human-side-buttons" role="group" aria-label="Escolher cor">
@@ -265,17 +233,6 @@
                   <input id="human-increment" type="number" min="0" max="120" step="1" value="2">
                 </label>
               </div>
-            </fieldset>
-            <fieldset id="human-search-fields" class="human-fieldset">
-              <legend>Busca do motor</legend>
-              <label for="human-depth">Profundidade máxima (1–16)</label>
-              <input id="human-depth" type="number" min="1" max="16" step="1" value="6" required>
-              <label for="human-opening">Repertório de abertura</label>
-              <select id="human-opening">
-                <option value="none">Sem livro</option>
-                <option value="internal">Livro interno UCI</option>
-              </select>
-              <p class="note">O relógio e a profundidade são limites independentes. A partida é validada no servidor.</p>
             </fieldset>
             <button id="human-launch" type="submit" class="primary" disabled>▶ Iniciar partida</button>
             <p id="human-feedback" class="feedback" role="status" aria-live="polite"></p>
@@ -558,7 +515,7 @@
                 </label>
                 <p id="cup-country-warning" class="cup-muted"></p>
               </div>
-              <p id="cup-roster-note" class="cup-muted">Perfis não instalados impedem a execução UCI real.</p>
+              <p id="cup-roster-note" class="cup-muted">Só personalidades homologadas jogam com motor real.</p>
               <div id="cup-participants" class="cup-participants" role="group" aria-label="Seleção de participantes da Copa"></div>
             </fieldset>
             <fieldset>
@@ -568,9 +525,7 @@
                   <option value="engine_full">Motor UCI real · PGN verificável</option>
                   <option value="fast_statistical">Projeção sintética · sem PGN/Elo</option>
                 </select></label>
-                <label>Personalidades<select id="cup-personality"><option value="legacy">Legado</option><option value="qualified">Homologadas</option></select></label>
               <label>Rating da competição<select id="cup-rated"><option value="true">Com rating</option><option value="false">Sem rating</option></select></label>
-                <label>Profundidade máxima (legado)<input id="cup-depth" type="number" min="1" max="16" value="6"></label>
                 <label>Ordem de execução<input readonly value="Serial · 1 partida por vez"></label>
               </div>
             </fieldset>
@@ -778,11 +733,7 @@
                   <option value="fast_statistical">Simulação estatística — sem PGN/Elo</option>
                 </select>
               </label>
-              <label>Personalidades<select id="league-personality"><option value="legacy">Legado</option><option value="qualified">Homologadas</option></select></label>
               <label>Rating da competição<select id="league-rated"><option value="true">Com rating</option><option value="false">Sem rating</option></select></label>
-              <label>Profundidade UCI (1–16; legado)
-                <input id="league-create-depth" type="number" min="1" max="16" value="6" required>
-              </label>
               <label>Pontos por vitória
                 <input id="league-points-win" type="number" min="1" max="9" value="3" required>
               </label>

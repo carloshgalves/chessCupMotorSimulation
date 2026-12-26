@@ -22,8 +22,8 @@ from .cup_rules import (
 from .cup_games import play_cup_game
 from .cup_variety import POLICY, MAX_ATTEMPTS, RETRIES_PER_RUN, opening_seed, completed_mainlines
 from .game_diversity import mainline_identity
-from .matches import _atomic_text, file_hash, validate
-from .qualified_runtime import MODE, resolve as resolve_qualified, verify_headers
+from .matches import _atomic_text, file_hash
+from .qualified_runtime import MODE, RETIRED, UNAVAILABLE, is_retired, new_event, resolve as resolve_qualified, verify_headers
 
 SCHEMA = "chesssim-cup-v1"
 RECEIPT_SCHEMA = "chesssim-cup-game-v1"
@@ -168,7 +168,12 @@ class CupManager:
             if "seed" not in raw:
                 raw["seed"] = secrets.randbelow(2**31)
             raw["variation_policy"] = POLICY
-        config = normalize(raw)
+        try:
+            config = normalize(new_event(raw))
+        except CupInput:
+            raise
+        except ValueError as exc:
+            raise CupInput(str(exc)) from exc
         with self._lock:
             if self._closed.is_set():
                 raise CupBusy("Servidor encerrando")
@@ -510,25 +515,10 @@ class CupManager:
         return {**computed,"game_receipts":rows}
 
     def _preflight(self,config:dict) -> dict:
-        if config.get("personality_mode") == MODE:
+        try:
             return resolve_qualified(self.root, config["participants"])[-1]
-        engine_sha=None
-        profiles={}
-        for slug in config["participants"]:
-            player=find_player(slug)
-            try:
-                exe, paths=validate(self.root,player,player)
-            except (OSError,ValueError) as exc:
-                raise CupInput(
-                    "Perfis Rodent IV não instalados; selecione apenas perfis "
-                    "executáveis ou use Projeção estatística (sem PGN).") from exc
-            current=file_hash(exe)
-            if engine_sha is None:
-                engine_sha=current
-            elif current!=engine_sha:
-                raise CupInput("Executável diferente detectado")
-            profiles[slug]=file_hash(paths[slug])
-        return {"engine_sha256":engine_sha, "profile_sha256":profiles}
+        except (OSError, ValueError, KeyError) as exc:
+            raise CupInput(UNAVAILABLE) from exc
 
     def _persist_game(self,state:dict,spec:dict,game,meta:dict,
                       *, started_utc:str) -> None:
@@ -608,6 +598,8 @@ class CupManager:
             if not spec or computed["champion"]:
                 raise CupInput("Copa não possui partida pendente")
             config=state["config"]
+            if is_retired(config):
+                raise CupInput(RETIRED)
             if config["execution_mode"]=="engine_full":
                 resources=self._preflight(config)
                 if state["resources"] is not None and resources!=state["resources"]:

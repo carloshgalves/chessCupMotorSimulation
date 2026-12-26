@@ -16,11 +16,15 @@ in binary, profile or historical book aborts without publishing the directory.
 No network is used when playing a qualified game. Do not replace the frozen
 bundle with another engine build.
 
-Arena: select Personalidades > Homologadas in Duelo, Copa or Liga. Duelo uses
-the previously validated unclocked product integration; Cup and League retain
-their respective clocks. Only the four qualified participants may compete in
-this mode. Legacy options are unchanged; qualified competition results are
-excluded from the legacy experimental Elo ledger, not silently mixed in.
+Arena: every new real game in Jogar, Duelo, Copa and Liga uses this runtime.
+The former Legado mode was removed: only homologated participants can play, and
+the browser cannot choose depth, engine book or time per move. Duelo accepts an
+optional game clock; Cup and League retain their respective clocks. Statistical
+projections use no engine and still accept the whole roster.
+
+Competitions, duels and human games recorded under Legado remain readable,
+exportable and counted where they already were. They cannot be started or
+resumed. Verified homologated games enter the experimental Elo of their pool.
 
 PGNs record the personality mode, per-side book and profile identity, depth,
 node cap and opening seed/game number. League and Cup snapshots bind resources
@@ -31,13 +35,13 @@ bundle fails closed.
 The integration workflow checks real bounded runs through all three execution
 paths; bounded smoke games are not competitive qualification results. Complete
 game evidence comes from runs 45401078247, 45408582198 and 45439726540. The
-separate legacy CLI tournament remains unchanged.
+separate CLI tournament and the calibration commands keep their own profiles.
 
 ## Modo Jogar
 
 O modo Jogar oferece as mesmas personalidades homologadas. O servidor confere motor, perfil e repertório por SHA-256 antes da partida, a cada lance do motor e ao retomar uma partida interrompida. A busca segue a receita congelada, inclusive por fase, e o jogador escolhe só o adversário, a cor e o relógio. A semente do repertório é sorteada a cada partida e fica no PGN.
 
-Quando o pacote do registro atual está instalado, Homologadas é a opção inicial. Sem ele, a tela mostra o comando `prepare` e mantém o Legado. Cada mudança no registro exige um novo `prepare`. Partidas antigas continuam legíveis depois disso, mas uma partida interrompida só pode ser retomada com o mesmo motor. O resultado fica em Minhas Partidas e não altera o Elo.
+Sem o pacote do registro atual, a tela mostra o comando `prepare` e nenhuma partida pode começar. Cada mudança no registro exige um novo `prepare`. Partidas antigas continuam legíveis depois disso, mas uma partida interrompida só pode ser retomada com o mesmo motor. O resultado fica em Minhas Partidas e não altera o Elo.
 
 ## Tempo por lance nas partidas com relógio
 

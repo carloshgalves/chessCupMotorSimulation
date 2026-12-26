@@ -250,7 +250,7 @@
       pill(data.edition+" · Simulação local"),
       pill(data.participants_count+" participantes"),
       pill(data.format==="double_round_robin"?"Duplo turno":"Eliminatória com byes"),
-      pill(data.config.personality_mode==="qualified"?"Personalidades homologadas":data.execution_mode==="engine_full"?"Motor Rodent IV":"Projeção sintética"),
+      pill(data.config.personality_mode==="qualified"?"Personalidades homologadas":data.execution_mode==="engine_full"?"Legado (retirado)":"Projeção sintética"),
     );
     $("cup-status-pill").textContent=labels[data.status]||data.status;
     const percentage=data.total_matches
@@ -268,15 +268,13 @@
     $("cup-progress-running").textContent=String(data.status==="RUNNING"?1:0);
     $("cup-export-json").disabled=state.commandPending;
     $("cup-export-pgn").disabled=state.commandPending||data.available_pgn===0;
-    const missingProfiles=data.execution_mode==="engine_full"&&data.config.personality_mode!=="qualified"?
-      data.config.participants.filter(slug=>!player(slug)?.installed):[];
+    const retired=data.execution_mode==="engine_full"&&data.config.personality_mode!=="qualified";
     const mayRun=Boolean(data.next_game)&&!state.commandPending&&
       data.status!=="RUNNING"&&!state.busy&&Boolean(token)&&
-      missingProfiles.length===0;
+      !retired;
     $("cup-run").disabled=!mayRun;
-    $("cup-run-warning").textContent=missingProfiles.length?
-      missingProfiles.length+" perfil(is) Rodent IV ausente(s). "+
-      "Instale e registre os motores antes de executar partidas reais.":"";
+    $("cup-run-warning").textContent=retired&&data.status!=="COMPLETED"?
+      "Criada com o Legado, que foi retirado. Disponível só para consulta; crie outra Copa para jogar.":"";
     $("cup-run").textContent=data.next_game?.stage==="armageddon"
       ?"▶ Executar Armagedom"
       :data.next_game?.stage==="women_double_round_robin"
@@ -707,14 +705,17 @@
         state.players.map(p=>p.slug);
     }
     if(preset==="standard")eligible=state.players.map(p=>p.slug);
+    // The women's format needs its five fixed players, so it is never trimmed.
+    if(preset==="women"&&!initial)$("cup-execution").value="fast_statistical";
+    if(preset!=="women"&&$("cup-execution").value==="engine_full")
+      eligible=eligible.filter(slug=>player(slug)?.qualified===true);
     const count=$("cup-count");
     const oldCount=num(count.value)||8;
     const requested=preset==="women"?5:preset==="world_champions"?
       eligible.length:oldCount;
     count.replaceChildren();
-    const sizes=preset==="women"?[5]:preset==="world_champions"?
-      Array.from({length:eligible.length-1},(_,i)=>i+2):
-      Array.from({length:63},(_,i)=>i+2);
+    const sizes=preset==="women"?[5]:
+      Array.from({length:Math.max(1,eligible.length-1)},(_,i)=>i+2);
     for(const n of sizes){
       const opt=node("option",null,n+" participantes");
       opt.value=String(n);count.appendChild(opt);
@@ -728,20 +729,13 @@
       :preset==="women"?"Cinco perfis de mulheres do catálogo, todos contra todos, turno e returno."
       :preset==="standard"?"Eliminatória principal do elenco, com jogos clássicos e desempates."
       :"Seleção livre de 2 a 64 jogadores do catálogo.";
-    if(preset==="women"&&!initial){
-      $("cup-execution").value="fast_statistical";
-    }
-    const installed=eligible.filter(slug=>player(slug)?.installed);
-    const standard=[...installed,...eligible.filter(slug=>!installed.includes(slug))];
-    state.seedFromPreset=preset==="world_champions"||preset==="women"?
-      eligible.slice():standard;
+    state.seedFromPreset=eligible.slice();
     fillParticipants(true);
     updateSummary();
   }
   function fillParticipants(reset=false){
     if(!state.players.length)return;
-    const qualified=$("cup-personality").value==="qualified";
-    const eligible=qualified?state.seedFromPreset.filter(s=>(player(s)?.qualified === true)):state.seedFromPreset;
+    const eligible=state.seedFromPreset;
     const n=num($("cup-count").value)||8;
     const selected=new Set(reset?eligible.slice(0,n):state.selection);
     if(selected.size<n){
@@ -790,7 +784,7 @@
     $("cup-summary-players").textContent=String(n);
     $("cup-summary-rounds").textContent=String(rounds);
     $("cup-summary-matches").textContent=String(matches);
-    const missing=state.selection.filter(slug=>!player(slug)?.installed);
+    const pending=state.selection.filter(slug=>player(slug)?.qualified!==true);
     const engine=$("cup-execution").value==="engine_full";
     const country=state.createPreset==="custom"?
       state.presets.country_filters?.[$("cup-country-filter").value]:null;
@@ -800,26 +794,19 @@
       " enxadrista documentado no catálogo. Mínimo de 2 para Copa; não serão criados participantes fictícios.":"";
     $("cup-roster-note").textContent=insufficient?
       "Copa por país indisponível com o elenco atual. Fonte: Federação FIDE.":
-      missing.length
-      ?missing.length+" perfil(is) Rodent IV ausente(s) na seleção. "+
-        (engine?"Execução UCI real será bloqueada.":"Projeção será identificada como sintética.")
-      :"Todos os perfis selecionados possuem alias cadastrado; a instalação real será comprovada ao executar.";
+      !engine?"Projeção sintética: aceita todo o catálogo e não usa motor.":
+      pending.length?"Homologação pendente: "+pending.map(slug=>name(slug)).join(", ")+
+        ". Esta Copa só está disponível como projeção.":
+      "Todas as personalidades selecionadas são homologadas.";
     $("cup-summary-note").textContent=women?
       "Folga explícita por rodada; 20 confrontos sem desempate eliminatório.":
       "Byes explícitos quando a quantidade não é potência de 2.";
-    const qualified=$("cup-personality").value==="qualified";
-    $("cup-depth").disabled=qualified;
     $("cup-save").disabled=state.commandPending||selected!==n||!token||
-      (qualified&&(!engine||state.selection.some(s=>!(player(s)?.qualified === true))));
+      Boolean(insufficient)||(engine&&pending.length>0);
   }
-  $("cup-execution").addEventListener("change",updateSummary);
-  $("cup-personality").addEventListener("change",()=>{
-    if($("cup-personality").value==="qualified"){
-      $("cup-execution").value="engine_full";
-      setPreset("custom");
-      $("cup-count").value="4";
-    }
-    fillParticipants(true);
+  $("cup-execution").addEventListener("change",()=>{
+    if(state.createPreset==="women")updateSummary();
+    else setPreset(state.createPreset);
   });
   for(const button of $("cup-creation-presets").querySelectorAll("button")){
     button.addEventListener("click",()=>setPreset(button.dataset.cupPreset));
@@ -858,10 +845,9 @@
       participants:state.selection.slice(),
       ...($("cup-seed").value.trim() ? {seed:num($("cup-seed").value)} : {}),
       seed_method:$("cup-seed-method").value,
-      depth:num($("cup-depth").value),
       execution_mode:$("cup-execution").value,
       rated:$("cup-execution").value === "engine_full" && $("cup-rated").value !== "false",
-      ...($("cup-personality").value === "qualified" ? {personality_mode:"qualified"} : {}),
+      ...($("cup-execution").value==="engine_full"?{personality_mode:"qualified"}:{}),
       armageddon_white_seconds:num($("cup-white-seconds").value),
       armageddon_increment_seconds:num($("cup-increment").value),
       armageddon_min_black_seconds:num($("cup-bid-min").value),

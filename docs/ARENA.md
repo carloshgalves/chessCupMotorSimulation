@@ -7,8 +7,7 @@ O motor externo não é incluído no projeto nem distribuído pelo instalador.
 ## Pré-requisitos
 
 - Python/ChessSim instalados e Rodent IV funcional no computador.
-- Duas personalidades **registradas e instaladas** no `basic.ini`, com
-  arquivos existentes no diretório de perfis.
+- O [pacote homologado](QUALIFIED_PRODUCT_RUNTIME.md) preparado na pasta do Rodent.
 - O browser no mesmo computador que executa o servidor. Não há rede pública.
 - A pasta de saída é escolhida **na CLI**, nunca enviada pelo navegador.
 
@@ -19,7 +18,7 @@ Em uma nova aba do terminal:
 ~~~bash
 cd ~/Projetos/GitHub/chessCupMotorSimulation
 source .venv/bin/activate
-export RODENT_IV_HOME="$HOME/Projetos/Engines/rodent-iv"
+export RODENT_IV_HOME="$HOME/Projetos/Engines/rodent-qualified/rodent"
 python -m chesssim arena --out runs/arena-local --port 8766
 ~~~
 
@@ -28,34 +27,19 @@ O processo imprime uma URL com um token aleatório após `#token=...`.
 é enviado pela rede na URL HTTP; é usado apenas nos cabeçalhos das ações
 de início/parada. Não publique nem compartilhe esse endereço completo.
 
-A página mostra os 64 nomes do elenco; apenas perfis efetivamente
-registrados/instalados podem ser selecionados para executar duelos.
-A presença do alias Rodent IV **não certifica autenticidade estilística**.
+A página mostra os 64 nomes do elenco; apenas personalidades homologadas podem
+ser selecionadas. As demais aparecem como homologação pendente. Homologação de
+produto **não certifica autenticidade estilística**.
 
 ## Configuração
 
 - **Brancas e pretas** são selecionadas individualmente. É possível
   inverter o emparelhamento antes de iniciar.
-- Escolha **exatamente um** modo de execução: profundidade (1–16),
-  tempo por lance (0,05–10 s), ou preset de relógio (`official`, `classical`,
-  `rapid`, `blitz`, `bullet`). O modo oficial exige duas partidas com
-  cores invertidas, livro interno habilitado e limite de segurança 600.
-- Em um duelo exploratório, escolha entre **sem livro**, **livro interno
-  UCI**, ou **repertórios externos condicionados**.
-- A semente é aceita **somente para repertórios externos**, onde afeta
-  escolhas da política de abertura, não a pesquisa interna do motor.
-  Para esses repertórios, configure na CLI uma pasta de arquivos
-  `fischer.json`, `tal.json` etc., gerados previamente pela pipeline do
-  projeto:
-
-~~~bash
-python -m chesssim arena --out runs/arena-local --port 8766 \
-  --opening-books ~/Projetos/RepertoriosChessSim
-~~~
-
-O serviço não recebe caminhos de livros via API: os arquivos são
-selecionados pelo slug validado do jogador e conferidos pelo esquema
-`chesssim-opening-v9`. Não há download, treinamento ou calibração automática.
+- Perfil, repertório e busca são os da homologação de cada jogador e não podem
+  ser alterados na página.
+- O relógio é opcional: `classical`, `rapid`, `blitz`, `bullet` ou personalizado.
+  Com relógio, o confronto tem uma partida com cada cor.
+- A semente escolhe as linhas dentro do repertório; não altera a busca do motor.
 
 A ficha de cada jogador diferencia **referência histórica (quando houver)**,
 **hipótese de período** e **estado efetivo de disponibilidade do perfil**.
@@ -64,7 +48,7 @@ e as provas documentais correspondentes. Não há cálculo de Elo na arena.
 
 ## Jogar e assistir
 
-1. Escolha os participantes, o modo de busca e a política de abertura.
+1. Escolha os participantes e, se quiser, o relógio.
 2. Clique em **Iniciar confronto**. Somente uma execução pode estar ativa
    no serviço local por vez; outras tentativas recebem HTTP 409.
 3. A arena grava metadados em `runs/arena-local/session-*/session.json`.

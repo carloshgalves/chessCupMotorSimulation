@@ -160,8 +160,8 @@ def test_cup_human_duel_and_league_mutual_exclusion(tmp_path):
             assert e.value.code==409
             with pytest.raises(HTTPError) as e:
                 post(base,"/api/arena/launch",{
-                    "white":"fischer","black":"tal","mode":"depth","depth":3,
-                    "reverse":True,"opening_mode":"none","max_plies":80},
+                    "white":"fischer","black":"tal",
+                    "reverse":True,"max_plies":80},
                     service.arena_token)
             assert e.value.code==409
             with post(base,"/api/cups/"+ident+"/pause",{},service.arena_token) as response:

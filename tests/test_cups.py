@@ -6,6 +6,7 @@ import time
 
 import pytest
 
+import qualified_stub
 from chesssim import cups
 from chesssim.catalog import load_roster
 from chesssim.cup_rules import CupInput, seed_slots
@@ -217,7 +218,7 @@ def test_replay_refuses_synthetic_and_no_engine_profile(manager):
     with pytest.raises(CupInput,match="não disponível"):
         manager.replay(ident,gid)
     real=manager.create(settings(execution_mode="engine_full"))["id"]
-    with pytest.raises(CupInput,match="Perfis Rodent"):
+    with pytest.raises(CupInput,match="qualified_runtime prepare"):
         manager.run(real)
     assert manager.detail(real)["completed_games"]==0
 
@@ -311,18 +312,8 @@ def test_verified_uci_cup_round_trip_pgn_replay_and_tamper_detection(manager,mon
     from types import SimpleNamespace
     from chesssim import cup_games
 
-    exe=manager.root/"rodent-iv-plain.exe"
-    exe.write_bytes(b"synthetic controlled-UCI")
-    profiles={}
-    for slug in ("fischer","tal"):
-        profile=manager.root/(slug+".txt")
-        profile.write_text("profile "+slug,encoding="utf-8")
-        profiles[slug]=profile
-    def installed(root,white,black):
-        assert root==manager.root
-        return exe,{white.slug:profiles[white.slug],
-                    black.slug:profiles[black.slug]}
-    monkeypatch.setattr(cups,"validate",installed)
+    monkeypatch.setattr(cups,"resolve_qualified",qualified_stub.resolve)
+    monkeypatch.setattr(cup_games,"resolve",qualified_stub.resolve)
 
     class ForcedLegalUCI:
         def __init__(self):
@@ -422,10 +413,7 @@ def test_cup_game_directory_symlink_is_rejected_before_write(manager,tmp_path):
     from chesssim.cup_rules import stage_game
     ident=manager.create(settings(execution_mode="engine_full"))["id"]
     state=manager._manifest(ident)
-    state["resources"]={
-        "engine_sha256":"a"*64,
-        "profile_sha256":{p:"b"*64 for p in state["config"]["participants"]},
-    }
+    state["resources"]=qualified_stub.snapshot(state["config"]["participants"])
     slots=[p for p in seed_slots(state["config"]) if p]
     spec=stage_game({"id":"r01-m01","round":1,"players":slots},
                     state["config"],0,0)
@@ -435,6 +423,7 @@ def test_cup_game_directory_symlink_is_rejected_before_write(manager,tmp_path):
     games_dir.symlink_to(outside,target_is_directory=True)
     game=chess.pgn.Game()
     game.headers["Result"]="1-0"
+    qualified_stub.sign(game,spec,state["config"])
     with pytest.raises(ValueError,match="redirecionado"):
         manager._persist_game(state,spec,game,{
             "status":"COMPLETED","result":"1-0",

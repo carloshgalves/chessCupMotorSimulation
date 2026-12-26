@@ -13,7 +13,7 @@ from .catalog import find_player
 from .clock_guard import DESCRIPTION as CLOCK_GUARD, guard
 from .competition_observer import publish
 from .matches import _open_engine
-from .qualified_runtime import MODE, node_caps, resolve, headers, search_limit, verify_openings
+from .qualified_runtime import MODE, RETIRED, node_caps, resolve, headers, search_limit, verify_openings
 from .qualified_runtime import turn_limit as qualified_turn_limit
 from .opening_books import select_book_move
 
@@ -31,15 +31,13 @@ def play_cup_game(root, spec: dict, config: dict, resources: dict,
     factory = factory or _open_engine
     white = find_player(spec["white"])
     black = find_player(spec["black"])
-    books = None
-    depths = None
-    caps = None
-    if config.get("personality_mode") == MODE:
-        root, players, books, depths, current = resolve(root, config["participants"])
-        if current != resources:
-            raise ValueError("Recursos homologados da Copa mudaram")
-        white, black = players[white.slug], players[black.slug]
-        caps = node_caps(resources, (white.slug, black.slug))
+    if config.get("personality_mode") != MODE:
+        raise ValueError(RETIRED)
+    root, players, books, depths, current = resolve(root, config["participants"])
+    if current != resources:
+        raise ValueError("Recursos homologados da Copa mudaram")
+    white, black = players[white.slug], players[black.slug]
+    caps = node_caps(resources, (white.slug, black.slug))
     exe = root / "rodent-iv-plain.exe"
     clock = spec["clock"]
     if len(clock) == 3:
@@ -71,12 +69,10 @@ def play_cup_game(root, spec: dict, config: dict, resources: dict,
             "CupMatch": spec["match_id"],
             "CupGame": spec["id"],
             "RulesVersion": config["rules_version"],
-            "SearchLimit": f"depth={config['depth']}",
+            "SearchLimit": search_limit(resources, white.slug, black.slug),
             "ClockGuard": CLOCK_GUARD,
         })
-        if books is not None:
-            headers(game, white.slug, black.slug, resources, opening_seed, spec["round"])
-            game.headers["SearchLimit"] = search_limit(resources, white.slug, black.slug)
+        headers(game, white.slug, black.slug, resources, opening_seed, spec["round"])
         if spec.get("color_draw"):
             game.headers["ColorDrawSHA256"] = spec["color_draw"]["sha256"]
             game.headers["ColorDrawPolicy"] = spec["color_draw"]["policy"]
@@ -105,9 +101,9 @@ def play_cup_game(root, spec: dict, config: dict, resources: dict,
                 termination = "WallTimeLimit"
                 break
             idx = 0 if board.turn else 1
-            depth = depths[white.slug if idx == 0 else black.slug] if depths else config["depth"]
-            nodes = caps[white.slug if idx == 0 else black.slug] if caps is not None else None
-            if books is not None and resources.get("phase_recipes"):
+            depth = depths[white.slug if idx == 0 else black.slug]
+            nodes = caps[white.slug if idx == 0 else black.slug]
+            if resources.get("phase_recipes"):
                 depth, nodes = qualified_turn_limit(resources, white.slug if idx == 0 else black.slug, board)
             limit = chess.engine.Limit(
                 depth=depth,
@@ -118,9 +114,8 @@ def play_cup_game(root, spec: dict, config: dict, resources: dict,
             )
             guard(limit, clocks[idx], inc)
             before = monotonic()
-            move = (select_book_move(books[white.slug if idx == 0 else black.slug], board,
-                                     seed=opening_seed, game_number=spec["round"])
-                    if books is not None else None)
+            move = select_book_move(books[white.slug if idx == 0 else black.slug], board,
+                                    seed=opening_seed, game_number=spec["round"])
             if move is None:
                 move = engines[idx].play(
                     board, limit, game=game, info=chess.engine.INFO_NONE).move

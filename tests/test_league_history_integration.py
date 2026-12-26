@@ -8,6 +8,7 @@ import chess
 import chess.pgn
 import pytest
 
+import qualified_stub
 from chesssim import history_archive, leagues, competition_rating, history_stats
 from chesssim.catalog import find_player
 
@@ -36,13 +37,7 @@ def league(tmp_path, monkeypatch):
     root.mkdir()
     work = tmp_path / "workspace"
     work.mkdir()
-    exe = root / "rodent-iv-plain.exe"
-    exe.write_bytes(b"test-engine")
-    for slug in ("fischer", "tal"):
-        (root / (slug + ".txt")).write_bytes(("profile:" + slug).encode())
-    def validate(base, a, b):
-        return exe, {p.slug: root / (p.slug + ".txt") for p in (a, b)}
-    monkeypatch.setattr(leagues, "validate", validate)
+    monkeypatch.setattr(leagues, "resolve_qualified", qualified_stub.resolve)
     def runner(base, match, cfg, stopping):
         game = chess.pgn.Game()
         game.headers.update({
@@ -51,9 +46,6 @@ def league(tmp_path, monkeypatch):
             "Round": str(match["round"]), "Result": "0-1",
             "Termination": "CHECKMATE",
             "TimeControl": f"{cfg['clock'][0]}+{cfg['clock'][1]}",
-            "EngineSHA256": leagues.file_hash(exe),
-            "WhiteProfileSHA256": leagues.file_hash(root / (match["white"] + ".txt")),
-            "BlackProfileSHA256": leagues.file_hash(root / (match["black"] + ".txt")),
         })
         board = game.board()
         node = game
@@ -63,6 +55,7 @@ def league(tmp_path, monkeypatch):
             node = node.add_variation(move)
             board.push(move)
         assert board.is_checkmate()
+        qualified_stub.sign(game, match, cfg)
         return game, {"status": "COMPLETED", "result": "0-1",
                       "termination": "CHECKMATE"}
     mgr = leagues.LeagueManager(root, work, runner=runner)

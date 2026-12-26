@@ -62,7 +62,7 @@ const defaults={
   "cup-quick-preset":"standard","cup-quick-count":"8",
   "cup-quick-name":"Copa teste","cup-quick-edition":"Edição 1",
   "cup-count":"8","cup-name":"Copa teste","cup-edition":"Edição 1",
-  "cup-seed":"","cup-depth":"6","cup-execution":"fast_statistical",
+  "cup-seed":"","cup-execution":"fast_statistical",
   "cup-seed-method":"deterministic_draw",
   "cup-white-seconds":"240","cup-increment":"2",
   "cup-bid-min":"60","cup-bid-max":"240",
@@ -81,7 +81,7 @@ const document={
 };
 const $=id=>document.getElementById(id);
 const players=Array.from({length:64},(_,i)=>({
-  slug:i===58?"mequinho":"player"+i,name:i===58?"Henrique Mecking":"Jogador "+(i+1),installed:i<21,
+  slug:i===58?"mequinho":"player"+i,name:i===58?"Henrique Mecking":"Jogador "+(i+1),installed:i<21||i===58,qualified:i<21||i===58,
 }));
 const women=["player60","player61","player62","player63","player59"];
 const presets={
@@ -313,13 +313,29 @@ async function flush(){
   assert.equal(rendered.at(-1).fen,FEN2);
   $("cup-replay-close").events.click();
   assert.equal($("cup-replay-dialog").open,false);
-  original.participants=["player0","mequinho"];
+  assert.equal($("cup-run").disabled,true,"legacy cups are read-only");
+  assert($("cup-run-warning").textContent.includes("Legado"));
+  original.personality_mode="qualified";
   timers.find(t=>t.ms===2500).fn();
   await flush();
-  assert.equal($("cup-run").disabled,true);
-  assert($("cup-run-warning").textContent.includes("1 perfil"));
+  assert.equal($("cup-run").disabled,false);
+  assert.equal($("cup-run-warning").textContent,"");
   $("cup-new").events.click();
   await flush();
+  // A real cup offers homologated players only; a projection keeps the roster.
+  $("cup-execution").value="engine_full";
+  $("cup-execution").events.change();
+  assert.equal($("cup-participants").children.length,22);
+  assert.equal($("cup-save").disabled,false);
+  const womenPreset=$("cup-creation-presets").children.find(
+    button=>button.dataset.cupPreset==="women");
+  womenPreset.events.click();
+  assert.equal($("cup-execution").value,"fast_statistical");
+  assert.equal($("cup-save").disabled,false);
+  $("cup-execution").value="engine_full";
+  $("cup-execution").events.change();
+  assert.equal($("cup-save").disabled,true);
+  assert($("cup-roster-note").textContent.includes("Homologação pendente: Jogador 61"));
   const custom=$("cup-creation-presets").children.find(
     button=>button.dataset.cupPreset==="custom");
   custom.events.click();

@@ -13,7 +13,7 @@ let runCount=0;
 let historyCalls=0;
 const requests=[];
 const players=Array.from({length:64},(_,i)=>({
-  slug:"player"+i,name:"Jogador "+(i+1),installed:i<21,
+  slug:"player"+i,name:"Jogador "+(i+1),installed:i<21,qualified:i<21,
   historically_validated:false
 }));
 class Classes{
@@ -62,7 +62,6 @@ const defaults={
   "league-create-modality":"rapid",
   "league-create-format":"double",
   "league-create-execution":"fast_statistical",
-  "league-create-depth":"6",
   "league-points-win":"3","league-points-draw":"1",
   "league-points-loss":"0",
 };
@@ -237,7 +236,16 @@ const flush=async()=>{
   $("league-tab-standings").events.click();
   assert.equal($("league-standings-body").children.length,1);
   assert(!map.has("league-clear"));
-  // A full 64-player engine league cannot start with only 21 installed profiles.
+  // Real leagues offer homologated players only and never more than exist.
+  $("league-create-execution").value="engine_full";
+  $("league-create-execution").events.change();
+  assert.equal($("league-participant-options").children.length,21);
+  assert.equal($("league-create-submit").disabled,false);
+  $("league-create-count").value="32";
+  $("league-create-count").events.change();
+  assert.equal($("league-create-submit").disabled,true);
+  assert($("league-participant-caption").textContent.includes("Só 21 personalidades"));
+  // A league created with the removed legacy engines is read-only.
   league.execution_mode="engine_full";
   lastConfig.execution_mode="engine_full";
   lastConfig.participants=players.map(p=>p.slug);
@@ -245,6 +253,6 @@ const flush=async()=>{
   timers.find(t=>t.ms===2500).fn();
   await flush();
   assert.equal($("league-run").disabled,true);
-  assert($("league-run-note").textContent.includes("43 perfil"));
+  assert($("league-run-note").textContent.includes("Legado"));
   console.log("League browser smoke: PASS");
 })().catch(error=>{console.error(error);process.exitCode=1;});

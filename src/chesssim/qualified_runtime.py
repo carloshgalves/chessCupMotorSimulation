@@ -209,6 +209,26 @@ def bundle_name():
     return VERSION + "-" + sha256(raw).hexdigest()[:16]
 
 
+UNAVAILABLE = (
+    "Motores homologados ausentes ou desatualizados nesta instalação. "
+    "Execute: python -m chesssim.qualified_runtime prepare --rodent PASTA")
+RETIRED = ("Esta competição foi criada com o Legado, que foi retirado. Ela continua "
+           "disponível para consulta; crie outra para jogar.")
+
+
+def new_event(raw):
+    """Every new real event is homologated; legacy ones can only be read."""
+    if type(raw) is not dict or raw.get("execution_mode", "engine_full") != "engine_full":
+        return raw
+    if raw.get("personality_mode", MODE) != MODE:
+        raise ValueError("Apenas personalidades homologadas estão disponíveis")
+    return {**raw, "personality_mode": MODE}
+
+
+def is_retired(config):
+    return config.get("execution_mode") == "engine_full" and config.get("personality_mode") != MODE
+
+
 def validate_mode(raw, slugs, *, real=True):
     mode = raw.get("personality_mode", "legacy")
     if type(mode) is not str or mode not in ("legacy", MODE):

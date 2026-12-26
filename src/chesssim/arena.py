@@ -25,7 +25,7 @@ from .history_stats import player_stats
 from .history_archive import archive as player_archive, replay as archive_replay, export_page as archive_export, ArchiveInput
 from .representation import RepresentationLab, RepresentationInput
 from .competition_rating import rating_report, RATING_POOLS
-from .human_game import HumanGame, HumanInput, HumanBusy, shared_human_profile
+from .human_game import HumanGame, HumanInput, HumanBusy
 from .my_games import listing as personal_listing, replay as personal_replay, pgn as personal_pgn, MyGamesInput
 from .leagues import LeagueManager, LeagueInput, LeagueBusy
 from .cups import CupManager, CupBusy
@@ -33,14 +33,14 @@ from .cup_rules import CupInput, presets as cup_presets
 from .live_board import SCHEMA, make_handler, snapshot
 from .event_journal import EventJournal
 from .live_events import MAX_EVENT_CLIENTS, same_origin, stream_events, stream_events_v2
-from .matches import _atomic_text, official_book_hashes, play_duel, validate
+from .matches import _atomic_text, play_duel
 from .peak_windows import CLOCK_PRESETS, PROVISIONAL_PEAKS
-from .qualified_runtime import MODE, bundle_name, SLUGS as QUALIFIED_SLUGS, resolve as resolve_qualified, validate_mode
+from .qualified_runtime import (
+    MODE, SLUGS as QUALIFIED_SLUGS, UNAVAILABLE, bundle_name, new_event,
+    resolve as resolve_qualified, validate_mode)
 
 MAX_JSON_BYTES = 4096
-PRESETS = {"official": (600, 2), **CLOCK_PRESETS}
-ALLOWED_KEYS = {"white", "black", "mode", "preset", "depth", "movetime",
-                "reverse", "opening_mode", "seed", "max_plies",
+ALLOWED_KEYS = {"white", "black", "preset", "reverse", "seed", "max_plies",
                 "initial_seconds", "increment_seconds", "personality_mode"}
 STATUSES = {"STARTING", "RUNNING", "COMPLETED", "INCOMPLETE", "FAILED", "INTERRUPTED"}
 
@@ -83,105 +83,38 @@ def normalize_config(raw: object) -> dict:
     if white not in slugs or black not in slugs or white == black:
         raise BadLaunch("Jogadores diferentes e cadastrados são obrigatórios")
     try:
-        personality = validate_mode(raw, (white, black))
+        personality = validate_mode(new_event(raw), (white, black))
     except ValueError as exc:
         raise BadLaunch(str(exc)) from exc
-    if personality.get("personality_mode") == MODE:
-        if set(raw) & {"depth", "movetime", "preset", "initial_seconds", "increment_seconds", "opening_mode", "mode"}:
-            raise BadLaunch("Modo homologado possui política de busca e abertura próprias")
-        reverse = raw.get("reverse", True)
-        if type(reverse) is not bool:
-            raise BadLaunch("Inversão de cores inválida")
-        return {"white": white, "black": black, "mode": MODE, "reverse": reverse,
-                "opening_mode": "historical", "depth": None, "movetime": None, "preset": None,
-                "max_plies": _integer(raw.get("max_plies", 600), 40, 600, "max_plies"),
-                "seed": _integer(raw.get("seed", 2029), 0, 2147483647, "seed"), **personality}
-    mode = raw.get("mode")
-    if mode not in ("depth", "movetime", "preset"):
-        raise BadLaunch("Limite de busca inválido")
     reverse = raw.get("reverse", True)
     if type(reverse) is not bool:
-        raise BadLaunch("Inversão de cores deve ser booleana")
-    opening = raw.get("opening_mode", "none")
-    if opening not in ("none", "internal", "historical"):
-        raise BadLaunch("Modo de abertura inválido")
-    max_plies = _integer(raw.get("max_plies", 400 if mode != "preset" else 600),
-                         40, 600, "max_plies")
-    result = {"white": white, "black": black, "mode": mode, "reverse": reverse,
-              "opening_mode": opening, "max_plies": max_plies,
-              "preset": None, "depth": None, "movetime": None, "seed": None}
-    if mode == "depth":
-        if "movetime" in raw:
-            raise BadLaunch("Escolha profundidade ou tempo por lance, não ambos")
-        result["depth"] = _integer(raw.get("depth", 6), 1, 16, "depth")
-    elif mode == "movetime":
-        if ("depth" in raw or "preset" in raw or "initial_seconds" in raw
-                or "increment_seconds" in raw):
-            raise BadLaunch("Tempo fixo por lance não pode usar relógio simultâneo")
-        seconds = raw.get("movetime")
-        if (type(seconds) not in (float, int) or not math.isfinite(seconds)
-                or not 0.05 <= seconds <= 10):
-            raise BadLaunch("movetime deve estar entre 0,05 e 10 segundos")
-        result["movetime"] = float(seconds)
-    else:
-        # Legacy clock-only mode: official and past sessions keep their contract.
-        if "depth" in raw or "movetime" in raw:
-            raise BadLaunch("Protocolo de relógio exclusivo não aceita limite de busca")
+        raise BadLaunch("Inversão de cores inválida")
+    result = {"white": white, "black": black, "mode": MODE, "reverse": reverse,
+              "opening_mode": "historical", "depth": None, "movetime": None, "preset": None,
+              "max_plies": _integer(raw.get("max_plies", 600), 40, 600, "max_plies"),
+              "seed": _integer(raw.get("seed", 2029), 0, 2147483647, "seed"), **personality}
     preset = raw.get("preset")
-    if mode == "preset" and preset is None:
-        raise BadLaunch("Informe um ritmo de relógio")
     if preset is not None:
-        if (mode == "movetime" or not isinstance(preset, str)
-                or preset not in (set(PRESETS) | {"custom"})):
+        if not isinstance(preset, str) or preset not in (set(CLOCK_PRESETS) | {"custom"}):
             raise BadLaunch("Ritmo de relógio inválido")
         if not reverse:
             raise BadLaunch("Confrontos com relógio exigem ambas as cores")
-        if preset == "official":
-            if mode != "preset":
-                raise BadLaunch("Protocolo official não aceita profundidade adicional")
-            if opening != "internal":
-                raise BadLaunch("Protocolo official exige livro UCI interno")
-            if max_plies != 600:
-                raise BadLaunch("Protocolo official exige limite de segurança 600")
-            if "seed" in raw:
-                raise BadLaunch("Semente não integra o protocolo official")
         result["preset"] = preset
-        if preset == "custom":
-            result["initial_seconds"] = _integer(
-                raw.get("initial_seconds"), 60, 14400, "initial_seconds")
-            result["increment_seconds"] = _integer(
-                raw.get("increment_seconds"), 0, 120, "increment_seconds")
-        elif "initial_seconds" in raw or "increment_seconds" in raw:
-            raise BadLaunch("Relógio personalizado exige preset custom")
+    if preset == "custom":
+        result["initial_seconds"] = _integer(
+            raw.get("initial_seconds"), 60, 14400, "initial_seconds")
+        result["increment_seconds"] = _integer(
+            raw.get("increment_seconds"), 0, 120, "increment_seconds")
     elif "initial_seconds" in raw or "increment_seconds" in raw:
         raise BadLaunch("Relógio personalizado exige preset custom")
-    if opening == "historical":
-        if result["preset"] == "official":
-            raise BadLaunch("Abertura externa não pertence ao protocolo official")
-        result["seed"] = _integer(raw.get("seed"), 0, 2_147_483_647, "seed")
-    elif "seed" in raw:
-        raise BadLaunch("Semente só é efetiva com abertura externa histórica")
-    return {**result, **personality}
+    return result
 
 
-def _profiles(root: Path) -> list[dict]:
+def _profiles(ready: bool) -> list[dict]:
+    """Roster; only homologated players with the current bundle can play."""
     players = []
     for p in load_roster():
-        available = False
-        if p.rodent_alias:
-            try:
-                validate(root, p, p)
-                available = True
-            except (FileNotFoundError, ValueError, OSError):
-                pass
-        shared = False
-        if not p.rodent_alias:
-            try:
-                effective = shared_human_profile(root, p)
-                validate(root, effective, effective)
-                shared = True
-            except (FileNotFoundError, ValueError, OSError):
-                pass
+        qualified = p.slug in QUALIFIED_SLUGS
         period = p.peak_period
         hypothesis = PROVISIONAL_PEAKS.get(p.slug)
         if period:
@@ -198,40 +131,17 @@ def _profiles(root: Path) -> list[dict]:
             justification = "Sem janela histórica aprovada no catálogo."
         players.append({
             "slug": p.slug, "name": p.name, "group": p.group,
-            "alias": p.rodent_alias, "installed": available,
-            "qualified": p.slug in QUALIFIED_SLUGS,
-            "human_playable": available or shared,
-            "human_profile_source": ("individual" if available else
-                                     "shared_simple" if shared else None),
-            "model_status": ("RODENT_PROFILE_AVAILABLE_NOT_VALIDATED" if available else
-                             "PROFILE_UNAVAILABLE"),
+            "alias": p.rodent_alias, "installed": qualified and ready,
+            "qualified": qualified,
+            "model_status": "QUALIFIED_PRODUCT" if qualified else "PENDING_QUALIFICATION",
             "historically_validated": False,
             "reference_period": window,
             "reference_status": window_status,
             "reference_note": justification,
-            "provenance": ("Alias oficial reconhecido no registro Rodent IV"
-                           if p.rodent_alias else "Elenco histórico sem perfil Rodent registrado"),
+            "provenance": ("Personalidade homologada: perfil, repertório e busca próprios"
+                           if qualified else "Homologação pendente"),
         })
     return players
-
-
-def _validated_books(book_dir: Path | None, white: str, black: str) -> dict:
-    if book_dir is None:
-        raise BadLaunch("Pasta de repertórios históricos não configurada na CLI")
-    from .opening_books import load_opening_book
-    selected = {}
-    for slug in (white, black):
-        path = book_dir / f"{slug}.json"
-        if not path.is_file() or path.is_symlink():
-            raise BadLaunch(f"Repertório não disponível para {slug}")
-        if path.stat().st_size > 5 * 1024 * 1024:
-            raise BadLaunch(f"Repertório excede limite para {slug}")
-        try:
-            book = load_opening_book(path, slug)
-        except (OSError, ValueError, KeyError, TypeError, json.JSONDecodeError) as exc:
-            raise BadLaunch(f"Repertório inválido para {slug}") from exc
-        selected[slug] = book
-    return selected
 
 
 def _load_json_file(path: Path) -> dict:
@@ -249,8 +159,7 @@ def _load_json_file(path: Path) -> dict:
 
 class ArenaManager:
     def __init__(self, root: Path, workspace: Path, *,
-                 opening_books: Path | None = None,
-                 custom_library: Path | None = None,
+                        custom_library: Path | None = None,
                  max_game_wall_seconds: float = 3600,
                  runner=None):
         self.root = root.expanduser().resolve(strict=True)
@@ -269,11 +178,6 @@ class ArenaManager:
         self.workspace = self.workspace.resolve(strict=True)
         if not self.workspace.is_dir():
             raise ValueError("Saída da arena inválida")
-        if opening_books is not None:
-            if opening_books.is_symlink() or not opening_books.is_dir():
-                raise ValueError("Diretório de livros históricos inválido")
-            opening_books = opening_books.resolve(strict=True)
-        self.opening_books = opening_books
         # Opt-in metadata source; no creation or inspection of identities at
         # server startup. A broken catalog must not block the core Arena.
         if not isinstance(max_game_wall_seconds, (float, int)) or (
@@ -366,16 +270,16 @@ class ArenaManager:
     def status(self) -> dict:
         with self._lock:
             selected = self._status_unlocked()
+            ready = self._qualified_bundle.is_dir()
             return {"session": selected, "busy": self._active or self.human.busy or
                     self.leagues.busy or self.cups.busy or self.representation.busy,
                     "duel_busy": self._active, "human_busy": self.human.busy,
                     "league_busy": self.leagues.busy, "cup_busy": self.cups.busy,
                     "representation_busy": self.representation.busy,
-                    "players": _profiles(self.root),
-                    "qualified_ready": self._qualified_bundle.is_dir(),
+                    "players": _profiles(ready),
+                    "qualified_ready": ready,
                     "presets": {name: {"initial_seconds": v[0], "increment_seconds": v[1]}
-                                for name, v in PRESETS.items()},
-                    "opening_books_configured": self.opening_books is not None}
+                                for name, v in CLOCK_PRESETS.items()}}
 
     def custom_players(self) -> dict:
         """Read-only experimental identities, strictly separate from UCI roster.
@@ -439,18 +343,9 @@ class ArenaManager:
                 raise ArenaBusy("Já existe execução de motor em andamento")
             white, black = (find_player(config[x]) for x in ("white", "black"))
             try:
-                qualified = None
-                if config.get("personality_mode") == MODE:
-                    qualified = resolve_qualified(self.root, (white.slug, black.slug))
-                    opening = None
-                else:
-                    _, files = validate(self.root, white, black)
-                    if config["opening_mode"] == "internal":
-                        official_book_hashes(self.root, files)
-                    opening = (_validated_books(self.opening_books, white.slug, black.slug)
-                               if config["opening_mode"] == "historical" else None)
-            except (FileNotFoundError, OSError, ValueError) as exc:
-                raise BadLaunch("Perfis ou livros do duelo não estão prontos") from exc
+                resources = resolve_qualified(self.root, (white.slug, black.slug))[-1]
+            except (OSError, ValueError, KeyError) as exc:
+                raise BadLaunch(UNAVAILABLE) from exc
             ident = "session-" + datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ") + "-" + uuid.uuid4().hex[:12]
             folder = self.workspace / ident
             folder.mkdir(mode=0o700, exist_ok=False)
@@ -458,53 +353,50 @@ class ArenaManager:
                 "schema": "chesssim-arena-session-v1",
                 "id": ident, "created_utc": datetime.now(timezone.utc).isoformat(),
                 "status": "STARTING", "config": config,
+                "qualified_resources": resources,
             }
-            if qualified is not None:
-                state["qualified_resources"] = qualified[-1]
             self._save(folder, state)
             self._selected = folder
             self._active = True
             self._stop = threading.Event()
             thread = threading.Thread(
-                target=self._execute, args=(folder, state, white, black, opening, self._stop),
+                target=self._execute, args=(folder, state, white, black, self._stop),
                 name="chesssim-arena-duel", daemon=False)
             self._thread = thread
             thread.start()
             return {"id": ident, "status": "STARTING"}
 
-    def _execute(self, folder, session, white, black, opening, stop_event) -> None:
+    def _execute(self, folder, session, white, black, stop_event) -> None:
         config = session["config"]
         try:
             session["status"] = "RUNNING"
             self._save(folder, session)
             clock = ((config["initial_seconds"], config["increment_seconds"])
                      if config["preset"] == "custom" else
-                     PRESETS[config["preset"]] if config["preset"] else None)
+                     CLOCK_PRESETS[config["preset"]] if config["preset"] else None)
+            root, players, books, depths, resources = resolve_qualified(
+                self.root, (white.slug, black.slug))
+            if resources != session["qualified_resources"]:
+                raise ValueError("Recursos homologados mudaram")
+            white, black = players[white.slug], players[black.slug]
+            wall = self.max_game_wall_seconds
+            if clock:
+                # The safety budget must outlast both clocks of a legal game.
+                wall = max(wall, 2 * clock[0] + config["max_plies"] * clock[1] + 600)
             kwargs = {
-                "depth": config["depth"], "movetime": config["movetime"],
+                "depth": max(depths.values()), "movetime": None,
                 "clock": clock, "reverse": config["reverse"],
-                "max_plies": config["max_plies"],
-                "use_books": config["opening_mode"] == "internal",
-                "stop_check": stop_event.is_set,
-                "max_wall_seconds": self.max_game_wall_seconds,
+                "max_plies": config["max_plies"], "use_books": False,
+                "stop_check": stop_event.is_set, "max_wall_seconds": wall,
+                "historical_openings": books, "opening_seed": config["seed"],
+                "opening_min_count": 1, "node_cap": resources.get("node_cap"),
+                "product_depths": depths, "qualified_resources": resources,
             }
-            if opening is not None:
-                kwargs.update({"historical_openings": opening,
-                               "opening_seed": config["seed"], "opening_min_count": 1})
-            root = self.root
-            if config.get("personality_mode") == MODE:
-                root, players, books, depths, resources = resolve_qualified(root, (white.slug, black.slug))
-                if resources != session["qualified_resources"]:
-                    raise ValueError("Recursos homologados mudaram")
-                white, black = players[white.slug], players[black.slug]
-                kwargs.update(depth=max(depths.values()), historical_openings=books,
-                              opening_seed=config["seed"], node_cap=resources.get("node_cap"),
-                              product_depths=depths, qualified_resources=resources)
             output = self.runner(root, folder / "duels", white, black, **kwargs)
             if not output.resolve().is_relative_to(folder.resolve()):
                 raise RuntimeError("Saída do duelo fora da sessão autorizada")
             summary = json.loads((output / "summary.json").read_text(encoding="utf-8"))
-            if config.get("personality_mode") == MODE and summary.get("qualified_resources") != session["qualified_resources"]:
+            if summary.get("qualified_resources") != session["qualified_resources"]:
                 raise ValueError("Resultado não vinculado às personalidades homologadas")
             if summary.get("status") not in {"COMPLETED", "INCOMPLETE", "FAILED"}:
                 raise RuntimeError("Estado final do duelo não reconhecido")
@@ -1107,14 +999,12 @@ def make_arena_handler(manager: ArenaManager, token: str):
 
 
 def create_server(root: Path, workspace: Path, *, port: int = 8766,
-                  opening_books: Path | None = None,
                   custom_library: Path | None = None,
                   max_game_wall_seconds: float = 3600,
                   runner=None):
     if not isinstance(port, int) or not 0 <= port <= 65535:
         raise ValueError("Porta inválida")
-    manager = ArenaManager(root, workspace, opening_books=opening_books,
-                           custom_library=custom_library,
+    manager = ArenaManager(root, workspace, custom_library=custom_library,
                            max_game_wall_seconds=max_game_wall_seconds,
                            runner=runner)
     token = secrets.token_urlsafe(32)
@@ -1133,11 +1023,9 @@ def create_server(root: Path, workspace: Path, *, port: int = 8766,
 
 
 def serve(root: Path, workspace: Path, *, port: int = 8766,
-          opening_books: Path | None = None,
           custom_library: Path | None = None,
           max_game_wall_seconds: float = 3600) -> None:
     server = create_server(root, workspace, port=port,
-                           opening_books=opening_books,
                            custom_library=custom_library,
                            max_game_wall_seconds=max_game_wall_seconds)
     print(f"Arena local: http://127.0.0.1:{server.server_port}/#token={server.arena_token}",

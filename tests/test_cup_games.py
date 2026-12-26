@@ -4,7 +4,9 @@ from __future__ import annotations
 from types import SimpleNamespace
 
 import chess
+import pytest
 
+import qualified_stub
 from chesssim import cup_games
 from chesssim.cup_rules import normalize, stage_game
 
@@ -12,7 +14,7 @@ from chesssim.cup_rules import normalize, stage_game
 def config():
     return normalize({"name":"Copa Teste","preset":"custom",
                       "participants":["fischer","tal"],
-                      "execution_mode":"engine_full","depth":4})
+                      "execution_mode":"engine_full","personality_mode":"qualified"})
 
 
 def game_spec(cfg, stage=0):
@@ -21,8 +23,13 @@ def game_spec(cfg, stage=0):
 
 
 def resources():
-    return {"engine_sha256":"a"*64,
-            "profile_sha256":{"fischer":"b"*64,"tal":"c"*64}}
+    return qualified_stub.snapshot(("fischer","tal"))
+
+
+@pytest.fixture(autouse=True)
+def bundle(request,monkeypatch):
+    if request.function is not test_qualified_cup_uses_its_recorded_attempt_seed:
+        monkeypatch.setattr(cup_games,"resolve",qualified_stub.resolve)
 
 
 class FourPlyEngine:
@@ -69,7 +76,8 @@ def test_real_uci_fide_classical_metadata_and_checkmate(tmp_path):
     assert game.headers["ColorDrawPolicy"]=="independent-seeded-stage-lottery-v1"
     assert all(eng.closed for eng in created)
     assert sorted(len(eng.calls) for eng in created)==[2,2]
-    assert all(c[1]==4 and c[4]==30 and c[5]==30
+    assert {c[1] for eng in created for c in eng.calls}=={16}
+    assert all(c[4]==30 and c[5]==30
                for eng in created for c in eng.calls)
     assert all(node.clock() is not None for node in game.mainline())
 
@@ -138,10 +146,15 @@ def test_uci_time_forfeit_not_treated_as_completed_move(tmp_path,monkeypatch):
     assert all(eng.closed for eng in engines)
 
 
+def test_legacy_cup_never_reaches_the_engine(tmp_path):
+    cfg={k:v for k,v in config().items() if k!="personality_mode"}
+    with pytest.raises(ValueError,match="Legado"):
+        cup_games.play_cup_game(tmp_path,game_spec(cfg),cfg,resources(),lambda:False)
+
+
 def test_qualified_cup_uses_its_recorded_attempt_seed(tmp_path):
     import os
     from pathlib import Path
-    import pytest
     from chesssim.qualified_runtime import resolve, verify_headers, verify_openings
     root = os.environ.get("CHESSSIM_QUALIFIED_RODENT")
     if not root:

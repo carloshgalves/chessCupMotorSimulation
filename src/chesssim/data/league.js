@@ -104,15 +104,16 @@
     return [...$("league-participant-options").querySelectorAll("input[type=checkbox]")]
       .filter(input=>input.checked).map(input=>input.value);
   }
+  function isEngine(){return $("league-create-execution").value==="engine_full";}
   function selectCount(reset=false){
     if(!state.players.length)return;
     const n=Number($("league-create-count").value);
     if(![4,8,16,32,64].includes(n))return;
-    const qualified=$("league-personality").value==="qualified";
-    const players=qualified?state.players.filter(p=>p.qualified === true):state.players;
+    // Only homologated players can play a real game; projections need no engine.
+    const players=isEngine()?state.players.filter(p=>p.qualified===true):state.players;
     const box=$("league-participant-options");
     const chosen=reset||!box.children.length
-      ?players.filter(p=>qualified||p.installed).slice(0,n).map(p=>p.slug)
+      ?players.slice(0,n).map(p=>p.slug)
       :selectedIds();
     for(const player of players){
       if(chosen.length>=n)break;
@@ -132,8 +133,7 @@
         }
         updateParticipantNote();
       });
-      const caption=el("span",null,player.name+
-        (player.installed?"":" · perfil UCI ausente"));
+      const caption=el("span",null,player.name);
       label.append(checkbox,caption);box.appendChild(label);
     }
     updateParticipantNote();
@@ -144,23 +144,15 @@
     if (synthetic) $("league-rated").value = "false";
     const n=selectedIds().length;
     const need=Number($("league-create-count").value);
+    const playable=state.players.filter(p=>p.qualified===true).length;
     $("league-participant-caption").textContent=n+" de "+need+
-      " jogadores selecionados. O catálogo histórico não garante motor instalado.";
-    const qualified=$("league-personality").value==="qualified";
-    $("league-create-depth").disabled=qualified;
-    $("league-create-submit").disabled=state.pending||n!==need||!token||
-      (qualified&&($("league-create-execution").value!=="engine_full"||need>state.players.filter(p=>p.qualified===true).length||
-        selectedIds().some(s=>!(state.players.find(p=>p.slug===s)?.qualified === true))));
+      " jogadores selecionados."+(!isEngine()?" Projeção sem motor real.":
+      need>playable?" Só "+playable+" personalidades estão homologadas; escolha uma liga menor.":
+      " Todas as personalidades são homologadas.");
+    $("league-create-submit").disabled=state.pending||n!==need||!token;
   }
   $("league-create-count").addEventListener("change",()=>selectCount(true));
-  $("league-personality").addEventListener("change",()=>{
-    if($("league-personality").value==="qualified"){
-      $("league-create-count").value="4";
-      $("league-create-execution").value="engine_full";
-    }
-    selectCount(true);
-  });
-  $("league-create-execution").addEventListener("change",updateParticipantNote);
+  $("league-create-execution").addEventListener("change",()=>selectCount());
   $("league-new-shortcut").addEventListener("click",()=>{
     $("league-create-panel").scrollIntoView({behavior:"smooth",block:"nearest"});
     $("league-create-name").focus();
@@ -173,9 +165,8 @@
       format:$("league-create-format").value,
       execution_mode:$("league-create-execution").value,
       rated:$("league-create-execution").value === "engine_full" && $("league-rated").value !== "false",
-      ...($("league-personality").value === "qualified" ? {personality_mode:"qualified"} : {}),
+      ...(isEngine()?{personality_mode:"qualified"}:{}),
       participants:selectedIds(),
-      depth:Number($("league-create-depth").value),
       points:{
         win:Number($("league-points-win").value),
         draw:Number($("league-points-draw").value),
@@ -322,9 +313,7 @@
     $("league-progress-games").textContent=g.completed_games+"/"+g.total_games;
     $("league-progress-complete").textContent=String(g.completed_games);
     $("league-progress-running").textContent=String(g.running_games);
-    const missingProfiles=g.execution_mode==="engine_full" && g.config?.personality_mode!=="qualified" ?
-      g.config.participants.filter(slug=>
-        !state.players.find(p=>p.slug===slug)?.installed):[];
+    const retired=g.execution_mode==="engine_full"&&g.config?.personality_mode!=="qualified";
     const next=g.games.find(m=>m.status!=="COMPLETED");
     $("league-next-round").textContent=g.status==="COMPLETED"?
       "Temporada concluída":"Rodada "+g.round_current;
@@ -333,14 +322,14 @@
     $("league-run").disabled=state.pending||
       g.status==="COMPLETED"||g.status==="RUNNING"||
       (state.arenaBusy&&g.status!=="RUNNING")||!token||
-      missingProfiles.length>0;
+      retired;
     $("league-run").textContent=g.status==="PAUSED"||g.status==="FAILED"?
       "▶ Retomar rodada":"▶ Executar rodada";
     $("league-pause").disabled=state.pending||g.status!=="RUNNING"||!token;
     $("league-export-json").disabled=state.pending;
     $("league-export-pgn").disabled=state.pending||g.available_pgn===0;
-    $("league-run-note").textContent=missingProfiles.length?
-      missingProfiles.length+" perfil(is) Rodent IV indisponível(is). Instale os motores para executar.":
+    $("league-run-note").textContent=retired&&g.status!=="COMPLETED"?
+      "Criada com o Legado, que foi retirado. Disponível só para consulta; crie outra liga para jogar.":
       g.message||(g.execution_mode==="fast_statistical"?
        "Projeção, sem lances UCI nem PGN.":"Execução real: 1 partida por vez");
     updateTabs();
@@ -517,8 +506,8 @@
       ["Controle de tempo",modes[g.modality]],
       ["Execução",executions[g.execution_mode]],
       ["Motor","Rodent IV (apenas no modo UCI real)"],
-      ["Personalidades",config.personality_mode==="qualified"?"Homologadas":"Legado"],
-      ["Profundidade",config.personality_mode==="qualified"?"Individual · 5M nós":config.depth+" níveis"],
+      ["Personalidades",config.personality_mode==="qualified"?"Homologadas":config.execution_mode==="engine_full"?"Legado (retirado)":"Projeção sem motor"],
+      ["Busca",config.personality_mode==="qualified"?"Definida na homologação de cada motor":config.execution_mode==="engine_full"?config.depth+" níveis":"Nenhuma"],
       ["Pontuação","Vitória "+config.points.win+
                     ", empate "+config.points.draw+
                     ", derrota "+config.points.loss],

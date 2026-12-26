@@ -19,33 +19,27 @@ os outros perfis não herdam a homologação de Fischer.
 
 O pacote Python/CLI, a Arena web local, o monitor `watch`, os modos **Duelo/Jogar (humano × UCI)**, Copas, Ligas, História dos 64 enxadristas e o **Elo interno experimental** estão implementados em `main`. A análise independente com Stockfish e o laboratório de representação histórica têm código e testes. O perfil experimental de Henrique Mecking e os demais perfis **não** têm validação definitiva de estilo/força histórica; `fast_statistical` ainda é um demonstrador **não calibrado** (#61), não previsão certificada. O Histórico dos **motores** inclui Arena/torneios/Copas/Ligas e **exclui deliberadamente partidas humanas**. O modo Jogar terá a área independente **Minhas Partidas** (#84, implementação em PR #86), com estatísticas e replay particulares, sem efeito no Elo ou nas estatísticas dos motores. A avaliação visual avançada #24, a importação legal ampliada #62 e a certificação experimental dos 64 continuam abertas. CI automatizada não equivale à homologação física com Rodent/Stockfish/Chrome (#83) nem ao gate de acessibilidade e direitos dos 16 retratos marcados PDM (#53).
 
-### Jogar com o elenco completo (experimental)
+### Personalidades homologadas
 
-O modo humano × UCI mantém os 21 aliases individuais existentes. Para os 43
-jogadores sem alias, utiliza o perfil genérico **Simple** já existente na
-instalação Rodent IV, sem criar novos arquivos por jogador. Os 64 ficam
-selecionáveis quando o executável, os 21 perfis e Simple estão instalados e
-registrados. O motor-base compartilhado utiliza a profundidade escolhida pelo
-usuário e não tem repertório individual, Elo histórico nem estilo calibrado.
-A interface e os PGNs identificam a origem do perfil; perfis faltantes não
-são falsamente anunciados. Copas, Ligas, duelos e Elo competitivo permanecem
-inalterados. A homologação física no Debian/Chrome continua separada.
+Jogar, Duelo, Copas e Ligas usam apenas personalidades homologadas, cada uma com
+perfil, repertório e busca próprios. Os demais jogadores do elenco de 64 aparecem
+como homologação pendente e só participam de projeções estatísticas, que não usam
+motor. O modo Legado foi retirado; o que foi jogado nele continua disponível para
+consulta. Veja [o runtime homologado](docs/QUALIFIED_PRODUCT_RUNTIME.md).
 
-O modo Jogar também oferece as personalidades homologadas, com repertório e
-busca próprios, quando o pacote homologado está instalado. Veja
-[o runtime homologado](docs/QUALIFIED_PRODUCT_RUNTIME.md#modo-jogar).
-
-Para instalar/verificar esse elenco numa instalação existente do Rodent IV:
+Para preparar o pacote numa instalação existente do Rodent IV:
 
 ```bash
 .venv/bin/python -m chesssim setup --rodent "$RODENT_IV_HOME" --human-roster
 .venv/bin/python -m chesssim setup --rodent "$RODENT_IV_HOME" --human-roster --apply
-.venv/bin/python -m chesssim check-human --rodent "$RODENT_IV_HOME" --probe
+.venv/bin/python -m chesssim.qualified_runtime prepare --rodent "$RODENT_IV_HOME"
+.venv/bin/python -m chesssim.qualified_runtime check --rodent "$RODENT_IV_HOME"
 ```
 
 A prévia não modifica arquivos. O apply preserva perfis já existentes e baixa
-apenas o que faltar da origem fixada; o probe exige 22 aliases UCI distintos
-com um lance legal por alias. Veja [o guia Linux/WSL](docs/SETUP_LINUX_WSL.md).
+apenas o que faltar da origem fixada, inclusive o Simple exigido pelo `prepare`.
+Repita o `prepare` quando o registro de motores mudar. Veja
+[o guia Linux/WSL](docs/SETUP_LINUX_WSL.md).
 
 ## Requisitos
 
