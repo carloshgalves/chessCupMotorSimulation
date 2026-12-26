@@ -1,6 +1,6 @@
 {
   "name": "Copa dos Imortais — Edição histórica 64",
-  "revision": "roster-v2-2026-11-24",
+  "revision": "roster-v3-2026-12-26",
   "rules": "Curadoria histórica; numeração não representa ranking nem cabeças de chave. Personalidades ausentes devem ser calibradas antes de competir.",
   "players": [
     {"name":"Wilhelm Steinitz","slug":"steinitz","group":"mundiais_e_convites","rodent_alias":"Steinitz"},
@@ -20,13 +20,13 @@
     {"name":"Viswanathan Anand","slug":"anand","group":"mundiais_e_convites","rodent_alias":"Anand"},
     {"name":"Magnus Carlsen","slug":"carlsen","group":"mundiais_e_convites"},
     {"name":"Ding Liren","slug":"ding-liren","group":"mundiais_e_convites","peak_period":"2017-2019"},
+    {"name":"Javokhir Sindarov","slug":"sindarov","group":"mundiais_e_convites","peak_period":"2025-2026"},
     {"name":"Henrique Mecking","slug":"mequinho","group":"mundiais_e_convites","peak_period":"1973-1978"},
     {"name":"Shakhriyar Mamedyarov","slug":"mamedyarov","group":"mundiais_e_convites"},
     {"name":"Maxime Vachier-Lagrave","slug":"vachier-lagrave","group":"mundiais_e_convites"},
     {"name":"Alexander Grischuk","slug":"grischuk","group":"mundiais_e_convites"},
     {"name":"Veselin Topalov","slug":"topalov","group":"mundiais_e_convites","rodent_alias":"Topalov"},
 
-    {"name":"François-André Danican Philidor","slug":"philidor","group":"pioneiros"},
     {"name":"Howard Staunton","slug":"staunton","group":"pioneiros"},
     {"name":"Adolf Anderssen","slug":"anderssen","group":"pioneiros","rodent_alias":"Anderssen"},
     {"name":"Paul Morphy","slug":"morphy","group":"pioneiros","rodent_alias":"Morphy"},

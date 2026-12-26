@@ -14,7 +14,7 @@ from .clock_guard import DESCRIPTION as CLOCK_GUARD, guard
 from .competition_observer import publish
 from .endgame import MAX_PLIES, game_outcome
 from .matches import _open_engine
-from .qualified_runtime import MODE, RETIRED, node_caps, resolve, headers, search_limit, verify_openings
+from .qualified_runtime import MODES, RETIRED, node_caps, resolve, headers, search_limit, verify_openings
 from .qualified_runtime import turn_limit as qualified_turn_limit
 from .opening_books import select_book_move
 
@@ -32,9 +32,10 @@ def play_cup_game(root, spec: dict, config: dict, resources: dict,
     factory = factory or _open_engine
     white = find_player(spec["white"])
     black = find_player(spec["black"])
-    if config.get("personality_mode") != MODE:
+    if config.get("personality_mode") not in MODES:
         raise ValueError(RETIRED)
-    root, players, books, depths, current = resolve(root, config["participants"])
+    root, players, books, depths, current = resolve(
+        root, config["participants"], config["personality_mode"])
     if current != resources:
         raise ValueError("Recursos homologados da Copa mudaram")
     white, black = players[white.slug], players[black.slug]

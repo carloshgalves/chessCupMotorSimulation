@@ -67,7 +67,7 @@ def test_round_robin_has_exact_pairs_and_reverse_colors(n,fmt,rounds,total):
 @pytest.mark.parametrize("change",[
     {"participants":["fischer","fischer","tal","capablanca"]},
     {"participants":["fischer","tal","unknown","capablanca"]},
-    {"participants":["fischer","tal","capablanca"]},
+    {"participants":["fischer"]},
     {"participants":[]},
     {"format":"knockout"},{"modality":"unknown"},
     {"execution_mode":"fake_elo"},{"points":{"win":2,"draw":3,"loss":0}},
@@ -258,8 +258,8 @@ def test_engine_provenance_true_pgn_and_cannot_change_profiles(manager,monkeypat
     assert not reads, "Repeated status requests should not parse unchanged PGNs"
     manager.export(ident,"json")
     assert reads, "Export must revalidate PGNs from bytes"
-    def changed(root_arg,slugs):
-        result=qualified_stub.resolve(root_arg,slugs)
+    def changed(root_arg,slugs,mode):
+        result=qualified_stub.resolve(root_arg,slugs,mode)
         result[-1]["engine_sha256"]="0"*64
         return result
     monkeypatch.setattr(leagues,"resolve_qualified",changed)

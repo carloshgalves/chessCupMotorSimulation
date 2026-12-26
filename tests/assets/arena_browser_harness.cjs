@@ -120,6 +120,7 @@ const ctx=vm.createContext({
   clearTimeout(id){pendingTimeouts.delete(id);},
   setInterval(){return 1;},console
 });
+const familyBoxes=require("./engine_family.cjs").install(window);
 vm.runInContext(source,ctx,{filename:"arena.js",timeout:3000});
 const flush=()=>new Promise(resolve=>setImmediate(resolve));
 (async()=>{

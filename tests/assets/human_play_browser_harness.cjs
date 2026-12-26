@@ -123,9 +123,9 @@ $("human-minutes").value="10";
 $("human-increment").value="2";
 $("human-promotion").hidden=true;
 const players=[
-  {slug:"fischer",name:"Bobby Fischer",qualified:true},
+  {slug:"fischer",name:"Bobby Fischer",qualified:true,get installed(){return qualifiedReady;}},
   {slug:"tal",name:"Mikhail Tal",qualified:false},
-  {slug:"mequinho",name:"Henrique Mecking",qualified:true}
+  {slug:"mequinho",name:"Henrique Mecking",qualified:true,get installed(){return qualifiedReady;}}
 ];
 const reply=payload=>({ok:true,json:async()=>payload});
 const fetch=async(path,options={})=>{
@@ -252,6 +252,7 @@ const context=vm.createContext({
   URLSearchParams,setInterval(fn,delay){intervals.push({fn,delay});return intervals.length;},
   Number,String,Math,console,Promise
 });
+const familyBoxes=require("./engine_family.cjs").install(window);
 vm.runInContext(source,context,{filename:"human_play.js",timeout:3000});
 const flush=async()=>{await new Promise(resolve=>setImmediate(resolve));await new Promise(resolve=>setImmediate(resolve));};
 (async()=>{

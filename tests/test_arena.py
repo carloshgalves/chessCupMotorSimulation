@@ -156,7 +156,7 @@ def test_duel_is_always_homologated_and_the_recipe_is_not_a_choice():
 
 
 def test_missing_bundle_explains_how_to_install(rodent_stub, monkeypatch):
-    def missing(root, slugs):
+    def missing(root, slugs, mode="qualified"):
         raise ValueError("Bundle homologado indisponível")
     monkeypatch.setattr(arena, "resolve_qualified", missing)
     (rodent_stub[0] / qualified_runtime.bundle_name()).rmdir()
@@ -469,7 +469,7 @@ for raw in sys.stdin:
     monkeypatch.setattr(matches, "validate", preflight)
     monkeypatch.setattr(matches, "file_hash", lambda path: digests[path])
     monkeypatch.setattr(qualified_runtime, "book_digest",
-                        lambda book, slug: pinned["book_sha256"][slug])
+                        lambda book, slug, mode: pinned["book_sha256"][slug])
     with arena_server(rodent_stub, runner=matches.play_duel) as (server, base):
         with post(base, "/api/arena/launch", GOOD, server.arena_token) as response:
             assert response.status == 202

@@ -10,7 +10,7 @@ let busy = false;
 let duelBusy = false;
 let currentSession = null;
 let initialized = false;
-let qualifiedReady = false;
+let familyReady = null;
 let loading = false;
 let refreshVersion = 0;
 
@@ -20,14 +20,19 @@ function setFeedback(message, bad=false) {
   el.className = "feedback " + (bad ? "error" : "good");
 }
 function player(slug) { return roster.find(p => p.slug === slug); }
+const family = window.ChessSimEngineFamily.mount("duel-family", () => {
+  fillPlayer($("white"), "fischer");
+  fillPlayer($("black"), "tal");
+  updateForm();
+});
 function fillPlayer(select, preferred) {
   const prior = select.value || preferred;
   select.replaceChildren();
   for (const p of roster) {
     const option = document.createElement("option");
     option.value = p.slug;
-    option.disabled = !p.installed;
-    option.textContent = p.name + (p.installed ? "" : p.qualified ?
+    option.disabled = !family.installed(p);
+    option.textContent = p.name + (family.installed(p) ? "" : family.plays(p) ?
       " · não instalado" : " · em breve");
     select.appendChild(option);
   }
@@ -43,9 +48,9 @@ function fillPlayer(select, preferred) {
     }
     select.appendChild(group);
   }
-  const usable = slug => player(slug)?.installed;
+  const usable = slug => family.installed(player(slug));
   select.value = usable(prior) ? prior : usable(preferred) ? preferred :
-    roster.find(p => p.installed)?.slug || preferred;
+    roster.find(p => family.installed(p))?.slug || preferred;
 }
 function applyCustomCatalog(data) {
   if (!data || data.schema !== "chesssim-custom-arena-catalog-v1" ||
@@ -129,17 +134,18 @@ function updateForm() {
   if (clock !== "none") $("reverse").checked = true;
   displayProfile("white", $("white").value);
   displayProfile("black", $("black").value);
-  $("search-note").hidden = qualifiedReady;
-  $("search-note").textContent = qualifiedReady ? "" :
+  const anyone = roster.some(p => family.installed(p));
+  $("search-note").hidden = anyone;
+  $("search-note").textContent = anyone ? "" :
     "Os enxadristas ainda não foram instalados. Siga as instruções do terminal.";
-  $("launch").disabled = busy || !token || !player($("white").value)?.installed ||
-    !player($("black").value)?.installed || $("white").value === $("black").value;
+  $("launch").disabled = busy || !token || !family.installed(player($("white").value)) ||
+    !family.installed(player($("black").value)) || $("white").value === $("black").value;
   $("stop").disabled = !duelBusy || !token;
 }
 function configFromForm() {
   const clock = $("preset").value;
   const config = {
-    white:$("white").value, black:$("black").value, personality_mode:"qualified",
+    white:$("white").value, black:$("black").value, personality_mode:family.value,
     reverse:$("reverse").checked, max_plies:600,
     // A new draw of opening lines for every match.
     seed:Math.floor(Math.random() * 2147483648)
@@ -176,9 +182,11 @@ async function refresh() {
     const data = await response.json();
     if (thisRun !== refreshVersion) return;
     roster = data.players;
-    if (!initialized || qualifiedReady !== data.qualified_ready) {
+    const ready = [data.qualified_ready, data.calibrated_ready].join();
+    if (!initialized || familyReady !== ready) {
       initialized = true;
-      qualifiedReady = data.qualified_ready;
+      familyReady = ready;
+      family.update(data);
       fillPlayer($("white"), "fischer");
       fillPlayer($("black"), "tal");
     }

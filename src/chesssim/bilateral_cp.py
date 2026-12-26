@@ -17,7 +17,7 @@ import chess
 import chess.engine
 
 from .adaptive_quality_parity import STOCKFISH_SHA, adaptive_reference, _policy_metric, _disagree, DEPTHS as REF_DEPTHS
-from .catalog import find_player, load_roster, Player
+from .catalog import campaign_slugs, find_player, load_roster, Player
 from .fischer_baseline import phase
 from .fischer_final_gate import RODENT_HASHES, play_clock, validate_clock
 from .fischer_full_games import atomic_json, digest
@@ -78,7 +78,7 @@ def baseline_inventory(folder=BASELINE_DIR):
         if set(rows) & set(data):
             raise ValueError("Duplicate baseline")
         data.update(rows)
-    roster = {p.slug for p in load_roster()}
+    roster = campaign_slugs()
     if set(data) - roster or set(data) | set(assets()) != roster:
         raise ValueError("Baseline inventory must cover the roster")
     return data
@@ -864,7 +864,7 @@ def alias_smoke(slug, root, out):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("action", choices=("fit", "reserved", "aggregate", "alias-smoke"))
-    p.add_argument("--player", choices=[p.slug for p in load_roster()])
+    p.add_argument("--player", choices=sorted(campaign_slugs()))
     p.add_argument("--rodent", type=Path)
     p.add_argument("--stockfish", type=Path)
     p.add_argument("--selection", type=Path)

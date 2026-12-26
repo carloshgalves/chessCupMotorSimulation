@@ -1,0 +1,104 @@
+{
+  "schema": "history-profile-v1",
+  "slug": "sindarov",
+  "review_status": "reviewed",
+  "narrative_voice": "first_person_editorial",
+  "short_bio": "Conquistei a Copa do Mundo de 2025, o Torneio de Candidatos e o Campeonato Mundial de 2026.",
+  "era_label": "2025–2026 (campeão mundial)",
+  "portrait": null,
+  "highlights": [
+    {
+      "id": "achievement-1",
+      "year": 2025,
+      "text": "Conquistei a Copa do Mundo de xadrez, na final contra Wei Yi.",
+      "source_ids": [
+        "source-1",
+        "audit-2"
+      ]
+    },
+    {
+      "id": "achievement-2",
+      "year": 2026,
+      "text": "Venci o Torneio de Candidatos com 10 pontos em 14 partidas.",
+      "source_ids": [
+        "source-1",
+        "audit-3"
+      ]
+    },
+    {
+      "id": "achievement-3",
+      "year": 2026,
+      "text": "Derrotei Gukesh Dommaraju em um match de 13 partidas e conquistei a coroa mundial.",
+      "source_ids": [
+        "source-1",
+        "audit-4"
+      ]
+    }
+  ],
+  "timeline": [
+    {
+      "year": 2019,
+      "title": "Grande mestre",
+      "summary": "Recebi da FIDE o título de grande mestre aos 13 anos.",
+      "source_ids": [
+        "source-1",
+        "audit-5"
+      ]
+    },
+    {
+      "year": 2025,
+      "title": "Copa do Mundo",
+      "summary": "Conquistei a Copa do Mundo de xadrez, na final contra Wei Yi.",
+      "source_ids": [
+        "source-1",
+        "audit-2"
+      ]
+    },
+    {
+      "year": 2026,
+      "title": "Campeonato mundial",
+      "summary": "Derrotei Gukesh Dommaraju em um match de 13 partidas e conquistei a coroa mundial.",
+      "source_ids": [
+        "source-1",
+        "audit-4"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "source-1",
+      "title": "Javokhir Sindarov",
+      "publisher": "Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Javokhir_Sindarov",
+      "accessed_at": "2026-12-26"
+    },
+    {
+      "id": "audit-2",
+      "title": "Sindarov becomes youngest World Cup winner",
+      "publisher": "The Guardian",
+      "url": "https://www.theguardian.com/sport/2025/nov/28/chess-sindarov-19-becomes-youngest-world-cup-winner-as-london-classic-begins",
+      "accessed_at": "2026-12-26"
+    },
+    {
+      "id": "audit-3",
+      "title": "FIDE Candidates 2026 Round 14",
+      "publisher": "Chess.com",
+      "url": "https://www.chess.com/news/view/2026-fide-candidates-tournament-round-14",
+      "accessed_at": "2026-12-26"
+    },
+    {
+      "id": "audit-4",
+      "title": "World Chess Championship 2026",
+      "publisher": "Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/World_Chess_Championship_2026",
+      "accessed_at": "2026-12-26"
+    },
+    {
+      "id": "audit-5",
+      "title": "Sindarov, Javokhir — título de grande mestre (1st quarter PB 2019)",
+      "publisher": "FIDE Ratings",
+      "url": "https://ratings.fide.com/profile/14205483",
+      "accessed_at": "2026-12-26"
+    }
+  ]
+}

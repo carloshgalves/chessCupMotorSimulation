@@ -38,8 +38,8 @@ def test_seeded_knockout_bracket_with_explicit_byes(n):
 
 def test_world_champions_eligibility_is_documented_not_roster_group():
     eligible=champion_eligibility()
-    assert len(CLASSICAL)==17
-    assert len(eligible)==18
+    assert len(CLASSICAL)==18
+    assert len(eligible)==19
     assert "topalov" in eligible
     assert eligible["topalov"]["category"]=="split_fide_1993_2006"
     assert eligible["kasparov"]["split_classical"] is True
@@ -51,7 +51,7 @@ def test_world_champions_eligibility_is_documented_not_roster_group():
     assert presets()["country_filters"]["brazil"]["source"]==(
         "https://ratings.fide.com/profile/2100010")
     assert "gukesh" not in eligible # Not present in the 64-person roster
-    assert len(presets()["world_champions"]["participants"])==18
+    assert len(presets()["world_champions"]["participants"])==19
     assert all(eligible[x]["source"].startswith("https://")
                for x in eligible)
     with pytest.raises(CupInput,match="título mundial"):

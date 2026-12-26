@@ -11,7 +11,7 @@ import json
 import random
 from typing import Any
 
-from .catalog import load_roster
+from .catalog import RETIRED_PLAYERS, load_roster
 
 FIDE_CUP_2025 = "https://calendar.fide.com/event_files/2644/WorldCup2025Regulations.pdf"
 FIDE_TITLE_LIST = "https://museum.fide.com/champions"
@@ -20,7 +20,7 @@ RULES_VERSION = "fide-world-cup-2025-4.7+chesssim-sealed-bid-v1"
 CLASSICAL = (
     "steinitz", "lasker", "capablanca", "alekhine", "euwe", "botvinnik",
     "smyslov", "tal", "petrosian", "spassky", "fischer", "karpov",
-    "kasparov", "kramnik", "anand", "carlsen", "ding-liren",
+    "kasparov", "kramnik", "anand", "carlsen", "ding-liren", "sindarov",
 )
 SPLIT_FIDE = ("karpov", "anand", "topalov")
 SPLIT_CLASSICAL = ("kasparov", "kramnik")
@@ -142,7 +142,7 @@ def normalize(raw: Any, *, allow_retired: bool = False) -> dict:
     if (type(participants) is not list or
             any(type(x) is not str for x in participants) or
             len(set(participants)) != len(participants) or
-            not all(x in (VALID_SLUGS | {"menchik"} if allow_retired else VALID_SLUGS)
+            not all(x in (VALID_SLUGS | {p.slug for p in RETIRED_PLAYERS} if allow_retired else VALID_SLUGS)
                     for x in participants)):
         raise CupInput("Participantes inválidos ou repetidos")
     if preset == "world_champions":

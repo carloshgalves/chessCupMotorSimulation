@@ -90,28 +90,33 @@
     el("human-black-clock").textContent=clockText(currentClock(blackAtBottom?0:1));
     el("human-white-clock").textContent=clockText(currentClock(blackAtBottom?1:0));
   }
+  const family=window.ChessSimEngineFamily.mount("human-family",()=>{
+    if(state.players?.length)fillOpponents(state.players);
+  });
   function fillOpponents(players) {
     const select=el("human-opponent");
     const existing=select.value || "fischer";
     select.replaceChildren();
-    const listed=players.filter(p=>p.qualified===true);
+    const listed=players.filter(p=>family.plays(p));
+    const ready=listed.some(p=>family.installed(p));
     for(const p of listed) {
       const option=document.createElement("option");
       option.value=p.slug;
-      option.disabled=!state.qualifiedReady;
+      option.disabled=!family.installed(p);
       option.textContent=p.name;
       select.appendChild(option);
     }
     select.value=(listed.find(p=>p.slug===existing)||listed[0])?.slug||"";
-    state.ready=state.qualifiedReady&&listed.length>0;
-    el("human-availability").hidden=state.qualifiedReady;
-    el("human-availability").textContent=state.qualifiedReady?"":
+    state.ready=ready;
+    el("human-availability").hidden=ready;
+    el("human-availability").textContent=ready?"":
       "Os enxadristas ainda não foram instalados. Siga as instruções do terminal.";
   }
   function syncOpponents(arena) {
-    const ready=arena.qualified_ready===true;
-    if(state.players?.length&&ready===state.qualifiedReady)return;
-    state.qualifiedReady=ready;
+    const ready=[arena.qualified_ready,arena.calibrated_ready].join();
+    if(state.players?.length&&ready===state.familyReady)return;
+    state.familyReady=ready;
+    family.update(arena);
     state.players=arena.players;
     fillOpponents(state.players);
   }
@@ -119,7 +124,7 @@
     const preset=el("human-clock").value;
     const config={
       opponent:el("human-opponent").value, color:state.side, preset,
-      personality_mode:"qualified",
+      personality_mode:family.value,
     };
     if (preset==="custom") {
       config.initial_seconds=Number(el("human-minutes").value)*60;

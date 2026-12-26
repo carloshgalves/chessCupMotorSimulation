@@ -17,11 +17,11 @@ import re
 
 import chess.pgn
 
-from .catalog import find_player, load_roster
+from .catalog import RETIRED_PLAYERS, find_player, load_roster
 from .endgame import MAX_PLIES, proven_outcome
 from .game_slots import GameSlots, Session
 from .matches import _play_one, _atomic_text, file_hash, validate
-from .qualified_runtime import MODE, RETIRED, UNAVAILABLE, is_retired, new_event, resolve as resolve_qualified, validate_mode, verify_headers, verify_openings
+from .qualified_runtime import MODE, MODES, RETIRED, VERSIONS, is_retired, new_event, resolve as resolve_qualified, unavailable, validate_mode, verify_headers, verify_openings
 from .peak_windows import CLOCK_PRESETS
 from . import swiss
 
@@ -60,19 +60,21 @@ def digest(obj: object) -> str:
 
 
 def schedule(participants: list[str], format: str = "single") -> list[list[dict]]:
-    """Circle method: 2..64 even entrants, unique unordered pair per leg.
+    """Circle method: 2..64 entrants, unique unordered pair per leg.
 
+    With an odd number, one player rests in each round (see ``byes``).
     Reverse colors in the second leg; 64 double has 126 x 32 = 4032 games.
     """
     if type(participants) is not list:
         raise LeagueInput("Participantes devem formar uma lista")
     n = len(participants)
-    if (n < 2 or n > MAX_PLAYERS or n % 2 or
+    if (n < 2 or n > MAX_PLAYERS or
             any(type(s) is not str for s in participants) or
             len(set(participants)) != n or
             type(format) is not str or format not in FORMATS):
-        raise LeagueInput("Informe 2 a 64 participantes distintos, em número par")
-    pool = participants.copy()
+        raise LeagueInput("Informe de 2 a 64 participantes distintos")
+    pool: list[str | None] = [*participants, *([None] if n % 2 else [])]
+    n = len(pool)
     first: list[list[tuple[str, str]]] = []
     for idx in range(n - 1):
         pairs = []
@@ -83,7 +85,8 @@ def schedule(participants: list[str], format: str = "single") -> list[list[dict]
                 a, b = b, a
             elif j != 0 and (j + idx) % 2:
                 a, b = b, a
-            pairs.append((a, b))
+            if a is not None and b is not None:
+                pairs.append((a, b))
         first.append(pairs)
         pool = [pool[0], pool[-1], *pool[1:-1]]
     legs = first + [[(b, a) for a, b in row] for row in first] if format == "double" else first
@@ -94,11 +97,35 @@ def schedule(participants: list[str], format: str = "single") -> list[list[dict]
             for r, pairs in enumerate(legs, 1)]
 
 
+def partial_schedule(participants: list[str], rounds: int, seed: int) -> list[list[dict]]:
+    """First ``rounds`` of a single leg, in a drawn order.
+
+    The draw keeps neighbours of the catalogue from facing the same group of
+    opponents. White goes to whoever has had it less often so far.
+    """
+    from random import Random
+    order = participants.copy()
+    Random(seed).shuffle(order)
+    balance = dict.fromkeys(order, 0)
+    chosen = schedule(order)[:rounds]
+    for games in chosen:
+        for m in games:
+            if balance[m["white"]] > balance[m["black"]]:
+                m["white"], m["black"] = m["black"], m["white"]
+            balance[m["white"]] += 1
+            balance[m["black"]] -= 1
+    return chosen
+
+
+def full_rounds(players: int, format: str) -> int:
+    return (players - 1 + players % 2) * (2 if format == "double" else 1)
+
+
 def normalize_config(raw: object, *, allow_retired: bool = False) -> dict:
     allowed = {"name", "season", "format", "modality", "participants",
                "execution_mode", "depth", "points", "seed", "personality_mode", "rated"}
     is_swiss = type(raw) is dict and raw.get("format") == SWISS
-    if is_swiss:
+    if is_swiss or type(raw) is dict and raw.get("format", "single") == "single":
         allowed = allowed | {"rounds"}
     if type(raw) is not dict or set(raw) - allowed:
         raise LeagueInput("Configuração desconhecida de liga")
@@ -118,7 +145,7 @@ def normalize_config(raw: object, *, allow_retired: bool = False) -> dict:
         raise LeagueInput("Selecione explicitamente os participantes")
     all_slugs = {p.slug for p in load_roster()}
     if allow_retired:
-        all_slugs.add("menchik")
+        all_slugs.update(p.slug for p in RETIRED_PLAYERS)
     if any(type(slug) is not str or slug not in all_slugs for slug in participants):
         raise LeagueInput("Liga contém enxadrista fora do catálogo")
     if is_swiss:
@@ -132,6 +159,10 @@ def normalize_config(raw: object, *, allow_retired: bool = False) -> dict:
                               f"{len(participants)} participantes")
     else:
         schedule(participants, fmt)
+        total_rounds = raw.get("rounds")
+        limit = full_rounds(len(participants), fmt)
+        if total_rounds is not None and (type(total_rounds) is not int or not 1 <= total_rounds < limit):
+            raise LeagueInput(f"Escolha de 1 a {limit - 1} rodadas, ou todas as {limit}")
     execution = raw.get("execution_mode", "engine_full")
     if type(execution) is not str or execution not in EXECUTIONS:
         raise LeagueInput("Tipo de execução inválido")
@@ -160,7 +191,7 @@ def normalize_config(raw: object, *, allow_retired: bool = False) -> dict:
             "modality": modality, "clock": list(CLOCK_PRESETS[modality]),
             "participants": participants.copy(), "execution_mode": execution,
             "depth": depth, "points": points.copy(), "seed": seed, **personality, **rating,
-            **({"rounds": total_rounds} if is_swiss else {})}
+            **({"rounds": total_rounds} if total_rounds is not None else {})}
 
 
 def planned_rounds(config: dict, results: dict[str, str]
@@ -173,8 +204,15 @@ def planned_rounds(config: dict, results: dict[str, str]
     if config["format"] == SWISS:
         return swiss.swiss_rounds(config["participants"], config["rounds"],
                                   config["seed"], results)
-    rounds = schedule(config["participants"], config["format"])
-    return rounds, [None] * len(rounds)
+    participants = config["participants"]
+    if "rounds" in config:
+        rounds = partial_schedule(participants, config["rounds"], config["seed"])
+    else:
+        rounds = schedule(participants, config["format"])
+    if len(participants) % 2 == 0:
+        return rounds, [None] * len(rounds)
+    return rounds, [next(iter(set(participants) - {s for m in games for s in (m["white"], m["black"])}))
+                    for games in rounds]
 
 
 def season_size(config: dict) -> tuple[int, int]:
@@ -183,7 +221,7 @@ def season_size(config: dict) -> tuple[int, int]:
     if config["format"] == SWISS:
         total = config["rounds"]
     else:
-        total = (count - 1) * (2 if config["format"] == "double" else 1)
+        total = config.get("rounds") or full_rounds(count, config["format"])
     return total, total * (count // 2)
 
 
@@ -276,7 +314,8 @@ def projected_result(config: dict, match: dict) -> str:
 def default_engine_runner(root: Path, match: dict, config: dict,
                           stop_check: Callable[[], bool]) -> tuple:
     white, black = find_player(match["white"]), find_player(match["black"])
-    root, players, books, depths, resources = resolve_qualified(root, (white.slug, black.slug))
+    root, players, books, depths, resources = resolve_qualified(
+        root, (white.slug, black.slug), config.get("personality_mode", MODE))
     white, black = players[white.slug], players[black.slug]
     exe, paths = validate(root, white, black)
     hashes = {"exe": file_hash(exe), white.slug: file_hash(paths[white.slug]),
@@ -528,10 +567,10 @@ class LeagueManager:
                             game.headers.get("TimeControl") !=
                             f"{state['config']['clock'][0]}+{state['config']['clock'][1]}"):
                         raise ValueError("PGN da liga não comprova o resultado")
-                    if state["config"].get("personality_mode") == MODE:
+                    if state["config"].get("personality_mode") in MODES:
                         verify_headers(game, match["white"], match["black"], resources,
                                        state["config"]["seed"], match["round"])
-                    elif game.headers.get("PersonalityMode") == "qualified-product-v1":
+                    elif game.headers.get("PersonalityMode") in VERSIONS.values():
                         raise ValueError("PGN homologado não pertence à liga legado")
                     position = game.end().board()
                     if entry["termination"] == "TimeForfeit":
@@ -577,7 +616,7 @@ class LeagueManager:
                     pgn.headers.get("Result") != result or
                     pgn.headers.get("Termination") != termination):
                 raise ValueError("Resultado ou jogadores divergentes do PGN")
-            if state["config"].get("personality_mode") == MODE:
+            if state["config"].get("personality_mode") in MODES:
                 verify_headers(pgn, match["white"], match["black"], state["resources"],
                                state["config"]["seed"], match["round"])
             game_file = directory / relative
@@ -791,7 +830,7 @@ class LeagueManager:
                     } for r in page]}
 
     def _resources(self, config: dict) -> dict:
-        return resolve_qualified(self.root, config["participants"])[-1]
+        return resolve_qualified(self.root, config["participants"], config.get("personality_mode", MODE))[-1]
 
     def run(self, ident: str, *, auto: bool = False, arena_busy: bool = False) -> dict:
         with self._lock:
@@ -810,7 +849,7 @@ class LeagueManager:
                 try:
                     resources = self._resources(config)
                 except (FileNotFoundError, OSError, ValueError) as exc:
-                    raise LeagueInput(UNAVAILABLE) from exc
+                    raise LeagueInput(unavailable(config["personality_mode"])) from exc
                 if state["resources"] is not None and resources != state["resources"]:
                     raise LeagueInput("Motor ou perfis mudaram desde o início da temporada")
                 state["resources"] = resources
@@ -1074,7 +1113,8 @@ def verified_league_games(workspace: Path) -> tuple[list[dict], list[dict], int]
                     "evidence_pgn_sha256": entry["pgn_sha256"],
                     "receipt_sha256": entry["sha256"],
                     "rating_eligible": not is_projection and state["config"].get("rated", True),
-                    **({"personality_mode": MODE} if state["config"].get("personality_mode") == MODE else {}),
+                    **({"personality_mode": state["config"]["personality_mode"]}
+                       if state["config"].get("personality_mode") in MODES else {}),
                 }
                 (season_projections if is_projection else season_games).append(record)
             games.extend(season_games)

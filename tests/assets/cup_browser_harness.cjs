@@ -214,6 +214,7 @@ const context=vm.createContext({
   setInterval(fn,ms){timers.push({fn,ms});return timers.length;},
   Intl,Date,Number,String,Math,Object,console,
 });
+const familyBoxes=require("./engine_family.cjs").install(window);
 vm.runInContext(source,context,{filename:"cup.js",timeout:3000});
 async function flush(){
   for(let i=0;i<12;i++)await new Promise(res=>setImmediate(res));

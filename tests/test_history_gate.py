@@ -100,8 +100,8 @@ def test_64_portraits_integrity_attribution_and_known_legal_review_blocker():
         assert photo["license_url"].startswith("https://")
         licenses[photo["license"]] += 1
     # All 64 previously approved photos (including retired Menchik) remain verified.
-    # Kosteniuk alone has no photo until a licensed source is curated.
-    assert pending == ["kosteniuk"]
+    # Sindarov and Kosteniuk have no photo until a licensed source is curated.
+    assert pending == ["sindarov", "kosteniuk"]
     assert sum(licenses.values()) == 64
     assert licenses["Public Domain Mark 1.0"] == 16
     assert licenses["CC BY-SA 4.0"] == 1

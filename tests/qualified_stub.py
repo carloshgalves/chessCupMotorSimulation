@@ -25,7 +25,7 @@ def snapshot(slugs):
     return resources
 
 
-def resolve(root, slugs):
+def resolve(root, slugs, mode="qualified"):
     """Same shape as ``qualified_runtime.resolve``; empty books force a search."""
     slugs = tuple(slugs)
     if not slugs or not set(slugs) <= qr.SLUGS:

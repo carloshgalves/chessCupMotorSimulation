@@ -18,7 +18,7 @@ def manifest():
     doc = cp.load(MANIFEST)
     # This manifest predates the strength-equivalence releases and still lists them.
     earlier = {s for s, a in cp.assets().items() if a.get("partition_version") != STRENGTH_PARTITION}
-    pending = {p.slug for p in cp.load_roster()} - earlier
+    pending = cp.campaign_slugs() - earlier
     pairs = doc["pairs"]
     scheduled = [s for pair in pairs for s in pair]
     if (doc["schema"] != "roster-calibration-v1"

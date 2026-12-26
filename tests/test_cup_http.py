@@ -56,7 +56,7 @@ def test_cup_endpoints_with_real_HTTP_roundtrip(tmp_path):
         assert get(base,"/api/cups")[1]["cups"]==[]
         p=get(base,"/api/cups/presets")[1]
         assert len(p["standard"]["participants"])==64
-        assert len(p["world_champions"]["participants"])==18
+        assert len(p["world_champions"]["participants"])==19
         assert p["women"]["format"]=="double_round_robin"
         with post(base,"/api/cups/create",DATA,service.arena_token) as response:
             assert response.status==201

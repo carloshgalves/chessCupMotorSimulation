@@ -38,6 +38,9 @@ function createBoard(kind){
   const executions = {engine_full:"Jogadas lance a lance",
                       fast_statistical:"Simulação rápida · só placares"};
   const $view=$("league-view");
+  const family=window.ChessSimEngineFamily.mount(kind.prefix+"-family",()=>{
+    fillEveryone();
+  });
   const el=(tag,cls,text)=>{
     const node=document.createElement(tag);
     if(cls)node.className=cls;
@@ -118,7 +121,9 @@ function createBoard(kind){
       state.players=arena.players;
       state.rosterReady=true;
       state.arenaBusy=Boolean(arena.solo_busy);
-      selectCount(true);
+      family.update(arena);
+      if(family.value==="calibrated")fillEveryone();
+      else selectCount(true);
     }catch(error){notify(error.message,true);}
   }
   function selectedIds(){
@@ -138,8 +143,36 @@ function createBoard(kind){
     select.value=String(chosen);
   }
   const range=(from,to)=>Array.from({length:to-from+1},(_,i)=>from+i);
+  // Only this family's engines can play a real game; projections need none.
+  function playable(){
+    return isEngine()?state.players.filter(p=>family.plays(p)):state.players;
+  }
+  // Choosing a family enters all of its players; the number can be lowered.
+  function fillEveryone(){
+    if(!state.players.length)return;
+    prepare();
+    $("league-create-count").value=String(playable().length);
+    selectCount(true);
+  }
+  function prepareLeague(){
+    const most=playable().length;
+    const count=$("league-create-count"),rounds=$("league-create-rounds");
+    if(count.children.length!==most-1)
+      fillChoices(count,range(2,most),n=>n+" enxadristas",Math.min(Number(count.value)||8,most));
+    const players=Number(count.value),single=$("league-create-format").value==="single";
+    const all=(players-1+players%2)*(single?1:2),key=players+(single?"s":"d");
+    if(state.roundsFor===key)return;
+    state.roundsFor=key;
+    const before=Number(rounds.value);
+    fillChoices(rounds,single?range(1,all):[all],
+      n=>n+(n===1?" rodada":" rodadas")+(n===all?" · todos contra todos":""),
+      single&&before&&before<all?before:all);
+  }
+  function prepare(){
+    if(kind.swiss)prepareSwiss();else prepareLeague();
+  }
   function prepareSwiss(){
-    const most=isEngine()?state.players.filter(p=>p.qualified===true).length:64;
+    const most=playable().length;
     const count=$("league-create-count");
     if(count.children.length!==most-3)
       fillChoices(count,range(4,most),n=>n+" enxadristas",Math.min(Number(count.value)||16,most));
@@ -152,11 +185,9 @@ function createBoard(kind){
   }
   function selectCount(reset=false){
     if(!state.players.length)return;
-    if(kind.swiss)prepareSwiss();
+    prepare();
     const n=Number($("league-create-count").value);
-    if(!kind.swiss&&![4,8,16,32,64].includes(n))return;
-    // Only homologated players can play a real game; projections need no engine.
-    const players=isEngine()?state.players.filter(p=>p.qualified===true):state.players;
+    const players=playable();
     const box=$("league-participant-options");
     const chosen=reset||!box.children.length
       ?players.slice(0,n).map(p=>p.slug)
@@ -190,28 +221,36 @@ function createBoard(kind){
     if (synthetic) $("league-rated").value = "false";
     const n=selectedIds().length;
     const need=Number($("league-create-count").value);
-    const playable=state.players.filter(p=>p.qualified===true).length;
+    const most=playable().length;
     $("league-participant-caption").textContent=n+" de "+need+
       " jogadores selecionados."+(!isEngine()?"":
-      need>playable?" Só "+playable+" enxadristas jogam por enquanto; "+kind.smaller+".":"");
+      need>most?" Só "+most+" enxadristas jogam por enquanto; "+kind.smaller+".":"");
     $("league-create-submit").disabled=state.pending||n!==need||!token;
   }
   $("league-create-count").addEventListener("change",()=>selectCount(true));
   $("league-create-execution").addEventListener("change",()=>selectCount());
+  if(!kind.swiss)$("league-create-format").addEventListener("change",()=>selectCount());
   $("league-new-shortcut").addEventListener("click",()=>{
     $("league-create-panel").scrollIntoView({behavior:"smooth",block:"nearest"});
     $("league-create-name").focus();
   });
+  function partialLeague(){
+    const n=Number($("league-create-count").value);
+    return $("league-create-format").value==="single"&&
+      Number($("league-create-rounds").value)<n-1+n%2;
+  }
   function configFromForm(){
     return {
       name:$("league-create-name").value.trim(),
       season:$("league-create-season").value.trim(),
       modality:$("league-create-modality").value,
       format:kind.swiss?"swiss":$("league-create-format").value,
-      ...(kind.swiss?{rounds:Number($("league-create-rounds").value)}:{}),
+      ...(kind.swiss||partialLeague()?{rounds:Number($("league-create-rounds").value)}:{}),
+      // A new draw of colours and opening lines for every competition.
+      seed:Math.floor(Math.random()*2147483648),
       execution_mode:$("league-create-execution").value,
       rated:$("league-create-execution").value === "engine_full" && $("league-rated").value !== "false",
-      ...(isEngine()?{personality_mode:"qualified"}:{}),
+      ...(isEngine()?{personality_mode:family.value}:{}),
       participants:selectedIds(),
       ...(kind.swiss?{}:{points:{
         win:Number($("league-points-win").value),
@@ -356,7 +395,8 @@ function createBoard(kind){
       tag(g.season),
       tag(modes[g.modality]||g.modality),
       tag(g.participants_count+" jogadores"),
-      tag(formats[g.format]||g.format));
+      tag(formats[g.format]||g.format),
+      ...(g.config?.personality_mode==="calibrated"?[tag("Nova calibração")]:[]));
     $("league-season-state").textContent=statuses[g.status]||g.status;
     const percent=g.total_games?100*g.completed_games/g.total_games:0;
     $("league-progress-bar").style.width=percent.toFixed(2)+"%";
@@ -365,7 +405,8 @@ function createBoard(kind){
     $("league-progress-games").textContent=g.completed_games+"/"+g.total_games;
     $("league-progress-complete").textContent=String(g.completed_games);
     $("league-progress-running").textContent=String(g.running_games);
-    const retired=g.execution_mode==="engine_full"&&g.config?.personality_mode!=="qualified";
+    const retired=g.execution_mode==="engine_full"&&
+      !["qualified","calibrated"].includes(g.config?.personality_mode);
     const next=g.games.find(m=>m.status!=="COMPLETED");
     $("league-next-round").textContent=g.status==="COMPLETED"?
       kind.done:"Rodada "+g.round_current;

@@ -244,9 +244,9 @@ def _play_one(root: Path, exe: Path, white: Player, black: Player,
             raise ValueError("Historic FIT starting board must be legal, live, after 12 plies")
     individual_caps = None
     if qualified_resources is not None:
-        from .qualified_runtime import MODE, node_caps
+        from .qualified_runtime import MODES, node_caps
         individual_caps = node_caps(qualified_resources, (white.slug, black.slug))
-        if (qualified_resources["personality_mode"] != MODE
+        if (qualified_resources["personality_mode"] not in MODES
                 or (node_cap is not None and any(v != node_cap for v in individual_caps.values()))
                 or product_depths != {p.slug: qualified_resources["depths"][p.slug] for p in (white, black)}
                 or set(historical_openings or {}) != {white.slug, black.slug}
@@ -319,17 +319,19 @@ def _play_one(root: Path, exe: Path, white: Player, black: Player,
             game.headers["OpeningSeed"] = str(opening_seed)
             game.headers["OpeningMinCount"] = str(opening_min_count)
         if qualified_resources is not None:
-            from .qualified_runtime import headers, VERSION, verify_headers, book_digest, search_limit
+            from .qualified_runtime import CALIBRATED, headers, verify_headers, book_digest, search_limit
             headers(game, white.slug, black.slug, qualified_resources, opening_seed, round_number)
             verify_headers(game, white.slug, black.slug, qualified_resources, opening_seed, round_number)
+            family, version = (qualified_resources[k] for k in ("personality_mode", "version"))
             for p in (white, black):
-                if (book_digest(historical_openings[p.slug], p.slug) != qualified_resources["book_sha256"][p.slug]
+                if (book_digest(historical_openings[p.slug], p.slug, family) != qualified_resources["book_sha256"][p.slug]
                         or hashes[p.slug] != qualified_resources["profile_sha256"][p.slug]
                         or hashes["exe"] != qualified_resources["engine_sha256"]):
                     raise ValueError("Qualified game assets mismatch")
-            game.headers["Event"] = "ChessSim - Personalidades homologadas"
-            game.headers["ProtocolSHA256"] = VERSION
-            game.headers["BookMode"] = VERSION
+            game.headers["Event"] = ("ChessSim - Nova calibração" if family == CALIBRATED
+                                     else "ChessSim - Personalidades homologadas")
+            game.headers["ProtocolSHA256"] = version
+            game.headers["BookMode"] = version
             game.headers["SearchLimit"] = search_limit(qualified_resources, white.slug, black.slug)
         opening_trace = []
         policy_trace: list[dict] = []
@@ -673,7 +675,7 @@ def play_duel(root: Path, output_dir: Path, white: Player, black: Player,
                },
                "games": [], "diversity": audit_mainlines([])[1]}
     if qualified_resources is not None:
-        summary["protocol"] = {"version": "qualified-product-v1", "historical_mode_strength_verified": False}
+        summary["protocol"] = {"version": qualified_resources["version"], "historical_mode_strength_verified": False}
         summary["qualified_resources"] = qualified_resources
         summary["historical_opening_policy"] = "QUALIFIED_PRODUCT_V1"
     _atomic_text(folder / "summary.json", json.dumps(summary, ensure_ascii=False, indent=2) + "\n",

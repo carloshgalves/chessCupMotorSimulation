@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="/cup.css">
   <link rel="stylesheet" href="/event-stats.css">
   <link rel="stylesheet" href="/layout.css">
+  <script src="/engine-family.js" defer></script>
   <script src="/arena.js" defer></script>
   <script src="/chess-board.js" defer></script>
   <script src="/eval-bar.js" defer></script>
@@ -146,6 +147,10 @@
             <button id="arena-mode-duel" type="button" class="selected" aria-pressed="true">⚔ Duelo <span>eles jogam</span></button>
             <button id="arena-mode-human" type="button" aria-pressed="false">♟ Jogar <span>você joga</span></button>
           </div>
+          <div id="duel-family" class="arena-mode-tabs engine-family" role="group" aria-label="Motores">
+            <button type="button" data-family="qualified" class="selected" aria-pressed="true">Homologados</button>
+            <button type="button" data-family="calibrated" aria-pressed="false" disabled>Nova calibração</button>
+          </div>
           <form id="duel-form">
             <div class="players">
               <div class="player-slot">
@@ -196,6 +201,10 @@
           </form>
           <form id="human-form" hidden>
             <h3>Configuração da partida</h3>
+            <div id="human-family" class="arena-mode-tabs engine-family" role="group" aria-label="Motores">
+            <button type="button" data-family="qualified" class="selected" aria-pressed="true">Homologados</button>
+            <button type="button" data-family="calibrated" aria-pressed="false" disabled>Nova calibração</button>
+          </div>
             <label for="human-opponent">Adversário</label>
             <select id="human-opponent" required></select>
             <p id="human-availability" class="note" hidden></p>
@@ -468,6 +477,10 @@
           <h3>Configurar competição</h3>
           <p id="cup-preset-description" class="cup-muted"></p>
           <form id="cup-create-form">
+            <div id="cup-family" class="arena-mode-tabs engine-family" role="group" aria-label="Motores">
+            <button type="button" data-family="qualified" class="selected" aria-pressed="true">Homologados</button>
+            <button type="button" data-family="calibrated" aria-pressed="false" disabled>Nova calibração</button>
+          </div>
             <fieldset>
               <legend>Nome e tamanho</legend>
               <div class="cup-config-fields">
@@ -670,6 +683,10 @@
       <section id="league-create-panel" class="league-create-panel" aria-label="Criar nova liga">
         <h3>✚ Criar nova liga</h3>
         <form id="league-create-form">
+          <div id="league-family" class="arena-mode-tabs engine-family" role="group" aria-label="Motores">
+            <button type="button" data-family="qualified" class="selected" aria-pressed="true">Homologados</button>
+            <button type="button" data-family="calibrated" aria-pressed="false" disabled>Nova calibração</button>
+          </div>
           <div class="league-create-row">
             <label>Nome da liga<input id="league-create-name" type="text" maxlength="80" minlength="3" required value="Liga dos Imortais"></label>
             <label>Ritmo
@@ -686,19 +703,18 @@
                 <option value="single">Turno único</option>
               </select>
             </label>
+            <label>Enxadristas
+              <select id="league-create-count"></select>
+            </label>
+            <label>Rodadas
+              <select id="league-create-rounds"></select>
+            </label>
             <label>Temporada<input id="league-create-season" type="text" maxlength="40" required value="Temporada 1"></label>
             <button id="league-create-submit" type="submit" class="primary">Criar liga</button>
           </div>
           <details id="league-advanced" class="league-advanced">
             <summary>Participantes e opções</summary>
             <div class="league-advanced-fields">
-              <label>Número de enxadristas
-                <select id="league-create-count">
-                  <option value="4">4 jogadores</option><option value="8" selected>8 jogadores</option>
-                  <option value="16">16 jogadores</option><option value="32">32 jogadores</option>
-                  <option value="64">64 jogadores</option>
-                </select>
-              </label>
               <label>Partidas
                 <select id="league-create-execution">
                   <option value="engine_full">Jogadas lance a lance</option>
@@ -827,6 +843,10 @@
       <section id="swiss-create-panel" class="league-create-panel" aria-label="Criar novo campeonato">
         <h3>✚ Criar novo campeonato</h3>
         <form id="swiss-create-form">
+          <div id="swiss-family" class="arena-mode-tabs engine-family" role="group" aria-label="Motores">
+            <button type="button" data-family="qualified" class="selected" aria-pressed="true">Homologados</button>
+            <button type="button" data-family="calibrated" aria-pressed="false" disabled>Nova calibração</button>
+          </div>
           <div class="league-create-row swiss-create-row">
             <label>Nome do campeonato<input id="swiss-create-name" type="text" maxlength="80" minlength="3" required value="Aberto dos Imortais"></label>
             <label>Ritmo

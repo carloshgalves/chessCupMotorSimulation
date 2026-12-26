@@ -67,7 +67,7 @@ for raw in sys.stdin:
     executable.chmod(0o700)
     original = executable.read_bytes()
 
-    def resolve(root_arg, slugs):
+    def resolve(root_arg, slugs, mode="qualified"):
         assert root_arg == root
         if executable.read_bytes() != original:
             raise ValueError("Motor divergente")

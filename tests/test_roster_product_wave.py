@@ -10,7 +10,7 @@ def test_remaining_roster_covered_once_and_frozen_preserved():
     players = remaining()
     assert len(players) == len(set(players)) == 60
     assert not set(players) & FROZEN
-    assert set(WAVE) <= set(players)
+    assert set(WAVE) - {"philidor"} <= set(players)
     assert sum(len(players[i::SHARDS]) for i in range(SHARDS)) == 60
 
 

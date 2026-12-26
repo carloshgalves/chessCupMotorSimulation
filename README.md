@@ -19,6 +19,17 @@ os outros perfis não herdam a homologação de Fischer.
 
 O pacote Python/CLI, a Arena web local, o monitor `watch`, os modos **Duelo/Jogar (humano × UCI)**, Copas, Ligas, Campeonatos no sistema suíço, História dos 64 enxadristas e o **Elo interno experimental** estão implementados em `main`. A análise independente com Stockfish e o laboratório de representação histórica têm código e testes. O perfil experimental de Henrique Mecking e os demais perfis **não** têm validação definitiva de estilo/força histórica; `fast_statistical` ainda é um demonstrador **não calibrado** (#61), não previsão certificada. O Histórico dos **motores** inclui Arena/torneios/Copas/Ligas e **exclui deliberadamente partidas humanas**. O modo Jogar terá a área independente **Minhas Partidas** (#84, implementação em PR #86), com estatísticas e replay particulares, sem efeito no Elo ou nas estatísticas dos motores. A avaliação visual avançada #24, a importação legal ampliada #62 e a certificação experimental dos 64 continuam abertas. CI automatizada não equivale à homologação física com Rodent/Stockfish/Chrome (#83) nem ao gate de acessibilidade e direitos dos 16 retratos marcados PDM (#53).
 
+### Nova calibração (experimental)
+
+Duelo, Jogar, Ligas, Campeonatos e Copas têm um botão com duas famílias de motores:
+**Homologados** e **Nova calibração**. A segunda traz os 64 enxadristas, com a força
+calculada por fase a partir do nível de cada um no auge e aberturas da sua época. Ela
+ainda não foi homologada. Veja [o método e os limites](docs/DIRECT_CALIBRATION.md).
+
+```bash
+python -m chesssim.calibrated_runtime prepare --rodent CAMINHO/DO/RODENT
+```
+
 ### Personalidades homologadas
 
 Jogar, Duelo, Copas, Ligas e Campeonatos usam apenas personalidades homologadas, cada uma com

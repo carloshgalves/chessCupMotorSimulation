@@ -25,7 +25,7 @@ from .cup_variety import POLICY, MAX_ATTEMPTS, RETRIES_PER_RUN, opening_seed, co
 from .game_diversity import mainline_identity
 from .game_slots import GameSlots, Session
 from .matches import _atomic_text, file_hash
-from .qualified_runtime import MODE, RETIRED, UNAVAILABLE, is_retired, new_event, resolve as resolve_qualified, verify_headers
+from .qualified_runtime import MODE, MODES, RETIRED, VERSIONS, is_retired, new_event, resolve as resolve_qualified, unavailable, verify_headers
 
 SCHEMA = "chesssim-cup-v1"
 RECEIPT_SCHEMA = "chesssim-cup-game-v1"
@@ -287,9 +287,9 @@ class CupManager:
                 pg.headers.get("BlackProfileSHA256") !=
                 snapshot["profile_sha256"][spec["black"]]):
             raise ValueError("Cabeçalhos ou trajetória de PGN inválidos")
-        if cfg.get("personality_mode") == MODE:
+        if cfg.get("personality_mode") in MODES:
             verify_headers(pg, spec["white"], spec["black"], snapshot, effective_seed, spec["round"])
-        elif pg.headers.get("PersonalityMode") == "qualified-product-v1":
+        elif pg.headers.get("PersonalityMode") in VERSIONS.values():
             raise ValueError("PGN homologado não pertence à Copa legado")
         if spec.get("color_draw") and (
                 pg.headers.get("ColorDrawSHA256") !=
@@ -523,9 +523,9 @@ class CupManager:
 
     def _preflight(self,config:dict) -> dict:
         try:
-            return resolve_qualified(self.root, config["participants"])[-1]
+            return resolve_qualified(self.root, config["participants"], config.get("personality_mode", MODE))[-1]
         except (OSError, ValueError, KeyError) as exc:
-            raise CupInput(UNAVAILABLE) from exc
+            raise CupInput(unavailable(config.get("personality_mode", MODE))) from exc
 
     def _persist_game(self,state:dict,spec:dict,game,meta:dict,
                       *, started_utc:str) -> None:
@@ -546,7 +546,7 @@ class CupManager:
         if method=="engine_full":
             if game is None or game.errors or game.headers.get("Result")!=result:
                 raise ValueError("Jogo UCI não apresenta resultado comprovado")
-            if state["config"].get("personality_mode") == MODE:
+            if state["config"].get("personality_mode") in MODES:
                 verify_headers(game, spec["white"], spec["black"], state["resources"],
                                spec.get("opening_seed", state["config"]["seed"]), spec["round"])
             pgn_rel="games/"+spec["id"]+".pgn"

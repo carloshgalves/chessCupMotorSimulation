@@ -20,7 +20,7 @@ import chess.pgn
 
 from . import bilateral_cp as cp
 from . import qualified_runtime as runtime
-from .catalog import find_player, load_roster
+from .catalog import campaign_slugs, find_player
 from .conversion_policy import BASELINE, PANEL_SIZE, SCHEMA, digest, summarize
 from .cp_checkpoints import Checkpoints
 from .measured_calibration import exclusive
@@ -201,7 +201,7 @@ def candidates(plan, queue):
     registry = runtime.assets()
     if plan["frozen_registry_sha256"] != digest(registry):
         raise ValueError("Frozen registry differs from the response plan")
-    if set(plan["players"]) != {p.slug for p in load_roster()} - registry.keys():
+    if set(plan["players"]) != campaign_slugs() - registry.keys():
         raise ValueError("Incomplete response plan")
     jobs = {(slug, "frozen"): None for slug in registry}
     for slug, spec in plan["players"].items():

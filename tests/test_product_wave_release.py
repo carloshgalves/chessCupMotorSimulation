@@ -146,7 +146,8 @@ def test_final_wave_completes_exact_canonical_roster():
     groups = (FROZEN, (*PRIOR, "alekhine"), WAVE2, WAVE3, WAVE4, WAVE5, WAVE6, WAVE7, WAVE8)
     flat = [slug for group in groups for slug in group]
     assert len(flat) == len(set(flat)) == 64
-    assert set(flat) == {p.slug for p in load_roster()}
+    # These waves ran before Sindarov took Philidor's place; he was calculated later.
+    assert set(flat) - {"philidor"} == {p.slug for p in load_roster()} - {"sindarov"}
     assert set(WAVE) == set(flat) - FROZEN
     assert len(WAVE8) == 12
     assert {slug for slug in WAVE8 if find_player(slug).rodent_alias} == {"morphy", "korchnoi"}

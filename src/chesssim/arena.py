@@ -39,8 +39,8 @@ from .live_events import MAX_EVENT_CLIENTS, same_origin, stream_events, stream_e
 from .matches import _atomic_text, play_duel
 from .peak_windows import CLOCK_PRESETS, PROVISIONAL_PEAKS
 from .qualified_runtime import (
-    MODE, SLUGS as QUALIFIED_SLUGS, UNAVAILABLE, bundle_name, new_event,
-    resolve as resolve_qualified, validate_mode)
+    CALIBRATED, MODE, SLUGS as QUALIFIED_SLUGS, UNAVAILABLE, bundle_name, mode_slugs,
+    new_event, resolve as resolve_qualified, unavailable, validate_mode)
 
 MAX_JSON_BYTES = 4096
 ALLOWED_KEYS = {"white", "black", "preset", "reverse", "seed", "max_plies",
@@ -113,9 +113,10 @@ def normalize_config(raw: object) -> dict:
     return result
 
 
-def _profiles(ready: bool) -> list[dict]:
+def _profiles(ready: bool, calibrated_ready: bool = False) -> list[dict]:
     """Roster; only homologated players with the current bundle can play."""
     players = []
+    calculated = mode_slugs(CALIBRATED)
     for p in load_roster():
         qualified = p.slug in QUALIFIED_SLUGS
         period = p.peak_period
@@ -136,6 +137,8 @@ def _profiles(ready: bool) -> list[dict]:
             "slug": p.slug, "name": p.name, "group": p.group,
             "alias": p.rodent_alias, "installed": qualified and ready,
             "qualified": qualified,
+            "calibrated": p.slug in calculated,
+            "calibrated_installed": p.slug in calculated and calibrated_ready,
             "model_status": "QUALIFIED_PRODUCT" if qualified else "PENDING_QUALIFICATION",
             "historically_validated": False,
             "reference_period": window,
@@ -212,6 +215,7 @@ class ArenaManager:
         self._process_lock_closed = False
         self.evaluator = LiveEvaluator()
         self._qualified_bundle = self.root / bundle_name()
+        self._calibrated_bundle = self.root / bundle_name(CALIBRATED)
         try:
             self.human = HumanGame(self.root, self.workspace,
                                    max_wall_seconds=self.max_game_wall_seconds)
@@ -280,6 +284,7 @@ class ArenaManager:
         with self._lock:
             selected = self._status_unlocked()
             ready = self._qualified_bundle.is_dir()
+            calibrated_ready = self._calibrated_bundle.is_dir()
             return {"session": selected, "busy": self._active or self.human.busy or
                     self.leagues.busy or self.cups.busy or self.representation.busy,
                     "solo_busy": self._active or self.human.busy or self.representation.busy,
@@ -288,8 +293,8 @@ class ArenaManager:
                     "duel_busy": self._active, "human_busy": self.human.busy,
                     "league_busy": self.leagues.busy, "cup_busy": self.cups.busy,
                     "representation_busy": self.representation.busy,
-                    "players": _profiles(ready),
-                    "qualified_ready": ready,
+                    "players": _profiles(ready, calibrated_ready),
+                    "qualified_ready": ready, "calibrated_ready": calibrated_ready,
                     "presets": {name: {"initial_seconds": v[0], "increment_seconds": v[1]}
                                 for name, v in CLOCK_PRESETS.items()}}
 
@@ -355,9 +360,10 @@ class ArenaManager:
                 raise ArenaBusy("Já existe execução de motor em andamento")
             white, black = (find_player(config[x]) for x in ("white", "black"))
             try:
-                resources = resolve_qualified(self.root, (white.slug, black.slug))[-1]
+                resources = resolve_qualified(self.root, (white.slug, black.slug),
+                                              config["personality_mode"])[-1]
             except (OSError, ValueError, KeyError) as exc:
-                raise BadLaunch(UNAVAILABLE) from exc
+                raise BadLaunch(unavailable(config["personality_mode"])) from exc
             ident = "session-" + datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ") + "-" + uuid.uuid4().hex[:12]
             folder = self.workspace / ident
             folder.mkdir(mode=0o700, exist_ok=False)
@@ -387,7 +393,7 @@ class ArenaManager:
                      if config["preset"] == "custom" else
                      CLOCK_PRESETS[config["preset"]] if config["preset"] else None)
             root, players, books, depths, resources = resolve_qualified(
-                self.root, (white.slug, black.slug))
+                self.root, (white.slug, black.slug), config["personality_mode"])
             if resources != session["qualified_resources"]:
                 raise ValueError("Recursos homologados mudaram")
             white, black = players[white.slug], players[black.slug]
@@ -904,10 +910,10 @@ def make_arena_handler(manager: ArenaManager, token: str):
                     stream_events_v2(self, report, manager.state, "arena:live")
                 else:
                     stream_events(self, report, manager.state)
-            elif url.path in ("/", "/arena.js", "/arena.css", "/history.js", "/history_replay.js", "/history_stats.js", "/competition_rating.js", "/history.css", "/chess-board.js", "/chess-board.css", "/board-preferences.js", "/human-play.js", "/league.js", "/league.css", "/layout.css",
+            elif url.path in ("/", "/engine-family.js", "/arena.js", "/arena.css", "/history.js", "/history_replay.js", "/history_stats.js", "/competition_rating.js", "/history.css", "/chess-board.js", "/chess-board.css", "/board-preferences.js", "/human-play.js", "/league.js", "/league.css", "/layout.css",
                               "/cup.js", "/cup.css", "/competition-observer.js", "/event-stats.js", "/event-stats.css", "/rating-list.js", "/eval-bar.js", "/eval-bar.css", "/representation.js", "/representation.css",
                               "/history_archive.js", "/history_archive.css", "/my-games.js", "/my-games.css", "/viewer"):
-                asset = {"/": "arena.html", "/arena.js": "arena.js",
+                asset = {"/": "arena.html", "/arena.js": "arena.js", "/engine-family.js": "engine_family.js",
                          "/arena.css": "arena.css", "/history.js": "history.js",
                          "/history_replay.js": "history_replay.js",
                          "/history_stats.js": "history_stats.js",

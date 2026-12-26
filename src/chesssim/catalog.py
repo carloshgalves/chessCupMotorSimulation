@@ -42,7 +42,13 @@ def load_roster() -> tuple[Player, ...]:
     return result
 
 
-RETIRED_PLAYERS = (Player(60, "Vera Menchik", "menchik", "rainhas"),)
+RETIRED_PLAYERS = (Player(60, "Vera Menchik", "menchik", "rainhas"),
+                   Player(23, "François-André Danican Philidor", "philidor", "pioneiros"))
+
+
+def campaign_slugs() -> set[str]:
+    """Roster of the calibration campaigns, frozen before Sindarov replaced Philidor."""
+    return {p.slug for p in load_roster()} - {"sindarov"} | {"philidor"}
 
 
 def find_player(query: str) -> Player:

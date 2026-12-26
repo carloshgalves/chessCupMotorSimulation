@@ -182,6 +182,7 @@ const context=vm.createContext({
   setInterval(fn,ms){timers.push({fn,ms});return timers.length;},
   console,Intl,Date,Number,String,Math
 });
+const familyBoxes=require("./engine_family.cjs").install(window);
 vm.runInContext(source,context,{filename:"league.js",timeout:3000});
 const flush=async()=>{
   for(let i=0;i<8;i++)await new Promise(resolve=>setImmediate(resolve));

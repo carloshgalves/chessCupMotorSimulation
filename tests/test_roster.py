@@ -10,7 +10,7 @@ class RosterTest(unittest.TestCase):
         self.assertEqual(len(set(x.slug for x in p)), 64)
         self.assertEqual(sum(x.rodent_alias is not None for x in p), 21)
         groups = Counter(x.group for x in p)
-        self.assertEqual(groups, dict(mundiais_e_convites=22, pioneiros=12, gigantes_sem_coroa=11, modernos=14, rainhas=5))
+        self.assertEqual(groups, dict(mundiais_e_convites=23, pioneiros=11, gigantes_sem_coroa=11, modernos=14, rainhas=5))
 
     def test_user_decisions_are_preserved(self):
         slugs = {p.slug for p in load_roster()}

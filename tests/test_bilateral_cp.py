@@ -1,7 +1,7 @@
 from chesssim.bilateral_cp import (
     PHASES, MARGIN, PREFERRED, gate, stats, select, fit_eligible, baseline_inventory, recipes, partition, variant_alias, refine_cases, STRICT_MARGIN, safe_alias,
 )
-from chesssim.catalog import load_roster
+from chesssim.catalog import campaign_slugs, load_roster
 from chesssim.qualified_runtime import assets
 
 
@@ -64,7 +64,7 @@ def test_baseline_inventory_and_recipes():
     old = set(assets())
     pending = set(baseline_inventory())
     assert len(pending) == 44
-    assert old | pending == {p.slug for p in load_roster()}
+    assert old | pending == campaign_slugs()
     cases = recipes({"frozen": None, "toward": None, "away": None}, ("frozen", 16, 5_000_000))
     assert cases["baseline"] == ("frozen", 16, 5_000_000)
     assert len(set(cases.values())) == len(cases)

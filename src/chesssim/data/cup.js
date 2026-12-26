@@ -123,6 +123,7 @@
     state.presets=presets;
     state.players=arena.players;
     state.busy=Boolean(arena.solo_busy);
+    family.update(arena);
     setPreset(state.createPreset,true);
   }
   async function load(force=false){
@@ -286,7 +287,8 @@
     $("cup-progress-running").textContent=String(live().length);
     $("cup-export-json").disabled=state.commandPending;
     $("cup-export-pgn").disabled=state.commandPending||data.available_pgn===0;
-    const retired=data.execution_mode==="engine_full"&&data.config.personality_mode!=="qualified";
+    const retired=data.execution_mode==="engine_full"&&
+      !["qualified","calibrated"].includes(data.config.personality_mode);
     const mayRun=Boolean(data.next_game)&&!state.commandPending&&
       data.status!=="RUNNING"&&!state.busy&&Boolean(token)&&
       !retired;
@@ -702,6 +704,13 @@
     a.target="_blank";a.rel="noopener noreferrer";
     box.appendChild(a);
   }
+  const family=window.ChessSimEngineFamily.mount("cup-family",()=>{
+    setPreset(state.createPreset);
+    if(state.createPreset!=="women"&&state.seedFromPreset?.length>1){
+      $("cup-count").value=String(state.seedFromPreset.length);
+      fillParticipants(true);
+    }
+  });
   function choosePresetCount(available,requested){
     const allow=available.length;
     return Math.max(2,Math.min(Math.max(2,requested),Math.max(2,allow)));
@@ -727,7 +736,7 @@
     // The women's format needs its five fixed players, so it is never trimmed.
     if(preset==="women"&&!initial)$("cup-execution").value="fast_statistical";
     if(preset!=="women"&&$("cup-execution").value==="engine_full")
-      eligible=eligible.filter(slug=>player(slug)?.qualified===true);
+      eligible=eligible.filter(slug=>family.plays(player(slug)));
     const count=$("cup-count");
     const oldCount=num(count.value)||8;
     const requested=preset==="women"?5:preset==="world_champions"?
@@ -801,7 +810,7 @@
     $("cup-summary-players").textContent=String(n);
     $("cup-summary-rounds").textContent=String(rounds);
     $("cup-summary-matches").textContent=String(matches);
-    const pending=state.selection.filter(slug=>player(slug)?.qualified!==true);
+    const pending=state.selection.filter(slug=>!family.plays(player(slug)));
     const engine=$("cup-execution").value==="engine_full";
     const country=state.createPreset==="custom"?
       state.presets.country_filters?.[$("cup-country-filter").value]:null;
@@ -858,7 +867,7 @@
       participants:state.selection.slice(),
       execution_mode:$("cup-execution").value,
       rated:$("cup-execution").value === "engine_full" && $("cup-rated").value !== "false",
-      ...($("cup-execution").value==="engine_full"?{personality_mode:"qualified"}:{}),
+      ...($("cup-execution").value==="engine_full"?{personality_mode:family.value}:{}),
       armageddon_white_seconds:num($("cup-white-seconds").value),
       armageddon_increment_seconds:num($("cup-increment").value),
       armageddon_min_black_seconds:num($("cup-bid-min").value),

@@ -22,6 +22,7 @@ import chess.pgn
 
 from .catalog import load_roster
 from .peak_windows import CLOCK_PRESETS
+from .qualified_runtime import MODES, VERSIONS, verify_headers
 from .endgame import proven_outcome
 from .game_diversity import mainline_identity
 from .history_games import (
@@ -252,13 +253,12 @@ def _arena_games(root: Path, names: dict[str, str], slug: str,
                                 raise InvalidCatalogue("Relógio do PGN diverge da sessão")
                             white, black = (participants if idx == 1
                                             else participants[::-1])
-                            if config.get("personality_mode") == "qualified":
-                                from .qualified_runtime import verify_headers
+                            if config.get("personality_mode") in MODES:
                                 resources = session["qualified_resources"]
                                 if summary.get("qualified_resources") != resources:
                                     raise InvalidCatalogue("Recursos homologados divergentes")
                                 verify_headers(game, white, black, resources, config["seed"], idx)
-                            elif game.headers.get("PersonalityMode") == "qualified-product-v1":
+                            elif game.headers.get("PersonalityMode") in VERSIONS.values():
                                 raise InvalidCatalogue("Modo homologado não declarado na sessão")
                             result = meta.get("result") if status == "COMPLETED" else None
                             _validated_result(game, white, black, names, status, result, meta)
@@ -269,8 +269,8 @@ def _arena_games(root: Path, names: dict[str, str], slug: str,
                                 "duel_id": "arena:" + sid, "white": white, "black": black,
                                 "status": status, "result": result,
                                 "origin": "arena", "recorded_utc": when,
-                                **({"personality_mode": "qualified"}
-                                   if config.get("personality_mode") == "qualified" else {}),
+                                **({"personality_mode": config["personality_mode"]}
+                                   if config.get("personality_mode") in MODES else {}),
                                 "time_control": (
                                     config.get("preset") if session_clock is not None
                                     else "unclassified"
@@ -628,7 +628,7 @@ def _cup_games(root: Path, names: dict[str, str], slug: str | None,
                     "receipt_sha256": row["sha256"],
                     "time_control": modality, "clock": clock,
                     "rating_eligible": eligible and cfg.get("rated", True),
-                    **({"personality_mode": "qualified"} if cfg.get("personality_mode") == "qualified" else {}),
+                    **({"personality_mode": cfg["personality_mode"]} if cfg.get("personality_mode") in MODES else {}),
                     "engine_strength_config": {
                         "engine_sha256": snapshot["engine_sha256"],
                         "white_profile_sha256":

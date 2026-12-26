@@ -56,7 +56,7 @@ def bundle(tmp_path, monkeypatch):
     after_e4.push_uci("e2e4")
     found = {"limits": [], "roots": [], "changed": False}
 
-    def resolve(root, slugs):
+    def resolve(root, slugs, mode="qualified"):
         (slug,) = slugs
         resources = snapshot(slug)
         if found["changed"]:

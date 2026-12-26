@@ -63,7 +63,7 @@ def normalize_human(raw: object) -> dict:
     if color not in ("white", "black", "random"):
         raise HumanInput("Escolha peças brancas, pretas ou aleatórias")
     try:
-        validate_mode(qualified_runtime.new_event(raw), (opponent,))
+        mode = validate_mode(qualified_runtime.new_event(raw), (opponent,))["personality_mode"]
     except ValueError as exc:
         raise HumanInput(str(exc)) from exc
     preset = raw.get("preset")
@@ -86,8 +86,8 @@ def normalize_human(raw: object) -> dict:
         if color == "random" else color,
         "requested_color": color,
         "preset": preset, "clock": list(clock) if clock else None,
-        "personality_mode": QUALIFIED, "opening_mode": "historical",
-        "depth": qualified_runtime.assets()[opponent]["depth"],
+        "personality_mode": mode, "opening_mode": "historical",
+        "depth": qualified_runtime._registry(mode)[opponent]["depth"],
         "seed": secrets.randbelow(2**31),
     }
 
@@ -102,7 +102,7 @@ def valid_profile_config(conf: dict, hashes: dict) -> bool:
     if source == QUALIFIED:
         resources = conf.get("qualified_resources")
         slug = conf.get("opponent")
-        return (conf.get("personality_mode") == QUALIFIED and
+        return (conf.get("personality_mode") in qualified_runtime.MODES and
                 conf.get("opening_mode") == "historical" and
                 type(conf.get("depth")) is int and 1 <= conf["depth"] <= 24 and
                 type(conf.get("seed")) is int and 0 <= conf["seed"] < 2**31 and
@@ -127,12 +127,12 @@ def qualified_headers(conf: dict) -> dict:
             "OpeningSeed": str(conf["seed"])}
 
 
-def resolve_qualified(root: Path, slug: str):
+def resolve_qualified(root: Path, slug: str, mode: str = QUALIFIED):
     """Hash-verified folder, player, book and resources of one opponent."""
     try:
-        folder, players, books, _, resources = qualified_runtime.resolve(root, (slug,))
+        folder, players, books, _, resources = qualified_runtime.resolve(root, (slug,), mode)
     except (OSError, ValueError, KeyError) as exc:
-        raise HumanInput(qualified_runtime.UNAVAILABLE) from exc
+        raise HumanInput(qualified_runtime.unavailable(mode)) from exc
     return folder, players[slug], books[slug], resources
 
 
@@ -361,7 +361,7 @@ class HumanGame:
                 remaining = limits[0 if board.turn else 1] if limits else None
             opponent = find_player(conf["opponent"])
             root, effective, historical, resources = resolve_qualified(
-                self.root, opponent.slug)
+                self.root, opponent.slug, conf["personality_mode"])
             if resources != conf["qualified_resources"]:
                 raise ValueError("Motor homologado mudou durante a partida")
             book_move = select_book_move(historical, board, seed=conf["seed"])
@@ -433,7 +433,7 @@ class HumanGame:
             if self._closed or duel_busy or self.busy:
                 raise HumanBusy("Já há uma partida ou duelo em execução")
             opponent = find_player(conf["opponent"])
-            resources = resolve_qualified(self.root, opponent.slug)[-1]
+            resources = resolve_qualified(self.root, opponent.slug, conf["personality_mode"])[-1]
             conf["profile_source"] = QUALIFIED
             conf["qualified_resources"] = resources
             hashes = {"engine": resources["engine_sha256"],
@@ -624,7 +624,7 @@ class HumanGame:
             if conf.get("profile_source") != QUALIFIED:
                 raise HumanInput("Esta partida usa o Legado, que foi retirado. "
                                  "Ela continua disponível em Minhas Partidas")
-            if resolve_qualified(self.root, p.slug)[-1] != conf["qualified_resources"]:
+            if resolve_qualified(self.root, p.slug, conf["personality_mode"])[-1] != conf["qualified_resources"]:
                 raise HumanInput("O motor homologado mudou desde o início desta partida")
             if self._data["clocks"] and min(self._data["clocks"]) <= 0:
                 raise HumanInput("Partida sem tempo restante")
