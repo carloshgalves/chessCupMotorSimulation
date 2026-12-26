@@ -68,7 +68,7 @@ def _seconds(game: dict) -> float:
 
 def campaign(slug: str, games: list[dict]) -> dict:
     """What a player did, whatever the pace; games come in playing order."""
-    letters = []
+    letters, form = [], []
     colours = {"white": [0.0, 0], "black": [0.0, 0]}
     for game in games:
         if slug not in (game["white"], game["black"]):
@@ -77,6 +77,9 @@ def campaign(slug: str, games: list[dict]) -> dict:
         score = float(SCORES[game["result"]])
         score = score if side == "white" else 1 - score
         letters.append("V" if score == 1 else "E" if score else "D")
+        form.append({"result": letters[-1], "side": side, "pool": game["pool"],
+                     "opponent": find_player(
+                         game["black" if side == "white" else "white"]).name})
         colours[side][0] += score
         colours[side][1] += 1
     unbeaten = longest = 0
@@ -88,7 +91,7 @@ def campaign(slug: str, games: list[dict]) -> dict:
             "draws": letters.count("E"), "losses": letters.count("D"),
             "score": score, "share": score / len(letters) if letters else None,
             "white": colours["white"], "black": colours["black"],
-            "form": letters[-5:], "unbeaten": longest}
+            "form": form[-5:], "unbeaten": longest}
 
 
 def round_name(number: int, total: int) -> str:

@@ -24,7 +24,7 @@
 .event-stats-table tr.out strong{color:#a9bdc4;font-weight:500}
 .event-stats-table .up{color:#8fe0b4}.event-stats-table .down{color:#ffb2a6}
 .event-stats-live{margin-left:6px;color:#7ce8ba;font-size:.68rem;white-space:nowrap}
-.event-stats-form span{display:inline-block;width:18px;margin-left:2px;border-radius:4px;text-align:center;font-size:.68rem;font-weight:700;color:#fff}
+.event-stats-form span{display:inline-block;width:18px;margin-left:2px;border-radius:4px;text-align:center;font-size:.68rem;font-weight:700;color:#fff;cursor:help}
 .event-stats-form .form-V{background:#1f7a50}.event-stats-form .form-E{background:#51666f}.event-stats-form .form-D{background:#9a4038}
 .event-stats-note{font-size:.72rem;color:#9ebbc3;margin:8px 0 0}
 .event-stats-note:empty{display:none}

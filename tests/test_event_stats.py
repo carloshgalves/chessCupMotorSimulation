@@ -61,7 +61,10 @@ def test_campaign_counts_colours_form_and_unbeaten_run():
                            game("3", "karpov", "tal", "1-0"),
                            game("4", "fischer", "karpov", "1-0")])
     assert (row["played"], row["wins"], row["draws"], row["losses"]) == (3, 1, 1, 1)
-    assert (row["white"], row["black"], row["form"]) == ([1, 1], [.5, 2], ["V", "E", "D"])
+    assert (row["white"], row["black"]) == ([1, 1], [.5, 2])
+    assert [(g["result"], g["opponent"], g["side"]) for g in row["form"]] == [
+        ("V", "Bobby Fischer", "white"), ("E", "Anatoly Karpov", "black"),
+        ("D", "Anatoly Karpov", "black")]
     assert (row["unbeaten"], row["share"]) == (2, .5)
 
 

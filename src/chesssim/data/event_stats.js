@@ -136,7 +136,14 @@
           tr.append(make("td",change>0?"up":change<0?"down":"",(text||raw)(r)));
         }
         const form=make("td","event-stats-form");
-        for(const letter of r.form)form.append(make("span","form-"+letter,letter));
+        for(const game of r.form){
+          const badge=make("span","form-"+game.result,game.result);
+          badge.title=({V:"Venceu ",E:"Empatou com ",D:"Perdeu para "})[game.result]+game.opponent+
+            (game.side==="white"?", de brancas":", de pretas")+
+            (report.knockout?" · "+(poolNames[game.pool]||"Armagedom"):"");
+          badge.setAttribute("role","img");badge.setAttribute("aria-label",badge.title);
+          form.append(badge);
+        }
         tr.append(form);return tr;
       }));
       if(!shown.length){
