@@ -134,4 +134,4 @@ def test_every_tab_shares_one_frame():
     doc=Collect()
     doc.feed(html)
     assert doc.styles[-1]=="/layout.css"
-    assert html.count('class="view-heading')==7
+    assert html.count('class="view-heading')==8

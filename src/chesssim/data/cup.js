@@ -94,6 +94,7 @@
   }
   function show(){
     window.ChessSimMyGamesNavigation?.hide();
+    window.ChessSimRatingNavigation?.hide();
     window.ChessSimHistoryNavigation?.leave();
     window.ChessSimLeagueNavigation?.hide();
     nav("main");

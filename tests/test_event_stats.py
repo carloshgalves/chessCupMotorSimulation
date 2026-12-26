@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 from decimal import Decimal
-import re
 import threading
 from importlib.resources import files
 from pathlib import Path
@@ -190,5 +189,6 @@ def test_every_event_has_the_tab():
         assert f'id="{prefix}-tab-stats"' in html and f'id="{prefix}-pane-stats"' in html
     assert "innerHTML" not in script and "eval(" not in script
     assert html.index("/event-stats.js") < html.index("/league.js")
-    assert re.search(r'"event_stats.js", "event_stats.css"',
-                     (Path(__file__).parents[1] / "pyproject.toml").read_text())
+    package = (Path(__file__).parents[1] / "pyproject.toml").read_text()
+    for name in ("event_stats.js", "event_stats.css", "rating_list.js"):
+        assert f'"{name}"' in package

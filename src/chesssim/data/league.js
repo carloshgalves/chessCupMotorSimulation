@@ -67,6 +67,7 @@ function createBoard(kind){
   function showLeague(){
     for(const other of boards)if(other!==self)other.hide();
     window.ChessSimMyGamesNavigation?.hide();
+    window.ChessSimRatingNavigation?.hide();
     window.ChessSimCupNavigation?.hide();
     // The History module preserves its own navigation/replay state.
     window.ChessSimHistoryNavigation?.leave();

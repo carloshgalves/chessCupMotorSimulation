@@ -114,6 +114,10 @@ A aba **Estatísticas** de cada Copa, Liga ou Campeonato mostra fase, posição,
 
 Simulações rápidas não têm Elo nem performance.
 
+## Lista de rating
+
+A aba **Rating** mostra o Elo atual de todos os enxadristas que já jogaram em cada ritmo, com a variação na última partida, o pico e a campanha. Ela se atualiza quando qualquer partida termina.
+
 ## Empates sem material
 
 Copas, Ligas, Campeonatos, Duelos com personalidades homologadas e Jogar terminam em empate

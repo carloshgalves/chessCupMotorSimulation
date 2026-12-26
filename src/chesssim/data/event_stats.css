@@ -28,3 +28,12 @@
 .event-stats-form .form-V{background:#1f7a50}.event-stats-form .form-E{background:#51666f}.event-stats-form .form-D{background:#9a4038}
 .event-stats-note{font-size:.72rem;color:#9ebbc3;margin:8px 0 0}
 .event-stats-note:empty{display:none}
+#rating-view[hidden],#rating-view [hidden]{display:none!important}
+.rating-list{margin-top:14px}
+.rating-list .event-stats-table{font-size:.86rem}
+.rating-list .event-stats-table td{padding-block:8px}
+.rating-list .rating-value{font-weight:800;color:#f6d264}
+.rating-list .rating-player{min-height:0;padding:0;border:0;background:none;color:inherit;font:inherit;font-weight:700;text-align:left;cursor:pointer}
+.rating-list .rating-player:hover{text-decoration:underline}
+.rating-list td[title]{cursor:help}
+.rating-list .event-stats-table th{background:#102631}

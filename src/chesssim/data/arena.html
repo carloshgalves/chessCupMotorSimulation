@@ -31,6 +31,7 @@
   <script src="/league.js" defer></script>
   <script src="/competition-observer.js" defer></script>
   <script src="/cup.js" defer></script>
+  <script src="/rating-list.js" defer></script>
 </head>
 <body>
   <main class="layout">
@@ -42,6 +43,7 @@
         <button id="tab-leagues" type="button" aria-pressed="false" aria-controls="league-view">♜ Ligas</button>
         <button id="tab-cups" type="button" aria-pressed="false" aria-controls="cup-view">🏆 Copas</button>
         <button id="tab-championships" type="button" aria-pressed="false" aria-controls="swiss-view">♞ Campeonatos</button>
+        <button id="tab-ratings" type="button" aria-pressed="false" aria-controls="rating-view">★ Rating</button>
         <button id="tab-history" type="button" aria-pressed="false" aria-controls="history-view">▥ História</button>
       </nav>
 
@@ -951,6 +953,33 @@
           </div>
         </div>
       </dialog>
+    </section>
+    <section id="rating-view" class="league-shell" aria-labelledby="rating-heading" hidden>
+      <header class="view-heading">
+        <div>
+          <h2 id="rating-heading" tabindex="-1">★ Rating</h2>
+          <p>O Elo atual de cada enxadrista. Cada ritmo tem o seu, e todos começam em 2500.</p>
+        </div>
+      </header>
+      <div class="league-tabs" role="group" aria-label="Ritmo">
+        <button type="button" id="rating-pace-classical" aria-pressed="false">Clássico</button>
+        <button type="button" id="rating-pace-rapid" aria-pressed="false">Rápido</button>
+        <button type="button" id="rating-pace-blitz" aria-pressed="false">Blitz</button>
+        <button type="button" id="rating-pace-bullet" aria-pressed="false">Bullet</button>
+      </div>
+      <p id="rating-status" class="event-stats-note" role="status"></p>
+      <div id="rating-list" class="rating-list" hidden>
+        <div class="event-stats-bar">
+          <input type="search" id="rating-search" placeholder="Buscar enxadrista..." aria-label="Buscar enxadrista" autocomplete="off">
+          <span id="rating-caption" class="league-muted"></span>
+        </div>
+        <div id="rating-table" class="event-stats-scroll" role="region" aria-label="Lista de rating" tabindex="0">
+          <table class="event-stats-table">
+            <thead><tr><th>Pos</th><th>Enxadrista</th><th>Elo</th><th title="Variação na última partida">Última</th><th title="Maior Elo já alcançado">Pico</th><th title="Partidas jogadas">J</th><th title="Vitórias">V</th><th title="Empates">E</th><th title="Derrotas">D</th></tr></thead>
+            <tbody id="rating-rows"></tbody>
+          </table>
+        </div>
+      </div>
     </section>
     <section id="history-view" class="history-shell" aria-labelledby="history-heading" hidden>
       <header class="view-heading history-heading">

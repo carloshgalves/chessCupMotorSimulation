@@ -201,6 +201,7 @@
   function show(){
     window.ChessSimHistoryNavigation?.leave();
     window.ChessSimLeagueNavigation?.hide();
+    window.ChessSimRatingNavigation?.hide();
     window.ChessSimCupNavigation?.hide();
     for(const id of ["arena","history","leagues","cups"]){
       $(id==="leagues"?"league-view":id==="cups"?"cup-view":id+"-view").hidden=true;

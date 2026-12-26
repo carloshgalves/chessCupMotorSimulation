@@ -905,7 +905,7 @@ def make_arena_handler(manager: ArenaManager, token: str):
                 else:
                     stream_events(self, report, manager.state)
             elif url.path in ("/", "/arena.js", "/arena.css", "/history.js", "/history_replay.js", "/history_stats.js", "/competition_rating.js", "/history.css", "/chess-board.js", "/chess-board.css", "/board-preferences.js", "/human-play.js", "/league.js", "/league.css", "/layout.css",
-                              "/cup.js", "/cup.css", "/competition-observer.js", "/event-stats.js", "/event-stats.css", "/eval-bar.js", "/eval-bar.css", "/representation.js", "/representation.css",
+                              "/cup.js", "/cup.css", "/competition-observer.js", "/event-stats.js", "/event-stats.css", "/rating-list.js", "/eval-bar.js", "/eval-bar.css", "/representation.js", "/representation.css",
                               "/history_archive.js", "/history_archive.css", "/my-games.js", "/my-games.css", "/viewer"):
                 asset = {"/": "arena.html", "/arena.js": "arena.js",
                          "/arena.css": "arena.css", "/history.js": "history.js",
@@ -920,6 +920,7 @@ def make_arena_handler(manager: ArenaManager, token: str):
                          "/league.css": "league.css", "/layout.css": "layout.css",
                          "/cup.js": "cup.js", "/cup.css": "cup.css",
                          "/competition-observer.js": "competition_observer.js",
+                         "/rating-list.js": "rating_list.js",
                          "/event-stats.js": "event_stats.js", "/event-stats.css": "event_stats.css",
                          "/eval-bar.js": "eval_bar.js", "/eval-bar.css": "eval_bar.css",
                          "/representation.js": "representation.js",
