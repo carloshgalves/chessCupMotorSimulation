@@ -2,21 +2,18 @@
  "mode": "run",
  "plan": "retune",
  "players": [
-  "alekhine",
-  "anand",
-  "carlsen",
-  "fischer",
-  "gligoric",
-  "grischuk",
-  "kamsky",
-  "kramnik",
-  "mamedyarov",
-  "marshall",
-  "petrosian",
-  "smyslov",
-  "taimanov",
-  "topalov",
-  "vachier-lagrave"
+  "anderssen",
+  "botvinnik",
+  "karpov",
+  "kasparov",
+  "larsen",
+  "lasker",
+  "nimzowitsch",
+  "reti",
+  "rubinstein",
+  "steinitz",
+  "tal",
+  "tarrasch"
  ],
- "note": "Amended correction for the registry engines whose diagnostic was INCONCLUSIVE; training rows of the cancelled launch are carried over; margins unchanged, registry untouched"
+ "note": "Amended correction for the registry engines whose diagnostic was FAIL; training rows of the cancelled launch are carried over; margins unchanged, registry untouched"
 }
