@@ -26,7 +26,7 @@ def test_new_real_events_are_homologated_and_legacy_ones_read_only(tmp_path, man
         raw = {"name": "Evento novo", "participants": ["fischer", "tal"]}
         ident = service.create(raw)["id"]
         assert service.detail(ident)["config"]["personality_mode"] == MODE
-        with pytest.raises(ValueError, match="Apenas personalidades homologadas"):
+        with pytest.raises(ValueError, match="Escolha os motores homologados"):
             service.create({**raw, "personality_mode": "legacy"})
         projected = service.create({**raw, "execution_mode": "fast_statistical"})["id"]
         assert "personality_mode" not in service.detail(projected)["config"]
@@ -76,7 +76,7 @@ def test_only_real_qualified_participants(factory):
 
 
 def test_missing_bundle_no_fallback(tmp_path):
-    with pytest.raises(ValueError, match="Bundle homologado"):
+    with pytest.raises(ValueError, match="Motores homologados ausentes"):
         resolve(tmp_path, SLUGS)
 
 

@@ -23,7 +23,9 @@ o lance jogado perde em relação ao melhor lance indicado pelo Stockfish. Menor
    menos de 500 posições do auge, entram as dos anos mais próximos, com peso 0,6.
 3. **Duas medições.** A funda, das campanhas anteriores, e uma rápida em posições
    novas do auge. A rápida é convertida para a escala da funda com posições medidas
-   das duas formas. As duas são combinadas pelo inverso do erro.
+   das duas formas. As duas são combinadas pelo inverso do erro. Na abertura e no meio-jogo
+   a rápida dava jogadores um pouco melhores do que a funda; um acréscimo de 0,15 e
+   0,08 ponto compensa essa diferença. Entraram 20.140 posições novas.
 4. **Fases com poucos dados** aproximam-se do nível que o próprio jogador mostrou
    nas outras fases, na proporção da incerteza.
 5. **Orçamento.** O número de nós em que a curva iguala o nível do jogador, com uma

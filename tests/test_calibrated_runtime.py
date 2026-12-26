@@ -34,7 +34,7 @@ def test_every_active_player_has_one_calculated_engine():
     assert set(players) == set(ROSTER) and len(ROSTER) == 64
     assert len({a["alias"] for a in players.values()}) == 64
     assert not {a["alias"] for a in players.values()} & {
-        a["alias"] for a in qualified.assets().values()}
+        a.get("alias") for a in qualified.assets().values()}
     for asset in players.values():
         for phase, recipe in asset["phase_recipes"].items():
             assert 20_000 <= recipe["cap"] <= qualified.CALIBRATED_NODE_CAP

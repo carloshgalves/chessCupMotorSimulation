@@ -91,7 +91,7 @@ def test_real_starts_balanced_and_distinct():
 def test_live_roster_and_candidate_cannot_replace_anchor(tmp_path):
     current = assets()
     plan = {"frozen_registry_sha256": policy.digest(current), "players": {
-        p.slug: {} for p in runner.load_roster() if p.slug not in current}}
+        slug: {} for slug in sorted(runner.campaign_slugs()) if slug not in current}}
     assert len(runner.candidates(plan, tmp_path)) == 64
     slug = next(iter(plan["players"]))
     proof = dict(identity=["schema", slug, policy.digest(plan)], status="PREFLIGHT_PASSED")
