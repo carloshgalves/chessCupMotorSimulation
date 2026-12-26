@@ -37,9 +37,9 @@
     STALEMATE:"Afogamento", INSUFFICIENT_MATERIAL:"Material insuficiente",
     THREEFOLD_REPETITION:"Repetição de posição",
     FIFTY_MOVES:"Regra dos 50 lances", OperatorStop:"Interrupção solicitada",
-    ServerShutdown:"Servidor encerrado", ServerRestart:"Servidor reiniciado",
-    EngineFailure:"Falha do motor", CheckpointMismatch:"Checkpoint divergente",
-    PlyLimit:"Limite de lances", WallTimeLimit:"Limite de execução",
+    ServerShutdown:"Aplicativo fechado", ServerRestart:"Aplicativo reiniciado",
+    EngineFailure:"Falha do adversário", CheckpointMismatch:"Partida salva com problema",
+    PlyLimit:"Limite de lances", WallTimeLimit:"Limite de duração",
   })[value] || value || "Sem causa definida";
   const initial = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 
@@ -104,10 +104,9 @@
     }
     select.value=(listed.find(p=>p.slug===existing)||listed[0])?.slug||"";
     state.ready=state.qualifiedReady&&listed.length>0;
-    el("human-availability").textContent=state.qualifiedReady?listed.length+
-      " personalidades homologadas. Repertório e busca são fixos, definidos na homologação de cada uma.":
-      "Motores homologados não instalados. Execute "+
-      "python -m chesssim.qualified_runtime prepare --rodent com a pasta do Rodent.";
+    el("human-availability").hidden=state.qualifiedReady;
+    el("human-availability").textContent=state.qualifiedReady?"":
+      "Os enxadristas ainda não foram instalados. Siga as instruções do terminal.";
   }
   function syncOpponents(arena) {
     const ready=arena.qualified_ready===true;
@@ -130,14 +129,14 @@
   }
   async function send(path,data) {
     if(!capability || capability.length<32)
-      throw new Error("Abra a URL local completa com token emitida pelo terminal.");
+      throw new Error("Abra o endereço completo mostrado no terminal.");
     const response=await fetch(path,{
       method:"POST",headers:{"Content-Type":"application/json",
                              "X-Chesssim-Token":capability},
       cache:"no-store",body:JSON.stringify(data)
     });
     const json=await response.json();
-    if(!response.ok)throw new Error(json.error||"Comando recusado pelo servidor.");
+    if(!response.ok)throw new Error(json.error||"Não foi possível fazer isso agora.");
     return json;
   }
   async function refresh() {
@@ -163,7 +162,7 @@
       render();
       void flushPremove();
     } catch(e) {
-      if(state.mode==="human")feedback("Sem atualização local: "+e.message,true);
+      if(state.mode==="human")feedback("Sem conexão: "+e.message,true);
     }
   }
   function setTab(next) {
@@ -210,16 +209,13 @@
     const dl=el("human-info-details");
     dl.replaceChildren();
     if(!g)return;
-    const qualified=g.config.profile_source==="qualified";
-    const details=[
-      ["Adversário",g.config.opponent],["Perfil",qualified?"Homologado":g.config.profile_source==="shared_simple"?
-        "Rodent Simple compartilhado — não calibrado":"Individual — não homologado"],["Você",signed[g.config.color]],
-      ["Busca",qualified?"Fixa, definida na homologação":"Profundidade "+g.config.depth],
-      ["Abertura",qualified?"Repertório histórico":g.config.opening_mode==="internal"?
-        "Livro interno UCI":"Sem livro"],
-      ["Ritmo",g.config.preset],["Lances",String(g.revision)],
-      ["Origem","Jogo local contra Rodent IV; não é partida histórica"]
-    ];
+    const pace={blitz:"Blitz · 3+2",bullet:"Bullet · 1+0",rapid:"Rápido · 15+10",
+      classical:"Clássico · 60+30",none:"Sem relógio",custom:"Personalizado"};
+    const opponent=state.players?.find?.(p=>p.slug===g.config.opponent)?.name||
+      (g.config.color==="white"?g.black:g.white);
+    const details=[["Adversário",opponent],["Você",signed[g.config.color]],
+      ["Ritmo",pace[g.config.preset]||g.config.preset],
+      ["Lances",String(Math.ceil(g.revision/2))]];
     for(const [label,value] of details) {
       const dt=document.createElement("dt"),dd=document.createElement("dd");
       dt.textContent=label;dd.textContent=value;dl.append(dt,dd);
@@ -302,8 +298,13 @@
       fen:shown.fen,last:shown.last
     },state.displayPly);
     orientation(g);
+    liveEval?.update(shown.fen);
     decorate(g);
   }
+  // Off until asked for: the bar would help the person who is playing.
+  const liveEval=window.ChessSimEval?.attach(board.parentNode,{
+    toggleHost:el("human-board-tools"),key:"chesssim-eval-play",initial:false,
+    flipped:()=>state.flipped});
   function render() {
     if(state.mode!=="human")return;
     const g=state.game;
@@ -319,7 +320,7 @@
         state.displayPly !== g.revision)) cancelDrag();
     displayBoard(g);
     const blackAtBottom=g?.config.color==="black";
-    el("human-black-name").textContent=!g?"Adversário (motor UCI)":
+    el("human-black-name").textContent=!g?"Adversário":
       blackAtBottom?g.white:g.black;
     el("human-white-name").textContent=!g?"Você":
       blackAtBottom?g.black:g.white;
@@ -332,15 +333,15 @@
       executing?"Pré-move em execução":
       pacing?"Reproduzindo os lances":
       !ongoing?humanStatus(g.status):
-      yours?"Sua vez":premove?"Motor pensando · pré-move pronto":"Motor pensando";
+      yours?"Sua vez":premove?"Adversário pensando · pré-move pronto":"Adversário pensando";
     el("human-turn-detail").textContent=!g?
       "Selecione um adversário para jogar.":
-      executing?"Aguardando confirmação do servidor; não é possível cancelar um lance já enviado.":
-      pacing?"O jogo continua no tempo real; o tabuleiro apresenta cada lance em sequência.":
+      executing?"Seu lance foi enviado.":
+      pacing?"":
       !ongoing?"Resultado "+g.result+" · "+humanTermination(g.termination):
       yours?"Selecione uma peça e sua casa de destino.":
-      premove?"Pré-move "+premove.uci+" pendente: será validado após o lance do motor.":
-       "O servidor está calculando o próximo lance.";
+      premove?"Pré-move "+premove.uci+" pendente: será jogado na sua vez.":
+       "";
     const selfMoved=ongoing&&!state.pending;
     el("human-draw").disabled=!selfMoved;
     el("human-claim").disabled=!yours||state.pending;
@@ -391,7 +392,7 @@
           clearPremove();
           feedback("Pré-move não executado: "+e.message,true);
         } else {
-          feedback("Pré-move aceito; aguardando sincronização: "+e.message,true);
+          feedback("Pré-move aceito: "+e.message,true);
         }
       } else feedback(e.message,true);
       return null;
@@ -430,14 +431,14 @@
     el("human-premove-cancel").disabled=!premove||premove.phase==="sending";
     el("human-premove-status").textContent=premove?
       "Pré-move: "+premove.uci+(premove.phase==="sending"?
-        " · executando, aguardando confirmação":
-        " · aguardando o motor"):
+        " · enviado":
+        " · preparado"):
       "Nenhum pré-move pendente";
     if(state.game && board.children.length===64)decorate(state.game);
   }
   function clearPremove(message) {
     if(message && premove?.phase==="sending") {
-      feedback("Pré-move já enviado; aguarde a confirmação do servidor.");
+      feedback("O pré-move já foi enviado.");
       return;
     }
     premove=null;
@@ -730,7 +731,7 @@
       // Never create an annotation mark when cancelling a queued premove.
       // A move already submitted to the server cannot be undone here.
       if(premove.phase==="queued")clearPremove("Pré-move cancelado.");
-      else feedback("Pré-move já enviado; aguarde a confirmação do servidor.");
+      else feedback("O pré-move já foi enviado.");
       event.preventDefault?.();
       return true;
     }
@@ -969,7 +970,7 @@
   el("human-form").addEventListener("submit",async e=>{
     e.preventDefault();
     if(!el("human-form").reportValidity())return;
-    feedback("Iniciando a partida no motor UCI...");
+    feedback("Preparando a partida…");
     clearPremove();
     await command("/api/arena/human/start",currentConfig());
   });

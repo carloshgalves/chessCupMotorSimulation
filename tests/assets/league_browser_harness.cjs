@@ -230,7 +230,7 @@ const flush=async()=>{
   assert(historyCalls>0);
   $("league-tab-details").events.click();
   assert.equal($("league-pane-details").hidden,false);
-  assert($("league-detail-facts").children.length>=14);
+  assert($("league-detail-facts").children.length>=8);
 
   $("league-player-search").value="Jogador 1";
   $("league-tab-standings").events.click();
@@ -244,7 +244,7 @@ const flush=async()=>{
   $("league-create-count").value="32";
   $("league-create-count").events.change();
   assert.equal($("league-create-submit").disabled,true);
-  assert($("league-participant-caption").textContent.includes("Só 21 personalidades"));
+  assert($("league-participant-caption").textContent.includes("Só 21 enxadristas"));
   // A league created with the removed legacy engines is read-only.
   league.execution_mode="engine_full";
   lastConfig.execution_mode="engine_full";
@@ -253,6 +253,6 @@ const flush=async()=>{
   timers.find(t=>t.ms===2500).fn();
   await flush();
   assert.equal($("league-run").disabled,true);
-  assert($("league-run-note").textContent.includes("Legado"));
+  assert($("league-run-note").textContent.includes("versão anterior"));
   console.log("League browser smoke: PASS");
 })().catch(error=>{console.error(error);process.exitCode=1;});

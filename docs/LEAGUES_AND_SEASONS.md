@@ -33,7 +33,7 @@ Os arquivos ficam sob \`<workspace>/leagues/league-<id>/\`:
 
 A **gravação de um jogo** segue: PGN atômico (se real) → recibo atômico → append e \`fsync\` do journal. Se o processo cair depois do recibo e antes do append, a próxima operação explícita de execução reconciliará o recibo comprovado sem refazer o jogo. As rotas GET exibem recibos comprovados mesmo antes da reconciliação, **sem escrever arquivos**. A reabertura do servidor converte uma execução deixada em RUNNING em PAUSED: a retomada exige comando explícito.
 
-A Arena mantém exclusão mútua de **Duelo, Jogar e Ligas**. O comando **Executar rodada** processa somente a rodada atual, serialmente, para não esgotar CPU/RAM. **Pausar temporada** solicita parada **após a partida em andamento**. Fechar a aba não interrompe o servidor nem concede tempo extra aos motores. A saída é confirmada por checkpoints; partidas incompletas continuam pendentes.
+A Arena mantém exclusão mútua de **Duelo, Jogar e Ligas**. **Começar liga** joga todas as partidas restantes, uma após a outra e uma por vez, para não esgotar CPU/RAM. **Pausar liga** para **ao fim da partida em andamento**; um segundo clique (**Parar agora**) interrompe a partida, que fica pendente. Fechar a aba não interrompe o servidor nem concede tempo extra aos motores. A saída é confirmada por checkpoints; partidas incompletas continuam pendentes.
 
 As operações de API escrevendo estado exigem Host loopback, Origin local exata, token de autorização no fragmento da URL e corpo JSON estrito de até 4 KiB. Identificadores externos têm regex fixa e não viram caminhos arbitrários. Não há persistência do token em arquivos de temporada. O hash SHA-256 verifica consistência local; não é certificado de autenticidade externa.
 

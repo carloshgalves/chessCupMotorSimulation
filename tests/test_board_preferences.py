@@ -143,7 +143,6 @@ def test_board_preferences_both_html_surfaces_have_controls():
             match = re.search(rf'<select id="board-pref-{name}">(.*?)</select>', html, re.S)
             assert match
             assert len(re.findall(r'<option value="[^"]+">', match.group(1))) == n
-        assert "Somente visualização" in html or "Execução local" in html
 
 
 def test_source_code_cannot_forward_board_prefs_to_duel_engine():

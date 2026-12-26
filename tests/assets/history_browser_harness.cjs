@@ -147,7 +147,7 @@ function descendants(node) {
 
   $("history-next").events.click();
   assert.equal($("history-position").textContent.includes("2 de 64"),true);
-  assert($("history-selected").textContent.includes("Em curadoria"));
+  assert(!$("history-selected").textContent.includes("curadoria"));
   assert($("history-selected").textContent.includes("Retrato não disponível"));
   $("history-prev").events.click();
   await $("history-open").events.click();
@@ -166,7 +166,7 @@ function descendants(node) {
   assert.equal($("history-games-section").hidden,false);
   assert($("history-games-status").textContent.includes("Nenhuma partida"));
   assert.equal($("history-stats-section").hidden,false);
-  assert($("history-stats-empty").textContent.includes("Sem partidas"));
+  assert($("history-stats-empty").textContent.includes("Nenhuma partida"));
   $("history-back").events.click();
   assert.equal($("history-position").textContent.includes("1 de 64"),true);
   $("tab-arena").events.click();

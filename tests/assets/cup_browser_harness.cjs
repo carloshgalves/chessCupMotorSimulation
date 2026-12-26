@@ -102,6 +102,7 @@ for(const kind of ["standard","world_champions","women","custom"]){
 const reply=payload=>({ok:true,json:async()=>payload});
 const cid="cup-0123456789abcdef";
 const gId="r01-m01-s0-g1";
+let secondMatch=false,expectedRun={};
 function gameRecord(){
   return {
     id:gId,round:1,stage:"classical",
@@ -138,7 +139,10 @@ function detail(){
     status:completed?"PAUSED":"READY",champion:null,
     completed_games:completed?1:0,completed_matches:0,total_matches:1,
     current_game:null,available_pgn:fakeReal?1:0,
-    config,bracket:[{round:1,matches:[game]}],
+    config,bracket:[{round:1,matches:secondMatch?[game,{...game,id:"r01-m02",
+      players:["player2","player3"],score:{player2:0,player3:0},games:[],
+      next_game:{...game.next_game,id:"r01-m02-s0-g1",match_id:"r01-m02",
+        white:"player2",black:"player3"}}]:[game]}],
     next_game:game.next_game,
     recent:r,source_warning:fakeReal?
       "Motor real: fidelidade histórica não comprovada":
@@ -166,7 +170,7 @@ const fetch=async(path,options={})=>{
       return reply({id:cid,status:"READY"});
     }
     if(path==="/api/cups/"+cid+"/run"){
-      assert.deepEqual(data,{});
+      assert.deepEqual(data,expectedRun);
       completed=true;sequence++;
       cup.status="PAUSED";
       return reply({id:cid,status:"RUNNING",game:gId,stage:"classical"});
@@ -264,11 +268,11 @@ async function flush(){
   await $("cup-run").events.click();
   await flush();
   assert.equal(sequence,1);
-  assert($("cup-feedback").textContent.includes("Partida concluída"));
+  assert($("cup-feedback").textContent.includes("Copa"));
   assert.equal($("cup-progress-games").textContent,"1");
   assert($("cup-performance-record").textContent.includes("1 partidas"));
   assert.equal($("cup-export-pgn").disabled,true);
-  assert($("cup-open-match").textContent.includes("sem tabuleiro"));
+  assert($("cup-open-match").textContent.includes("Ver placares"));
   $("cup-open-match").events.click();
   assert.equal($("cup-pane-matches").hidden,false);
   assert.equal(replayCount,0,"Synthetic projections must never invent a replay");
@@ -314,12 +318,28 @@ async function flush(){
   $("cup-replay-close").events.click();
   assert.equal($("cup-replay-dialog").open,false);
   assert.equal($("cup-run").disabled,true,"legacy cups are read-only");
-  assert($("cup-run-warning").textContent.includes("Legado"));
+  assert($("cup-run-warning").textContent.includes("versão anterior"));
   original.personality_mode="qualified";
   timers.find(t=>t.ms===2500).fn();
   await flush();
   assert.equal($("cup-run").disabled,false);
   assert.equal($("cup-run-warning").textContent,"");
+  // Any pairing that has its players can be played before the others.
+  secondMatch=true;
+  timers.find(x=>x.ms===2500).fn();
+  await flush();
+  assert.equal($("cup-run-match").hidden,true,"the natural next game needs no shortcut");
+  $("cup-tab-matches").events.click();
+  const other=$("cup-matches").children.find(x=>
+    x.children.some(y=>String(y.textContent).includes("Confronto 2")));
+  assert(other,"pairings are numbered for people");
+  other.events.click();
+  assert.equal($("cup-run-match").hidden,false);
+  expectedRun={match:"r01-m02"};
+  await $("cup-run-match").events.click();
+  await flush();
+  assert.equal(sequence,2);
+  secondMatch=false;
   $("cup-new").events.click();
   await flush();
   // A real cup offers homologated players only; a projection keeps the roster.
@@ -335,7 +355,7 @@ async function flush(){
   $("cup-execution").value="engine_full";
   $("cup-execution").events.change();
   assert.equal($("cup-save").disabled,true);
-  assert($("cup-roster-note").textContent.includes("Homologação pendente: Jogador 61"));
+  assert($("cup-roster-note").textContent.includes("Ainda não jogam: Jogador 61"));
   const custom=$("cup-creation-presets").children.find(
     button=>button.dataset.cupPreset==="custom");
   custom.events.click();

@@ -458,3 +458,100 @@ def test_explicit_draw_seed_can_reproduce_the_bracket(manager):
     game_id = "r01-m01-s0-g1"
     assert opening_seed(first["id"], first["config"], game_id, 1) != opening_seed(
         second["id"], second["config"], game_id, 1)
+
+
+def test_the_user_picks_which_pairing_is_played_first(manager):
+    ident=manager.create(settings(players=("fischer","tal","karpov","kasparov")))["id"]
+    first,second=manager.detail(ident)["bracket"][0]["matches"]
+    with pytest.raises(CupInput,match="aguarda"):
+        manager.run(ident,match="r02-m01")
+    with pytest.raises(CupInput,match="não encontrado"):
+        manager.run(ident,match="r09-m01")
+    assert manager.run(ident,match=second["id"])["game"].startswith(second["id"])
+    after=await_game(manager,ident)["bracket"][0]["matches"]
+    assert not after[0]["games"]
+    assert len(after[1]["games"])==1
+    for _ in range(11):
+        if manager.detail(ident)["bracket"][0]["matches"][1]["winner"]:
+            break
+        manager.run(ident,match=second["id"]);await_game(manager,ident)
+    with pytest.raises(CupInput,match="decidido"):
+        manager.run(ident,match=second["id"])
+    assert run_to_completion(manager,ident,max_steps=40)["champion"]
+
+
+def test_women_tournament_games_can_be_played_in_any_order(manager):
+    from chesssim.cup_rules import presets
+    players=presets()["women"]["participants"]
+    ident=manager.create(settings(preset="women",players=players))["id"]
+    late=manager.detail(ident)["rounds"][6]["games"][1]["id"]
+    assert manager.run(ident,match=late)["game"]==late
+    detail=await_game(manager,ident)
+    assert detail["completed_games"]==1
+    with pytest.raises(CupInput,match="disputada"):
+        manager.run(ident,match=late)
+    manager.run(ident,auto=True)
+    assert await_game(manager,ident)["completed_games"]==20
+
+
+def test_automatic_cup_finishes_the_chosen_pairing_then_the_rest(manager):
+    ident=manager.create(settings(players=("fischer","tal","karpov","kasparov")))["id"]
+    second=manager.detail(ident)["bracket"][0]["matches"][1]["id"]
+    manager.run(ident,match=second,auto=True)
+    done=await_game(manager,ident)
+    assert done["status"]=="COMPLETED" and done["champion"]
+    order=[g["id"] for g in sorted(done["recent"],key=lambda g:g["finished_utc"])]
+    mine=[g for g in order if g.startswith(second)]
+    assert order[:len(mine)]==mine
+
+
+def test_pause_lets_the_game_finish_and_a_second_request_interrupts_it(manager,monkeypatch):
+    import threading
+    entered,release=threading.Event(),threading.Event()
+    monkeypatch.setattr(cups,"resolve_qualified",qualified_stub.resolve)
+    seen=[]
+    def runner(root,spec,config,resources,stop):
+        seen.append(spec["id"]);entered.set()
+        while not stop() and not release.is_set():
+            time.sleep(.01)
+        assert stop()
+        return "",{"status":"INCOMPLETE","result":"*","termination":"OperatorStop"}
+    manager.runner=runner
+    ident=manager.create(settings(execution_mode="engine_full"))["id"]
+    manager.run(ident,auto=True)
+    assert entered.wait(5)
+    assert manager.pause(ident)["stopping"] is False
+    time.sleep(.1)
+    assert manager.busy and manager.detail(ident)["pause_requested"]
+    assert manager.pause(ident)["stopping"] is True
+    after=await_game(manager,ident)
+    assert (after["status"],after["completed_games"],len(seen))==("PAUSED",0,1)
+    assert not after["pause_requested"]
+
+
+def test_a_pairing_can_be_queued_while_the_cup_is_running(manager,monkeypatch):
+    import threading
+    entered=threading.Event()
+    monkeypatch.setattr(cups,"resolve_qualified",qualified_stub.resolve)
+    def runner(root,spec,config,resources,stop):
+        entered.set()
+        while not stop():
+            time.sleep(.01)
+        return "",{"status":"INCOMPLETE","result":"*","termination":"OperatorStop"}
+    manager.runner=runner
+    ident=manager.create(settings(execution_mode="engine_full",
+                                  players=("fischer","tal","karpov","kasparov")))["id"]
+    second=manager.detail(ident)["bracket"][0]["matches"][1]["id"]
+    manager.run(ident,auto=True)
+    assert entered.wait(5)
+    try:
+        with pytest.raises(CupInput):
+            manager.run(ident,match="r02-m01",auto=True)
+        assert manager.run(ident,match=second,auto=True)["queued"]==second
+        assert manager.detail(ident)["queued"]==second
+        computed=manager._state(manager._manifest(ident))
+        assert manager._after(computed,computed["next_game"])["match_id"]==second
+        assert manager._after(computed,computed["next_game"])["id"]==computed["next_game"]["id"]
+    finally:
+        manager.pause(ident);manager.pause(ident)
+        await_game(manager,ident)

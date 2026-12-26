@@ -211,3 +211,5 @@ button.primary{background:#4d856f;border-color:#78b69a;color:#fff;flex:1}
 .custom-profile-list{list-style:none;padding:0;margin:11px 0;display:grid;gap:7px;max-height:250px;overflow:auto}
 .custom-profile-list li{border:1px solid var(--border);background:#102128;border-radius:8px;
   padding:8px 10px;font-size:.82rem;overflow-wrap:anywhere;color:#d2e5df}
+.app-footer{margin:24px 0 8px;text-align:center;color:#9fb5b8;font-size:.8rem}
+#connection:empty{display:none}

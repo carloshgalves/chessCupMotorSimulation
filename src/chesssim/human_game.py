@@ -22,6 +22,7 @@ import chess.pgn
 from .catalog import find_player, load_roster
 from . import qualified_runtime
 from .clock_guard import DESCRIPTION as CLOCK_GUARD, guard
+from .endgame import game_outcome
 from .matches import _atomic_text, _open_engine
 from .opening_books import select_book_move
 from .peak_windows import CLOCK_PRESETS
@@ -312,7 +313,7 @@ class HumanGame:
         self._data["updated_utc"] = _utc()
         # Threefold repetition and 50-move draws require a claim by the
         # player; fivefold/75-move draws are automatic per chess rules.
-        outcome = self._board.outcome(claim_draw=False)
+        outcome = game_outcome(self._board, claim_draw=False)
         if outcome:
             self._finish_locked(outcome.result(), outcome.termination.name)
         elif self._board.ply() >= 400:

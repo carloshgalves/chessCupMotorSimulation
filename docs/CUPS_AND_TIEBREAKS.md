@@ -45,7 +45,9 @@ Arquivos em \`<workspace>/cups/cup-<id>/\`:
 - \`receipts/<game-id>.json\`: um recibo com SHA-256, resultado, fonte, clocks, fase, hash de PGN (quando real), lances de tempo sintéticos (quando aplicável).
 - \`games/<game-id>.pgn\`: somente jogos UCI realmente concluídos e validados.
 
-O checkpoint escreve PGN antes de recibo, ambos por substituição atômica. Um PGN órfão de queda anterior **não** é contado: ao repetir a tentativa, fica arquivado com sufixo \`orphan\`. Recibos duplicados são recusados. A chave/resultado é reconstruída de recibos verificados, nunca de um escore mutável. GETs não gravam dados; na reinicialização, um estado RUNNING é convertido em PAUSED e exige retomada explícita. Fechar o navegador não para o servidor. O botão **Pausar** solicita parada cooperativa; partidas incompletas não avançam resultados.
+O checkpoint escreve PGN antes de recibo, ambos por substituição atômica. Um PGN órfão de queda anterior **não** é contado: ao repetir a tentativa, fica arquivado com sufixo \`orphan\`. Recibos duplicados são recusados. A chave/resultado é reconstruída de recibos verificados, nunca de um escore mutável. GETs não gravam dados; na reinicialização, um estado RUNNING é convertido em PAUSED e exige retomada explícita. Fechar o navegador não para o servidor. **Começar Copa** encadeia as partidas até o campeão. **Pausar** para ao fim da partida em andamento; um segundo clique (**Parar agora**) a interrompe, e partidas incompletas não avançam resultados.
+
+Qualquer confronto com os dois jogadores definidos pode ser jogado antes dos outros: selecione-o e use **Jogar este confronto**. Com a Copa em andamento, o botão **Jogar em seguida** o coloca como próximo. O confronto iniciado vai até a decisão e depois a Copa segue a ordem da chave. Na API, `POST /api/cups/{id}/run` aceita `{"match": "r01-m15"}`.
 
 Uma execução de Copa é mutuamente exclusiva com Duelo, Jogar e Liga no workspace da Arena. A CPU executa apenas uma partida por vez. Os endpoints de escrita exigem Host loopback, Origin local, token de capacidade no fragmento da URL, JSON estrito e IDs com regex; frontend usa nós DOM/textContent, não HTML arbitrário.
 
@@ -93,7 +95,7 @@ Os dados observados do simulador não descrevem as vitórias de Lasker, Steinitz
 
 ## Sorteio e reencontros
 
-Cada nova Copa recebe uma semente aleatória no servidor quando o campo de semente fica vazio. O valor sorteado fica gravado na configuração e aparece na interface. Uma semente digitada permite reproduzir voluntariamente o chaveamento.
+Cada nova Copa recebe uma semente aleatória no servidor quando a requisição não informa uma. O valor sorteado fica gravado na configuração. Uma semente enviada pela API permite reproduzir voluntariamente o chaveamento.
 
 As novas partidas reais registram também uma semente de repertório por partida e tentativa, derivada da identidade da Copa. Mesmo uma reprodução voluntária do chaveamento recebe novas escolhas de repertório. Os perfis, profundidades e limites de nós homologados permanecem preservados.
 

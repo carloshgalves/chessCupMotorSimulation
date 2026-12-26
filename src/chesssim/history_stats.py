@@ -22,6 +22,7 @@ import chess.pgn
 
 from .catalog import load_roster
 from .peak_windows import CLOCK_PRESETS
+from .endgame import proven_outcome
 from .game_diversity import mainline_identity
 from .history_games import (
     InvalidCatalogue, MAX_MANIFEST_BYTES, MAX_PGN_BYTES, _game, _json, _read,
@@ -127,7 +128,8 @@ def _validated_result(game: chess.pgn.Game, white: str, black: str,
     # Every scored finish requires a terminal board result or a documented
     # time forfeit. PGN headers and summary alone cannot prove a win.
     board = game.end().board()
-    outcome = board.outcome(claim_draw=True)
+    outcome = proven_outcome(board, game.headers.get("Termination")
+                             if status == "COMPLETED" else None)
     if meta.get("termination") is not None and (
             meta["termination"] != game.headers.get("Termination")):
         raise InvalidCatalogue("Terminação diverge do PGN")
@@ -371,7 +373,7 @@ def _tournament_attempt(root: Path, run: Path, state: dict,
             raise InvalidCatalogue("Proveniência do torneio inconsistente")
         _validated_result(game, white, black, names, "COMPLETED", result, meta)
         if meta["termination"] != "TimeForfeit":
-            outcome = game.end().board().outcome(claim_draw=True)
+            outcome = proven_outcome(game.end().board(), meta["termination"])
             if outcome is None or outcome.result() != result:
                 raise InvalidCatalogue("Resultado não terminado no tabuleiro")
         else:

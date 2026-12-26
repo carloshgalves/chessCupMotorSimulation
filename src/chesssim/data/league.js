@@ -13,13 +13,13 @@
   };
   const statuses = {
     READY:"Nova",RUNNING:"Em andamento",PAUSED:"Pausada",
-    COMPLETED:"Concluída",FAILED:"Atenção"
+    COMPLETED:"Concluída",FAILED:"Interrompida"
   };
   const modes = {rapid:"Rápido · 15+10",classical:"Clássico · 60+30",
                  blitz:"Blitz · 3+2",bullet:"Bullet · 1+0"};
   const formats = {single:"Turno único",double:"Turno e returno"};
-  const executions = {engine_full:"Motor UCI real",
-                      fast_statistical:"Projeção estatística"};
+  const executions = {engine_full:"Jogadas lance a lance",
+                      fast_statistical:"Simulação rápida · só placares"};
   const $view=$("league-view");
   const el=(tag,cls,text)=>{
     const node=document.createElement(tag);
@@ -79,7 +79,7 @@
   }
   async function send(path,body={}){
     if(!token||token.length<32)
-      throw new Error("Abra a URL com token completo informada pelo comando arena.");
+      throw new Error("Abra o endereço completo mostrado no terminal.");
     const response=await fetch(safeUrl(path),{
       method:"POST",cache:"no-store",
       headers:{"Content-Type":"application/json","X-Chesssim-Token":token},
@@ -146,9 +146,8 @@
     const need=Number($("league-create-count").value);
     const playable=state.players.filter(p=>p.qualified===true).length;
     $("league-participant-caption").textContent=n+" de "+need+
-      " jogadores selecionados."+(!isEngine()?" Projeção sem motor real.":
-      need>playable?" Só "+playable+" personalidades estão homologadas; escolha uma liga menor.":
-      " Todas as personalidades são homologadas.");
+      " jogadores selecionados."+(!isEngine()?"":
+      need>playable?" Só "+playable+" enxadristas jogam por enquanto; escolha uma liga menor.":"");
     $("league-create-submit").disabled=state.pending||n!==need||!token;
   }
   $("league-create-count").addEventListener("change",()=>selectCount(true));
@@ -196,14 +195,14 @@
     }
     if(config.points.win<=config.points.draw||
        config.points.draw<config.points.loss){
-      notify("Pontuação: vitória > empate >= derrota.",true);return;
+      notify("A vitória deve valer mais que o empate, e o empate não menos que a derrota.",true);return;
     }
     await execute(async()=>{
       const created=await send("/api/leagues/create",config);
       state.id=created.id;state.tab="standings";state.round=null;
       state.historyOffset=0;state.historyPlayer="";
       state.lastRoundKey=null;state.lastHistoryKey=null;
-      notify("Liga criada. Escolha Executar rodada para iniciar.");
+      notify("Liga criada. É só começar!");
     });
   });
   async function refresh(force=false){
@@ -301,7 +300,7 @@
     $("league-selection").hidden=false;
     $("league-season-name").textContent="♜ "+g.name;
     replace("league-season-tags",
-      tag(g.season+" · Simulação local"),
+      tag(g.season),
       tag(modes[g.modality]||g.modality),
       tag(g.participants_count+" jogadores"),
       tag(formats[g.format]||g.format));
@@ -323,15 +322,19 @@
       g.status==="COMPLETED"||g.status==="RUNNING"||
       (state.arenaBusy&&g.status!=="RUNNING")||!token||
       retired;
-    $("league-run").textContent=g.status==="PAUSED"||g.status==="FAILED"?
-      "▶ Retomar rodada":"▶ Executar rodada";
-    $("league-pause").disabled=state.pending||g.status!=="RUNNING"||!token;
+    const running=g.status==="RUNNING";
+    $("league-run").hidden=g.status==="COMPLETED";
+    $("league-run").textContent=running?"● Liga em andamento":
+      g.completed_games?"▶ Continuar liga":"▶ Começar liga";
+    $("league-pause").disabled=state.pending||!running||!token;
+    $("league-pause").textContent=g.pause_requested?"■ Parar agora":"Ⅱ Pausar liga";
     $("league-export-json").disabled=state.pending;
     $("league-export-pgn").disabled=state.pending||g.available_pgn===0;
     $("league-run-note").textContent=retired&&g.status!=="COMPLETED"?
-      "Criada com o Legado, que foi retirado. Disponível só para consulta; crie outra liga para jogar.":
-      g.message||(g.execution_mode==="fast_statistical"?
-       "Projeção, sem lances UCI nem PGN.":"Execução real: 1 partida por vez");
+      "Criada em uma versão anterior. Você pode rever as partidas, mas não continuar esta liga.":
+      running?(g.pause_requested?"Vai parar ao fim desta partida.":
+        "Ao fim de cada partida, a próxima começa sozinha."):
+      g.status==="FAILED"?(g.message||"A partida não pôde ser concluída."):"";
     updateTabs();
     if(state.tab==="standings")drawTable();
     if(state.tab==="rounds")drawRounds();
@@ -400,16 +403,14 @@
     const players=el("span",null,
       (match.white_name||match.name_white||meaningfulName(match.white))+" × "+
       (match.black_name||match.name_black||meaningfulName(match.black)));
-    const result=el("strong",null,match.result||"Pendente");
+    const result=el("strong",null,match.result||(match.status==="RUNNING"?"Ao vivo":"A jogar"));
     item.append(prefix,players,result);
     if(match.source!=="fast_statistical" && (match.pgn || match.status==="RUNNING")){
-      const watch=el("button",null,"Assistir / replay");watch.type="button";
+      const watch=el("button",null,match.status==="RUNNING"?"Assistir":"Rever");watch.type="button";
       watch.addEventListener("click",()=>window.CompetitionObserver.open("leagues",state.league.id,match.id||match.match_id));item.append(watch);
     }
-    if(match.source==="fast_statistical")
-      item.title="Resultado sintético: não há PGN nem jogo UCI";
-    else if(match.finished_utc)
-      item.title="Concluída "+date(match.finished_utc)+" (horário local)";
+    if(match.finished_utc)
+      item.title="Concluída "+date(match.finished_utc)+"";
     return item;
   }
   function drawRounds(){
@@ -500,39 +501,35 @@
     const g=state.league;if(!g)return;
     const config=g.config;
     const rows=[
-      ["Nome",g.name],["Temporada fictícia",g.season],
+      ["Nome",g.name],["Temporada",g.season],
       ["Participantes",g.participants_count+" enxadristas"],
       ["Formato",formats[g.format]],
       ["Controle de tempo",modes[g.modality]],
-      ["Execução",executions[g.execution_mode]],
-      ["Motor","Rodent IV (apenas no modo UCI real)"],
-      ["Personalidades",config.personality_mode==="qualified"?"Homologadas":config.execution_mode==="engine_full"?"Legado (retirado)":"Projeção sem motor"],
-      ["Busca",config.personality_mode==="qualified"?"Definida na homologação de cada motor":config.execution_mode==="engine_full"?config.depth+" níveis":"Nenhuma"],
+      ["Partidas",executions[g.execution_mode]],
       ["Pontuação","Vitória "+config.points.win+
                     ", empate "+config.points.draw+
                     ", derrota "+config.points.loss],
-      ["Desempates","Pontos, vitórias, confronto direto completo (2), SB, slug"],
-      ["Criada (local)",date(g.created_utc)],
-      ["Iniciada (local)",date(g.execution_started_utc)],
-      ["Atualizada (local)",date(g.updated_utc)]
+      ["Desempates","Vitórias, confronto direto e Sonneborn–Berger"],
+      ["Criada em",date(g.created_utc)],
+      ["Iniciada em",date(g.execution_started_utc)],
+      ["Atualizada em",date(g.updated_utc)]
     ];
     const dl=$("league-detail-facts");dl.replaceChildren();
     for(const [title,value] of rows)
       dl.append(el("dt",null,title),el("dd",null,value));
-    $("league-source-warning").textContent=g.source_warning;
   }
   $("league-run").addEventListener("click",()=>{
     const g=state.league;if(!g)return;
     execute(async()=>{
-      const data=await send("/api/leagues/"+g.id+"/run");
-      notify("Rodada "+(data.round||"")+" iniciada. Execução serial no servidor.");
+      await send("/api/leagues/"+g.id+"/run");
+      notify("");
     });
   });
   $("league-pause").addEventListener("click",()=>{
     const g=state.league;if(!g)return;
     execute(async()=>{
       const data=await send("/api/leagues/"+g.id+"/pause");
-      notify(data.message||"Pausa solicitada após a partida atual.");
+      notify(data.message||"Pausando…");
     });
   });
   for(const fmt of ["json","pgn"])

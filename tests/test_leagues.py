@@ -334,7 +334,7 @@ def test_restart_recovers_incomplete_round_at_server_start_not_get(manager):
         data=restarted.detail(ident)
         assert data["status"]=="PAUSED"
         assert data["current_match"] is None
-        assert data["message"] and "Retomar" in data["message"]
+        assert data["message"] and "retome" in data["message"]
         for _ in range(3):
             restarted.list()
             restarted.detail(ident)
@@ -509,3 +509,29 @@ def test_games_directory_symlink_is_never_written(manager, tmp_path):
         manager._record(state, match, "1/2-1/2",
                         leagues.utc(), pgn=game, termination="TEST")
     assert not any(outside.iterdir())
+
+
+def test_automatic_league_plays_every_round_without_another_click(manager):
+    ident=manager.create(config())["id"]
+    manager.run(ident,auto=True)
+    done=wait(manager,ident)
+    assert (done["status"],done["completed_games"])==("COMPLETED",12)
+
+
+def test_second_pause_interrupts_the_current_league_game(manager,monkeypatch):
+    entered=threading.Event()
+    monkeypatch.setattr(leagues,"resolve_qualified",qualified_stub.resolve)
+    def runner(root,match,conf,stop_check):
+        entered.set()
+        while not stop_check():
+            time.sleep(.01)
+        return None,{"status":"INCOMPLETE","result":"*"}
+    manager.runner=runner
+    ident=manager.create(config(execution="engine_full"))["id"]
+    manager.run(ident,auto=True)
+    assert entered.wait(4)
+    assert manager.pause(ident)["stopping"] is False
+    assert manager.detail(ident)["pause_requested"]
+    assert manager.pause(ident)["stopping"] is True
+    after=wait(manager,ident)
+    assert (after["status"],after["completed_games"])==("PAUSED",0)

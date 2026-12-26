@@ -62,7 +62,7 @@ function fixture(n,opts={}) {
       event:opts.injection?"<img src=x onerror=alert(1)>":"Evento "+index,
       date:"1972.01.01",pgn_sha256:"a".repeat(64),
       source:historical?{url:"https://example.org/source",label:"Arquivo autorizado"}:
-         {label:"Simulação local",session_id:"session-local"}
+         {label:"Partida simulada",session_id:"session-local"}
     };
   });
   const reply=(game)=>{
@@ -119,7 +119,7 @@ const countSquares=element=>descendants(element).filter(node=>node.className.spl
       assert.equal(countSquares($("history-replay-board")).length,64);
       assert.equal($("history-game-replay").hidden,false);
       assert.equal($("history-replay-progress").textContent,"0 / 2");
-      assert($("history-game-list").children[0].textContent.includes("Histórica documentada"));
+      assert($("history-game-list").children[0].textContent.includes("Partida histórica"));
       const first=$("history-game-list").children[0];
       assert.equal(first.attributes["aria-pressed"],"true");
       const initialSquares=countSquares($("history-replay-board"));
@@ -165,10 +165,9 @@ const countSquares=element=>descendants(element).filter(node=>node.className.spl
         assert.equal($("history-game-list").children[0].attributes["aria-pressed"],"false");
         assert($("history-replay-meta").textContent.includes("Evento "+index));
         if(index%2===1){
-          assert($("history-replay-meta").textContent.includes("Simulação local"));
-          assert($("history-replay-meta").textContent.includes("não é partida histórica"));
+          assert($("history-replay-meta").textContent.includes("Partida simulada"));
         } else {
-          assert($("history-replay-meta").textContent.includes("Histórica documentada"));
+          assert($("history-replay-meta").textContent.includes("Partida histórica"));
         }
         assert.equal(countSquares($("history-replay-board")).length,64);
       }
@@ -188,7 +187,7 @@ const countSquares=element=>descendants(element).filter(node=>node.className.spl
     assert.equal($("history-game-replay").hidden,true);
     $("history-game-list").children[1].events.click();
     await settle();
-    assert($("history-replay-meta").textContent.includes("Simulação local"));
+    assert($("history-replay-meta").textContent.includes("Partida simulada"));
     const current=$("history-replay-meta").textContent;
     deferred[0]();
     await settle();
@@ -209,7 +208,7 @@ const countSquares=element=>descendants(element).filter(node=>node.className.spl
     assert.equal(countSquares($("history-replay-board")).length,0);
     await settle();
     assert.equal($("history-game-replay").hidden,true);
-    assert($("history-games-status").textContent.includes("PGN inválido"));
+    assert($("history-games-status").textContent.includes("Não foi possível"));
     $("history-game-list").children[2].events.click();
     await settle();
     assert.equal(countSquares($("history-replay-board")).length,64);
@@ -243,7 +242,7 @@ const countSquares=element=>descendants(element).filter(node=>node.className.spl
     $("history-game-list").children[1].events.click();
     await settle();
     assert.equal(countSquares($("history-replay-board")).length,0);
-    assert($("history-games-status").textContent.includes("PGN inválido"));
+    assert($("history-games-status").textContent.includes("Não foi possível"));
   }
   // Leaving a profile discards late replies even after the same slug reopens.
   {

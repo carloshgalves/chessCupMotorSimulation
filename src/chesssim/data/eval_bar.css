@@ -1,0 +1,14 @@
+.eval-stage{display:flex;align-items:stretch;gap:6px;width:100%;min-width:0}
+.eval-stage>:not(.eval-bar){flex:1 1 0;min-width:0}
+.eval-bar{position:relative;flex:0 0 22px;overflow:hidden;border-radius:4px;background:#2a2f33}
+.eval-bar[hidden],.eval-toggle[hidden]{display:none}
+.eval-white{position:absolute;left:0;right:0;bottom:0;height:50%;background:#f3f1ea;transition:height .35s ease}
+.eval-bar.flipped .eval-white{bottom:auto;top:0}
+.eval-value{position:absolute;left:0;right:0;top:4px;text-align:center;font:700 10px/1.2 system-ui,sans-serif;color:#f3f1ea}
+.eval-value.for-white{top:auto;bottom:4px;color:#22272b}
+.eval-bar.flipped .eval-value{top:auto;bottom:4px}
+.eval-bar.flipped .eval-value.for-white{bottom:auto;top:4px}
+.eval-toggle{min-height:34px;padding:4px 12px;border:1px solid #47616a;border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:.82rem;cursor:pointer}
+.eval-toggle[aria-pressed="true"]{background:#2f6d55;border-color:#6fc69e;color:#fff}
+.eval-toggle:focus-visible{outline:3px solid #ffe39f;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.eval-white{transition:none}}

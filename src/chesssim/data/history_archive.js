@@ -18,11 +18,11 @@
   };
   const modeLabel={
     classical:"Clássico",rapid:"Rápido",blitz:"Blitz",bullet:"Bullet",
-    unclassified:"Sem ritmo definido"
+    unclassified:"Sem relógio"
   };
   const originLabel={
-    arena:"UCI · Arena",tournament:"UCI · Torneio",league:"UCI · Liga",
-    cup:"UCI · Copa",projection:"Projeção sintética"
+    arena:"Duelo",tournament:"Torneio",league:"Liga",
+    cup:"Copa",projection:"Simulação rápida"
   };
   const resultLabel={
     win:"Vitória",loss:"Derrota",draw:"Empate",
@@ -53,7 +53,7 @@
     if(!raw)return "Sem data";
     const date=new Date(raw);
     return Number.isFinite(date.getTime())
-      ?new Intl.DateTimeFormat("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit",timeZoneName:"short"})
+      ?new Intl.DateTimeFormat("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"})
         .format(date)
       :"Não informada";
   }
@@ -97,7 +97,7 @@
       button.type="button";
       button.setAttribute("aria-pressed",String(p.slug===state.slug));
       const desc=el("span");
-      desc.append(el("strong",p.name),el("small",p.era_label||"Período em revisão"));
+      desc.append(el("strong",p.name),el("small",p.era_label||""));
       button.append(desc,el("span","›"));
       button.addEventListener("click",()=>{
         if(state.slug!==p.slug)window.ChessSimHistoryNavigation?.open(p.slug);
@@ -110,16 +110,9 @@
     const p=state.profile;
     if(!p)return;
     $("archive-player-name").textContent=p.name;
-    $("archive-player-era").textContent=p.era_label||"Período em revisão";
+    $("archive-player-era").textContent=p.era_label||"";
     $("archive-player-bio").textContent=p.short_bio||
-      "Biografia ainda não disponível no acervo local.";
-    $("archive-player-status").textContent=
-      p.review_status==="reviewed"?"Perfil documentado":"Perfil em curadoria";
-    const tags=$("archive-profile-tags");tags.replaceChildren();
-    tags.append(el("span","História real ≠ simulação"),
-                el("span",p.review_status==="reviewed"?
-                  "Fontes documentais revisadas":"Fontes em curadoria"),
-                el("span","Rating do simulador isolado por modalidade"));
+      "";
     const timeline=$("archive-career-timeline");timeline.replaceChildren();
     for(const event of (p.timeline||[]).slice(0,10)){
       const item=el("li");
@@ -128,19 +121,16 @@
       timeline.append(item);
     }
     if(!timeline.children.length)timeline.append(el("li",
-      "Nenhum marco cronológico aprovado para este perfil."));
+      "Ainda sem marcos registrados."));
   }
   function fillOverview(data){
     const o=data.overview;
     $("archive-overview-stats").replaceChildren(
-      overviewStat("UCI verificados",o.verified),
+      overviewStat("Partidas",o.verified),
       overviewStat("Concluídas",o.completed),
       overviewStat("Vitórias",o.wins),
       overviewStat("Empates",o.draws),
-      overviewStat("Derrotas",o.losses),
-      overviewStat("Projeções",o.projections),
-      overviewStat("Cobertura parcial",data.coverage.partial?"Sim":"Não"),
-      overviewStat("Registros rejeitados",data.coverage.rejected_records));
+      overviewStat("Derrotas",o.losses));
     const recent=$("archive-recent-games");recent.replaceChildren();
     for(const game of data.games.slice(0,5)){
       const line=el("div",null,"archive-recent-row");
@@ -149,11 +139,11 @@
         el("strong",game.result||"—"));
       recent.append(line);
     }
-    if(!recent.children.length)recent.append(el("p","Sem partidas locais."));
+    if(!recent.children.length)recent.append(el("p","Nenhuma partida ainda."));
     const modes=$("archive-mode-performance");modes.replaceChildren();
     const table=el("table",null,"archive-mode-table");
     const header=el("thead"),row=el("tr");
-    for(const title of ["Modalidade","Partidas","V","E","D","Aproveitamento"])
+    for(const title of ["Ritmo","Partidas","V","E","D","Aproveitamento"])
       row.append(el("th",title));
     header.append(row);table.append(header);
     const body=el("tbody");
@@ -172,34 +162,23 @@
     for(const g of competitions||[]){
       const card=el("div",null,"archive-tournament-row");
       card.append(el("strong",g.name),
-        el("small",g.games+" registros · "+g.verified+
-             " UCI verificados · "+g.projections+" projeções"));
+        el("small",g.games+" partidas"));
       box.append(card);
     }
     if(!box.children.length)box.append(el("p",
-      "Nenhum registro local de torneio para este enxadrista."));
+      "Nenhum torneio ainda."));
   }
   function fillRows(data){
-    $("archive-total-count").textContent=data.total+" registros encontrados";
-    const cards=$("archive-source-cards");cards.replaceChildren();
-    for(const [title,count] of [
-      ["UCI verificadas",data.overview.verified],
-      ["Projeções sintéticas",data.overview.projections],
-      ["Exclusões / rejeições",data.coverage.rejected_records]
-    ]){
-      const item=el("div");
-      item.append(el("small",title),el("strong",count));
-      cards.append(item);
-    }
+    $("archive-total-count").textContent=data.total+" partidas";
     const box=$("archive-games-table-body");box.replaceChildren();
     for(const game of data.games){
       const tr=el("tr");
-      const badge=el("span",originLabel[game.origin]||"Registro");
+      const badge=el("span",originLabel[game.origin]||"—");
       if(game.origin==="projection")badge.className="archive-projection";
       const result=el("span",resultLabel[game.outcome]||"—",
         game.outcome==="win"?"archive-win":game.outcome==="loss"?"archive-loss":"");
-      const action=el("button",game.pgn?"▶ Abrir replay":
-        game.origin==="projection"?"Sem PGN":"Ver registro");
+      const action=el("button",game.pgn?"▶ Rever":
+        "Só placar");
       action.type="button";
       action.disabled=!game.pgn;
       if(game.pgn)action.addEventListener("click",()=>openReplay(game));
@@ -215,7 +194,7 @@
     }
     if(!data.games.length){
       const empty=el("tr"),cell=el("td",
-        "Nenhum registro corresponde aos filtros atuais. Nenhum resultado foi inventado.");
+        "Nenhuma partida encontrada.");
       cell.colSpan=8;empty.append(cell);box.append(empty);
     }
     const begin=(data.page-1)*data.page_size;
@@ -228,7 +207,7 @@
     $("archive-next-page").disabled=data.page>=data.pages;
     $("archive-export-pgn").disabled=!data.games.some(g=>g.pgn);
     const warning=data.coverage.partial?
-      "Cobertura parcial: existem registros rejeitados ou indisponíveis.":"";
+      "Algumas partidas não puderam ser lidas.":"";
     $("archive-search-status").textContent=warning;
   }
   function syncForm(){
@@ -237,12 +216,13 @@
     $("archive-modality").value=state.filters.modality;
     $("archive-result").value=state.filters.result;
     $("archive-color").value=state.filters.color;
-    $("archive-opponent").value=state.filters.opponent;
-    $("archive-engine").value=state.filters.engine_sha256;
+    const rivals=$("archive-opponent");
+    if(rivals.children.length<2)for(const p of state.players){
+      const option=el("option",p.name);option.value=p.slug;rivals.append(option);
+    }
+    rivals.value=state.filters.opponent;
     $("archive-date-from").value=state.filters.date_from;
     $("archive-date-to").value=state.filters.date_to;
-    $("archive-year-from").value=state.filters.year_from;
-    $("archive-year-to").value=state.filters.year_to;
     $("archive-roster-mode").value=state.filters.modality;
   }
   async function load(){
@@ -251,12 +231,12 @@
     state.loading=true;
     const version=++state.version,slug=state.slug;
     const url="/api/history/players/"+slug+"/archive?"+pageQuery();
-    status("Consultando somente arquivos locais verificados…");
+    status("Carregando…");
     try{
       const report=await get(url);
       if(!state.active||version!==state.version||slug!==state.slug)return;
       if(report.schema!=="chesssim-player-archive-v1"||report.slug!==slug)
-        throw new Error("Schema do arquivo incompatível");
+        throw new Error("Não foi possível carregar o histórico");
       state.report=report;
       fillRows(report);
       if(!state.initial){
@@ -274,10 +254,9 @@
       q:$("archive-search").value.trim(),origin:$("archive-origin").value,
       modality:$("archive-modality").value,result:$("archive-result").value,
       color:$("archive-color").value,opponent:$("archive-opponent").value.trim().toLowerCase(),
-      engine_sha256:$("archive-engine").value.trim().toLowerCase(),
+      engine_sha256:"",
       date_from:$("archive-date-from").value,date_to:$("archive-date-to").value,
-      year_from:$("archive-year-from").value,
-      year_to:$("archive-year-to").value
+      year_from:"",year_to:""
     };
     state.page=1;
     load();
@@ -298,7 +277,7 @@
   async function loadRating(){
     if(!state.active||!state.slug)return;
     const version=state.version,slug=state.slug;
-    $("archive-rating-info").textContent="Carregando Elo experimental…";
+    $("archive-rating-info").textContent="Carregando…";
     try{
       const data=await get("/api/history/players/"+slug+"/rating?modality="+
         encodeURIComponent(state.ratingMode));
@@ -306,10 +285,7 @@
       const row=data.ratings?.[0];
       if(!row)throw new Error("Elo do jogador indisponível");
       $("archive-rating-info").textContent=
-        "Elo ChessSimulation ("+modeLabel[state.ratingMode]+"): "+
-        row.display_rating+" · "+row.games+" partidas verificadas. "+
-        "Condição: "+row.status+". Início experimental em 2500; "+
-        "não corresponde ao Elo da carreira real.";
+        "Elo "+row.display_rating+" · "+row.games+" partidas";
     }catch(error){
       if(version===state.version)$("archive-rating-info").textContent=error.message;
     }
@@ -324,13 +300,13 @@
       if(!state.active||slug!==state.slug||version!==state.version)return;
       if(data.schema!=="chesssim-archive-replay-v1"||
          !Array.isArray(data.states)||!data.states.length)
-        throw new Error("Replay incompatível");
+        throw new Error("Não foi possível abrir a partida");
       replayState.states=data.states;
       replayState.id=game.id;
-      $("archive-replay-title").textContent="Replay · "+playerName(data.game.white)+
+      $("archive-replay-title").textContent=playerName(data.game.white)+
         " × "+playerName(data.game.black);
       $("archive-replay-metadata").textContent=
-        game.competition+" · "+game.result+" · PGN local verificado";
+        game.competition+" · "+game.result+"";
       const moves=$("archive-replay-moves");moves.replaceChildren();
       data.states.slice(1).forEach((step,i)=>{
         const li=el("li");
@@ -350,7 +326,7 @@
     const current=replayState.states[replayState.ply];
     if(!window.ChessSimBoard?.paint(
          $("archive-replay-board"),current,replayState.ply)){
-      $("archive-replay-metadata").textContent="Posição PGN inválida";
+      $("archive-replay-metadata").textContent="Não foi possível mostrar esta posição";
       return;
     }
     $("archive-replay-counter").textContent=replayState.ply+"/"+max;
@@ -406,9 +382,9 @@
         list.append(row);
       }
       if(!list.children.length)list.append(el("p",
-        "Nenhum PGN histórico documentado neste acervo local."));
+        "Nenhuma partida histórica por aqui ainda."));
     }catch(_){
-      $("archive-curated-note").textContent="Catálogo histórico indisponível no momento.";
+      $("archive-curated-note").textContent="Não foi possível carregar agora.";
     }
   }
   function leave(){

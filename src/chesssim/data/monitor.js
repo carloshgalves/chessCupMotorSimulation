@@ -101,7 +101,7 @@ function reconcileGuess() {
   if(cursor<p.ply+1)return;
   const observed=game.states[p.ply+1]?.uci;
   if(typeof observed!=="string") {
-    resetGuess("Lance real sem UCI verificável. Não foi pontuado.");
+    resetGuess("Este lance não valeu.");
     return;
   }
   guess.attempts++;
@@ -109,7 +109,7 @@ function reconcileGuess() {
   if(correct)guess.correct++;
   resetGuess(correct?
     "Acertou! O jogador realizou "+observed+".":
-    "Não foi dessa vez. Palpite: "+p.uci+" · realizado: "+observed+".");
+    "Não foi dessa vez. Palpite: "+p.uci+" · jogado: "+observed+".");
 }
 function drawGuessPreview() {
   const layer=$("guess-piece-preview");
@@ -145,7 +145,7 @@ function renderGuess(game=currentGame()) {
   $("guess-score").textContent=guess.correct+" acerto(s) em "+
     guess.attempts+" tentativa(s)";
   $("guess-status").textContent=!guess.enabled?
-    "Ative para tentar prever o próximo lance ao vivo.":
+    "":
     guess.message||(!live?
       "Volte à última posição de uma partida em andamento para palpitar.":
       "Escolha uma peça e uma casa de destino no tabuleiro.");
@@ -307,8 +307,10 @@ function clockText(seconds) {
   const min = Math.floor(rounded / 60);
   return String(min).padStart(2, "0") + ":" + String(rounded % 60).padStart(2, "0");
 }
+const liveEval = window.ChessSimEval?.attach($("board").parentNode, {toggleHost:$("board-tools")});
 function paintBoard(state) {
   // Geometry, silhouettes and FEN parsing are shared with the History tab.
+  liveEval?.update(state.fen);
   return window.ChessSimBoard.paint($("board"), state, cursor);
 }
 function paintClocks() {
@@ -335,6 +337,7 @@ function paintClocks() {
 }
 function renderAnalysis(game) {
   const entry = game?.states?.[cursor]?.evaluation;
+  $("analysis-panel").hidden = !game?.states?.some(state => state.evaluation);
   const gauge = $("analysis-gauge");
   const bar = $("analysis-gauge-white");
   const score = $("analysis-score");
@@ -345,7 +348,7 @@ function renderAnalysis(game) {
     bar.style.height = "50%";
     score.textContent = "Indisponível";
     status.textContent = game ?
-      "Este lance não foi amostrado ou não há análise para o PGN exato." :
+      "Sem avaliação para este lance." :
       "Nenhuma partida selecionada.";
     return;
   }
@@ -362,9 +365,7 @@ function renderAnalysis(game) {
   gauge.setAttribute("aria-label", "Avaliação pelas brancas: " + value);
   const classification = entry.critical === "blunder" ? "Lance de grande perda" :
     entry.critical === "mistake" ? "Lance crítico" : "Sem alerta nessa amostra";
-  status.textContent = classification + " · " + entry.engine +
-    " · profundidade " + entry.depth + " · perda " + entry.loss_cp +
-    " cp. Relatório pré-calculado; não é uma análise ao vivo.";
+  status.textContent = classification;
 }
 // Single-game, verified-and-completed postgame chart. Never infer from
 // live UCI states or selected, non-independent fast-statistical results.
@@ -401,9 +402,9 @@ function drawQualityBars(id, rows) {
     value.className = "quality-bar-value";
     const hasEvidence = metric.mean_loss_cp !== null;
     value.textContent = hasEvidence ?
-      metric.mean_loss_cp.toFixed(2) + " cp de perda média · N=" +
-      metric.usable + " · " + metric.critical + " críticos" :
-      "Indisponível · N=0 elegíveis";
+      (metric.mean_loss_cp / 100).toFixed(2).replace(".", ",") +
+      " peão de perda média por lance · lances críticos: " + metric.critical :
+      "Sem dados";
     const rail = document.createElement("div");
     rail.className = "quality-bar-track";
     rail.setAttribute("role", "img");
@@ -413,17 +414,12 @@ function drawQualityBars(id, rows) {
     fill.style.width = hasEvidence && max > 0 ?
       (100 * metric.mean_loss_cp / max).toFixed(2) + "%" : "0%";
     rail.appendChild(fill);
-    const accounting = document.createElement("span");
-    accounting.className = "quality-bar-accounting";
-    accounting.textContent = "Amostras: " + metric.sampled +
-      " · Excluídas da média: " + metric.excluded;
-    row.append(heading, value, rail, accounting);
+    row.append(heading, value, rail);
     holder.appendChild(row);
   }
 }
 function renderQualityStats(game) {
   const status = $("quality-stats-status");
-  const provenance = $("quality-stats-provenance");
   const filter = $("quality-phase-filter");
   // Pinned objects are snapshots. Never show stale quality evidence from an
   // older poll or another match after source PGNs have changed.
@@ -448,12 +444,12 @@ function renderQualityStats(game) {
     stats.players && stats.by_phase && stats.by_side && stats.by_phase_side &&
     stats.provenance && fresh.status === "COMPLETED" &&
     ["1-0", "0-1", "1/2-1/2"].includes(fresh.result);
+  $("quality-panel").hidden = !valid;
   if (!valid || (!pinned && game && cursor < game.states.length - 1)) {
     filter.disabled = true;
     status.textContent = !valid ?
-      "Indisponível: exige PGN concluído, recibo e relatório Stockfish compatível." :
-      "Aguardando completar a reprodução visual; navegue no replay para inspecionar.";
-    provenance.textContent = "";
+      "" :
+      "Disponível ao fim da partida.";
     $("quality-stats-phases").replaceChildren();
     $("quality-stats-players").replaceChildren();
     return;
@@ -468,30 +464,13 @@ function renderQualityStats(game) {
     const person = stats.players[side] || {};
     const label = (side === "white" ? "Brancas" : "Pretas") +
       ": " + String(person.name || "não identificado").slice(0, 100);
-    // Metadata are *declared in the signed-off PGN*, not independent proof
-    // that a historical personality is calibrated or faithfully simulated.
-    const profile = person.model_declared ?
-      " · modelo PGN " + String(person.model_declared).slice(0, 70) +
-      (person.profile_sha256_prefix ?
-        " · perfil SHA-256 " + String(person.profile_sha256_prefix) : "") :
-      " · modelo não identificado";
     const evidence = selected === "all" ?
       stats.by_side[side] : stats.by_phase_side[selected]?.[side];
-    return [label + profile, evidence];
+    return [label, evidence];
   });
   drawQualityBars("quality-stats-phases", phaseRows);
   drawQualityBars("quality-stats-players", players);
-  status.textContent = "PGN completo: " + stats.coverage.sampled + " de " +
-    stats.total_plies + " meios-lances amostrados; " +
-    stats.coverage.usable + " decisões aptas à média e " +
-    stats.coverage.excluded + " excluídas (mate, instabilidade ou sinal ausente).";
-  const prov = stats.provenance;
-  provenance.textContent = "Fonte: " + String(prov.source || "desconhecida") +
-    " · " + String(prov.engine || "motor não identificado") +
-    " · profundidade " + String(prov.depth) +
-    " · PGN SHA-256 " + String(prov.pgn_sha256_prefix) +
-    " · motor SHA-256 " + String(prov.stockfish_sha256_prefix) +
-    ". Metadados declarados no relatório, não verificação de identidade histórica.";
+  status.textContent = stats.coverage.sampled + " lances avaliados.";
 }
 function displayMoves(game) {
   const list = $("moves");
@@ -618,6 +597,7 @@ function updateAttemptSelector() {
     }
   }
   select.disabled = !match || attempts.length === 0;
+  $("attempts-box").hidden = attempts.length < 2;
   select.value = selection.attempt === null ? "" : String(selection.attempt);
 }
 function renderBracket() {
@@ -703,7 +683,7 @@ function renderEditorial(game) {
     "Desativar comentários" : "Ativar comentários";
   $("editorial-toggle").setAttribute("aria-pressed", String(editorialEnabled));
   if (!editorialEnabled) {
-    status.textContent = "Desativado. Ative para ver a narração.";
+    status.textContent = "";
     return;
   }
   const fresh = game && availableGames().find(g => g.id === game.id);
@@ -716,7 +696,7 @@ function renderEditorial(game) {
   const editorial = sameTrajectory ? fresh.fictional_editorial : null;
   if (!editorial || editorial.schema !== "chesssim-fictional-editorial-v1" ||
       !Array.isArray(editorial.events) || !game || !Array.isArray(game.states)) {
-    status.textContent = "Indisponível: nenhum comentário verificável nesta seleção.";
+    status.textContent = "Sem comentários para esta partida.";
     return;
   }
   const visible = Math.min(Math.max(0, cursor), game.states.length - 1);
@@ -737,7 +717,7 @@ function renderEditorial(game) {
         labels[last.kind] + " · meio-lance " + last.ply;
       $("editorial-text").textContent = last.text;
       current.hidden = false;
-      status.textContent = "Comentário fictício baseado em lance registrado.";
+      status.textContent = "";
     }
   } else {
     status.textContent = "Nenhum evento editorial até esta posição.";
@@ -787,21 +767,14 @@ function render() {
   $("headline").textContent = game && cursor ? 
     Math.ceil(cursor / 2) + (cursor % 2 ? ". " : "... ") + state.san :
     "Posição inicial";
-  $("match-status").textContent = !duel ?
-    (chosenMatch ? "Confronto ainda sem partidas registradas." : "Nenhum confronto iniciado.") :
-    "Confronto: " + duel.status + (game ? " · Partida: " + game.status +
-       " · Resultado: " + game.result : "");
-  $("tournament-meta").textContent = tournament ?
-    "Copa: " + tournament.status + " · Confrontos: " +
-    tournament.matches_completed + "/" + tournament.matches_total_generated +
-    (duel && duel.match_id ? " · " + duel.match_id : "") +
-    (tournament.stop_requested ? " · Parada solicitada" : "") :
-    (duel ? "Duelo independente · " + duel.folder : "—");
+  const outcomes = {"1-0":"Vitória das brancas","0-1":"Vitória das pretas","1/2-1/2":"Empate"};
+  $("match-status").textContent = !game ? "Nenhuma partida em andamento." :
+    outcomes[game.result] || (game.live ? "Ao vivo" : "Partida interrompida");
   $("ply-count").textContent = cursor + " / " + (game ? game.states.length - 1 : 0);
   $("seek").max = String(game ? game.states.length - 1 : 0);
   $("seek").value = String(cursor);
   $("games").value = pinned ? activeKey : game ? game.id : "";
-  $("pause").textContent = pinned ? "▶ Continuar ao vivo" : "⏸ Pausar visualização";
+  $("pause").textContent = pinned ? "▶ Continuar ao vivo" : "⏸ Pausar";
   $("pause").setAttribute("aria-pressed", pinned ? "true" : "false");
   const games = availableGames();
   const currentIndex = game ? games.findIndex(x => x.id === game.id) : -1;
@@ -809,17 +782,8 @@ function render() {
     Math.max(0, game.states.length - 1 - cursor) +
       games.slice(currentIndex + 1).reduce(
         (sum, next) => sum + Math.max(0, next.states.length - 1), 0) : 0;
-  $("view-status").textContent = pinned ?
-    "Visualização pausada. O torneio continua jogando." :
-    remaining ?
-    "Reprodução visual em sequência: " + remaining +
-    " meio(s)-lance aguardando. Relógios refletem o lance exibido; " +
-    "o motor continua em tempo real." :
-    selection.match ? "Revisão histórica selecionada; o torneio pode seguir em outra rodada." :
-    "Ao vivo. Cada meio-lance é apresentado separadamente.";
-  $("updated").textContent = game ?
-    "Última atualização: " + new Date(game.updated_at * 1000).toLocaleTimeString("pt-BR") :
-    "Sem atualizações de partida";
+  $("view-status").textContent = pinned ? "Revendo a partida" :
+    remaining ? "Alcançando o lance atual…" : "";
   if (game) displayMoves(game);
   else {
     $("moves").replaceChildren();
@@ -842,11 +806,11 @@ async function poll() {
     if (next.schema !== "chesssim-live-board-v1") throw new Error("Formato inesperado");
     feed = next;
     acceptLiveSnapshot();
-    $("connection").textContent = "● Conectado ao simulador";
+    $("connection").textContent = "";
     $("connection").className = "connection live";
     render();
   } catch (error) {
-    $("connection").textContent = "● Sem atualização do simulador";
+    $("connection").textContent = "● Sem conexão";
     $("connection").className = "connection error";
   } finally {
     fetching = false;

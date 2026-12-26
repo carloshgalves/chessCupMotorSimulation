@@ -107,7 +107,7 @@ async function flush(){for(let i=0;i<15;i++)await new Promise(resolve=>setImmedi
   assert.equal(get("history-original").hidden,true);
   assert.equal(get("archive-player-roster").children.length,2);
   assert.equal(get("archive-player-name").textContent,"Bobby Fischer");
-  assert.equal(get("archive-overview-stats").children.length,8);
+  assert.equal(get("archive-overview-stats").children.length,5);
   assert.equal(get("archive-tournament-list").children.length,2);
   assert.equal(get("archive-recent-games").children.length,2);
   get("archive-tab-games").events.click();
@@ -137,12 +137,11 @@ async function flush(){for(let i=0;i<15;i++)await new Promise(resolve=>setImmedi
   assert.equal(get("history-original").hidden,true);
   get("archive-player-roster").children[1].events.click();
   assert.deepEqual(opened,["tal"]);
-  assert(source.includes('tournament:"UCI · Torneio",league:"UCI · Liga"'));
+  assert(source.includes('tournament:"Torneio",league:"Liga"'));
   get("archive-search").value="";
   get("archive-origin").value="league";
   get("archive-color").value="black";
   get("archive-opponent").value="tal";
-  get("archive-engine").value="b".repeat(64);
   get("archive-date-from").value="2026-11-01";
   get("archive-date-to").value="2026-11-09";
   await get("archive-filters").events.submit({preventDefault(){}});
@@ -151,15 +150,12 @@ async function flush(){for(let i=0;i<15;i++)await new Promise(resolve=>setImmedi
   assert.equal(selected.get("origin"),"league");
   assert.equal(selected.get("color"),"black");
   assert.equal(selected.get("opponent"),"tal");
-  assert.equal(selected.get("engine_sha256"),"b".repeat(64));
   assert.equal(selected.get("date_from"),"2026-11-01");
   assert.equal(selected.get("date_to"),"2026-11-09");
   get("archive-search").value="nothing";
   get("archive-origin").value="all";
   get("archive-modality").value="all";
   get("archive-result").value="all";
-  get("archive-year-from").value="";
-  get("archive-year-to").value="";
   await get("archive-filters").events.submit({preventDefault(){}});
   await flush();
   assert.equal(get("archive-games-table-body").children.length,1);

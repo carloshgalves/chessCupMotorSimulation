@@ -51,10 +51,11 @@
       " (" + info.event_date + ")"));
     caption.append(link("Origem", info.source_url));
     const rightsLabel = info.license === "Public Domain Mark 1.0" ?
-      "Public Domain Mark (declaração de status; não é licença)" :
+      "Domínio público" :
       "Licença " + info.license;
     caption.append(link(rightsLabel, info.license_url));
-    caption.append(make("span", info.derivative_note));
+    if (!info.license.startsWith("Public Domain"))
+      caption.append(make("span", info.derivative_note));
     figure.append(caption);
     return figure;
   }
@@ -69,10 +70,7 @@
     center.append(portrait(selected.slug, selected.portrait));
     center.append(make("h3", selected.name));
     if (selected.era_label) center.append(make("p", selected.era_label, "history-era"));
-    center.append(make("p", selected.short_bio || "Biografia ainda indisponível.", "history-summary"));
-    center.append(make("p", selected.review_status === "reviewed"
-      ? "Marcos com fontes documentadas" : "Em curadoria — informações ainda não homologadas",
-      "history-curation"));
+    center.append(make("p", selected.short_bio || "", "history-summary"));
     for (const [id, offset] of [["history-left", -1], ["history-right", 1]]) {
       const slot = byId(id), neighbor = playerAt(state.index + offset);
       slot.replaceChildren();
@@ -91,7 +89,7 @@
       slot.append(button);
     }
     byId("history-position").textContent = (state.index + 1) + " de " +
-      state.players.length + " · ordem do catálogo, não ranking";
+      state.players.length + "";
     byId("history-open").disabled = !safeSlug(selected.slug);
   }
   function move(offset) {
@@ -105,7 +103,7 @@
   function sourceRef(sourceId, sources) {
     const info = sources.find(s => s.id === sourceId);
     return info ? link(info.publisher + ": " + info.title, info.url) :
-      make("span", "Fonte em curadoria");
+      make("span", "Fonte não informada");
   }
   function renderProfile(profile) {
     const area = byId("history-profile-body");
@@ -114,13 +112,9 @@
     const header = make("div", null, "history-detail-header");
     header.append(portrait(profile.slug, profile.portrait));
     const description = make("div");
-    description.append(make("p", profile.era_label || "Período não documentado", "history-era"));
-    description.append(make("p", profile.short_bio || "Biografia em curadoria."));
-    description.append(make("p", profile.review_status === "reviewed" ?
-      "Marcos históricos documentados." :
-      "CONTEÚDO EM CURADORIA: as alegações ainda exigem revisão editorial.",
-      "history-curation"));
-    description.append(make("p", "Este texto em primeira pessoa é uma recriação editorial, não uma declaração do enxadrista.",
+    description.append(make("p", profile.era_label || "", "history-era"));
+    description.append(make("p", profile.short_bio || ""));
+    description.append(make("p", "Texto em primeira pessoa criado para esta página; não é uma fala real.",
       "history-disclaimer"));
     header.append(description);
     area.append(header);
@@ -135,7 +129,7 @@
       item.append(refs);
       achievements.append(item);
     }
-    if (!achievements.children.length) achievements.append(make("li", "Conquistas em curadoria."));
+    if (!achievements.children.length) achievements.append(make("li", "Em breve."));
     area.append(achievements);
     area.append(make("h3", "Linha do tempo"));
     const chronology = make("ol", null, "history-timeline");
@@ -143,7 +137,7 @@
       const item = make("li", point.year + " · " + point.title + " — " + point.summary);
       chronology.append(item);
     }
-    if (!chronology.children.length) chronology.append(make("li", "Cronologia em curadoria."));
+    if (!chronology.children.length) chronology.append(make("li", "Em breve."));
     area.append(chronology);
   }
   async function openProfile() {
@@ -189,7 +183,7 @@
   async function load() {
     if (state.loaded) return;
     const request = ++state.seq;
-    byId("history-status").textContent = "Carregando elenco histórico…";
+    byId("history-status").textContent = "Carregando…";
     try {
       const response = await fetch("/api/history/players", {cache:"no-store"});
       if (!response.ok) throw new Error("Catálogo indisponível");
@@ -209,7 +203,7 @@
     } catch (_) {
       if (request === state.seq && !byId("history-view").hidden) {
         byId("history-status").textContent =
-          "Não foi possível carregar o catálogo. Retorne à Arena e tente novamente.";
+          "Não foi possível carregar os enxadristas. Tente novamente.";
       }
     }
   }
@@ -254,7 +248,7 @@
     if (byId("history-view").hidden) return;
     const index = state.players.findIndex(player=>player.slug===slug);
     if (index<0) {
-      byId("history-status").textContent = "Jogador não encontrado no catálogo histórico.";
+      byId("history-status").textContent = "Enxadrista não encontrado.";
       return;
     }
     state.index = index;

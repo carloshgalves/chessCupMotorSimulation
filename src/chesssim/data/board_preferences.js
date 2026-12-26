@@ -118,7 +118,7 @@
     current = event.key === null ? read() : parse(event.newValue);
     apply();
     controls();
-    status("Preferências sincronizadas com outra janela local.");
+    status("Preferências atualizadas em outra janela.");
   }
   current = read();
   apply();

@@ -56,11 +56,7 @@ const response=record=>({ok:true,json:async()=>record});
     assert.equal($("history-stats-section").hidden,false);
     assert.equal($("history-stats-totals").children.length,8);
     assert($("history-stats-totals").textContent.includes("Vitórias1"));
-    assert($("history-stats-scope").textContent.includes("2026-11-06"));
-    assert($("history-stats-coverage").textContent.includes("1 partidas e 1 registros rejeitados"));
-    assert($("history-stats-warning").textContent.includes("cobertura parcial"));
     assert($("history-stats-opponents").textContent.includes("Mikhail Tal"));
-    assert($("history-stats-scope").textContent.includes("<img onerror"));
     assert(descendants($("history-stats-section")).every(element=>element.tagName!=="IMG"),
            "untrusted directory names cannot become HTML elements");
     assert(calls.every(x=>x.options.cache==="no-store" &&
@@ -87,8 +83,7 @@ const response=record=>({ok:true,json:async()=>record});
     const app=browser(()=>Promise.resolve(response(empty)));
     app.window.ChessSimHistoryStats.enter("fischer");
     await flush();await flush();
-    assert(app.$("history-stats-empty").textContent.includes("Sem partidas"));
-    assert.equal(app.$("history-stats-warning").textContent,"");
+    assert(app.$("history-stats-empty").textContent.includes("Nenhuma partida"));
   }
   {
     const deferred=[];
@@ -105,10 +100,10 @@ const response=record=>({ok:true,json:async()=>record});
     app.window.ChessSimHistoryStats.enter("fischer");
     app.window.ChessSimHistoryStats.enter("tal");
     await flush();await flush();
-    assert(app.$("history-stats-status").textContent.includes("não representam"));
+    assert(app.$("history-stats-status").textContent==="");
     deferred[0](response(record()));
     await flush();await flush();
-    assert(app.$("history-stats-empty").textContent.includes("Sem partidas"),
+    assert(app.$("history-stats-empty").textContent.includes("Nenhuma partida"),
            "stale earlier player cannot overwrite newer player panel");
     assert.equal(app.$("history-stats-totals").textContent.includes("Vitórias1"),false);
   }
@@ -119,7 +114,7 @@ const response=record=>({ok:true,json:async()=>record});
     const app=browser(()=>Promise.resolve(response(forged)));
     app.window.ChessSimHistoryStats.enter("fischer");
     await flush();await flush();
-    assert(app.$("history-stats-status").textContent.includes("indisponíveis"),
+    assert(app.$("history-stats-status").textContent.includes("Não foi possível"),
            "a contradictory API response must not display numeric data");
     assert.equal(app.$("history-stats-totals").children.length,0);
   }

@@ -14,10 +14,10 @@
     focusedPlayer:null,profileCache:new Map(),profilePending:new Set(),
   };
   const labels={
-    standard:"Standard",world_champions:"Campeões Mundiais",
+    standard:"Clássica",world_champions:"Campeões Mundiais",
     women:"Feminino",custom:"Personalizada",
     READY:"Não iniciada",RUNNING:"Em andamento",PAUSED:"Pausada",
-    FAILED:"Revisar",COMPLETED:"Concluída",
+    FAILED:"Interrompida",COMPLETED:"Concluída",
   };
   const stageLabel={
     classical:"Clássico · 2 partidas",
@@ -25,8 +25,8 @@
     rapid10:"Rápido · 10+10",
     blitz5:"Blitz · 5+3",
     blitz3:"Blitz · 3+2",
-    armageddon:"Armagedom · lance de tempo",
-    women_double_round_robin:"Mini-liga · 15+10",
+    armageddon:"Armagedom",
+    women_double_round_robin:"Rápido · 15+10",
   };
   const stages=[
     ["classical","2 partidas clássicas · 90+30 após 40 lances"],
@@ -70,7 +70,7 @@
   }
   async function post(path,body={}){
     if(!token||token.length<32)
-      throw new Error("Use o endereço local completo informado no terminal.");
+      throw new Error("Abra o endereço completo mostrado no terminal.");
     const response=await fetch(path,{
       method:"POST",cache:"no-store",
       headers:{"Content-Type":"application/json","X-Chesssim-Token":token},
@@ -162,14 +162,9 @@
         state.renderedId!==state.id||oldBusy!==state.busy;
       state.detail=detail;
       if(state.lastRun?.id===detail.id&&detail.status!=="RUNNING"){
-        if(detail.completed_games>state.lastRun.games){
-          note("Partida concluída e resultado registrado. "+
-               "Confira o placar; replay disponível apenas para jogos UCI.");
-        }else if(detail.status==="FAILED"){
-          note("Falha na execução. Nenhum resultado inconclusivo foi pontuado.",true);
-        }else{
-          note("Execução interrompida sem novo resultado contabilizado.");
-        }
+        note(detail.champion?"Copa concluída! Campeão: "+name(detail.champion)+".":
+          detail.status==="FAILED"?(detail.message||"A partida não pôde ser concluída."):
+          "Copa pausada.",detail.status==="FAILED");
         state.lastRun=null;
       }
       if(detail.format==="double_round_robin"&&!state.selectedWomanGameId&&
@@ -232,6 +227,26 @@
     }
   }
   function pill(text){return node("span",null,text);}
+  function numbered(){
+    return (state.detail?.bracket||[]).flatMap(r=>r.matches);
+  }
+  function matchTitle(match){
+    return "Confronto "+(numbered().findIndex(m=>m.id===match.id)+1);
+  }
+  const roundTitle=(number,count)=>count===1?"Final":count===2?"Semifinais":
+    count===4?"Quartas de final":number===1?"Primeira rodada":"Rodada "+number;
+  const matchStatus=match=>match.winner?"✓ "+name(match.winner):
+    match.status==="WAITING"?"Aguardando":match.games.length?"Em disputa":"A jogar";
+  // What the user could ask for next, besides the natural order of the Cup.
+  function chosenGame(){
+    const data=state.detail;
+    if(data?.format==="double_round_robin"){
+      const game=data.rounds.flatMap(r=>r.games).find(g=>g.id===state.selectedWomanGameId);
+      return game&&!game.result?{target:game.id,game:game.id}:null;
+    }
+    const match=selectedMatch();
+    return match?.next_game?{target:match.id,game:match.next_game.id}:null;
+  }
   function selectedMatch(){
     return state.detail?.bracket?.flatMap(r=>r.matches)
       .find(m=>m.id===state.selectedMatch)||null;
@@ -247,10 +262,10 @@
     $("cup-no-selection").hidden=true;$("cup-selection").hidden=false;
     $("cup-title").textContent="🏆 "+data.name;
     replace("cup-tags",
-      pill(data.edition+" · Simulação local"),
+      pill(data.edition),
       pill(data.participants_count+" participantes"),
-      pill(data.format==="double_round_robin"?"Duplo turno":"Eliminatória com byes"),
-      pill(data.config.personality_mode==="qualified"?"Personalidades homologadas":data.execution_mode==="engine_full"?"Legado (retirado)":"Projeção sintética"),
+      pill(data.format==="double_round_robin"?"Duplo turno":"Mata-mata"),
+      ...(data.execution_mode==="fast_statistical"?[pill("Só placares")]:[]),
     );
     $("cup-status-pill").textContent=labels[data.status]||data.status;
     const percentage=data.total_matches
@@ -259,7 +274,7 @@
     $("cup-progress-description").textContent=data.champion
       ?"Campeão: "+name(data.champion)
       :data.format==="double_round_robin"
-       ?"Mini-liga · "+data.completed_games+"/20 jogos"
+       ?data.completed_games+"/20 jogos"
        :"Confrontos decididos: "+data.completed_matches+"/"+data.total_matches+
         " ("+percentage.toFixed(1).replace(".",",")+"%)";
     $("cup-progress-matches").textContent=
@@ -274,14 +289,22 @@
       !retired;
     $("cup-run").disabled=!mayRun;
     $("cup-run-warning").textContent=retired&&data.status!=="COMPLETED"?
-      "Criada com o Legado, que foi retirado. Disponível só para consulta; crie outra Copa para jogar.":"";
-    $("cup-run").textContent=data.next_game?.stage==="armageddon"
-      ?"▶ Executar Armagedom"
-      :data.next_game?.stage==="women_double_round_robin"
-       ?"▶ Executar próxima partida"
-       :"▶ Executar "+(data.next_game?.stage&&data.next_game.stage!=="classical"
-                        ?"desempate":"próxima partida");
-    $("cup-pause").disabled=state.commandPending||data.status!=="RUNNING"||!token;
+      "Criada em uma versão anterior. Você pode rever as partidas, mas não continuar esta Copa.":
+      data.status==="RUNNING"?(data.pause_requested?"Vai parar ao fim desta partida.":
+        "Ao fim de cada partida, a próxima começa sozinha."):"";
+    $("cup-run").hidden=data.status==="COMPLETED";
+    $("cup-run").textContent=data.status==="RUNNING"?"● Copa em andamento":
+      data.completed_games?"▶ Continuar Copa":"▶ Começar Copa";
+    const chosen=retired?null:chosenGame();
+    const running=data.status==="RUNNING";
+    const special=chosen&&chosen.game!==(running?data.current_game:data.next_game?.id);
+    $("cup-run-match").hidden=!special;
+    $("cup-run-match").disabled=state.commandPending||!token||
+      (running?data.pause_requested:!mayRun);
+    $("cup-run-match").textContent=!running?"▶ Jogar este confronto":
+      data.queued===chosen?.target?"✓ Será o próximo":"▶ Jogar em seguida";
+    $("cup-pause").disabled=state.commandPending||!running||!token;
+    $("cup-pause").textContent=data.pause_requested?"■ Parar agora":"Ⅱ Pausar Copa";
     const selectedWomen=data.format==="double_round_robin"&&
       data.rounds.flatMap(round=>round.games).find(g=>g.id===state.selectedWomanGameId);
     const selectedHasGame=Boolean(
@@ -290,8 +313,8 @@
        :selectedMatch()?.games?.length);
     $("cup-open-match").disabled=!selectedHasGame;
     $("cup-open-match").textContent=data.execution_mode==="fast_statistical"
-      ?"▦ Ver placares (sem tabuleiro)"
-      :"▣ Abrir confronto / replay";
+      ?"▦ Ver placares"
+      :"▣ Rever partida";
     drawSelected();
     drawStages();
     setPane(state.pane,true);
@@ -313,8 +336,7 @@
         (chosen.result||"Pendente")+" · 15+10":
         next?"Próxima partida · 15+10":"Classificação final concluída";
       $("cup-next-stage").textContent=
-        data.execution_mode==="fast_statistical"?
-        "Projeção auditável, sem lances UCI":"Motor real · uma partida por vez";
+        "";
       $("cup-bid-proof").hidden=true;
       if(!state.focusedPlayer||!data.config.participants.includes(state.focusedPlayer))
         state.focusedPlayer=game?.white||data.champion||
@@ -330,7 +352,8 @@
       $("cup-next-stage").textContent="Selecione uma partida";
       return;
     }
-    $("cup-selected-round").textContent="Rodada "+match.round+" · "+match.id;
+    $("cup-selected-round").textContent=matchTitle(match)+" · "+roundTitle(match.round,
+      state.detail.bracket[match.round-1].matches.length);
     const cells=[];
     const matchedPlayers=match.players.filter(Boolean);
     if(!matchedPlayers.includes(state.focusedPlayer)){
@@ -344,7 +367,7 @@
       const desc=node("div");
       desc.append(node("strong",null,name(slug)),
         node("small",null,slug?
-          (data.config.preset==="world_champions"?"Elegível por título":"Perfil do catálogo"):"Posição pendente"));
+          "":"Aguardando"));
       line.append(desc);
       if(slug){
         line.addEventListener("click",()=>{
@@ -360,7 +383,7 @@
       name(match.players[0])+" "+scores[0]+" — "+scores[1]+" "+name(match.players[1]);
     $("cup-next-stage").textContent=match.winner
       ?"Classificado: "+name(match.winner)
-      :match.status==="BYE"?"Passagem automática por bye — sem PGN"
+      :match.status==="BYE"?"Passou direto para a próxima fase"
       :match.next_game
        ?"Próxima etapa: "+(stageLabel[match.next_game.stage]||match.next_game.stage)
        :"Confronto ainda não definido";
@@ -370,9 +393,9 @@
       const proof=arm.bid_proof;
       const offers=Object.entries(proof.offers).map(([slug,bid])=>
         name(slug)+": "+bid.seconds+" s").join(" · ");
-      $("cup-bid-proof").textContent="Ofertas sintéticas registradas: "+offers+
+      $("cup-bid-proof").textContent="Tempos oferecidos: "+offers+
         ". Pretas: "+name(proof.black)+" ("+proof.winning_black_seconds+
-        " s)."+(proof.tie?" Empate nos lances: sorteio registrado.":"");
+        " s)."+(proof.tie?" Empate decidido por sorteio.":"");
     }
     renderPerformance();
   }
@@ -404,16 +427,13 @@
     $("cup-performance-link").dataset.player=slug||"";
     const record=recordFor(slug);
     $("cup-performance-record").textContent=
-      (data?.execution_mode==="fast_statistical"
-        ?"Nesta Copa (projeção de placar, não registrada na História): "
-        :"Na Copa (partidas UCI): ")+record.games+" partidas · "+record.wins+
+      "Nesta Copa: "+record.games+" partidas · "+record.wins+
       " vitórias · "+record.draws+" empates · "+record.losses+" derrotas.";
     const pack=slug?state.profileCache.get(slug):null;
     $("cup-performance-era").textContent=pack?.era_label||
-      "Perfil histórico do catálogo";
+      "";
     $("cup-performance-biography").textContent=pack?.short_bio||
-      "Dados históricos revisados disponíveis na História. "+
-      "Esses dados não medem fidelidade da simulação.";
+      "";
     if(slug&&!pack&&!state.profilePending.has(slug)){
       state.profilePending.add(slug);
       get("/api/history/players/"+slug).then(profile=>{
@@ -430,7 +450,7 @@
     if(data.format==="double_round_robin"){
       list.append(node("li",null,"5 participantes · todos contra todos em turno e returno"),
                   node("li",null,"10 rodadas · 2 jogos e 1 folga por rodada"),
-                  node("li",null,"20 partidas possíveis · classificação 3/1/0"));
+                  node("li",null,"20 partidas possíveis"));
       return;
     }
     const match=selectedMatch();
@@ -469,25 +489,21 @@
   function selectMatch(id){
     state.selectedMatch=id;
     state.focusedPlayer=null;
-    drawSelected();drawStages();
-    if(state.pane==="bracket")bracket();
-    if(state.pane==="matches")matches();
+    render();
   }
   function bracket(){
     const data=state.detail;if(!data?.bracket)return;
     const box=$("cup-bracket");box.replaceChildren();
-    $("cup-stage-heading").textContent="Quadro eliminatório";
+    $("cup-stage-heading").textContent="Chaveamento";
     $("cup-stage-caption").textContent=
       data.participants_count+" participantes → 1 campeão";
     const rounds=data.bracket;
-    const names={1:"Primeira rodada"};
     for(const round of rounds){
       const col=node("div","cup-bracket-col");
       const count=round.matches.length;
       const header=node("div","cup-bracket-round-heading");
       header.append(node("span","cup-bracket-round-number",String(round.round)),
-        node("strong",null,count===1?"Final":count===2?"Semifinais":
-          count===4?"Quartas de final":names[round.round]||"Rodada "+round.round),
+        node("strong",null,roundTitle(round.round,count)),
         node("small",null,count+" "+(count===1?"confronto":"confrontos")));
       col.appendChild(header);
       const group=node("div","cup-bracket-games");
@@ -495,14 +511,14 @@
         const card=node("button","cup-bracket-game");
         card.type="button";
         card.setAttribute("aria-pressed",String(match.id===state.selectedMatch));
-        card.appendChild(node("span","cup-bracket-match-id",match.id));
+        card.appendChild(node("span","cup-bracket-match-id",matchTitle(match)));
         const scores=matchScores(match);
         for(let i=0;i<2;i++){
           const line=node("span","cup-bracket-line");
           const slug=match.players[i];
           line.append(node("span",null,slug?"♟":"◌"),
                       node("span",null,slug?name(slug):
-                        match.status==="WAITING"?"Aguardando vencedor":"Bye"),
+                        match.status==="WAITING"?"Aguardando vencedor":"Vaga direta"),
                       node("strong",null,match.winner===slug&&slug?"✓":
                         match.games.length?scores[i]:"—"));
           card.appendChild(line);
@@ -520,9 +536,8 @@
       }
       col.appendChild(group);box.appendChild(col);
     }
-    $("cup-bracket-hint").textContent=data.source_warning+
-      " · Semente do sorteio " + data.config.seed +
-      ". Byes não representam partidas realizadas." + (data.message ? " " + data.message : "");
+    $("cup-bracket-hint").textContent=data.champion?"":
+      "Clique em um confronto para ver os detalhes ou jogá-lo agora.";
   }
   function matchListEntry(match){
     const button=node("button");
@@ -530,9 +545,8 @@
     button.setAttribute("aria-pressed",String(match.id===state.selectedMatch));
     const desc=node("span",null,
       name(match.players[0])+" × "+name(match.players[1]));
-    button.append(node("small",null,match.id+" · R"+match.round),desc,
-                  node("strong",null,match.winner?
-                    "✓ "+name(match.winner):match.status));
+    button.append(node("small",null,matchTitle(match)),desc,
+                  node("strong",null,matchStatus(match)));
     button.addEventListener("click",()=>selectMatch(match.id));
     return button;
   }
@@ -541,10 +555,15 @@
     if(data?.format==="double_round_robin"){
       for(const round of data.rounds){
         for(const game of round.games){
-          const card=node("div","cup-calendar-row");
+          const card=node("button");
+          card.type="button";
+          card.setAttribute("aria-pressed",String(game.id===state.selectedWomanGameId));
+          card.addEventListener("click",()=>{
+            state.selectedWomanGameId=game.id;state.focusedPlayer=game.white;render();
+          });
           card.append(node("small",null,"Rodada "+round.round),
                       node("span",null,name(game.white)+" × "+name(game.black)),
-                      node("strong",null,game.result||"Pendente"));
+                      node("strong",null,game.result||"A jogar"));
           box.appendChild(card);
         }
       }
@@ -556,7 +575,7 @@
         if(match.id===state.selectedMatch&&match.games.length){
           for(const entry of match.games){
             const item=node("div","cup-calendar-row");
-            item.append(node("small",null,entry.stage),
+            item.append(node("small",null,stageLabel[entry.stage]||entry.stage),
                         node("span",null,name(entry.white)+" × "+name(entry.black)),
                         node("strong",null,entry.result));
             box.appendChild(item);
@@ -603,9 +622,7 @@
           const a=female?entry.white:entry.players[0];
           const b=female?entry.black:entry.players[1];
           const result=female?entry.result:
-            entry.status==="BYE"?"BYE":
-            entry.winner?"Classificado: "+name(entry.winner):
-            entry.games.length+" partidas · "+entry.status;
+            entry.status==="BYE"?"Vaga direta":matchStatus(entry);
           row.append(node("span","cup-calendar-game-name",
             name(a)+" × "+name(b)),
             node("span","cup-calendar-game-result",result||"Aguardando"));
@@ -613,7 +630,6 @@
             if(female){
               state.selectedWomanGameId=entry.id;
               state.focusedPlayer=entry.white;
-              drawSelected();
               render();
             }else{
               selectMatch(entry.id);
@@ -622,7 +638,7 @@
           });
           matches.appendChild(row);
           if(female&&entry.pgn){
-            const replay=node("button","cup-calendar-replay","♟ Abrir replay verificado");
+            const replay=node("button","cup-calendar-replay","♟ Rever partida");
             replay.type="button";
             replay.addEventListener("click",()=>openReplay(entry.id));
             matches.appendChild(replay);
@@ -632,12 +648,12 @@
               const detail=node("button","cup-calendar-replay",
                 (stageLabel[game.stage]||game.stage)+": "+name(game.white)+
                 " × "+name(game.black)+" · "+game.result+
-                (game.pgn?" · Ver lances":" · Projeção, sem PGN"));
+                (game.pgn?" · Ver lances":""));
               detail.type="button";
               detail.addEventListener("click",()=>{
                 selectMatch(entry.id);
                 if(game.pgn)openReplay(game.id);
-                else note("Projeção estatística: o placar é auditável, mas não existem lances nem tabuleiro de replay.");
+                else note("Nesta Copa há só placares, sem lances para rever.");
               });
               matches.appendChild(detail);
             }
@@ -662,23 +678,17 @@
     const cfg=state.detail.config;
     const box=$("cup-rules-content");box.replaceChildren();
     const lines=[
-      ["Fonte primária","Regulamento da Copa do Mundo FIDE 2025, §§ 4.7.1–4.7.5."],
-      ["Semeadura","Sorteio determinístico registrado; byes explícitos, sem resultados inventados."],
-      ["Títulos","Campeões mundiais clássicos e título FIDE da cisão, com taxonomia distinta."],
-      ["Motor",cfg.execution_mode==="engine_full"?
-        "Somente perfis UCI instalados e PGNs reais. Execução serial.":
-        "Projeção estatística determinística. Sem jogo UCI, PGN ou alteração de Elo."],
-      ["Armagedom",cfg.armageddon.white_seconds+" s para brancas, incremento "+
-        cfg.armageddon.increment_seconds+" s. Pretas ofertam entre "+
-        cfg.armageddon.min_black_seconds+" e "+
-        cfg.armageddon.max_black_seconds+" s."],
-      ["Ofertas","Política sintética determinística com compromisso SHA-256 e revelação; o motor não dá lances secretos UCI."],
-      ["Desempate","Após séries clássica, rápida e blitz empatadas, menor tempo de pretas vence lance; empate no tabuleiro dá vitória às pretas."],
+      ["Sorteio","A chave é sorteada na criação da Copa. Com número ímpar de vagas, alguns jogadores passam direto."],
+      ["Armagedom",cfg.armageddon.white_seconds+" s para as brancas, com "+
+        cfg.armageddon.increment_seconds+" s por lance. As pretas ficam com quem aceitar menos tempo, entre "+
+        cfg.armageddon.min_black_seconds+" e "+cfg.armageddon.max_black_seconds+" s."],
+      ["Empates","A partida termina empatada quando ninguém tem peças suficientes para vencer, na terceira repetição ou após 50 lances sem captura nem avanço de peão."],
+      ["Desempate","Persistindo o empate após as partidas clássicas, vêm as rápidas, as blitz e o Armagedom, em que o empate classifica as pretas."],
     ];
     for(const [title,desc] of lines){
       box.append(node("h4",null,title),node("p",null,desc));
     }
-    const a=node("a",null,"Consultar regulamento primário da FIDE");
+    const a=node("a",null,"Regulamento da Copa do Mundo da FIDE");
     a.href="https://calendar.fide.com/event_files/2644/WorldCup2025Regulations.pdf";
     a.target="_blank";a.rel="noopener noreferrer";
     box.appendChild(a);
@@ -722,13 +732,11 @@
     }
     count.value=String(choosePresetCount(eligible,requested));
     count.disabled=preset==="women";
-    $("cup-format").value=preset==="women"?"Mini-liga dupla · 10 rodadas":
-      "Mata-mata com byes explícitos";
     $("cup-preset-description").textContent=preset==="world_champions"
-      ?"Títulos mundiais documentados: clássicos e divisão FIDE 1993–2006."
-      :preset==="women"?"Cinco perfis de mulheres do catálogo, todos contra todos, turno e returno."
-      :preset==="standard"?"Eliminatória principal do elenco, com jogos clássicos e desempates."
-      :"Seleção livre de 2 a 64 jogadores do catálogo.";
+      ?"Todos os campeões do mundo."
+      :preset==="women"?"Cinco jogadoras, todas contra todas em turno e returno."
+      :preset==="standard"?"Mata-mata com partidas clássicas e desempates."
+      :"Escolha de 2 a 64 jogadores.";
     state.seedFromPreset=eligible.slice();
     fillParticipants(true);
     updateSummary();
@@ -791,16 +799,12 @@
     const insufficient=country&&country.participants.length<2;
     $("cup-country-warning").textContent=insufficient?
       country.label+": apenas "+country.participants.length+
-      " enxadrista documentado no catálogo. Mínimo de 2 para Copa; não serão criados participantes fictícios.":"";
+      " enxadrista disponível. Mínimo de 2 para uma Copa.":"";
     $("cup-roster-note").textContent=insufficient?
-      "Copa por país indisponível com o elenco atual. Fonte: Federação FIDE.":
-      !engine?"Projeção sintética: aceita todo o catálogo e não usa motor.":
-      pending.length?"Homologação pendente: "+pending.map(slug=>name(slug)).join(", ")+
-        ". Esta Copa só está disponível como projeção.":
-      "Todas as personalidades selecionadas são homologadas.";
-    $("cup-summary-note").textContent=women?
-      "Folga explícita por rodada; 20 confrontos sem desempate eliminatório.":
-      "Byes explícitos quando a quantidade não é potência de 2.";
+      "":
+      engine&&pending.length?"Ainda não jogam: "+pending.map(slug=>name(slug)).join(", ")+
+        ". Escolha a simulação rápida para esta Copa.":"";
+    $("cup-summary-note").textContent="";
     $("cup-save").disabled=state.commandPending||selected!==n||!token||
       Boolean(insufficient)||(engine&&pending.length>0);
   }
@@ -843,8 +847,6 @@
       edition:$("cup-edition").value.trim(),
       preset:state.createPreset,
       participants:state.selection.slice(),
-      ...($("cup-seed").value.trim() ? {seed:num($("cup-seed").value)} : {}),
-      seed_method:$("cup-seed-method").value,
       execution_mode:$("cup-execution").value,
       rated:$("cup-execution").value === "engine_full" && $("cup-rated").value !== "false",
       ...($("cup-execution").value==="engine_full"?{personality_mode:"qualified"}:{}),
@@ -878,21 +880,25 @@
       const created=await post("/api/cups/create",raw);
       state.id=created.id;state.selectedMatch=null;state.pane="bracket";
       nav("main");
-      note("Copa criada. As regras e participantes ficaram congelados.");
+      note("Copa criada. É só começar!");
     });
   });
-  $("cup-run").addEventListener("click",()=>action(async()=>{
+  const play=body=>action(async()=>{
     if(!state.id)return;
     const id=state.id;
-    const priorGames=state.detail?.completed_games||0;
-    const start=await post("/api/cups/"+id+"/run");
-    state.lastRun={id,games:priorGames};
-    note("Executando "+start.game+" · "+(stageLabel[start.stage]||start.stage));
-  }));
+    const start=await post("/api/cups/"+id+"/run",body);
+    state.lastRun={id};
+    note(start.queued?"Este confronto será o próximo.":"");
+  });
+  $("cup-run").addEventListener("click",()=>play({}));
+  $("cup-run-match").addEventListener("click",()=>{
+    const chosen=chosenGame();
+    if(chosen)play({match:chosen.target});
+  });
   $("cup-pause").addEventListener("click",()=>action(async()=>{
     if(!state.id)return;
     const outcome=await post("/api/cups/"+state.id+"/pause");
-    note(outcome.message||"Parada solicitada");
+    note(outcome.message||"Pausando…");
   }));
   for(const type of ["json","pgn"]){
     $("cup-export-"+type).addEventListener("click",()=>{
@@ -908,13 +914,13 @@
         x=>x.id===state.selectedWomanGameId)||
         data.rounds.flatMap(r=>r.games).find(x=>x.pgn);
       if(game?.pgn){openReplay(game.id);return;}
-      note("A projeção feminina registra placares, não lances de xadrez.");
+      note("Nesta Copa há só placares, sem lances para rever.");
       setPane("matches");return;
     }
     const match=selectedMatch();
     const real=match?.games?.findLast(game=>game.pgn);
     if(real){openReplay(real.id);return;}
-    note("Projeção estatística: os placares são visíveis em Confrontos, mas não existe tabuleiro nem PGN.");
+    note("Nesta Copa há só placares, sem lances para rever.");
     setPane("matches");
   }
   $("cup-open-match").addEventListener("click",viewMatch);
@@ -935,7 +941,7 @@
       const data=await get("/api/cups/"+state.id+"/games/"+id+"/replay");
       state.playback={...data,ply:0};
       $("cup-replay-heading").textContent=
-        "Replay · "+name(data.game.white)+" × "+name(data.game.black);
+        name(data.game.white)+" × "+name(data.game.black);
       $("cup-replay-meta").textContent=
         (stageLabel[data.game.stage]||data.game.stage)+" · "+data.game.result+
         " · "+formatDate(data.game.finished_utc);
@@ -951,10 +957,12 @@
       $("cup-replay-dialog").showModal();
     }catch(error){note(error.message,true);}
   }
+  const replayEval=window.ChessSimEval?.attach($("cup-replay-board"),{toggleHost:$("cup-replay-tools")});
   function replayPly(ply){
     const p=state.playback;if(!p)return;
     p.ply=Math.max(0,Math.min(ply,p.states.length-1));
     const position=p.states[p.ply];
+    replayEval?.update(position.fen);
     window.ChessSimBoard.paint($("cup-replay-board"),
       {fen:position.fen,last:position.last},p.ply);
     $("cup-replay-ply").textContent=p.ply+"/"+(p.states.length-1);

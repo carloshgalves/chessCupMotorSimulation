@@ -639,14 +639,14 @@ const flush=async()=>{await new Promise(resolve=>setImmediate(resolve));await ne
   game.states.push({fen:E5,last:["e7","e5"],turn:"white",clocks:[179,179]});
   await intervals.find(x=>x.delay===1100).fn();
   // The queued red intent stays visible while the POST is in flight.
-  assert.equal($("human-premove-status").textContent.includes("executando"),true);
+  assert.equal($("human-premove-status").textContent.includes("enviado"),true);
   assert.equal($("human-premove-cancel").disabled,true,
     "an already-submitted move cannot be cancelled");
   assert.equal(typeof releasePremovePost,"function");
   assert.equal(board.children[51].classList.contains("human-premove-from"),true,
     "red staging stays visible before the server replies");
   rightMark(71,0,40,40);
-  assert.equal($("human-premove-status").textContent.includes("executando"),true,
+  assert.equal($("human-premove-status").textContent.includes("enviado"),true,
     "right-click cannot undo an already submitted UCI move");
   assert.equal(overlay.children.length,0,
     "right-click during in-flight POST must not add a stray annotation");
@@ -672,7 +672,7 @@ const flush=async()=>{await new Promise(resolve=>setImmediate(resolve));await ne
   game=null;qualifiedReady=false;
   $("human-opponent").value="mequinho";
   await intervals.find(x=>x.delay===1100).fn();await flush();
-  assert.match($("human-availability").textContent,/qualified_runtime prepare/);
+  assert.match($("human-availability").textContent,/ainda não foram instalados/);
   assert.equal($("human-launch").disabled,true);
   qualifiedReady=true;
   await intervals.find(x=>x.delay===1100).fn();await flush();

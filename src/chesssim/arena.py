@@ -32,6 +32,7 @@ from .cups import CupManager, CupBusy
 from .cup_rules import CupInput, presets as cup_presets
 from .live_board import SCHEMA, make_handler, snapshot
 from .event_journal import EventJournal
+from .live_eval import LiveEvaluator
 from .live_events import MAX_EVENT_CLIENTS, same_origin, stream_events, stream_events_v2
 from .matches import _atomic_text, play_duel
 from .peak_windows import CLOCK_PRESETS, PROVISIONAL_PEAKS
@@ -204,6 +205,7 @@ class ArenaManager:
         self._process_lock = _lock(self.workspace)
         self._process_lock.__enter__()
         self._process_lock_closed = False
+        self.evaluator = LiveEvaluator()
         self._qualified_bundle = self.root / bundle_name()
         try:
             self.human = HumanGame(self.root, self.workspace,
@@ -429,13 +431,13 @@ class ArenaManager:
 
     def league_run(self, ident: str) -> dict:
         with self._lock:
-            return self.leagues.run(ident, arena_busy=self._active or self.human.busy or
+            return self.leagues.run(ident, auto=True, arena_busy=self._active or self.human.busy or
                 self.cups.busy or self.representation.busy)
 
-    def cup_run(self, ident: str) -> dict:
+    def cup_run(self, ident: str, match: str | None = None) -> dict:
         with self._lock:
             return self.cups.run(
-                ident, arena_busy=self._active or self.human.busy or
+                ident, match=match, auto=True, arena_busy=self._active or self.human.busy or
                 self.leagues.busy or self.representation.busy)
 
     def representation_start(self, slug: str, raw: object) -> dict:
@@ -455,6 +457,7 @@ class ArenaManager:
             return {"stop_requested": True}
 
     def shutdown(self) -> None:
+        self.evaluator.shutdown()
         self.representation.shutdown()
         self.cups.shutdown()
         self.leagues.shutdown()
@@ -522,6 +525,20 @@ def make_arena_handler(manager: ArenaManager, token: str):
                     self._json(404, {"error": str(exc)})
                 except (OSError, ValueError, KeyError, TypeError):
                     self._json(503, {"error": "Observação indisponível"})
+            elif url.path == "/api/eval":
+                if not same_origin(self):
+                    self._json(403, {"error": "Origem não autorizada"})
+                    return
+                try:
+                    query = parse_qs(url.query, strict_parsing=True) if url.query else {}
+                    if not query:
+                        self._json(200, {"available": manager.evaluator.path is not None})
+                    elif set(query) != {"fen"} or len(query["fen"]) != 1:
+                        raise ValueError("Consulta inválida")
+                    else:
+                        self._json(200, manager.evaluator.evaluate(query["fen"][0]))
+                except ValueError:
+                    self._json(400, {"error": "Posição inválida"})
             elif url.path == "/api/cups/presets" and not url.query:
                 self._json(200, cup_presets())
             elif url.path == "/api/cups" and not url.query:
@@ -847,7 +864,7 @@ def make_arena_handler(manager: ArenaManager, token: str):
                 else:
                     stream_events(self, report, manager.state)
             elif url.path in ("/", "/arena.js", "/arena.css", "/history.js", "/history_replay.js", "/history_stats.js", "/competition_rating.js", "/history.css", "/chess-board.js", "/chess-board.css", "/board-preferences.js", "/human-play.js", "/league.js", "/league.css",
-                              "/cup.js", "/cup.css", "/competition-observer.js", "/representation.js", "/representation.css",
+                              "/cup.js", "/cup.css", "/competition-observer.js", "/eval-bar.js", "/eval-bar.css", "/representation.js", "/representation.css",
                               "/history_archive.js", "/history_archive.css", "/my-games.js", "/my-games.css", "/viewer"):
                 asset = {"/": "arena.html", "/arena.js": "arena.js",
                          "/arena.css": "arena.css", "/history.js": "history.js",
@@ -862,6 +879,7 @@ def make_arena_handler(manager: ArenaManager, token: str):
                          "/league.css": "league.css",
                          "/cup.js": "cup.js", "/cup.css": "cup.css",
                          "/competition-observer.js": "competition_observer.js",
+                         "/eval-bar.js": "eval_bar.js", "/eval-bar.css": "eval_bar.css",
                          "/representation.js": "representation.js",
                          "/representation.css": "representation.css",
                          "/history_archive.js": "history_archive.js",
@@ -957,10 +975,14 @@ def make_arena_handler(manager: ArenaManager, token: str):
                 elif route.path == "/api/cups/create":
                     self._json(201, manager.cups.create(data))
                 elif cup_action:
-                    if data:
-                        raise CupInput("Ação da Copa não recebe parâmetros")
                     if cup_action.group(2)=="run":
-                        self._json(202,manager.cup_run(cup_action.group(1)))
+                        match=data.get("match")
+                        if set(data)-{"match"} or not (match is None or (
+                                isinstance(match,str) and re.fullmatch(r"[a-z0-9-]{1,40}",match))):
+                            raise CupInput("Confronto inválido")
+                        self._json(202,manager.cup_run(cup_action.group(1),match))
+                    elif data:
+                        raise CupInput("Ação da Copa não recebe parâmetros")
                     else:
                         self._json(202,manager.cups.pause(cup_action.group(1)))
                 elif route.path == "/api/leagues/create":
@@ -1030,6 +1052,8 @@ def serve(root: Path, workspace: Path, *, port: int = 8766,
                            max_game_wall_seconds=max_game_wall_seconds)
     print(f"Arena local: http://127.0.0.1:{server.server_port}/#token={server.arena_token}",
           flush=True)
+    if not server.arena_manager.status()["qualified_ready"]:
+        print(UNAVAILABLE, flush=True)
     print("Token local: não compartilhe o endereço completo. Ctrl+C solicita parada.", flush=True)
     try:
         server.serve_forever(poll_interval=0.25)

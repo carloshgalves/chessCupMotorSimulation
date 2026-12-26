@@ -20,6 +20,7 @@ from .cup_rules import (
     normalize, projected_game, seed_slots, stage_game, women_schedule,
 )
 from .cup_games import play_cup_game
+from .endgame import proven_outcome
 from .cup_variety import POLICY, MAX_ATTEMPTS, RETRIES_PER_RUN, opening_seed, completed_mainlines
 from .game_diversity import mainline_identity
 from .matches import _atomic_text, file_hash
@@ -73,6 +74,8 @@ class CupManager:
         self._worker: Thread | None = None
         self._active: str | None = None
         self._stop = Event()
+        self._hold = Event()
+        self._queued: str | None = None
         self._closed = Event()
         self._pgn_cache: dict[tuple[str,str,str], tuple[int,int,int]] = {}
         self._recover_crashed_sessions()
@@ -313,7 +316,7 @@ class CupManager:
                     clocks[loser]>0 or row["result"]!=expected):
                 raise ValueError("Queda de bandeira sem prova")
         else:
-            outcome=board.outcome(claim_draw=True)
+            outcome=proven_outcome(board, row["termination"])
             if outcome is None or outcome.result()!=row["result"]:
                 raise ValueError("Resultado não decorre da posição final")
         self._pgn_cache[key]=signature
@@ -588,8 +591,50 @@ class CupManager:
             self._save(state)
         return computed
 
-    def run(self, ident:str,*, arena_busy=False) -> dict:
+    @staticmethod
+    def _choose(computed:dict, target:str) -> dict:
+        """The next game of the pairing the user picked, in any order."""
+        for rd in computed.get("bracket", computed.get("rounds", [])):
+            for item in rd.get("matches", rd.get("games", [])):
+                if item["id"] != target:
+                    continue
+                if "players" in item:
+                    if item["next_game"]:
+                        return item["next_game"]
+                    raise CupInput("Este confronto ainda aguarda os classificados"
+                                   if item["status"] == "WAITING" else
+                                   "Este confronto já foi decidido")
+                if item["status"] == "COMPLETED":
+                    raise CupInput("Esta partida já foi disputada")
+                return {k: v for k, v in item.items()
+                        if k not in ("status", "result", "source", "pgn")}
+        raise CupInput("Confronto não encontrado nesta Copa")
+
+    @staticmethod
+    def _following(computed:dict, spec:dict) -> dict | None:
+        """Finish the pairing being played before returning to the bracket order."""
+        for rd in computed.get("bracket", []):
+            for match in rd["matches"]:
+                if match["id"] == spec.get("match_id") and match["next_game"]:
+                    return match["next_game"]
+        return computed["next_game"]
+
+    def _after(self, computed:dict, spec:dict) -> dict | None:
+        target, self._queued = self._queued, None
+        if target is not None:
+            try:
+                return self._choose(computed, target)
+            except CupInput:
+                pass  # Decided by the game that just ended.
+        return self._following(computed, spec)
+
+    def run(self, ident:str,*, match:str|None=None, auto:bool=False,
+            arena_busy=False) -> dict:
         with self._lock:
+            if match is not None and self._active==ident and not self._hold.is_set():
+                self._choose(self._state(self._manifest(ident)),match)
+                self._queued=match
+                return {"id":ident,"status":"RUNNING","queued":match}
             if self.busy or arena_busy or self._closed.is_set():
                 raise CupBusy("Já existe partida, liga ou Copa em execução")
             state=self._manifest(ident)
@@ -597,6 +642,8 @@ class CupManager:
             spec=computed["next_game"]
             if not spec or computed["champion"]:
                 raise CupInput("Copa não possui partida pendente")
+            if match is not None:
+                spec=self._choose(computed,match)
             config=state["config"]
             if is_retired(config):
                 raise CupInput(RETIRED)
@@ -611,15 +658,28 @@ class CupManager:
             state["updated_utc"]=utc()
             self._save(state)
             self._stop=Event()
+            self._hold=Event()
+            self._queued=None
             self._active=ident
-            thread=Thread(target=self._play,args=(ident,spec,self._stop),
+            thread=Thread(target=self._play,args=(ident,spec,self._stop,self._hold,auto),
                           name="chesssim-cup-game",daemon=True)
             self._worker=thread
             thread.start()
             return {"id":ident,"status":"RUNNING","game":spec["id"],
                     "stage":spec["stage"]}
 
-    def _play(self,ident:str,spec:dict,stop:Event) -> None:
+    def _play(self,ident:str,spec:dict,stop:Event,hold:Event,auto:bool) -> None:
+        """Play one game or, with auto, keep going until the Cup ends or is paused."""
+        try:
+            while spec is not None:
+                spec=self._play_game(ident,spec,stop,hold,auto)
+        finally:
+            with self._lock:
+                self._active=None
+                self._worker=None
+
+    def _play_game(self,ident:str,spec:dict,stop:Event,hold:Event,
+                   auto:bool) -> dict | None:
         try:
             with self._lock:
                 state=self._manifest(ident)
@@ -675,55 +735,62 @@ class CupManager:
                         with self._lock:
                             state=self._manifest(ident)
                             state.update(status="PAUSED", current_game=None, updated_utc=utc(),
-                                         message="Partida completa repetida não pontuada. Tentativas preservadas para revisão.")
+                                         message="A partida saiu repetida e não contou para o placar")
                             self._save(state)
-                        return
+                        return None
                     with self._lock:
                         state=self._manifest(ident)
-                        state["message"]="Partida completa repetida. Iniciando nova tentativa com outra semente registrada."
+                        state["message"]="A partida saiu repetida e será jogada de novo"
                         self._save(state)
             if stop.is_set() and meta["status"]!="COMPLETED":
                 with self._lock:
                     state=self._manifest(ident)
                     state["status"]="PAUSED"
-                    state["message"]="Jogo incompleto não foi contabilizado"
+                    state["message"]="Partida interrompida; ela recomeça do início"
                     state["current_game"]=None
                     state["updated_utc"]=utc()
                     self._save(state)
-                return
+                return None
             with self._lock:
                 state=self._manifest(ident)
                 self._persist_game(state,spec,game,meta,started_utc=started)
                 computed=self._state(state)
-                state["current_game"]=None
-                state["status"]="COMPLETED" if computed["champion"] else "PAUSED"
+                following=(self._after(computed,spec)
+                           if auto and not computed["champion"] and not hold.is_set()
+                           and not stop.is_set() and not self._closed.is_set() else None)
+                state["current_game"]=following["id"] if following else None
+                state["status"]=("COMPLETED" if computed["champion"] else
+                                 "RUNNING" if following else "PAUSED")
                 state["champion"]=computed["champion"]
-                state["message"]=("Campeão definido" if computed["champion"]
-                                  else "Partida concluída; avance quando desejar")
+                state["message"]=("Campeão definido" if computed["champion"] else
+                                  None if following else "Copa pausada")
                 state["updated_utc"]=utc()
                 self._save(state)
+                return following
         except Exception as exc:
             with self._lock:
                 state=self._manifest(ident)
                 state["status"]="FAILED"
                 state["current_game"]=None
-                state["message"]="Falha; jogo não comprovado não foi pontuado"
+                state["message"]="A partida não pôde ser concluída e não contou para o placar"
                 state["updated_utc"]=utc()
                 self._save(state)
             print("Falha na Copa local: "+type(exc).__name__+": "+str(exc),
                   flush=True)
-        finally:
-            with self._lock:
-                self._active=None
-                self._worker=None
+            return None
 
     def pause(self,ident:str) -> dict:
         with self._lock:
             if self._active!=ident:
                 raise CupBusy("Nenhuma partida desta Copa em execução")
+            if not self._hold.is_set():
+                self._hold.set()
+                return {"id":ident,"pause_requested":True,"stopping":False,
+                        "message":"A Copa vai parar quando esta partida terminar"}
+            # A second request does not wait for the current game.
             self._stop.set()
-            return {"id":ident,"pause_requested":True,
-                    "message":"Parada solicitada; partidas incompletas não pontuam"}
+            return {"id":ident,"pause_requested":True,"stopping":True,
+                    "message":"Partida interrompida; ela recomeça do início"}
 
     def detail(self,ident:str,*,compact:bool=False) -> dict:
         with self._lock:
@@ -741,6 +808,8 @@ class CupManager:
                 "total_matches":total,"champion":summary["champion"],
                 "status":state["status"],"current_game":state["current_game"],
                 "message":state.get("message"),
+                "pause_requested":self._active==ident and self._hold.is_set(),
+                "queued":self._queued if self._active==ident else None,
                 "available_pgn":sum(bool(x["pgn"]) for x in summary["game_receipts"].values()),
             }
             if compact:

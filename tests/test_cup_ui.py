@@ -40,7 +40,7 @@ def test_approved_cup_dashboard_and_creation_are_in_arena():
         "cup-next-stage","cup-run","cup-run-warning","cup-open-match",
         "cup-tiebreak-list","cup-export-json","cup-export-pgn",
         "cup-pause","cup-quick-configure",
-        "cup-creation-presets","cup-create-form","cup-seed",
+        "cup-creation-presets","cup-create-form","cup-run-match","cup-replay-tools",
         "cup-participants","cup-country-filter","cup-execution",
         "cup-white-seconds","cup-increment",
         "cup-bid-min","cup-bid-max","cup-save","cup-back",

@@ -37,6 +37,8 @@ _ASSETS = {"/": ("monitor.html", "text/html; charset=utf-8"),
            "/chess-board.js": ("chess_board.js", "text/javascript; charset=utf-8"),
            "/board-preferences.js": ("board_preferences.js", "text/javascript; charset=utf-8"),
            "/chess-board.css": ("chess_board.css", "text/css; charset=utf-8"),
+           "/eval-bar.js": ("eval_bar.js", "text/javascript; charset=utf-8"),
+           "/eval-bar.css": ("eval_bar.css", "text/css; charset=utf-8"),
            "/app.css": ("monitor.css", "text/css; charset=utf-8")}
 
 

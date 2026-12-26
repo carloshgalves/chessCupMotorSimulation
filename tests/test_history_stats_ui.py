@@ -29,12 +29,9 @@ def test_history_statistics_assets_are_same_origin_and_do_not_change_motor():
     root = ROOT / "src/chesssim/data"
     js = (root / "history_stats.js").read_text(encoding="utf-8")
     html = (root / "arena.html").read_text(encoding="utf-8")
-    css = (root / "history.css").read_text(encoding="utf-8")
     assert 'src="/history_stats.js"' in html
     assert 'id="history-stats-totals"' in html
-    assert 'id="history-stats-coverage"' in html
     assert 'id="history-stats-section"' in html
-    assert "history-stats-warning" in css
     assert "innerHTML" not in js and "eval(" not in js
     assert "method:\"POST\"" not in js and "WebSocket" not in js
     assert 'fetch("/api/history/players/" + slug + "/stats"' in js

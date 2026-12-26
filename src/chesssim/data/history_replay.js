@@ -46,7 +46,7 @@
   }
   function originText(game) {
     return game.origin === "historical" ?
-      "Histórica documentada" : "Simulação local (experimental)";
+      "Partida histórica" : "Partida simulada";
   }
   function resultText(game) {
     if (game.status !== "COMPLETED") return "Incompleta — sem resultado final";
@@ -166,7 +166,7 @@
     const request = invalidate();
     listPending = true;
     listLoaded = false;
-    byId("history-games-status").textContent = "Carregando partidas documentadas…";
+    byId("history-games-status").textContent = "Carregando…";
     try {
       const response = await fetch("/api/history/players/" + playerSlug + "/games",
                                    {cache:"no-store"});
@@ -185,7 +185,7 @@
       drawCards();
       if (games.length === 0) {
         byId("history-games-status").textContent =
-          "Nenhuma partida disponível neste acervo local. Nenhum resultado foi inventado.";
+          "Nenhuma partida histórica por aqui ainda.";
       } else {
         byId("history-games-status").textContent =
           String(games.length) + " partida(s) disponível(is). Selecione uma para rever os lances.";
@@ -247,14 +247,14 @@
       ply = 0;
       renderReplay();
       byId("history-games-status").textContent =
-        "Reprodução local disponível. Os lances são históricos ou simulados conforme o selo.";
+        "";
     } catch (_) {
       if (active && generation === request && selected === gameId) {
         replay = null;
         replayPending = false;
         clearBoard();
         byId("history-games-status").textContent =
-          "Partida indisponível ou PGN inválido. Selecione outra partida.";
+          "Não foi possível abrir esta partida.";
       }
     }
   }
@@ -275,7 +275,7 @@
       line.append(safeLink(source.url, safeText(source.label, "Acervo documental")));
       box.append(line);
     } else {
-      box.append(make("p", "Origem: sessão local do simulador; não é partida histórica real."));
+      box.append(make("p", "Partida simulada."));
     }
     if (item.status === "INCOMPLETE") {
       box.append(make("p", "Partida interrompida: sem resultado final.", "history-replay-warning"));
@@ -320,7 +320,7 @@
     if (!board.paint(byId("history-replay-board"), states[ply], ply)) {
       replay = null;
       clearBoard();
-      byId("history-games-status").textContent = "Posição do PGN inválida.";
+      byId("history-games-status").textContent = "Não foi possível mostrar esta posição.";
       return;
     }
     byId("history-game-replay").hidden = false;

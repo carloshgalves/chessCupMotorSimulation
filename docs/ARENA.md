@@ -28,7 +28,7 @@ O processo imprime uma URL com um token aleatório após `#token=...`.
 de início/parada. Não publique nem compartilhe esse endereço completo.
 
 A página mostra os 64 nomes do elenco; apenas personalidades homologadas podem
-ser selecionadas. As demais aparecem como homologação pendente. Homologação de
+ser selecionadas. As demais aparecem com a indicação “em breve”. Homologação de
 produto **não certifica autenticidade estilística**.
 
 ## Configuração
@@ -39,10 +39,14 @@ produto **não certifica autenticidade estilística**.
   ser alterados na página.
 - O relógio é opcional: `classical`, `rapid`, `blitz`, `bullet` ou personalizado.
   Com relógio, o confronto tem uma partida com cada cor.
-- A semente escolhe as linhas dentro do repertório; não altera a busca do motor.
+- A cada confronto a página sorteia a semente que escolhe as linhas dentro do
+  repertório. Semente e limite de lances não aparecem na tela; continuam
+  registrados nos artefatos e disponíveis na CLI.
 
-A ficha de cada jogador diferencia **referência histórica (quando houver)**,
-**hipótese de período** e **estado efetivo de disponibilidade do perfil**.
+A interface mostra só o que interessa a quem joga ou assiste. Informações de
+diagnóstico (motor, hashes, proveniência, cobertura) ficam nos arquivos e na API.
+
+A ficha de cada jogador mostra a fase da carreira representada, quando houver.
 Nenhum jogador é rotulado como historicamente validado sem os experimentos
 e as provas documentais correspondentes. Não há cálculo de Elo na arena.
 
@@ -76,6 +80,25 @@ O tempo de parede é verificado **entre lances**, não encerra imediatamente
 uma chamada UCI bloqueada e não corresponde à derrota por tempo do xadrez.
 Ao encerrar a arena por Ctrl+C, ela solicita parada cooperativa e aguarda a
 limpeza dos subprocessos executados por essa instância.
+
+## Barra de avaliação
+
+Os tabuleiros têm o botão **Avaliação**, que mostra ou esconde a barra do
+Stockfish. A escolha fica salva no navegador. Em Duelo, Copa e Liga ela começa
+ligada; em **Jogar**, desligada. O servidor analisa a posição por 0,25 s, com uma
+thread e prioridade baixa, em um processo separado dos motores da partida; a
+avaliação não influencia os lances. O Stockfish é procurado em
+`CHESSSIM_STOCKFISH`, no `PATH` e em `/usr/games/stockfish`. Sem ele, o botão
+não aparece.
+
+## Empates sem material
+
+Copas, Ligas, Duelos com personalidades homologadas e Jogar terminam em empate
+quando não há peões, torres nem damas e cada lado tem no máximo uma peça menor,
+ou quando restam dois cavalos contra o rei. É mais amplo que a regra da FIDE:
+em Rei e Bispo contra Rei e Cavalo existe mate com a colaboração do adversário,
+mas não há como forçá-lo. Tripla repetição e 50 lances também encerram a partida.
+Os experimentos de calibração continuam com a regra anterior.
 
 ## Modelo de segurança
 

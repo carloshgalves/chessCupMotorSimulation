@@ -73,13 +73,15 @@ def test_cup_endpoints_with_real_HTTP_roundtrip(tmp_path):
             if info["status"]!="RUNNING":
                 break
             time.sleep(.05)
-        assert info["completed_games"]==1
+        assert info["status"]=="COMPLETED" and info["champion"]
+        played=info["completed_games"]
+        assert played>=2
         assert info["recent"][0]["source"]=="fast_statistical"
         assert info["recent"][0]["pgn"] is False
-        assert get(base,"/api/cups")[1]["cups"][0]["completed_games"]==1
+        assert get(base,"/api/cups")[1]["cups"][0]["completed_games"]==played
         with urlopen(base+"/api/cups/"+ident+"/export/json") as response:
             assert response.headers["Content-Disposition"].endswith('.json"')
-            assert len(json.load(response)["completed_games"])==1
+            assert len(json.load(response)["completed_games"])==played
         for path in (
             "/api/cups/"+ident+"/export/pgn",
             "/api/cups/"+ident+"/games/"+info["recent"][0]["id"]+"/replay",

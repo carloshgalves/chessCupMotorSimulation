@@ -24,17 +24,17 @@
     INSUFFICIENT_MATERIAL:"Material insuficiente",
     SEVENTYFIVE_MOVES:"Regra dos 75 lances",
     FIVEFOLD_REPETITION:"Quinta repetição",
-    HumanResignation:"Desistência do usuário",
-    HumanDrawClaim:"Empate reivindicado pelo usuário",
+    HumanResignation:"Você desistiu",
+    HumanDrawClaim:"Empate reivindicado",
     TimeForfeit:"Queda de tempo",
     OperatorStop:"Interrupção solicitada",
-    ServerShutdown:"Servidor encerrado",
-    ServerRestart:"Servidor reiniciado",
-    EngineFailure:"Falha do motor",
-    IllegalEngineMove:"Lance inválido do motor",
-    WallTimeLimit:"Limite de execução",
-    PlyLimit:"Limite de meios-lances",
-    CheckpointMismatch:"Divergência no checkpoint"
+    ServerShutdown:"Aplicativo fechado",
+    ServerRestart:"Aplicativo reiniciado",
+    EngineFailure:"Falha do adversário",
+    IllegalEngineMove:"Falha do adversário",
+    WallTimeLimit:"Limite de duração",
+    PlyLimit:"Limite de lances",
+    CheckpointMismatch:"Partida salva com problema"
   };
   function termination(value){
     return value ? (terminationText[value]||value) : "Sem causa informada";
@@ -73,7 +73,7 @@
     const options=$("my-games-opponent");
     const selected=state.filters.opponent;
     options.replaceChildren();
-    const all=node("option","Todos os motores");all.value="";
+    const all=node("option","Todos");all.value="";
     options.append(all);
     const groups=$("my-games-opponents");groups.replaceChildren();
     for(const item of s.by_opponent){
@@ -89,22 +89,17 @@
     if(!groups.children.length)
       groups.append(node("p","Nenhum adversário no seu histórico."));
   }
-  function profileLabel(game){
-    return game.profile_source==="qualified"?"Homologado":
-      game.profile_source==="shared_simple"?"Rodent Simple compartilhado (não calibrado)":
-      game.profile_source==="individual"?"Perfil individual (não homologado)":"Origem do perfil não informada";
-  }
   function fillGames(report){
     const list=$("my-games-rows");list.replaceChildren();
     for(const game of report.games){
       const tr=node("tr");
       for(const value of [
-        date(game.created_at_utc),game.opponent_name+" · "+profileLabel(game),
+        date(game.created_at_utc),game.opponent_name,
         colorText[game.color]||game.color,statusText[game.status]||game.status
       ])tr.append(node("td",value));
       const result=node("td",resultText[game.outcome]||"Indisponível",
                         "my-games-result-"+game.outcome);
-      tr.append(result,node("td",String(game.ply_count)));
+      tr.append(result,node("td",String(Math.ceil(game.ply_count/2))));
       const action=node("td");
       const button=node("button","Ver partida");
       button.type="button";
@@ -113,7 +108,7 @@
     }
     if(!list.children.length){
       const empty=node("tr"),cell=node("td",
-        "Nenhuma partida pessoal encontrada para os filtros escolhidos.");
+        "Nenhuma partida encontrada.");
       cell.colSpan=7;empty.append(cell);list.append(empty);
     }
     const first=(report.page-1)*report.page_size;
@@ -124,24 +119,22 @@
     $("my-games-prev").disabled=report.page<=1;
     $("my-games-next").disabled=report.page>=report.pages;
     $("my-games-coverage").textContent=report.coverage.partial
-      ?"Cobertura parcial: "+report.coverage.rejected+
-        " registro(s) inválido(s) excluído(s), sem atribuir resultados."
-      :"Dados pessoais lidos do workspace local. Nenhum Elo é calculado.";
+      ?"Algumas partidas não puderam ser lidas.":"";
   }
   async function load(){
     if(!state.active)return;
     const version=++state.version;
-    inform("Lendo somente as suas partidas salvas…");
+    inform("Carregando…");
     try{
       const report=await get("/api/my-games?"+query());
       if(!state.active||version!==state.version)return;
       if(report.schema!=="chesssim-my-games-v1"||report.rating_eligible!==false||
          !Array.isArray(report.games)||!report.stats)
-        throw new Error("Contrato do histórico pessoal incompatível");
+        throw new Error("Não foi possível carregar suas partidas");
       state.report=report;
       fillStats(report);
       fillGames(report);
-      inform("Histórico pessoal carregado. Partidas humanas não alteram o Elo.");
+      inform("");
     }catch(error){
       if(version===state.version)inform(error.message,true);
     }
@@ -151,7 +144,7 @@
     const states=state.replay.states;
     state.ply=Math.max(0,Math.min(states.length-1,ply));
     if(!window.ChessSimBoard?.paint($("my-games-board"),states[state.ply],state.ply)){
-      $("my-games-replay-meta").textContent="Posição PGN inválida";
+      $("my-games-replay-meta").textContent="Não foi possível mostrar esta posição";
       return;
     }
     $("my-games-ply").textContent=state.ply+"/"+(states.length-1);
@@ -172,14 +165,13 @@
          replayVersion!==state.replayVersion)return;
       if(data.schema!=="chesssim-my-replay-v1"||data.game?.id!==id||
          !Array.isArray(data.states)||!data.states.length)
-        throw new Error("Replay pessoal incompatível");
+        throw new Error("Não foi possível abrir a partida");
       state.replay=data;state.gameId=id;
       $("my-games-replay-title").textContent="Replay · Você × "+data.game.opponent_name;
       $("my-games-replay-meta").textContent=
         statusText[data.game.status]+" · "+resultText[data.game.outcome]+
         " · "+colorText[data.game.color]+" · "+date(data.game.created_at_utc)+
-        " · "+profileLabel(data.game)+" · Causa: "+termination(data.game.termination)+
-        " · arquivo local consistente; não é prova de autoria externa.";
+        " · "+termination(data.game.termination);
       const moves=$("my-games-moves");moves.replaceChildren();
       data.states.slice(1).forEach((step,index)=>{
         const li=node("li");

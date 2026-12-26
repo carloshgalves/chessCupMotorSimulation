@@ -73,8 +73,6 @@ const response=data=>({ok:true,json:async()=>data});
     await tick();await tick();
     assert.equal($("history-rating-profile").hidden,false);
     assert($("history-rating-value").textContent.includes("2505.0"));
-    assert($("history-rating-proof").textContent.includes("não medida"));
-    assert(!$("history-rating-proof").textContent.includes("FIDE: 2505"));
     $("competition-rating-leaderboard").open=true;
     $("competition-rating-leaderboard").events.toggle();
     await tick();await tick();
@@ -82,7 +80,7 @@ const response=data=>({ok:true,json:async()=>data});
     assert.equal($("competition-rating-changes").children.length,2);
     assert($("competition-rating-changes").textContent.includes("+5.0"));
     assert($("competition-rating-changes").textContent.includes("-5.0"));
-    assert($("history-rating-status").textContent.includes("Anterior 2500.0"));
+    assert($("history-rating-status").textContent.includes("Última partida: +5.0"));
     const countBefore = calls.length;
     window.ratingTimer();
     await tick();await tick();
@@ -91,16 +89,14 @@ const response=data=>({ok:true,json:async()=>data});
     assert(first.textContent.includes("<img src=x onerror=alert(1)>"),
            "Names must be inserted as text");
     assert(first.children.every(c=>c.tagName==="TD"),"No injected HTML nodes");
-    assert($("competition-rating-meta").textContent.includes("Rápido"));
     $("competition-rating-mode").value="blitz";
     $("competition-rating-mode").events.change();
     await tick();await tick();
-    assert($("competition-rating-status").textContent.includes("Blitz"));
+    assert(calls.some(x=>x.url.includes("modality=blitz")));
     $("history-rating-mode").value="blitz";
     $("history-rating-mode").events.change();
     await tick();await tick();
-    assert($("history-rating-value").textContent.includes("Blitz"));
-    assert($("competition-rating-meta").textContent.toLowerCase().includes("não"));
+    assert($("history-rating-value").textContent.includes("Elo"));
     assert(calls.every(x=>x.options.cache==="no-store" &&
       (x.options.method===undefined||x.options.method==="GET")));
     window.ChessSimRatings.suspend();
@@ -140,7 +136,7 @@ const response=data=>({ok:true,json:async()=>data});
     const app=browser(async()=>response(hacked));
     app.window.ChessSimRatings.enter("fischer");
     await tick();await tick();
-    assert(app.$("history-rating-status").textContent.includes("indisponível"));
+    assert(app.$("history-rating-status").textContent.includes("Não foi possível"));
     assert.equal(app.$("history-rating-value").textContent,"");
   }
   {

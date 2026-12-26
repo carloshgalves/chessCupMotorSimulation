@@ -103,43 +103,12 @@
   function render(report) {
     counterList(report);
     opponents(report);
-    const scope = report.scope;
-    const directory = typeof scope.directory === "string" &&
-      scope.directory.length <= 200 ? scope.directory : "diretório local";
-    const first = scope.from_utc || "sem data registrada";
-    const last = scope.to_utc || "sem data registrada";
-    $("history-stats-scope").textContent =
-      "Fonte: sessões da Arena, torneios e Copas UCI locais em “" + directory +
-      "”. Período documentado dos manifestos: " + first + " a " + last +
-      ". Datas de criação, não duração das partidas.";
-    const coverage = report.coverage;
-    $("history-stats-coverage").textContent =
-      "Cobertura: " + coverage.verified_games + " partidas verificadas de " +
-      coverage.candidate_games + " candidatas; " +
-      coverage.rejected_games + " partidas e " +
-      coverage.rejected_records + " registros rejeitados. " +
-      "Origem verificada: " + coverage.arena_verified_games + " jogos da Arena e " +
-      coverage.tournament_verified_games + " jogos de torneios e " +
-      coverage.cup_verified_games + " jogos UCI de Copas (" +
-      coverage.cups_seen + " Copas encontradas; " +
-      coverage.cup_synthetic_excluded + " projeções excluídas). " +
-      coverage.excluded_attempts + " tentativas excluídas; " +
-      coverage.failed_attempts + " tentativas falhas.";
-    $("history-stats-warning").textContent = coverage.partial ?
-      "Atenção: cobertura parcial. Registros inconsistentes foram descartados, " +
-      "não convertidos em resultados presumidos." : "";
     $("history-stats-empty").textContent = report.totals.games === 0 ?
-      "Sem partidas locais verificadas para este jogador. " +
-      (report.totals.tournaments ?
-       "Há participação em torneio, mas nenhuma partida contabilizável." :
-       "Nenhuma estatística foi estimada.") : "";
-    $("history-stats-status").textContent =
-      "Estatísticas de simulações locais verificadas; não representam a carreira real.";
+      "Nenhuma partida disputada ainda." : "";
+    $("history-stats-status").textContent = "";
   }
   function clear() {
-    for(const id of ["history-stats-status","history-stats-scope",
-                     "history-stats-coverage","history-stats-warning",
-                     "history-stats-empty"]) $(id).textContent = "";
+    for(const id of ["history-stats-status","history-stats-empty"]) $(id).textContent = "";
     $("history-stats-totals").replaceChildren();
     $("history-stats-opponents").replaceChildren();
   }
@@ -176,7 +145,7 @@
   async function load(slug) {
     const request = ++state.seq;
     state.pending = true;
-    $("history-stats-status").textContent = "Consultando estatísticas locais…";
+    $("history-stats-status").textContent = "Carregando…";
     try {
       const response = await fetch("/api/history/players/" + slug + "/stats",
                                    {cache:"no-store"});
@@ -195,7 +164,7 @@
         state.report = null;
         clear();
         $("history-stats-status").textContent =
-          "Estatísticas indisponíveis. Nenhum resultado foi presumido.";
+          "Não foi possível carregar as estatísticas.";
       }
     }
   }

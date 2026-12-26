@@ -63,18 +63,18 @@ def test_season_http_create_run_rounds_history_and_exports(tmp_path):
         until=time.monotonic()+8
         while time.monotonic()<until:
             state=get(base,"/api/leagues/"+ident)[1]
-            if state["status"]=="PAUSED":break
+            if state["status"]=="COMPLETED":break
             time.sleep(.05)
-        assert state["completed_games"]==2
+        assert state["completed_games"]==12
         round_one=get(base,"/api/leagues/"+ident+"/round/1")[1]
         assert len(round_one["games"])==2
         assert all(g["status"]=="COMPLETED" for g in round_one["games"])
         history=get(base,"/api/leagues/"+ident+"/games?offset=0&limit=1")[1]
-        assert history["total"]==2 and len(history["games"])==1
+        assert history["total"]==12 and len(history["games"])==1
         with urlopen(base+"/api/leagues/"+ident+"/export/json",timeout=10) as response:
             assert response.headers["Content-Disposition"].endswith(".json"+'"')
             exported=json.load(response)
-            assert len(exported["completed_games"])==2
+            assert len(exported["completed_games"])==12
         with pytest.raises(HTTPError) as error:
             urlopen(base+"/api/leagues/"+ident+"/export/pgn",timeout=10)
         assert error.value.code==404

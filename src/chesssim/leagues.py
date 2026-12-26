@@ -18,6 +18,7 @@ import re
 import chess.pgn
 
 from .catalog import find_player, load_roster
+from .endgame import MAX_PLIES, proven_outcome
 from .matches import _play_one, _atomic_text, file_hash, validate
 from .qualified_runtime import MODE, RETIRED, UNAVAILABLE, is_retired, new_event, resolve as resolve_qualified, validate_mode, verify_headers, verify_openings
 from .peak_windows import CLOCK_PRESETS
@@ -229,10 +230,10 @@ def default_engine_runner(root: Path, match: dict, config: dict,
               black.slug: file_hash(paths[black.slug])}
     clock = tuple(config["clock"])
     game, meta = _play_one(root, exe, white, black, config["depth"], None,
-                           400, match["round"], hashes, clock=clock,
+                           MAX_PLIES, match["round"], hashes, clock=clock,
                            use_books=False, stop_check=stop_check,
                            max_wall_seconds=min(86400, 2 * clock[0] +
-                                                400 * clock[1] + 600),
+                                                MAX_PLIES * clock[1] + 600),
                            historical_openings=books, opening_seed=config["seed"],
                            node_cap=resources.get("node_cap"), product_depths=depths,
                            qualified_resources=resources)
@@ -255,6 +256,7 @@ class LeagueManager:
         self._thread: Thread | None = None
         self._active: str | None = None
         self._stop = Event()
+        self._abort = Event()
         self._shutdown = Event()
         # Repeated league polls must not reparse thousands of PGNs.
         # Stat changes invalidate the cache; export forces full verification.
@@ -269,7 +271,7 @@ class LeagueManager:
             state = self._load(source.parent.name)
             if state["status"] == "RUNNING":
                 state["status"] = "PAUSED"
-                state["message"] = "Execução interrompida; selecione Retomar rodada"
+                state["message"] = "Partida interrompida; retome quando quiser"
                 state["current_match"] = None
                 state["updated_utc"] = utc()
                 self._save(state)
@@ -473,7 +475,7 @@ class LeagueManager:
                                 entry["result"] != result_on_flag):
                             raise ValueError("Queda de bandeira não comprovada")
                     else:
-                        outcome = position.outcome(claim_draw=True)
+                        outcome = proven_outcome(position, entry["termination"])
                         if outcome is None or outcome.result() != entry["result"]:
                             raise ValueError("Resultado não comprovado pelo tabuleiro")
                     self._verified_pgn[key] = signature
@@ -578,6 +580,7 @@ class LeagueManager:
                 "running_games": 1 if self._active == ident and
                             state["current_match"] is not None else 0,
                 "message": state.get("message"),
+                "pause_requested": self._active == ident and self._stop.is_set(),
             }
             if compact:
                 return overview
@@ -704,7 +707,7 @@ class LeagueManager:
     def _resources(self, config: dict) -> dict:
         return resolve_qualified(self.root, config["participants"])[-1]
 
-    def run(self, ident: str, *, arena_busy: bool = False) -> dict:
+    def run(self, ident: str, *, auto: bool = False, arena_busy: bool = False) -> dict:
         with self._lock:
             if self._active is not None or arena_busy or self._shutdown.is_set():
                 raise LeagueBusy("Já existe duelo, partida ou liga em execução")
@@ -741,15 +744,22 @@ class LeagueManager:
             self._save(state)
             self._stop = Event()
             self._active = ident
+            self._abort = Event()
+            games = ([m for rd in rounds for m in rd if m["id"] not in completed]
+                     if auto else next_round)
             thread = Thread(target=self._execute_round,
-                            args=(ident, next_round, self._stop),
+                            args=(ident, games, self._stop, self._abort),
                             daemon=False, name="chesssim-league-round")
             self._thread = thread
             thread.start()
             return {"id": ident, "status": "RUNNING",
                     "round": next_round[0]["round"]}
 
-    def _execute_round(self, ident: str, matches: list[dict], stop: Event) -> None:
+    def _execute_round(self, ident: str, matches: list[dict], stop: Event,
+                       abort: Event) -> None:
+        def interrupted() -> bool:
+            return abort.is_set() or self._shutdown.is_set()
+
         try:
             for m in matches:
                 if stop.is_set() or self._shutdown.is_set():
@@ -772,9 +782,9 @@ class LeagueManager:
                 else:
                     with self.observer.capture(ident, m, [config["clock"][0]] * 2):
                         game, meta = self.runner(self.root, m, config,
-                                                 self._shutdown.is_set)
-                    if self._shutdown.is_set() and meta.get("status") == "INCOMPLETE":
-                        break  # Graceful shutdown; leave unproven game pending.
+                                                 interrupted)
+                    if interrupted() and meta.get("status") == "INCOMPLETE":
+                        break  # Leave the unproven game pending.
                     if (meta.get("status") != "COMPLETED" or
                             meta.get("result") not in RESULTS):
                         raise RuntimeError("Partida não foi concluída; nenhuma pontuação aplicada")
@@ -794,8 +804,8 @@ class LeagueManager:
                     state["message"] = "Temporada concluída"
                 else:
                     state["status"] = "PAUSED"
-                    state["message"] = ("Rodada concluída; avance quando desejar"
-                                        if not stop.is_set() else "Pausa solicitada")
+                    state["message"] = ("Rodada concluída" if not stop.is_set()
+                                        else "Liga pausada")
                 state["current_match"] = None
                 state["updated_utc"] = utc()
                 self._save(state)
@@ -805,8 +815,8 @@ class LeagueManager:
                 state["status"] = "FAILED"
                 state["current_match"] = None
                 state["updated_utc"] = utc()
-                state["message"] = ("A rodada foi interrompida. Partidas comprovadas "
-                                    "permanecem; verifique os logs locais.")
+                state["message"] = ("A partida não pôde ser concluída e não contou "
+                                    "para a classificação")
                 self._save(state)
             print("Falha da liga local: " + type(exc).__name__ + ": " +
                   str(exc), flush=True)
@@ -819,9 +829,14 @@ class LeagueManager:
         with self._lock:
             if self._active != ident:
                 raise LeagueBusy("Nenhuma rodada dessa liga em execução")
-            self._stop.set()
-            return {"id": ident, "pause_requested": True,
-                    "message": "Pausará após a partida corrente"}
+            if not self._stop.is_set():
+                self._stop.set()
+                return {"id": ident, "pause_requested": True, "stopping": False,
+                        "message": "A liga vai parar quando esta partida terminar"}
+            # A second request does not wait for the current game.
+            self._abort.set()
+            return {"id": ident, "pause_requested": True, "stopping": True,
+                    "message": "Partida interrompida; ela recomeça do início"}
 
     def export(self, ident: str, fmt: str) -> tuple[bytes, str]:
         with self._lock:

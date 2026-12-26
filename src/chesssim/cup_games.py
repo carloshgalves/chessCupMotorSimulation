@@ -12,6 +12,7 @@ import chess.pgn
 from .catalog import find_player
 from .clock_guard import DESCRIPTION as CLOCK_GUARD, guard
 from .competition_observer import publish
+from .endgame import MAX_PLIES, game_outcome
 from .matches import _open_engine
 from .qualified_runtime import MODE, RETIRED, node_caps, resolve, headers, search_limit, verify_openings
 from .qualified_runtime import turn_limit as qualified_turn_limit
@@ -20,7 +21,7 @@ from .opening_books import select_book_move
 
 def play_cup_game(root, spec: dict, config: dict, resources: dict,
                   stop_check: Callable[[], bool], *, factory=None,
-                  max_plies: int = 400) -> tuple[chess.pgn.Game, dict]:
+                  max_plies: int = MAX_PLIES) -> tuple[chess.pgn.Game, dict]:
     """Play actual Rodent IV engines, never sample a synthetic PGN.
 
     In classical 2025 rules each player gets +30m after their 40th move.
@@ -89,7 +90,7 @@ def play_cup_game(root, spec: dict, config: dict, resources: dict,
         termination = None
         publish(game, clocks)
         for _ply in range(max_plies):
-            result = board.outcome(claim_draw=True)
+            result = game_outcome(board)
             if result is not None:
                 break
             if stop_check():
@@ -148,7 +149,7 @@ def play_cup_game(root, spec: dict, config: dict, resources: dict,
                 clocks[idx] += spec["extra_after_40"]
             node.set_clock(clocks[idx])
             publish(game, clocks)
-        outcome = board.outcome(claim_draw=True)
+        outcome = game_outcome(board)
         if termination or outcome is None:
             score, status = "*", "INCOMPLETE"
             term = termination or "PlyLimit"

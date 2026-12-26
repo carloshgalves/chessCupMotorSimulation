@@ -28,19 +28,17 @@ function fillPlayer(select, preferred) {
     option.value = p.slug;
     option.disabled = !p.installed;
     option.textContent = p.name + (p.installed ? "" : p.qualified ?
-      " · pacote não instalado" : " · homologação pendente");
+      " · não instalado" : " · em breve");
     select.appendChild(option);
   }
   if (customPlayers.length) {
     const group = document.createElement("optgroup");
-    group.label = "Personagens locais · somente cadastro, não jogáveis";
+    group.label = "Seus personagens · ainda não jogam";
     for (const p of customPlayers) {
       const option = document.createElement("option");
       option.value = p.id;
       option.disabled = true;
-      option.textContent = p.name + " · " + p.id +
-        (p.status === "RETIRED_METADATA_ONLY" ?
-          " · desativado · não jogável" : " · não jogável");
+      option.textContent = p.name;
       group.appendChild(option);
     }
     select.appendChild(group);
@@ -77,15 +75,11 @@ function applyCustomCatalog(data) {
   list.replaceChildren();
   for (const p of entries) {
     const row = document.createElement("li");
-    row.textContent = p.name + " · ID " + p.id + " · " +
-      (p.status === "RETIRED_METADATA_ONLY" ? "desativado" : "cadastrado") +
-      " · revisão " + p.revision + " · NÃO JOGÁVEL";
+    row.textContent = p.name;
     list.appendChild(row);
   }
-  $("custom-profile-status").textContent = !data.configured ?
-    "Biblioteca não configurada. Para visualizar, inicie a Arena com --custom-library." :
-    entries.length ? entries.length + " personagens locais · nenhum perfil UCI habilitado." :
-    "Biblioteca configurada, sem personagens cadastrados.";
+  $("custom-profile-panel").hidden = !entries.length;
+  $("custom-profile-status").textContent = "";
   fillPlayer($("white"), "fischer");
   fillPlayer($("black"), "tal");
   updateForm();
@@ -110,7 +104,7 @@ async function refreshCustomCatalog() {
     customPlayers = [];
     $("custom-profile-list").replaceChildren();
     $("custom-profile-status").textContent =
-      "Não foi possível verificar a biblioteca local. Confira os arquivos e o terminal.";
+      "Não foi possível carregar seus personagens.";
     fillPlayer($("white"), "fischer");
     fillPlayer($("black"), "tal");
     updateForm();
@@ -123,36 +117,21 @@ function displayProfile(slot, slug) {
   const el = $(slot + "-profile");
   el.replaceChildren();
   const p = player(slug);
-  if (!p) {
-    el.textContent = "Perfil não selecionado.";
-    return;
-  }
-  const title = document.createElement("strong");
-  title.textContent = p.installed ? "Personalidade homologada" : p.qualified ?
-    "Pacote homologado não instalado" : "Homologação pendente";
-  const provenance = document.createElement("p");
-  provenance.textContent = p.provenance;
-  const windowNote = document.createElement("p");
-  windowNote.textContent = p.reference_period ?
-    "Período de referência: " + p.reference_period + " (" + p.reference_status + "). " +
-    p.reference_note : "Janela de referência: não revisada.";
-  const warning = document.createElement("p");
-  warning.textContent = "Autenticidade histórica: NÃO VALIDADA";
-  el.append(title, provenance, windowNote, warning);
+  el.hidden = !p?.reference_period;
+  if (!p?.reference_period) return;
+  el.textContent = "Fase representada: " + p.reference_period;
 }
 function updateForm() {
   const clock = $("preset").value;
   $("custom-clock-wrap").hidden = clock !== "custom";
-  $("clock-note").textContent = clock === "none" ?
-    "Sem relógio: esta partida entrará no ranking separado 'Sem relógio'." :
-    "O ritmo define o ranking da partida. Com relógio, o confronto tem uma partida com cada cor.";
+  $("clock-note").textContent = clock === "none" ? "" : "São duas partidas, uma com cada cor.";
   $("reverse").disabled = clock !== "none";
   if (clock !== "none") $("reverse").checked = true;
   displayProfile("white", $("white").value);
   displayProfile("black", $("black").value);
-  $("search-note").textContent = qualifiedReady ?
-    "Cada personalidade joga com o perfil, o repertório e a busca da própria homologação." :
-    "Motores homologados não instalados. Execute python -m chesssim.qualified_runtime prepare --rodent com a pasta do Rodent.";
+  $("search-note").hidden = qualifiedReady;
+  $("search-note").textContent = qualifiedReady ? "" :
+    "Os enxadristas ainda não foram instalados. Siga as instruções do terminal.";
   $("launch").disabled = busy || !token || !player($("white").value)?.installed ||
     !player($("black").value)?.installed || $("white").value === $("black").value;
   $("stop").disabled = !duelBusy || !token;
@@ -161,8 +140,9 @@ function configFromForm() {
   const clock = $("preset").value;
   const config = {
     white:$("white").value, black:$("black").value, personality_mode:"qualified",
-    reverse:$("reverse").checked, max_plies:Number($("max-plies").value),
-    seed:Number($("seed").value)
+    reverse:$("reverse").checked, max_plies:600,
+    // A new draw of opening lines for every match.
+    seed:Math.floor(Math.random() * 2147483648)
   };
   if (clock !== "none") {
     config.preset = clock;
@@ -176,36 +156,15 @@ function configFromForm() {
 function renderSession() {
   const state = currentSession;
   const config = state && state.config;
-  $("session-title").textContent = state ?
-    "Sessão " + state.id : "Nenhuma sessão iniciada";
-  $("session-status").textContent = !state ? "Aguardando." :
-    "Estado: " + state.status + (state.duel ? " · Resultado do motor: " +
-      state.duel.status : "") + (state.error ? " · Erro de execução" : "");
-  const details = $("session-details");
-  details.replaceChildren();
-  if (!state || !config) return;
-  const pieces = [
-    ["Brancas", player(config.white)?.name || config.white],
-    ["Pretas", player(config.black)?.name || config.black],
-    ["Personalidades", config.personality_mode === "qualified" ? "Homologadas" : "Legado (retirado)"],
-    ["Busca", config.mode === "qualified" ? "Definida na homologação de cada motor" : config.mode === "preset" ? "Protocolo oficial sem teto extra" :
-      config.mode === "depth" ? "Profundidade máxima " + config.depth :
-      config.movetime + " s/lance"],
-    ["Relógio", config.preset === "custom" ?
-      (config.initial_seconds / 60) + "+" + config.increment_seconds + " (personalizado)" :
-      config.preset || "Sem relógio"],
-    ["Cores invertidas",config.reverse ? "Sim" : "Não"],
-    ["Abertura", config.opening_mode +
-      (config.seed !== null ? " · seed " + config.seed : " · sem seed")],
-    ["Resultado(s)", state.duel?.results?.join(" / ") || "Ainda sem resultados"],
-  ];
-  for (const [key, value] of pieces) {
-    const dt = document.createElement("dt");
-    const dd = document.createElement("dd");
-    dt.textContent = key;
-    dd.textContent = String(value);
-    details.append(dt, dd);
-  }
+  const nameOf = slug => player(slug)?.name || slug;
+  $("session-title").textContent = config ?
+    nameOf(config.white) + " × " + nameOf(config.black) : "Nenhum confronto ainda";
+  const results = (state?.duel?.results || []).filter(r => r !== "*")
+    .map(r => r === "1/2-1/2" ? "½–½" : r.replace("-", "–"));
+  const label = {STARTING:"Preparando", RUNNING:"Ao vivo", COMPLETED:"Encerrado",
+    FAILED:"Não foi possível concluir a partida"}[state?.status] || "Interrompido";
+  $("session-status").textContent = !config ? "Escolha os jogadores e comece." :
+    [label, ...results].join(" · ");
 }
 async function refresh() {
   if (loading) return;
@@ -226,7 +185,7 @@ async function refresh() {
     currentSession = data.session;
     busy = data.busy;
     duelBusy = data.duel_busy;
-    $("connection").textContent = "● Arena local conectada";
+    $("connection").textContent = "";
     $("connection").className = "online";
     updateForm();
     renderSession();
@@ -234,16 +193,16 @@ async function refresh() {
     // historical launches. Poll it less often than the live game state.
     if (++customRefreshCounter % 10 === 1) void refreshCustomCatalog();
   } catch (err) {
-    $("connection").textContent = "● Sem conexão com a arena";
+    $("connection").textContent = "● Sem conexão";
     $("connection").className = "offline";
-    setFeedback("O servidor local não respondeu. Confira a aba do terminal.", true);
+    setFeedback("O aplicativo não respondeu. Verifique se ele continua aberto.", true);
   } finally {
     loading = false;
   }
 }
 async function post(path, payload) {
   if (!token || token.length < 32) {
-    throw new Error("Token ausente. Abra a URL completa informada pelo comando arena.");
+    throw new Error("Abra o endereço completo mostrado no terminal.");
   }
   const response = await fetch(path, {
     method:"POST",
@@ -259,11 +218,11 @@ $("duel-form").addEventListener("submit", async event => {
   event.preventDefault();
   if (!$("duel-form").reportValidity()) return;
   $("launch").disabled = true;
-  setFeedback("Validando a configuração e iniciando o duelo…");
+  setFeedback("Preparando a partida…");
   try {
-    const result = await post("/api/arena/launch", configFromForm());
+    await post("/api/arena/launch", configFromForm());
     busy = true;
-    setFeedback("Confronto solicitado: " + result.id + ". O tabuleiro será atualizado.");
+    setFeedback("Partida iniciada.");
     await refresh();
   } catch (error) {
     setFeedback(error.message, true);
@@ -271,10 +230,10 @@ $("duel-form").addEventListener("submit", async event => {
   }
 });
 $("stop").addEventListener("click", async () => {
-  if (!window.confirm("Solicitar parada do duelo após a busca atual do motor?")) return;
+  if (!window.confirm("Parar este confronto?")) return;
   try {
     await post("/api/arena/stop", {});
-    setFeedback("Parada solicitada. O motor pode concluir a busca em andamento.");
+    setFeedback("Parando o confronto…");
   } catch (error) {
     setFeedback(error.message, true);
   }
@@ -285,10 +244,10 @@ $("swap").addEventListener("click", () => {
   $("black").value = a;
   updateForm();
 });
-for (const field of ["white","black","preset","custom-minutes","custom-increment","seed","reverse","max-plies"]) {
+for (const field of ["white","black","preset","custom-minutes","custom-increment","reverse"]) {
   $(field).addEventListener("change", updateForm);
 }
 $("launch").disabled = true;
-if (!token) setFeedback("Inicie chesssim arena e abra a URL com token informada no terminal.", true);
+if (!token) setFeedback("Abra o endereço completo mostrado no terminal.", true);
 refresh();
 setInterval(refresh, 1500);

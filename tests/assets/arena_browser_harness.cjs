@@ -133,22 +133,17 @@ const flush=()=>new Promise(resolve=>setImmediate(resolve));
   assert.equal($("white").children.at(-1).tagName,"OPTGROUP");
   assert.equal($("white").children.at(-1).children[0].disabled,true);
   assert.equal($("black").children.at(-1).children[0].disabled,true);
-  assert($("custom-profile-status").textContent.includes("nenhum perfil UCI"));
-  assert($("custom-profile-list").children[0].textContent.includes(fictional[0].id));
+  assert.equal($("custom-profile-panel").hidden,false);
+  assert(!$("custom-profile-list").children[0].textContent.includes(fictional[0].id));
   const sameName = {...fictional[0],id:"user-fedcba0987654321fedcba0987654321"};
   fictional.push(sameName);
   await vm.runInContext("refreshCustomCatalog()",ctx);
   assert.equal($("custom-profile-list").children.length,2);
-  assert($("custom-profile-list").children[0].textContent.includes(fictional[0].id));
-  assert($("custom-profile-list").children[1].textContent.includes(sameName.id));
-  assert($("white").children.at(-1).children[0].textContent.includes(fictional[0].id));
-  assert($("white").children.at(-1).children[1].textContent.includes(sameName.id));
   assert($("white").children.at(-1).children.every(item=>item.disabled));
   fictional.pop();
   await vm.runInContext("refreshCustomCatalog()",ctx);
   assert.equal($("custom-profile-list").children.length,1);
-  assert($("white-profile").children.some(el=>
-    String(el.textContent).includes("NÃO VALIDADA")));
+  assert(!/SHA|UCI|valida/i.test($("white-profile").textContent));
 
   $("swap").events.click();
   assert.equal($("white").value,"tal");
@@ -157,7 +152,7 @@ const flush=()=>new Promise(resolve=>setImmediate(resolve));
 
   const pending=$("white").children.find(o=>o.value==="mequinho");
   assert.equal(pending.disabled,true);
-  assert(pending.textContent.includes("homologação pendente"));
+  assert(pending.textContent.includes("em breve"));
   const free=vm.runInContext("configFromForm()",ctx);
   assert.equal(free.personality_mode,"qualified");
   assert(!("preset" in free)&&!("depth" in free)&&!("mode" in free)&&!("opening_mode" in free),
@@ -179,7 +174,7 @@ const flush=()=>new Promise(resolve=>setImmediate(resolve));
   qualifiedReady=false;
   await vm.runInContext("refresh()",ctx);
   assert.equal($("launch").disabled,true);
-  assert($("search-note").textContent.includes("qualified_runtime prepare"));
+  assert($("search-note").textContent.includes("ainda não foram instalados"));
   qualifiedReady=true;
   await vm.runInContext("refresh()",ctx);
   assert.equal($("launch").disabled,false);
@@ -189,14 +184,16 @@ const flush=()=>new Promise(resolve=>setImmediate(resolve));
   assert.equal(calls.length,1);
   assert.equal(calls[0].path,"/api/arena/launch");
   const payload=JSON.parse(calls[0].request.body);
+  assert(Number.isInteger(payload.seed)&&payload.seed>=0);
+  delete payload.seed;
   assert.deepEqual(payload,{white:"fischer",black:"tal",personality_mode:"qualified",
-    reverse:true,max_plies:400,seed:2029,preset:"blitz"});
+    reverse:true,max_plies:600,preset:"blitz"});
   assert.equal($("stop").disabled,false);
   assert.equal($("launch").disabled,true);
 
   await $("stop").events.click();
   assert.equal(calls[1].path,"/api/arena/stop");
-  assert($("launch-feedback").textContent.includes("Parada solicitada"));
+  assert($("launch-feedback").textContent.includes("Parando o confronto"));
   assert.equal($("board-frame").children.length,0);
   fictional[0].installed=true; // A malicious API must not advertise playable fiction.
   await vm.runInContext("refreshCustomCatalog()",ctx);

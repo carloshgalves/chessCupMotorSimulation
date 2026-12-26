@@ -24,6 +24,7 @@ import chess
 import chess.pgn
 
 from .catalog import find_player, load_roster
+from .endgame import proven_outcome
 from .human_game import (IDENT_RX, SCHEMA, VALID_STATES, qualified_headers,
                          valid_profile_config)
 
@@ -232,7 +233,7 @@ def _document(workspace: Path, ident: str):
         if result not in RESULTS or not finished or not isinstance(termination, str) or (
                 headers.get("Termination") != termination):
             raise MyGamesInput("Conclusão sem evidência de resultado")
-        outcome = board.outcome(claim_draw=False)
+        outcome = proven_outcome(board, termination, claim_draw=False)
         if outcome is not None:
             if outcome.result() != result or termination != outcome.termination.name:
                 raise MyGamesInput("Resultado ou causa contradiz posição terminal")

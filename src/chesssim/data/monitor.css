@@ -171,3 +171,5 @@ button.accent{flex:1;font-size:.81rem}
 .editorial-current strong,.editorial-postgame h3{font-size:.92rem;color:#f1d58f}
 .editorial-current p,.editorial-postgame p{margin-top:7px;white-space:normal}
 .editorial-current[hidden],.editorial-postgame[hidden]{display:none}
+.board-tools{display:flex;justify-content:flex-end;min-height:34px;margin-top:8px}
+.connection:empty{display:none}

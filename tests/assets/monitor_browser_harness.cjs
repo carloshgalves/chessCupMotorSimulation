@@ -465,7 +465,7 @@ const flush=()=>new Promise(resolve=>setImmediate(resolve));
                "fixture must carry the sampled quality evidence into the feed");
   vm.runInContext("cursor=1;render()",quality.context);
   assert.equal(quality.elements.get("analysis-score").textContent,"+0.92");
-  assert(quality.elements.get("analysis-status").textContent.includes("profundidade 18"));
+  assert(quality.elements.get("analysis-status").textContent.includes("Lance crítico"));
   assert.equal(quality.elements.get("analysis-gauge-white").style.height,
                (50+45*Math.tanh(92/400)).toFixed(2)+"%");
   const cells=descendants(quality.elements.get("moves")).filter(x=>x.className.includes("move-cell"));
@@ -513,26 +513,23 @@ const flush=()=>new Promise(resolve=>setImmediate(resolve));
   assert.equal(phaseBars.children.length,3);
   assert.equal(playerBars.children.length,2);
   assert.equal(phaseBars.children[0].children[1].textContent,
-               "100.00 cp de perda média · N=1 · 1 críticos");
+               "1,00 peão de perda média por lance · lances críticos: 1");
   assert.equal(phaseBars.children[0].children[2].children[0].style.width,"100.00%");
   assert(playerBars.children[0].children[0].textContent.includes("<img onerror"),
          "untrusted PGN player headers must remain inert text");
-  assert(playerBars.children[0].children[0].textContent.includes("modelo PGN RodentIV:Fischer"));
-  assert(playerBars.children[0].children[0].textContent.includes("perfil SHA-256 ffffffffffff"));
-  assert(playerBars.children[1].children[0].textContent.includes("modelo PGN RodentIV:Tal"));
-  assert(playerBars.children[1].children[1].textContent.includes("Indisponível"),
+  assert(!/PGN|SHA|Rodent/.test(playerBars.children[0].children[0].textContent),
+         "provenance stays out of the screen");
+  assert(playerBars.children[1].children[1].textContent.includes("Sem dados"),
          "no eligible black scores must not be represented as zero");
   assert(quality.elements.get("quality-stats-status").textContent.includes(
-         "2 de 2 meios-lances amostrados"));
-  assert(quality.elements.get("quality-stats-provenance").textContent.includes(
-         "PGN SHA-256 aaaaaaaaaaaa"));
+         "2 lances avaliados"));
   const qualityFilter=quality.elements.get("quality-phase-filter");
   qualityFilter.value="middle";
   qualityFilter.events.change();
   assert.equal(phaseBars.children.length,1,"filter only shows one phase");
-  assert(phaseBars.children[0].children[1].textContent.includes("Indisponível"));
+  assert(phaseBars.children[0].children[1].textContent.includes("Sem dados"));
   assert(playerBars.children.every(row=>
-    row.children[1].textContent.includes("Indisponível")),
+    row.children[1].textContent.includes("Sem dados")),
     "phase filter applies equally to both sides");
   qualityFilter.value="all";qualityFilter.events.change();
   assert.equal(phaseBars.children.length,3);
@@ -542,7 +539,7 @@ const flush=()=>new Promise(resolve=>setImmediate(resolve));
   vm.runInContext("feed.duel.games[0].quality_stats.by_phase.opening.sampled=99;render()",
                    quality.context);
   assert.equal(phaseBars.children.length,0);
-  assert(quality.elements.get("quality-stats-status").textContent.includes("Indisponível"));
+  assert.equal(quality.elements.get("quality-panel").hidden,true);
   vm.runInContext("feed.duel.games[0].quality_stats.by_phase.opening.sampled=2;render()",
                    quality.context);
   assert.equal(phaseBars.children.length,3);
@@ -562,7 +559,7 @@ const flush=()=>new Promise(resolve=>setImmediate(resolve));
   await flush();
   assert.equal(phaseBars.children.length,0);
   assert.equal(playerBars.children.length,0);
-  assert(quality.elements.get("quality-stats-status").textContent.includes("Indisponível"));
+  assert.equal(quality.elements.get("quality-panel").hidden,true);
   assert.equal(qualityFilter.disabled,true);
   assert(!quality.requests.some(uri=>uri.includes("quality-report")),
          "the browser cannot fetch local reports or start Stockfish via HTTP");
@@ -636,7 +633,7 @@ const flush=()=>new Promise(resolve=>setImmediate(resolve));
     "feed.duel.games[0].states[1].uci='e2e3';render()",commentary.context);
   assert.equal(commentary.elements.get("editorial-current").hidden,true,
                "stale pinned narrations must not follow changed PGN identity");
-  assert(commentary.elements.get("editorial-status").textContent.includes("Indisponível"));
+  assert(!commentary.elements.get("editorial-status").textContent.includes("Pergunta"));
   commentary.location.hash="#match=r01-m01";
   await flush();
   assert.equal(commentary.elements.get("editorial-current").hidden,true);

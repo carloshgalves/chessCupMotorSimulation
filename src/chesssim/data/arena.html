@@ -3,9 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Copa dos Imortais · Arena local</title>
+  <title>ChessCup · Copa dos Imortais</title>
   <link rel="stylesheet" href="/arena.css">
   <link rel="stylesheet" href="/chess-board.css">
+  <link rel="stylesheet" href="/eval-bar.css">
   <link rel="stylesheet" href="/history.css">
   <link rel="stylesheet" href="/representation.css">
   <link rel="stylesheet" href="/history_archive.css">
@@ -14,6 +15,7 @@
   <link rel="stylesheet" href="/cup.css">
   <script src="/arena.js" defer></script>
   <script src="/chess-board.js" defer></script>
+  <script src="/eval-bar.js" defer></script>
   <script src="/human-play.js" defer></script>
   <script src="/board-preferences.js" defer></script>
   <script src="/history_replay.js" defer></script>
@@ -31,12 +33,12 @@
   <main class="layout">
     <header class="top">
       <div>
-        <div class="overline">CHESSCUP MOTOR SIMULATION</div>
-        <h1>Arena · Duelo e Jogar</h1>
-        <p>Assista a motores UCI ou jogue contra um adversário instalado. Execução local.</p>
+        <div class="overline">CHESSCUP</div>
+        <h1>Arena</h1>
+        <p>Assista a duelos entre grandes enxadristas ou jogue contra eles.</p>
       </div>
       <nav class="main-nav" aria-label="Áreas da aplicação">
-        <span class="league-nav-brand" aria-label="ChessCup Motor Simulation">♛ ChessCup Motor Simulation <small>v0.1.0</small></span>
+        <span class="league-nav-brand" aria-label="ChessCup">♛ ChessCup</span>
         <button id="tab-arena" type="button" aria-pressed="true" aria-controls="arena-view">⌂ Arena</button>
         <button id="tab-my-games" type="button" aria-pressed="false" aria-controls="my-games-view">▣ Minhas Partidas</button>
         <button id="tab-leagues" type="button" aria-pressed="false" aria-controls="league-view">♜ Ligas</button>
@@ -106,20 +108,18 @@
             <button type="button" class="board-piece-chip" data-piece-set="celtic" title="Maurizio Monge · MIT" aria-label="Peças Celtic. Maurizio Monge · MIT" aria-pressed="false"><img src="/piece-assets/celtic/wN.svg" alt="" aria-hidden="true" loading="lazy"><span>Celtic</span></button>
             <button type="button" class="board-piece-chip" data-piece-set="rhosgfx" title="RhosGFX · CC0" aria-label="Peças RhosGFX. RhosGFX · CC0" aria-pressed="false"><img src="/piece-assets/rhosgfx/wN.svg" alt="" aria-hidden="true" loading="lazy"><span>RhosGFX</span></button>
           </div>
-          <p class="board-pref-note">Arte vetorial livre, arquivada localmente. Créditos e licenças estão em NOTICE.md e docs/BOARD_APPEARANCE_2D_3D.md no repositório. Sem vínculo com Chess.com ou Lichess.</p>
           </section>
           <section id="board-pref-panel-motion" class="board-pref-panel" aria-labelledby="board-pref-toggle-motion" hidden>
           <label for="board-pref-motion">Destaque ao mudar lance
             <select id="board-pref-motion">
               <option value="off">Sem animação</option>
-              <option value="fast">Rápido (160 ms)</option>
-              <option value="normal">Normal (330 ms)</option>
+              <option value="fast">Rápido</option>
+              <option value="normal">Normal</option>
             </select>
           </label>
           </section>
         </div>
         <button type="button" id="board-pref-reset">Restaurar padrão</button>
-        <p class="board-pref-note">Preferências só neste navegador. Não modificam lances, relógios nem força do motor. Movimento reduzido tem prioridade.</p>
         <p id="board-pref-status" role="status" aria-live="polite"></p>
         </div>
       </details>
@@ -133,11 +133,10 @@
               <span class="overline">NOVO CONFRONTO</span>
               <h2>Escolha os enxadristas</h2>
             </div>
-            <span class="provisional">Modelos experimentais</span>
           </div>
           <div class="arena-mode-tabs" role="group" aria-label="Modo da Arena">
-            <button id="arena-mode-duel" type="button" class="selected" aria-pressed="true">⚔ Duelo <span>motor × motor</span></button>
-            <button id="arena-mode-human" type="button" aria-pressed="false">♟ Jogar <span>você × motor</span></button>
+            <button id="arena-mode-duel" type="button" class="selected" aria-pressed="true">⚔ Duelo <span>eles jogam</span></button>
+            <button id="arena-mode-human" type="button" aria-pressed="false">♟ Jogar <span>você joga</span></button>
           </div>
           <form id="duel-form">
             <div class="players">
@@ -153,21 +152,7 @@
                 <div id="black-profile" class="profile" aria-live="polite"></div>
               </div>
             </div>
-            <fieldset>
-              <legend>Personalidades homologadas</legend>
-              <p id="search-note" class="note">Cada personalidade joga com o perfil, o repertório e a busca da própria homologação.</p>
-              <div class="field-grid">
-                <div>
-                  <label for="max-plies">Limite de meios-lances</label>
-                  <input type="number" id="max-plies" value="600" min="40" max="600" step="1">
-                </div>
-                <div>
-                  <label for="seed">Semente de abertura</label>
-                  <input type="number" id="seed" min="0" max="2147483647" value="2029" step="1">
-                </div>
-              </div>
-              <p id="opening-note" class="note">Outra semente sorteia outras linhas do repertório de cada jogador.</p>
-            </fieldset>
+            <p id="search-note" class="note" hidden></p>
             <fieldset>
               <legend>Relógio da partida</legend>
               <div class="field-grid">
@@ -179,7 +164,7 @@
                     <option value="rapid">Rápido · 15+10</option>
                     <option value="blitz">Blitz · 3+2</option>
                     <option value="bullet">Bullet · 1+0</option>
-                    <option value="custom">Personalizado · minutos + incremento</option>
+                    <option value="custom">Personalizado</option>
                   </select>
                 </div>
                 <div id="custom-clock-wrap" hidden>
@@ -189,7 +174,7 @@
                   <input type="number" id="custom-increment" value="5" min="0" max="120" step="1">
                 </div>
               </div>
-              <p id="clock-note" class="note">Opcional. Com relógio, o confronto tem uma partida com cada cor.</p>
+              <p id="clock-note" class="note"></p>
               <label class="checkbox">
                 <input type="checkbox" id="reverse" checked>
                 <span>Disputar também a partida com cores invertidas</span>
@@ -197,15 +182,15 @@
             </fieldset>
             <div class="actions">
               <button id="launch" type="submit" class="primary">Iniciar confronto</button>
-              <button id="stop" type="button" disabled>Solicitar parada</button>
+              <button id="stop" type="button" disabled>Parar confronto</button>
             </div>
             <p id="launch-feedback" role="status" aria-live="polite" class="feedback"></p>
           </form>
           <form id="human-form" hidden>
             <h3>Configuração da partida</h3>
-            <label for="human-opponent">Adversário (Rodent IV)</label>
+            <label for="human-opponent">Adversário</label>
             <select id="human-opponent" required></select>
-            <p id="human-availability" class="note">Consultando personalidades homologadas…</p>
+            <p id="human-availability" class="note" hidden></p>
             <fieldset class="human-fieldset">
               <legend>Você joga com</legend>
               <div id="human-side-buttons" class="human-side-buttons" role="group" aria-label="Escolher cor">
@@ -238,41 +223,31 @@
             <p id="human-feedback" class="feedback" role="status" aria-live="polite"></p>
           </form>
         </section>
-        <section class="panel custom-profile-panel" aria-labelledby="custom-profile-title">
-          <span class="overline">CRIADOR · BIBLIOTECA LOCAL</span>
-          <h2 id="custom-profile-title">Personagens fictícios</h2>
-          <p id="custom-profile-status" class="note" role="status" aria-live="polite">Consultando biblioteca configurada…</p>
-          <ul id="custom-profile-list" class="custom-profile-list" aria-label="Identidades fictícias locais, não jogáveis"></ul>
-          <p class="note">Somente leitura. Identidades locais não são perfis Rodent IV instalados e não podem iniciar partidas, Copas ou Ligas. Cadastre e renomeie pela CLI.</p>
+        <section id="custom-profile-panel" class="panel custom-profile-panel" aria-labelledby="custom-profile-title" hidden>
+          <h2 id="custom-profile-title">Seus personagens</h2>
+          <p id="custom-profile-status" class="note" role="status" aria-live="polite"></p>
+          <ul id="custom-profile-list" class="custom-profile-list" aria-label="Seus personagens"></ul>
         </section>
         <section class="panel">
-          <span class="overline">ESTADO DA EXECUÇÃO</span>
-          <h2 id="session-title">Nenhuma sessão iniciada</h2>
-          <p id="session-status">Aguardando.</p>
-          <dl id="session-details" class="summary"></dl>
-          <p class="note">Apenas uma execução por vez. Fechar a aba não cancela o motor; solicitar parada é cooperativo, entre lances.</p>
-        </section>
-        <section class="panel">
-          <span class="overline">SOBRE OS PERFIS</span>
-          <p class="note">Os períodos mostrados são metadados históricos ou hipóteses de pesquisa. Um perfil Rodent IV instalado <strong>não</strong> significa personalidade historicamente validada. Esta Arena não fixa força UCI a partir de Elo; o rating competitivo experimental é calculado separadamente a partir de partidas verificadas.</p>
-          <p class="note">Token de execução fornecido no endereço local do terminal. Não compartilhe a URL completa.</p>
+          <span class="overline">CONFRONTO ATUAL</span>
+          <h2 id="session-title">Nenhum confronto ainda</h2>
+          <p id="session-status">Escolha os jogadores e comece.</p>
         </section>
       </section>
       <section class="viewer">
         <div id="duel-viewer">
         <div class="viewer-head">
           <div>
-            <span class="overline">TABULEIRO E REPLAY</span>
-            <h2>Acompanhamento local</h2>
+            <span class="overline">TABULEIRO</span>
+            <h2>Partida ao vivo</h2>
           </div>
-          <a href="/viewer" target="_blank" rel="noopener noreferrer">Abrir separadamente</a>
+          <a href="/viewer" target="_blank" rel="noopener noreferrer">Abrir em outra janela</a>
         </div>
         <iframe id="board-frame" src="/viewer" title="Tabuleiro de confronto, lances e relógios" loading="eager"></iframe>
-        <p class="note">Pausar o replay não pausa o confronto. Resultados são lidos dos PGNs e resumos produzidos pelo simulador.</p>
         </div>
         <div id="human-viewer" hidden>
           <div class="human-play-columns">
-            <section class="human-board-column" aria-label="Tabuleiro humano contra motor">
+            <section class="human-board-column" aria-label="Sua partida">
               <div class="human-player-strip">
                 <span id="human-black-name">Adversário</span>
                 <strong id="human-black-clock">—:—</strong>
@@ -284,13 +259,13 @@
                 <svg id="human-annotations" class="human-annotation-layer" viewBox="0 0 800 800"
                      preserveAspectRatio="none" aria-hidden="true" focusable="false"></svg>
               </div>
-              <div class="human-annotation-controls">
+              <div id="human-board-tools" class="human-annotation-controls">
                 <button id="human-annotations-clear" type="button" aria-keyshortcuts="Escape"
                         aria-label="Limpar setas e marcações do tabuleiro" disabled>Limpar setas</button>
                 <span id="human-annotations-status" role="status" aria-live="polite">Nenhuma marcação</span>
               </div>
               <div class="human-premove-controls">
-                 <button id="human-premove-cancel" type="button" disabled aria-keyshortcuts="Escape">Cancelar pré-move</button>
+ <button id="human-premove-cancel" type="button" disabled aria-keyshortcuts="Escape">Cancelar pré-move</button>
                  <span id="human-premove-status" role="status" aria-live="polite">Nenhum pré-move pendente</span>
                </div>
                <div class="human-player-strip">
@@ -304,7 +279,7 @@
                 <button type="button" data-promote="b">♗ Bispo</button>
                 <button type="button" data-promote="n">♘ Cavalo</button>
               </div>
-              <p id="human-board-hint" class="note">Para jogar: arraste uma peça ou clique na origem e no destino (Enter/Espaço também funcionam). Para analisar: arraste com o botão direito para desenhar uma seta; clique direito para marcar uma casa. Ctrl = vermelho (casa amarela), Alt = azul, Shift = verde; clique esquerdo, Escape ou “Limpar setas” remove as marcas. Durante a reflexão do motor, mova uma peça para marcar um pré-move vermelho (uma intenção, não um lance). Cancele um pré-move ainda aguardando pelo botão, Escape ou clique direito em qualquer casa do tabuleiro; arrastar com o botão direito continua desenhando setas. Após o envio ao servidor, o lance não pode mais ser cancelado. O servidor valida na sua vez; anotações não são pré-moves.</p>
+              <p id="human-board-hint" class="note">Arraste a peça ou clique na origem e no destino. Na vez do adversário, faça um lance para deixá-lo preparado (pré-move). Com o botão direito você desenha setas e marca casas; Escape limpa tudo.</p>
             </section>
             <section class="human-sidebar">
               <div class="human-subtabs" role="group" aria-label="Detalhes da partida">
@@ -330,7 +305,7 @@
                 <button id="human-interrupt" type="button" disabled>Interromper</button>
                 <button id="human-resume" type="button" hidden>Retomar partida</button>
               </div>
-              <p class="note">Fechar a aba não desliga o motor nem pausa o relógio. Ações e lances exigem autorização local.</p>
+              <p class="note">Fechar a página não pausa o relógio.</p>
             </section>
           </div>
         </div>
@@ -341,7 +316,7 @@
     <section id="cup-view" class="cup-shell" aria-labelledby="cup-heading" hidden>
       <header class="cup-header">
         <div><h2 id="cup-heading" tabindex="-1">🏆 Copas</h2>
-          <p>Eliminatórias, confrontos, desempates e campeões do universo ChessSim.</p></div>
+          <p>Monte uma Copa, assista às partidas e descubra o campeão.</p></div>
         <button id="cup-new" type="button" class="primary">＋ Nova copa</button>
       </header>
       <p id="cup-feedback" class="cup-feedback" role="status" aria-live="polite"></p>
@@ -349,19 +324,18 @@
         <aside class="cup-list-panel" aria-label="Minhas Copas">
           <span class="cup-label">MINHAS COPAS</span>
           <div id="cup-list"></div>
-          <p id="cup-empty-list" class="cup-muted">Nenhuma Copa criada. Escolha um preset ou configure uma nova competição.</p>
-          <div class="cup-quick-presets" aria-label="Presets disponíveis">
-            <button id="cup-preset-shortcut-standard" type="button">🏆 Standard <small>Eliminatória personalizável</small></button>
-            <button id="cup-preset-shortcut-world_champions" type="button">♛ Campeões Mundiais <small>Títulos documentados</small></button>
+          <p id="cup-empty-list" class="cup-muted">Nenhuma Copa ainda. Escolha um modelo abaixo ou crie a sua.</p>
+          <div class="cup-quick-presets" aria-label="Modelos de Copa">
+            <button id="cup-preset-shortcut-standard" type="button">🏆 Clássica <small>Mata-mata de 2 a 64</small></button>
+            <button id="cup-preset-shortcut-world_champions" type="button">♛ Campeões Mundiais <small>Todos os campeões</small></button>
             <button id="cup-preset-shortcut-women" type="button">♕ Torneio Feminino <small>5 jogadoras · turno e returno</small></button>
-            <button id="cup-preset-shortcut-custom" type="button">◇ Personalizada <small>Elenco e regras próprios</small></button>
+            <button id="cup-preset-shortcut-custom" type="button">◇ Personalizada <small>Escolha o elenco</small></button>
           </div>
-          <p class="cup-mini-note">Perfis históricos não são equivalentes a motores historicamente validados. Projeções não alteram estatísticas nem Elo; somente partidas UCI comprovadas são registradas.</p>
         </aside>
         <section class="cup-central" aria-label="Acompanhamento da Copa">
           <div id="cup-no-selection" class="cup-welcome">
             <h3>Selecione uma Copa</h3>
-            <p>O chaveamento exibirá apenas participantes e partidas registrados, sem placares ilustrativos.</p>
+            <p>Ou crie uma nova para ver o chaveamento.</p>
           </div>
           <div id="cup-selection" hidden>
             <header class="cup-season-heading">
@@ -377,13 +351,13 @@
             <section id="cup-pane-bracket" class="cup-pane" aria-label="Chaveamento">
               <div class="cup-bracket-title"><span id="cup-stage-heading">Quadro eliminatório</span><small id="cup-stage-caption">Participantes e confrontos</small></div>
               <div id="cup-bracket" class="cup-bracket" role="region" tabindex="0" aria-label="Chaveamento por rodadas; role horizontal"></div>
-              <p id="cup-bracket-hint" class="cup-muted">Selecione um confronto para conhecer detalhes e acompanhar as partidas.</p>
+              <p id="cup-bracket-hint" class="cup-muted">Clique em um confronto para ver os detalhes ou jogá-lo agora.</p>
             </section>
             <section id="cup-pane-matches" class="cup-pane" hidden>
               <div id="cup-matches" class="cup-match-list"></div>
             </section>
             <section id="cup-pane-calendar" class="cup-pane" hidden>
-              <p class="cup-muted">Selecione uma rodada para listar todos os confrontos e seus resultados.</p>
+              <p class="cup-muted">Abra uma rodada para ver os confrontos.</p>
               <div id="cup-calendar" class="cup-match-list"></div>
             </section>
             <section id="cup-pane-rules" class="cup-pane" hidden>
@@ -403,7 +377,7 @@
             <div class="cup-stat-grid">
               <div><span>Confrontos</span><strong id="cup-progress-matches">0/0</strong></div>
               <div><span>Jogos</span><strong id="cup-progress-games">0</strong></div>
-              <div><span>Em execução</span><strong id="cup-progress-running">0</strong></div>
+              <div><span>Ao vivo</span><strong id="cup-progress-running">0</strong></div>
             </div>
           </section>
           <section class="cup-mini-panel">
@@ -413,21 +387,22 @@
             <p id="cup-selected-score" class="cup-score">—</p>
             <p id="cup-next-stage" class="cup-muted">Fase ainda não iniciada</p>
             <p id="cup-bid-proof" class="cup-muted" hidden></p>
-            <button type="button" id="cup-run" class="primary cup-full" disabled>▶ Executar próxima partida</button>
+            <button type="button" id="cup-run" class="primary cup-full" disabled>▶ Começar Copa</button>
+            <button type="button" id="cup-run-match" class="cup-full" hidden>▶ Jogar este confronto</button>
             <p id="cup-run-warning" class="cup-muted"></p>
-            <button type="button" id="cup-observe" class="cup-full">♟ Assistir / replay</button>
-            <button type="button" id="cup-open-match" class="cup-full" disabled>▣ Abrir confronto / replay</button>
+            <button type="button" id="cup-observe" class="cup-full">♟ Assistir</button>
+            <button type="button" id="cup-open-match" class="cup-full" disabled>▣ Rever partida</button>
           </section>
           <section class="cup-mini-panel cup-player-summary" aria-label="Desempenho do jogador selecionado">
             <h3>♟ Desempenho do jogador</h3>
             <div class="cup-performance-person">
               
               <div><strong id="cup-performance-name">Selecione um confronto</strong>
-                <small id="cup-performance-era">Catálogo ChessSim</small></div>
+                <small id="cup-performance-era"></small></div>
             </div>
-            <p id="cup-performance-record" class="cup-muted">Os resultados serão apresentados por competição.</p>
-            <p id="cup-performance-biography" class="cup-muted">Dados biográficos revisados, quando disponíveis. Sem inferir fidelidade do motor.</p>
-            <button type="button" id="cup-performance-link" class="cup-full" disabled>↗ Ver perfil histórico e estatísticas</button>
+            <p id="cup-performance-record" class="cup-muted"></p>
+            <p id="cup-performance-biography" class="cup-muted"></p>
+            <button type="button" id="cup-performance-link" class="cup-full" disabled>↗ Ver perfil e estatísticas</button>
           </section>
           <section class="cup-mini-panel">
             <h3>Fases do desempate</h3>
@@ -436,11 +411,10 @@
           <section class="cup-mini-panel">
             <h3>Ações da Copa</h3>
             <div class="cup-export-row">
-              <button type="button" id="cup-export-pgn" disabled>⇩ Exportar PGN</button>
-              <button type="button" id="cup-export-json" disabled>⇩ Exportar JSON</button>
+              <button type="button" id="cup-export-pgn" disabled>⇩ Baixar partidas (PGN)</button>
+              <button type="button" id="cup-export-json" disabled>⇩ Baixar dados</button>
             </div>
             <button type="button" id="cup-pause" class="cup-full" disabled>Ⅱ Pausar Copa</button>
-            <p class="cup-muted">Um jogo por vez. Resultados comprovados são preservados após retomada.</p>
           </section>
         </aside>
       </div>
@@ -448,8 +422,8 @@
         <h3>✚ Criar nova copa</h3>
         <div class="cup-quick-create-row">
           <label>Nome da Copa<input type="text" id="cup-quick-name" maxlength="80" value="Copa dos Imortais II"></label>
-          <label>Preset<select id="cup-quick-preset">
-            <option value="standard">Standard</option><option value="world_champions">Campeões Mundiais</option>
+          <label>Modelo<select id="cup-quick-preset">
+            <option value="standard">Clássica</option><option value="world_champions">Campeões Mundiais</option>
             <option value="women">Feminino</option><option value="custom">Personalizada</option>
           </select></label>
           <label>Participantes<select id="cup-quick-count">
@@ -457,37 +431,35 @@
             <option value="8" selected>8 jogadores</option><option value="16">16 jogadores</option>
             <option value="32">32 jogadores</option><option value="64">64 jogadores</option>
           </select></label>
-          <label>Edição (rótulo)<input type="text" id="cup-quick-edition" maxlength="40" value="Edição 2"></label>
+          <label>Edição<input type="text" id="cup-quick-edition" maxlength="40" value="Edição 2"></label>
           <button type="button" id="cup-quick-configure" class="primary">Configurar Copa</button>
         </div>
       </section>
-      <footer class="cup-footer">ⓘ Competições e resultados simulados localmente. Títulos e perfis documentados não atestam fidelidade histórica do motor. Lances de tempo Armagedom são política sintética auditável.</footer>
     </section>
 
     <section id="cup-create-view" class="cup-shell cup-creation" aria-labelledby="cup-create-heading" hidden>
       <header class="cup-header">
         <div><h2 id="cup-create-heading" tabindex="-1">🏆 Criar Copa</h2>
-          <p>Escolha o formato, os participantes e as regras antes de iniciar a competição.</p></div>
+          <p>Escolha o modelo e os participantes.</p></div>
         <button type="button" id="cup-back" class="cup-back">← Voltar às Copas</button>
       </header>
       <p id="cup-create-feedback" class="cup-feedback" role="status" aria-live="polite"></p>
       <div class="cup-create-grid">
         <aside class="cup-list-panel">
-          <span class="cup-label">PRESETS DE COPA</span>
+          <span class="cup-label">MODELOS DE COPA</span>
           <div id="cup-creation-presets" class="cup-preset-list">
-            <button data-cup-preset="standard" type="button" class="active">🏆 <strong>Standard</strong><small>Eliminatória de 2 a 64 participantes</small></button>
-            <button data-cup-preset="world_champions" type="button">♛ <strong>Campeões Mundiais</strong><small>Coroa clássica e divisão FIDE 1993–2006</small></button>
-            <button data-cup-preset="women" type="button">♕ <strong>Feminino</strong><small>5 perfis, 10 rodadas em dupla volta</small></button>
-            <button data-cup-preset="custom" type="button">◇ <strong>Personalizada</strong><small>Seleção e regras de sua preferência</small></button>
+            <button data-cup-preset="standard" type="button" class="active">🏆 <strong>Clássica</strong><small>Eliminatória de 2 a 64 participantes</small></button>
+            <button data-cup-preset="world_champions" type="button">♛ <strong>Campeões Mundiais</strong><small>Todos os campeões do mundo</small></button>
+            <button data-cup-preset="women" type="button">♕ <strong>Feminino</strong><small>5 jogadoras, 10 rodadas</small></button>
+            <button data-cup-preset="custom" type="button">◇ <strong>Personalizada</strong><small>Escolha quem joga</small></button>
           </div>
-          <p class="cup-mini-note">Campeões são selecionados por títulos documentados. Jogadoras do catálogo não são apresentadas como campeãs do Mundial Feminino.</p>
         </aside>
         <section class="cup-config-panel">
           <h3>Configurar competição</h3>
-          <p id="cup-preset-description" class="cup-muted">Uma Copa virtual com duas partidas clássicas e desempates.</p>
+          <p id="cup-preset-description" class="cup-muted"></p>
           <form id="cup-create-form">
             <fieldset>
-              <legend>Identificação e chaveamento</legend>
+              <legend>Nome e tamanho</legend>
               <div class="cup-config-fields">
                 <label>Nome da Copa<input id="cup-name" maxlength="80" minlength="3" required value="Copa dos Imortais"></label>
                 <label>Edição<input id="cup-edition" maxlength="40" required value="Edição 1"></label>
@@ -497,11 +469,6 @@
                     <option value="8" selected>8 participantes</option><option value="16">16 participantes</option>
                     <option value="32">32 participantes</option><option value="64">64 participantes</option>
                   </select></label>
-                <label>Semeadura<select id="cup-seed-method">
-                  <option value="deterministic_draw">Sorteio aleatório com semente registrada</option>
-                </select></label>
-                <label>Semente registrada<input id="cup-seed" type="number" min="0" max="2147483647" step="1" placeholder="Automática a cada nova Copa"></label>
-                <label>Formato<input id="cup-format" readonly value="Mata-mata com byes explícitos"></label>
               </div>
             </fieldset>
             <fieldset>
@@ -509,34 +476,33 @@
               <div id="cup-country-control" class="cup-country-control" hidden>
                 <label>Filtrar seleção por país
                   <select id="cup-country-filter">
-                    <option value="">Todos os enxadristas do catálogo</option>
-                    <option value="brazil">Brasil — 1 perfil documentado</option>
+                    <option value="">Todos</option>
+                    <option value="brazil">Brasil</option>
                   </select>
                 </label>
                 <p id="cup-country-warning" class="cup-muted"></p>
               </div>
-              <p id="cup-roster-note" class="cup-muted">Só personalidades homologadas jogam com motor real.</p>
+              <p id="cup-roster-note" class="cup-muted"></p>
               <div id="cup-participants" class="cup-participants" role="group" aria-label="Seleção de participantes da Copa"></div>
             </fieldset>
             <fieldset>
-              <legend>Configuração de execução</legend>
-              <div class="cup-config-fields cup-three">
-                <label>Tipo de execução<select id="cup-execution">
-                  <option value="engine_full">Motor UCI real · PGN verificável</option>
-                  <option value="fast_statistical">Projeção sintética · sem PGN/Elo</option>
+              <legend>Tipo de Copa</legend>
+              <div class="cup-config-fields">
+                <label>Partidas<select id="cup-execution">
+                  <option value="engine_full">Jogadas lance a lance</option>
+                  <option value="fast_statistical">Simulação rápida · só placares</option>
                 </select></label>
-              <label>Rating da competição<select id="cup-rated"><option value="true">Com rating</option><option value="false">Sem rating</option></select></label>
-                <label>Ordem de execução<input readonly value="Serial · 1 partida por vez"></label>
+              <label>Ranking<select id="cup-rated"><option value="true">Vale para o ranking</option><option value="false">Amistosa</option></select></label>
               </div>
             </fieldset>
             <fieldset>
-              <legend>Armagedom · lances de tempo sintéticos e auditáveis</legend>
-              <p class="cup-muted">Padrão FIDE 2025: brancas 4+2; pretas recebem o menor lance de tempo. Empate dá a vitória às pretas. O protocolo UCI não produz ofertas: o simulador usa uma política determinística identificada.</p>
+              <legend>Armagedom</legend>
+              <p class="cup-muted">Partida decisiva. As pretas ficam com quem aceitar jogar com menos tempo, e o empate classifica as pretas.</p>
               <div class="cup-config-fields cup-four">
-                <label>Brancas · segundos<input id="cup-white-seconds" type="number" min="60" max="3600" step="1" value="240"></label>
-                <label>Incremento · segundos<input id="cup-increment" type="number" min="0" max="30" step="1" value="2"></label>
-                <label>Lance mínimo das pretas<input id="cup-bid-min" type="number" min="30" max="3600" step="1" value="60"></label>
-                <label>Lance máximo das pretas<input id="cup-bid-max" type="number" min="30" max="3600" step="1" value="240"></label>
+                <label>Tempo das brancas (s)<input id="cup-white-seconds" type="number" min="60" max="3600" step="1" value="240"></label>
+                <label>Incremento (s)<input id="cup-increment" type="number" min="0" max="30" step="1" value="2"></label>
+                <label>Tempo mínimo das pretas (s)<input id="cup-bid-min" type="number" min="30" max="3600" step="1" value="60"></label>
+                <label>Tempo máximo das pretas (s)<input id="cup-bid-max" type="number" min="30" max="3600" step="1" value="240"></label>
               </div>
             </fieldset>
             <div class="cup-form-actions">
@@ -548,20 +514,15 @@
         <aside class="cup-creation-right">
           <section class="cup-mini-panel">
             <h3>⚒ Regras do confronto</h3>
-            <p class="cup-muted">Passar à próxima etapa apenas se a série anterior terminar empatada.</p>
+            <p class="cup-muted">Cada etapa só acontece se a anterior terminar empatada.</p>
             <ol id="cup-creation-stages" class="cup-tiebreak-list">
               <li>2 partidas clássicas · 90 min para 40 lances, depois 30 min + 30 s/lance</li>
               <li>Rápido 15+10 · 2 partidas</li>
               <li>Rápido 10+10 · 2 partidas</li>
               <li>Blitz 5+3 · 2 partidas</li>
               <li>Blitz 3+2 · 2 partidas</li>
-              <li>Armagedom · 4+2 · lances de tempo auditáveis</li>
+              <li>Armagedom</li>
             </ol>
-          </section>
-          <section class="cup-mini-panel cup-explainer">
-            <h3>ⓘ Sobre os dados</h3>
-            <p>A elegibilidade pelo título mundial e o elenco feminino são documentados; não representam a força histórica dos perfis.</p>
-            <p>Em caso de bye, ninguém recebe um PGN fictício. Partidas incompletas não pontuam.</p>
           </section>
           <section class="cup-mini-panel">
             <h3>Resumo do calendário</h3>
@@ -570,16 +531,16 @@
               <div><span>Rodadas</span><strong id="cup-summary-rounds">3</strong></div>
               <div><span>Confrontos</span><strong id="cup-summary-matches">7</strong></div>
             </div>
-            <p id="cup-summary-note" class="cup-muted">Resultados dependerão apenas dos jogos comprovados.</p>
+            <p id="cup-summary-note" class="cup-muted"></p>
           </section>
         </aside>
       </div>
-      <footer class="cup-footer">ⓘ FIDE World Cup 2025, §§ 4.7.1–4.7.5. Lances sintéticos são política de simulação rotulada e registrada, não ofertas feitas pelos motores UCI.</footer>
     </section>
 
     <dialog id="cup-replay-dialog" class="cup-replay-dialog" aria-labelledby="cup-replay-heading">
       <header><h2 id="cup-replay-heading">Replay da Copa</h2><button type="button" id="cup-replay-close" aria-label="Fechar replay">✕</button></header>
       <p id="cup-replay-meta" class="cup-muted"></p>
+      <div id="cup-replay-tools"></div>
       <div class="cup-replay-body">
         <div id="cup-replay-board" class="board" aria-label="Tabuleiro de replay"></div>
         <div>
@@ -598,7 +559,7 @@
       <header class="league-page-heading">
         <div>
           <h2 id="league-heading" tabindex="-1">♜ Ligas</h2>
-          <p>Organize e acompanhe temporadas entre os enxadristas do catálogo.</p>
+          <p>Todos contra todos, rodada a rodada.</p>
         </div>
         <button id="league-new-shortcut" type="button" class="primary">＋ Nova liga</button>
       </header>
@@ -607,12 +568,12 @@
         <aside class="league-list-panel">
           <span class="league-overline">MINHAS LIGAS</span>
           <div id="league-list" role="group" aria-label="Selecionar liga"></div>
-          <p id="league-list-empty" class="league-muted">Nenhuma liga criada. Use o formulário abaixo.</p>
+          <p id="league-list-empty" class="league-muted">Nenhuma liga ainda. Crie a primeira abaixo.</p>
         </aside>
         <section class="league-center-panel" aria-label="Dados da temporada">
           <div id="league-selection-empty" class="league-empty">
             <h3>Escolha ou crie uma liga</h3>
-            <p>As tabelas serão construídas a partir das partidas comprovadas da temporada.</p>
+            <p>A classificação aparece aqui.</p>
           </div>
           <div id="league-selection" hidden>
             <header class="league-season-heading">
@@ -633,11 +594,11 @@
               <input type="search" id="league-player-search" placeholder="Buscar enxadrista..." autocomplete="off">
               <div class="league-table-scroll" role="region" aria-label="Classificação da temporada" tabindex="0">
                 <table class="league-standings-table">
-                  <thead><tr><th>Pos</th><th>Enxadrista</th><th>J</th><th>V</th><th>E</th><th>D</th><th>Pts</th><th title="Elo experimental externo à temporada">Elo exp.</th></tr></thead>
+                  <thead><tr><th>Pos</th><th>Enxadrista</th><th>J</th><th>V</th><th>E</th><th>D</th><th>Pts</th><th>Elo</th></tr></thead>
                   <tbody id="league-standings-body"></tbody>
                 </table>
               </div>
-              <p class="league-tiny">Desempate: pontos, vitórias, confronto direto (2 empatados com confrontos completos), Sonneborn–Berger e ordem canônica.</p>
+              <p class="league-tiny">Desempate: vitórias, confronto direto e Sonneborn–Berger.</p>
             </div>
             <div id="league-pane-rounds" class="league-pane" hidden>
               <div class="league-inline">
@@ -660,8 +621,6 @@
             </div>
             <div id="league-pane-details" class="league-pane" hidden>
               <dl id="league-detail-facts" class="league-facts"></dl>
-              <p id="league-source-warning" class="league-muted"></p>
-              <p class="league-muted">Temporada e rodadas são rótulos virtuais; datas reais de execução são registradas em UTC e exibidas no seu fuso local.</p>
             </div>
           </div>
         </section>
@@ -673,25 +632,25 @@
             <div class="league-stats-grid">
               <div><span>Partidas</span><strong id="league-progress-games">0/0</strong></div>
               <div><span>Concluídas</span><strong id="league-progress-complete">0</strong></div>
-              <div><span>Em execução</span><strong id="league-progress-running">0</strong></div>
+              <div><span>Ao vivo</span><strong id="league-progress-running">0</strong></div>
             </div>
           </section>
           <section class="league-mini-panel">
-            <h3>▣ Próxima rodada</h3>
+            <h3>▣ Próxima partida</h3>
             <p id="league-next-round" class="league-small">Aguardando liga</p>
             <p id="league-next-match" class="league-next-match">—</p>
-            <button type="button" id="league-observe" class="league-wide">♟ Assistir / replay</button>
+            <button type="button" id="league-observe" class="league-wide">♟ Assistir</button>
             <button type="button" id="league-view-matches" class="league-wide">Ver confrontos</button>
-            <button type="button" id="league-run" class="primary league-wide" disabled>▶ Executar rodada</button>
+            <button type="button" id="league-run" class="primary league-wide" disabled>▶ Começar liga</button>
             <p id="league-run-note" class="league-small"></p>
           </section>
           <section class="league-mini-panel">
             <h3>Ações da liga</h3>
             <div class="league-export-actions">
-              <button type="button" id="league-export-pgn" disabled>⇩ Exportar PGN</button>
-              <button type="button" id="league-export-json" disabled>⇩ Exportar JSON</button>
+              <button type="button" id="league-export-pgn" disabled>⇩ Baixar partidas (PGN)</button>
+              <button type="button" id="league-export-json" disabled>⇩ Baixar dados</button>
             </div>
-            <button type="button" id="league-pause" class="league-wide" disabled>Ⅱ Pausar temporada</button>
+            <button type="button" id="league-pause" class="league-wide" disabled>Ⅱ Pausar liga</button>
           </section>
         </aside>
       </div>
@@ -700,7 +659,7 @@
         <form id="league-create-form">
           <div class="league-create-row">
             <label>Nome da liga<input id="league-create-name" type="text" maxlength="80" minlength="3" required value="Liga dos Imortais"></label>
-            <label>Modalidade (rating)
+            <label>Ritmo
               <select id="league-create-modality">
                 <option value="rapid">Rápido · 15+10</option>
                 <option value="classical">Clássico · 60+30</option>
@@ -714,11 +673,11 @@
                 <option value="single">Turno único</option>
               </select>
             </label>
-            <label>Temporada (rótulo)<input id="league-create-season" type="text" maxlength="40" required value="Temporada 1"></label>
+            <label>Temporada<input id="league-create-season" type="text" maxlength="40" required value="Temporada 1"></label>
             <button id="league-create-submit" type="submit" class="primary">Criar liga</button>
           </div>
           <details id="league-advanced">
-            <summary>Configurar participantes e tipo de execução</summary>
+            <summary>Participantes e opções</summary>
             <div class="league-advanced-fields">
               <label>Número de enxadristas
                 <select id="league-create-count">
@@ -727,13 +686,13 @@
                   <option value="64">64 jogadores</option>
                 </select>
               </label>
-              <label>Execução
+              <label>Partidas
                 <select id="league-create-execution">
-                  <option value="engine_full">Motor UCI real — PGN verificável</option>
-                  <option value="fast_statistical">Simulação estatística — sem PGN/Elo</option>
+                  <option value="engine_full">Jogadas lance a lance</option>
+                  <option value="fast_statistical">Simulação rápida · só placares</option>
                 </select>
               </label>
-              <label>Rating da competição<select id="league-rated"><option value="true">Com rating</option><option value="false">Sem rating</option></select></label>
+              <label>Ranking<select id="league-rated"><option value="true">Vale para o ranking</option><option value="false">Amistosa</option></select></label>
               <label>Pontos por vitória
                 <input id="league-points-win" type="number" min="1" max="9" value="3" required>
               </label>
@@ -744,27 +703,23 @@
                 <input id="league-points-loss" type="number" min="0" max="9" value="0" required>
               </label>
             </div>
-            <p class="league-small">Perfis ausentes no Rodent IV impedem jogos reais; a projeção estatística não simula lances, não produz PGN e não modifica o Elo.</p>
             <div id="league-participant-options" class="league-participant-options" role="group" aria-label="Participantes da temporada"></div>
             <p id="league-participant-caption" class="league-small"></p>
           </details>
         </form>
       </section>
-      <footer class="league-disclaimer">ⓘ Resultados gerados pelo simulador. Elo competitivo experimental separado por ritmo; projeções sem motor nunca são apresentadas como PGNs reais.</footer>
     </section>
     <section id="my-games-view" class="my-games-view" aria-labelledby="my-games-heading" hidden>
       <header class="my-games-heading">
         <div>
-          <span class="overline">ÁREA PESSOAL · CHESSCUP</span>
           <h2 id="my-games-heading" tabindex="-1">▣ Minhas Partidas</h2>
-          <p>Seu histórico de confrontos no modo Jogar. Estatísticas particulares, sem Elo e sem participação no histórico dos motores.</p>
+          <p>Tudo o que você jogou contra os grandes enxadristas.</p>
         </div>
         <button id="my-games-reload" type="button">↻ Atualizar</button>
       </header>
-      <p id="my-games-alert" class="my-games-notice" role="status" aria-live="polite">Abra Minhas Partidas para carregar suas partidas salvas.</p>
-      <p class="my-games-notice">Os indicadores mostram todas as partidas pessoais válidas; os filtros abaixo alteram somente a tabela. Resultados pendentes não entram em V/E/D.</p>
+      <p id="my-games-alert" class="my-games-notice" role="status" aria-live="polite"></p>
       <section class="my-games-summary" aria-label="Seu desempenho nos confrontos pessoais">
-        <div><small>Partidas registradas</small><strong id="my-games-count">—</strong></div>
+        <div><small>Partidas</small><strong id="my-games-count">—</strong></div>
         <div><small>Concluídas</small><strong id="my-games-completed">—</strong></div>
         <div><small>Vitórias</small><strong id="my-games-wins">—</strong></div>
         <div><small>Empates</small><strong id="my-games-draws">—</strong></div>
@@ -773,12 +728,11 @@
       </section>
       <section class="my-games-panel" aria-label="Partidas pessoais e filtros">
         <div class="my-games-panel-title">
-          <h3>Histórico pessoal</h3>
-          <span>Somente partidas Você × UCI</span>
+          <h3>Histórico</h3>
         </div>
         <form id="my-games-filters" class="my-games-filters">
           <label for="my-games-opponent">Adversário
-            <select id="my-games-opponent"><option value="">Todos os motores</option></select>
+            <select id="my-games-opponent"><option value="">Todos</option></select>
           </label>
           <label for="my-games-status">Situação
             <select id="my-games-status">
@@ -787,7 +741,7 @@
               <option value="INCOMPLETE">Incompletas</option><option value="FAILED">Falhas</option>
             </select>
           </label>
-          <label for="my-games-outcome">Resultado pessoal
+          <label for="my-games-outcome">Resultado
             <select id="my-games-outcome">
               <option value="all">Todos</option><option value="win">Vitórias</option>
               <option value="draw">Empates</option><option value="loss">Derrotas</option>
@@ -805,7 +759,7 @@
         <p id="my-games-coverage" class="my-games-coverage"></p>
         <div class="my-games-table-wrap" role="region" tabindex="0" aria-label="Tabela de partidas pessoais">
           <table class="my-games-table">
-            <thead><tr><th>Registro</th><th>Adversário UCI</th><th>Minhas peças</th><th>Estado</th><th>Resultado</th><th>Lances</th><th>Ação</th></tr></thead>
+            <thead><tr><th>Data</th><th>Adversário</th><th>Minhas peças</th><th>Estado</th><th>Resultado</th><th>Lances</th><th>Ação</th></tr></thead>
             <tbody id="my-games-rows"></tbody>
           </table>
         </div>
@@ -820,16 +774,15 @@
       </section>
       <section class="my-games-panel" aria-labelledby="my-games-opponent-heading">
         <h3 id="my-games-opponent-heading">Meu desempenho por adversário</h3>
-        <p>Somente resultados concluídos são classificados como vitória, empate ou derrota. Partidas interrompidas não recebem placar.</p>
         <div id="my-games-opponents" class="my-games-opponents"></div>
       </section>
-      <p class="my-games-disclaimer">Estes resultados pertencem ao modo Jogar e nunca alteram o Elo, títulos, vitórias ou registros históricos dos motores. O sistema valida a consistência dos arquivos locais; ela não equivale a assinatura de autenticidade externa.</p>
       <dialog id="my-games-dialog" class="archive-replay-dialog my-games-dialog" aria-labelledby="my-games-replay-title">
         <header>
           <h3 id="my-games-replay-title">Replay da minha partida</h3>
           <button id="my-games-close" type="button" aria-label="Fechar replay">✕</button>
         </header>
         <p id="my-games-replay-meta" class="my-games-notice"></p>
+        <div id="my-games-tools"></div>
         <div class="archive-replay-layout">
           <div id="my-games-board" class="board" role="img" aria-label="Posição do jogo pessoal" tabindex="0"></div>
           <div class="archive-replay-side">
@@ -841,43 +794,41 @@
               <button id="my-games-forward" type="button" aria-label="Próximo lance">›</button>
               <button id="my-games-last" type="button" aria-label="Última posição">⇥</button>
             </div>
-            <a id="my-games-download" href="#" class="my-games-download" download>⇩ Exportar PGN pessoal</a>
+            <a id="my-games-download" href="#" class="my-games-download" download>⇩ Baixar PGN</a>
           </div>
         </div>
       </dialog>
     </section>
     <section id="history-view" class="history-shell" aria-labelledby="history-heading" hidden>
       <header class="history-heading">
-        <span class="overline">ACERVO HISTÓRICO · 64 ENXADRISTAS</span>
+        <span class="overline">64 ENXADRISTAS</span>
         <h2 id="history-heading">História dos enxadristas</h2>
-        <p>Carreiras documentadas. Narrativas originais em primeira pessoa, sem simular declarações reais.</p>
+        <p>Carreiras, feitos e o desempenho de cada um por aqui.</p>
       </header>
-      <p id="history-status" role="status" aria-live="polite">Abra História para carregar o catálogo local.</p>
+      <p id="history-status" role="status" aria-live="polite"></p>
       <details id="competition-rating-leaderboard" class="competition-rating-panel">
-        <summary>Elo ChessSimulation · ranking experimental local</summary>
-        <p class="history-stats-disclaimer">Cada ritmo possui Elo independente começando em 2500. A classificação usa tempo inicial + 60 incrementos. Não é rating FIDE, força UCI nem fidelidade histórica.</p>
-        <label for="competition-rating-mode">Modalidade do ranking</label>
+        <summary>Ranking</summary>
+        <p class="history-stats-disclaimer">Cada ritmo tem seu próprio Elo e todos começam em 2500.</p>
+        <label for="competition-rating-mode">Ritmo</label>
         <select id="competition-rating-mode" aria-label="Modalidade do ranking Elo">
           <option value="rapid" selected>Rápido</option><option value="classical">Clássico</option>
           <option value="blitz">Blitz</option><option value="bullet">Bullet</option>
-          <option value="unclassified">Sem relógio (isolado)</option>
+          <option value="unclassified">Sem relógio</option>
         </select>
         <p id="competition-rating-status" role="status" aria-live="polite"></p>
-        <div class="competition-rating-table-wrap" tabindex="0" role="region" aria-label="Ranking experimental local">
+        <div class="competition-rating-table-wrap" tabindex="0" role="region" aria-label="Ranking">
           <table class="competition-rating-table">
-            <thead><tr><th>Pos.</th><th>Jogador</th><th>Elo</th><th>Condição</th><th>Jogos</th><th>V/E/D</th><th>Pontos 3/1/0</th><th>Precisão</th><th>Faixa de score</th></tr></thead>
+            <thead><tr><th>Pos.</th><th>Jogador</th><th>Elo</th><th>Jogos</th><th>V/E/D</th><th>Pontos</th></tr></thead>
             <tbody id="competition-rating-rows"></tbody>
           </table>
         </div>
-        <details><summary>Variação por partida e jogador</summary>
-          <p>Ordem do cálculo, da partida mais recente para a mais antiga.</p>
+        <details><summary>Últimas variações</summary>
           <div class="competition-rating-table-wrap">
             <table class="competition-rating-table"><thead><tr><th>Partida</th><th>Jogador</th><th>Anterior</th><th>Posterior</th><th>Variação</th></tr></thead>
               <tbody id="competition-rating-changes"></tbody>
             </table>
           </div>
         </details>
-        <p id="competition-rating-meta" class="history-stats-scope"></p>
       </details>
       <div id="history-roster" hidden>
         <div id="history-carousel" class="history-carousel" aria-label="Escolher enxadrista">
@@ -889,7 +840,7 @@
         </div>
         <p id="history-position" class="history-position" aria-live="polite"></p>
         <div id="history-actions">
-          <button id="history-open" type="button" class="primary">Ver perfil histórico</button>
+          <button id="history-open" type="button" class="primary">Ver perfil</button>
         </div>
       </div>
       <section id="representation-view" class="rep-view" hidden aria-labelledby="rep-heading">
@@ -982,87 +933,81 @@
         <section id="history-modern" class="archive-hub" aria-label="Histórico do enxadrista e arquivo de partidas">
           <aside class="archive-sidebar">
             <h3>📖 História</h3>
-            <p>Perfis, carreira e partidas registradas dos 64 enxadristas.</p>
+            <p>Escolha um enxadrista.</p>
             <label for="archive-roster-search">Buscar enxadrista</label>
             <input id="archive-roster-search" type="search" placeholder="Buscar enxadrista...">
-            <label for="archive-roster-mode">Modalidade de análise</label>
+            <label for="archive-roster-mode">Ritmo</label>
             <select id="archive-roster-mode">
-              <option value="all">Todas as modalidades</option>
+              <option value="all">Todos os ritmos</option>
               <option value="classical">Clássico</option>
               <option value="rapid">Rápido</option>
               <option value="blitz">Blitz</option>
               <option value="bullet">Bullet</option>
-              <option value="unclassified">Sem ritmo definido</option>
+              <option value="unclassified">Sem relógio</option>
             </select>
             <div id="archive-player-roster" class="archive-player-roster" role="group" aria-label="Selecione outro enxadrista"></div>
-            <p class="archive-sidebar-footer">64 enxadristas no catálogo histórico.</p>
           </aside>
           <div class="archive-main">
             <header class="archive-profile-hero">
               <div class="archive-hero-heading">
                 <h2 id="archive-player-name">Enxadrista</h2>
-                <span id="archive-player-era" class="archive-hero-era">Período histórico documentado</span>
-                <span id="archive-player-status" class="archive-green-pill">Perfil histórico</span>
-                <button id="history-representation-open" type="button" class="archive-lab-action">⚙ Representação · laboratório UCI</button>
+                <span id="archive-player-era" class="archive-hero-era"></span>
+                <button id="history-representation-open" type="button" class="archive-lab-action" hidden>Representação</button>
               </div>
-              <p id="archive-player-bio">Biografia documental e resultados do simulador são independentes.</p>
-              <div class="archive-hero-tags" id="archive-profile-tags"></div>
+              <p id="archive-player-bio"></p>
             </header>
             <nav class="archive-tabs" aria-label="Seções do histórico">
               <button id="archive-tab-overview" type="button" aria-pressed="true">▥ Visão geral</button>
               <button id="archive-tab-games" type="button" aria-pressed="false">♙ Partidas</button>
               <button id="archive-tab-tournaments" type="button" aria-pressed="false">♜ Torneios</button>
-              <button id="archive-tab-elo" type="button" aria-pressed="false">▥ Elo experimental</button>
-              <button id="archive-tab-records" type="button" aria-pressed="false">♧ Registros</button>
+              <button id="archive-tab-elo" type="button" aria-pressed="false">▥ Elo</button>
+              <button id="archive-tab-records" type="button" aria-pressed="false">♧ Estatísticas</button>
             </nav>
             <p id="archive-hub-status" role="status" aria-live="polite"></p>
             <section id="archive-pane-overview" class="archive-pane">
               <div class="archive-overview-grid">
                 <section class="archive-card">
-                  <h3>▥ Estatísticas no simulador</h3>
-                  <p class="archive-muted">Somente partidas UCI verificadas. Projeções não são incluídas.</p>
+                  <h3>▥ Estatísticas</h3>
                   <div id="archive-overview-stats" class="archive-overview-stats"></div>
                 </section>
                 <section class="archive-card">
                   <h3>⌁ Linha do tempo da carreira</h3>
                   <ol id="archive-career-timeline" class="archive-career-timeline"></ol>
-                  <p class="archive-muted">Marcos documentais, não resultados produzidos pelo motor.</p>
                 </section>
                 <section class="archive-card">
-                  <h3>▣ Últimas partidas · simulador</h3>
+                  <h3>▣ Últimas partidas</h3>
                   <div id="archive-recent-games" class="archive-recent-games"></div>
                   <button id="archive-all-games" type="button">☰ Ver todas as partidas</button>
                 </section>
                 <section class="archive-card">
-                  <h3>▥ Desempenho por modalidade</h3>
+                  <h3>▥ Desempenho por ritmo</h3>
                   <div id="archive-mode-performance"></div>
                 </section>
                 <section class="archive-card archive-wide">
-                  <h3>♜ Partidas marcantes do acervo documental</h3>
-                  <p id="archive-curated-note" class="archive-muted">Apenas partidas com PGN histórico documentado disponível localmente.</p>
+                  <h3>♜ Partidas marcantes da carreira</h3>
+                  <p id="archive-curated-note" class="archive-muted"></p>
                   <div id="archive-curated-games"></div>
-                  <button id="archive-curated-open" type="button">◈ Consultar acervo histórico</button>
+                  <button id="archive-curated-open" type="button">◈ Ver todas</button>
                 </section>
               </div>
             </section>
             <section id="archive-pane-games" class="archive-pane" hidden>
               <header class="archive-card archive-archive-heading">
-                <div><h3>Partidas no ChessSimulation</h3>
-                  <p class="archive-muted">Arquivo pesquisável de jogos UCI, projeções e tentativas incompletas.</p></div>
-                <span id="archive-total-count" class="archive-green-pill">0 registros</span>
+                <div><h3>Partidas</h3>
+                </div>
+                <span id="archive-total-count" class="archive-green-pill">0 partidas</span>
               </header>
-              <div id="archive-source-cards" class="archive-source-cards"></div>
               <form id="archive-filters" class="archive-filters">
-                <label>Buscar partidas<input id="archive-search" name="q" type="search" placeholder="Adversário, competição ou ID"></label>
+                <label>Buscar partidas<input id="archive-search" name="q" type="search" placeholder="Adversário ou competição"></label>
                 <label>Origem<select id="archive-origin" name="origin">
                   <option value="all">Todas</option><option value="arena">Arena</option>
-                  <option value="tournament">Torneio mata-mata</option><option value="league">Liga / temporada</option><option value="cup">Copa UCI</option>
-                  <option value="projection">Projeção sintética</option>
+                  <option value="tournament">Torneio</option><option value="league">Liga</option><option value="cup">Copa</option>
+                  <option value="projection">Simulação rápida</option>
                 </select></label>
-                <label>Modalidade<select id="archive-modality" name="modality">
+                <label>Ritmo<select id="archive-modality" name="modality">
                   <option value="all">Todas</option><option value="classical">Clássico</option>
                   <option value="rapid">Rápido</option><option value="blitz">Blitz</option>
-                  <option value="bullet">Bullet</option><option value="unclassified">Sem ritmo</option>
+                  <option value="bullet">Bullet</option><option value="unclassified">Sem relógio</option>
                 </select></label>
                 <label>Resultado<select id="archive-result" name="result">
                   <option value="all">Todos</option><option value="win">Vitórias</option>
@@ -1076,13 +1021,9 @@
                       <option value="all">Todas</option><option value="white">Brancas</option>
                       <option value="black">Pretas</option>
                     </select></label>
-                    <label>Adversário (slug)<input id="archive-opponent" type="text" maxlength="48" placeholder="Ex.: fischer" autocomplete="off"></label>
-                    <label>Motor (SHA-256)<input id="archive-engine" type="text" maxlength="64" placeholder="Hash completo de 64 caracteres" autocomplete="off"></label>
-                    <label>Data inicial do registro (UTC)<input id="archive-date-from" type="date"></label>
-                    <label>Data final do registro (UTC)<input id="archive-date-to" type="date"></label>
-                    <label>Ano inicial (registro)<input id="archive-year-from" type="number" min="1800" max="2100" placeholder="Ex.: 2026"></label>
-                    <label>Ano final (registro)<input id="archive-year-to" type="number" min="1800" max="2100" placeholder="Ex.: 2027"></label>
-                    <p class="archive-muted">Datas dos filtros são UTC; a coluna Registro é exibida no fuso do navegador. A criação do manifesto não comprova a hora da partida.</p>
+                    <label>Adversário<select id="archive-opponent"><option value="">Todos</option></select></label>
+                    <label>De<input id="archive-date-from" type="date"></label>
+                    <label>Até<input id="archive-date-to" type="date"></label>
                   </div>
                 </details>
                 <button type="submit" class="archive-primary">Pesquisar</button>
@@ -1091,7 +1032,7 @@
               <div class="archive-table-scroll" role="region" tabindex="0" aria-label="Tabela paginada de partidas">
                 <table class="archive-games-table">
                   <thead><tr>
-                    <th>Registro</th><th>Competição</th><th>Adversário</th><th>Cor</th>
+                    <th>Data</th><th>Competição</th><th>Adversário</th><th>Cor</th>
                     <th>Ritmo</th><th>Resultado</th><th>Origem</th><th>Ação</th>
                   </tr></thead>
                   <tbody id="archive-games-table-body"></tbody>
@@ -1106,39 +1047,34 @@
                 </div>
               </footer>
               <section class="archive-export-panel">
-                <strong>Exportar página filtrada</strong>
+                <strong>Baixar esta página</strong>
                 <button id="archive-export-csv" type="button">⇩ CSV</button>
-                <button id="archive-export-json" type="button">⇩ JSON</button>
-                <button id="archive-export-pgn" type="button">⇩ PGN UCI</button>
+                <button id="archive-export-json" type="button">⇩ Baixar dados</button>
+                <button id="archive-export-pgn" type="button">⇩ Baixar partidas (PGN)</button>
               </section>
-              <p class="archive-source-note">Sem busca de PGNs externos. Os registros exibidos são lidos do workspace atual. Nenhum lance é inventado para projeções.</p>
             </section>
             <section id="archive-pane-tournaments" class="archive-pane" hidden>
-              <section class="archive-card"><h3>♜ Participações no simulador</h3>
-                <p class="archive-muted">Agrupadas por fonte local verificada; títulos históricos não são derivados desta tabela.</p>
+              <section class="archive-card"><h3>♜ Torneios</h3>
                 <div id="archive-tournament-list"></div>
               </section>
             </section>
             <section id="archive-pane-elo" class="archive-pane" hidden>
-              <section class="archive-card"><h3>▥ Elo experimental do simulador</h3>
-                <p class="archive-muted">Cada modalidade tem um rating isolado a partir de 2500. Não é Elo FIDE nem força histórica comprovada.</p>
-                <label for="archive-rating-modality">Modalidade</label>
+              <section class="archive-card"><h3>▥ Elo</h3>
+                <label for="archive-rating-modality">Ritmo</label>
                 <select id="archive-rating-modality">
                   <option value="classical">Clássico</option><option value="rapid">Rápido</option>
                   <option value="blitz">Blitz</option><option value="bullet">Bullet</option>
                   <option value="unclassified">Sem relógio</option>
                 </select>
                 <div id="archive-rating-info"></div>
-                <p class="archive-muted">Sem curva histórica fabricada: o Elo experimental só é calculado com jogos UCI validados.</p>
               </section>
             </section>
             <section id="archive-pane-records" class="archive-pane" hidden>
-              <p class="archive-muted">Biografia, conquistas, fontes, partidas documentadas e transparência dos resultados do simulador.</p>
             </section>
           </div>
         </section>
         <dialog id="archive-replay-dialog" class="archive-replay-dialog" aria-labelledby="archive-replay-title">
-          <header><h3 id="archive-replay-title">Replay verificado</h3>
+          <header><h3 id="archive-replay-title">Partida</h3>
             <button type="button" id="archive-replay-close" aria-label="Fechar replay">✕</button></header>
           <p id="archive-replay-metadata" class="archive-muted"></p>
           <div class="archive-replay-layout">
@@ -1168,13 +1104,12 @@
               <div class="history-replay-board-shell">
                 <div id="history-replay-board" class="board history-replay-board"
                      role="img" aria-label="Posição inicial" tabindex="0"></div>
-                <p class="history-replay-note">As posições são reconstruídas do PGN local; nenhuma análise de motor é executada.</p>
               </div>
               <div class="history-replay-panel">
                 <p id="history-replay-headline" class="history-replay-headline" role="status" aria-live="polite">Posição inicial</p>
                 <ol id="history-replay-moves" class="history-replay-moves" aria-label="Selecionar lance"></ol>
                 <div class="history-replay-range-label">
-                  <label for="history-replay-seek">Revisão por meio-lance</label>
+                  <label for="history-replay-seek">Lance</label>
                   <span id="history-replay-progress">0 / 0</span>
                 </div>
                 <input type="range" id="history-replay-seek" min="0" max="0" value="0" step="1" aria-label="Navegar pelos lances">
@@ -1189,34 +1124,30 @@
             </div>
           </section>
         </section>
-        <section id="history-rating-profile" class="history-rating-profile" aria-label="Rating experimental do simulador" hidden>
-          <h3>Elo ChessSimulation · experimental</h3>
-          <label for="history-rating-mode">Modalidade do jogador</label>
+        <section id="history-rating-profile" class="history-rating-profile" aria-label="Elo" hidden>
+          <h3>Elo</h3>
+          <label for="history-rating-mode">Ritmo</label>
           <select id="history-rating-mode" aria-label="Modalidade do Elo do jogador">
             <option value="rapid" selected>Rápido</option><option value="classical">Clássico</option>
             <option value="blitz">Blitz</option><option value="bullet">Bullet</option>
-            <option value="unclassified">Sem relógio (isolado)</option>
+            <option value="unclassified">Sem relógio</option>
           </select>
           <p id="history-rating-status" role="status" aria-live="polite"></p>
           <p id="history-rating-value"></p>
-          <p id="history-rating-proof" class="history-stats-disclaimer"></p>
         </section>
         <section id="history-stats-section" class="history-stats-section" aria-labelledby="history-stats-heading" hidden>
-          <h3 id="history-stats-heading">No simulador</h3>
-          <p class="history-stats-disclaimer">Resultados computacionais locais. Não representam a carreira do enxadrista, sua força real nem a fidelidade histórica do modelo.</p>
+          <h3 id="history-stats-heading">Por aqui</h3>
           <p id="history-stats-status" role="status" aria-live="polite"></p>
-          <dl id="history-stats-totals" class="history-stats-totals" aria-label="Indicadores de competição local"></dl>
+          <dl id="history-stats-totals" class="history-stats-totals" aria-label="Desempenho nas competições"></dl>
           <p id="history-stats-empty" class="history-stats-empty"></p>
           <h4>Confrontos por adversário</h4>
           <div id="history-stats-opponents"></div>
-          <p id="history-stats-scope" class="history-stats-scope"></p>
-          <p id="history-stats-coverage" class="history-stats-scope"></p>
-          <p id="history-stats-warning" class="history-stats-warning" role="status"></p>
         </section>
         </div>
       </section>
-      <p class="history-disclaimer">Os resultados de motores são experimentais e não representam partidas ou feitos dos jogadores reais. Fotografias documentais não implicam aprovação deste projeto pelas pessoas retratadas.</p>
+
     </section>
+    <footer class="app-footer">Partidas simuladas por computador, inspiradas no estilo de cada enxadrista.</footer>
   </main>
 </body>
 </html>

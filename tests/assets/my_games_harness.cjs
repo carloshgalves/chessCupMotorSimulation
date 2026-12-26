@@ -93,15 +93,14 @@ async function flush(){for(let i=0;i<12;i++)await new Promise(resolve=>setImmedi
   assert.equal(get("my-games-losses").textContent,"1");
   assert.equal(get("my-games-unfinished").textContent,"1");
   assert.equal(get("my-games-rows").children.length,2);
-  assert.match(get("my-games-rows").children[0].children[1].textContent,/individual.*não homologado/);
-  assert.match(get("my-games-rows").children[1].children[1].textContent,/Simple compartilhado.*não calibrado/);
+  assert.equal(get("my-games-rows").children[0].children[1].textContent,"Mikhail Tal");
   assert.equal(get("my-games-opponents").children.length,1);
   assert(!activeRequests.some(p=>p.includes("/api/history")||p.includes("/rating")));
   const first=get("my-games-rows").children[0].children.at(-1).firstChild;
   await first.events.click();await flush();
   assert.equal(get("my-games-dialog").open,true,"Personal replay dialog must open");
-  assert.match(get("my-games-replay-meta").textContent,/Causa: Xeque-mate/);
-  assert.match(get("my-games-replay-meta").textContent,/individual.*não homologado/);
+  assert.match(get("my-games-replay-meta").textContent,/Xeque-mate/);
+  assert.doesNotMatch(get("my-games-replay-meta").textContent,/homologado|UCI|local/);
   assert.equal(get("my-games-download").download,id1+".pgn");
   assert.equal(get("my-games-moves").children.length,1);
   assert.equal(paints.at(-1).ply,0);
@@ -121,7 +120,6 @@ async function flush(){for(let i=0;i<12;i++)await new Promise(resolve=>setImmedi
   await secondAction.events.click();await flush();
   assert.equal(get("my-games-dialog").open,true);
   assert.equal(get("my-games-download").download,id2+".pgn");
-  assert.match(get("my-games-replay-meta").textContent,/Simple compartilhado.*não calibrado/);
   pendingReplay({ok:true,json:async()=>({
     schema:"chesssim-my-replay-v1",game:game(id1,"loss"),
     states:[{fen,last:null,san:null},{fen,last:["e2","e4"],san:"e4"}]
@@ -145,6 +143,6 @@ async function flush(){for(let i=0;i<12;i++)await new Promise(resolve=>setImmedi
   await flush();
   assert.equal(get("my-games-view").hidden,true);
   assert.equal(get("tab-my-games").attributes["aria-pressed"],"false");
-  assert.equal(get("my-games-alert").textContent,"Lendo somente as suas partidas salvas…");
+  assert.equal(get("my-games-alert").textContent,"Carregando…");
   console.log("My Games navigation, filters, replay, isolation: PASS");
 })().catch(error=>{console.error(error);process.exitCode=1;});

@@ -46,7 +46,7 @@ Repita o `prepare` quando o registro de motores mudar. Veja
 - Python 3.11 ou superior e ambiente virtual.
 - `python-chess` (distribuição `chess` no PyPI; GPL-3.0-or-later), dependência obrigatória de runtime instalada pelo pacote.
 - Rodent IV instalado **separadamente**, com executável e perfis autorizados pelo usuário.
-- Stockfish instalado **separadamente**, caso deseje analisar qualidade dos lances.
+- Stockfish instalado **separadamente**, para a barra de avaliação da Arena e a análise de qualidade dos lances.
 - PGNs históricos obtidos legalmente e armazenados localmente. Os corpora não são distribuídos neste repositório.
 
 ## Instalação

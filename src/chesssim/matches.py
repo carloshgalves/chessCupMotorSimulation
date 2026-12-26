@@ -21,6 +21,7 @@ import chess.pgn
 
 from .catalog import Player
 from .clock_guard import DESCRIPTION as CLOCK_GUARD, guard
+from .endgame import game_outcome
 from .game_diversity import audit_mainlines, mainline_identity
 from .registry import registered_aliases
 from .experimental_policy_adapter import ExperimentalPolicyAdapter, trace_summary
@@ -352,8 +353,11 @@ def _play_one(root: Path, exe: Path, white: Player, black: Player,
         publish(game, clocks)
         if on_progress is not None:
             on_progress(game)
+        # Calibration protocols keep the plain rules they were frozen with.
+        finished = (game_outcome if qualified_resources is not None else
+                    lambda position: position.outcome(claim_draw=True))
         for ply in range(max_plies):
-            if board.is_game_over(claim_draw=True):
+            if finished(board) is not None:
                 break
             if stop_check is not None and stop_check():
                 interrupted = "OperatorStop"
@@ -534,7 +538,7 @@ def _play_one(root: Path, exe: Path, white: Player, black: Player,
                 print(f"Relógios: brancas={clocks[0]:.1f}s | pretas={clocks[1]:.1f}s",
                       flush=True)
 
-        outcome = board.outcome(claim_draw=True)
+        outcome = finished(board)
         if interrupted is not None:
             res, term, status = "*", interrupted, "INCOMPLETE"
         elif outcome is None:

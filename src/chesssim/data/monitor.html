@@ -6,17 +6,18 @@
   <title>Copa dos Imortais | Ao vivo</title>
   <link rel="stylesheet" href="/chess-board.css">
   <link rel="stylesheet" href="/app.css">
+  <link rel="stylesheet" href="/eval-bar.css">
   <script src="/chess-board.js" defer></script>
   <script src="/board-preferences.js" defer></script>
+  <script src="/eval-bar.js" defer></script>
   <script src="/app.js" defer></script>
 </head>
 <body>
   <main class="layout">
     <header class="topbar">
       <div class="brand">
-        <div class="kicker">CHESSCUP MOTOR SIMULATION</div>
+        <div class="kicker">CHESSCUP</div>
         <h1>Copa dos Imortais <span>· Ao vivo</span></h1>
-        <p>Tabuleiro local conectado aos PGNs do Rodent IV. Somente visualização.</p>
       </div>
 
       <details id="board-prefs" class="board-prefs" aria-label="Aparência dos tabuleiros">
@@ -94,7 +95,7 @@
           </section>
         </div>
         <button type="button" id="board-pref-reset">Restaurar padrão</button>
-        <p class="board-pref-note">Preferências só neste navegador. Não modificam lances, relógios nem força do motor. Movimento reduzido tem prioridade.</p>
+        <p class="board-pref-note">As preferências ficam salvas neste navegador.</p>
         <p id="board-pref-status" role="status" aria-live="polite"></p>
         </div>
       </details>
@@ -116,23 +117,24 @@
           <div><div class="eyebrow">BRANCAS</div><div class="player-name" id="white-name">—</div></div>
           <div class="clock" id="white-clock" aria-label="Relógio das brancas">—:—</div>
         </div>
-        <div class="clock-note">Relógios após cada lance. Durante a reflexão, valores estimados localmente.</div>
+        <div id="board-tools" class="board-tools"></div>
       </section>
       <aside class="sidebar">
         <section class="panel">
           <div class="panel-kicker">CONFRONTO</div>
           <h2 id="match-title">Aguardando partida</h2>
-          <p id="match-status">Nenhum lance registrado.</p>
-          <label for="games">Partida exibida</label>
+          <p id="match-status"></p>
+          <label for="games">Partida</label>
           <select id="games" aria-label="Selecionar partida"></select>
-          <label for="attempts">Tentativa do confronto (histórico)</label>
-          <select id="attempts" aria-label="Selecionar tentativa anterior"></select>
-          <div class="small-meta" id="tournament-meta">—</div>
+          <div id="attempts-box" hidden>
+            <label for="attempts">Tentativa</label>
+            <select id="attempts" aria-label="Selecionar tentativa anterior"></select>
+          </div>
         </section>
         <section class="panel guess-panel" id="guess-panel" aria-label="Prever o próximo lance">
            <div class="panel-kicker">DESAFIO DO ESPECTADOR</div>
            <h2>Adivinhe o próximo lance</h2>
-           <p>Durante uma partida ao vivo, escolha origem e destino no tabuleiro para tentar antecipar o próximo lance real do motor. O palpite não modifica a partida.</p>
+           <p>Clique na peça e na casa de destino e veja se acerta.</p>
            <div class="guess-actions">
              <button id="guess-toggle" type="button" aria-pressed="false">Ativar palpites</button>
              <button id="guess-cancel" type="button" disabled>Cancelar palpite</button>
@@ -144,19 +146,17 @@
              <button type="button" data-promote="b">Bispo</button>
              <button type="button" data-promote="n">Cavalo</button>
            </div>
-           <p id="guess-status" role="status" aria-live="polite">Ative para tentar prever o próximo lance ao vivo.</p>
+           <p id="guess-status" role="status" aria-live="polite"></p>
            <p id="guess-score" class="guess-score">0 acertos em 0 tentativas</p>
-           <p class="hint">Palpites azuis são locais e não representam o lance da partida. Ao pausar, trocar de partida ou rever o histórico, o palpite pendente é descartado.</p>
          </section>
          <section class="panel bracket-panel" id="bracket-panel" hidden>
           <div class="panel-kicker">CLASSIFICAÇÃO · MATA-MATA</div>
           <h2>Chaveamento da Copa</h2>
           <p id="bracket-status">Aguardando confrontos.</p>
           <div id="bracket" aria-label="Rodadas e confrontos do torneio"></div>
-          <p class="hint">Pontuação dos pares disputados. Vitória no confronto avança à rodada seguinte.</p>
         </section>
-        <section class="panel analysis-panel" aria-label="Avaliação Stockfish da posição">
-          <div class="panel-kicker">AVALIAÇÃO · REPETIÇÃO VERIFICADA</div>
+        <section id="analysis-panel" hidden class="panel analysis-panel" aria-label="Avaliação Stockfish da posição">
+          <div class="panel-kicker">AVALIAÇÃO</div>
           <h2>Avaliação Stockfish</h2>
           <div class="analysis-summary">
             <div class="analysis-gauge" id="analysis-gauge" role="img"
@@ -166,52 +166,40 @@
             <div class="analysis-text">
               <strong id="analysis-score">Indisponível</strong>
               <p id="analysis-status" role="status" aria-live="polite">
-                Um relatório pré-calculado deve corresponder exatamente ao PGN selecionado.
               </p>
             </div>
           </div>
-          <p class="hint">Valores em centipeões ou mate na perspectiva das brancas, após
-             a escolha do lance. Apenas amostras realmente analisadas aparecem;
-             não representam probabilidade de vitória, Elo ou fidelidade histórica.</p>
         </section>
-        <section class="panel quality-stats-panel" aria-label="Estatísticas Stockfish da partida concluída">
-          <div class="panel-kicker">ESTATÍSTICAS · EVIDÊNCIA AMOSTRADA</div>
-          <h2>Perdas de avaliação por faixa e participante</h2>
-          <p id="quality-stats-status" role="status" aria-live="polite">Indisponível: selecione uma partida concluída com análise correspondente.</p>
+        <section id="quality-panel" hidden class="panel quality-stats-panel" aria-label="Estatísticas Stockfish da partida concluída">
+          <div class="panel-kicker">ESTATÍSTICAS</div>
+          <h2>Precisão na partida</h2>
+          <p id="quality-stats-status" role="status" aria-live="polite"></p>
           <label for="quality-phase-filter">Filtrar faixa de lances</label>
           <select id="quality-phase-filter" aria-label="Faixa cronológica para comparar participantes">
             <option value="all">Todas as faixas</option>
-            <option value="opening">Abertura · plies 1–16</option>
-            <option value="middle">Intermediária · plies 17–60</option>
-            <option value="late">Tardia · ply 61 em diante</option>
+            <option value="opening">Abertura</option>
+            <option value="middle">Meio-jogo</option>
+            <option value="late">Final</option>
           </select>
-          <h3>Faixas cronológicas</h3>
+          <h3>Por fase</h3>
           <div id="quality-stats-phases" class="quality-bars" role="list" aria-label="Amostras por faixa de lance"></div>
-          <h3>Participantes declarados no PGN</h3>
+          <h3>Por jogador</h3>
           <div id="quality-stats-players" class="quality-bars" role="list" aria-label="Amostras por participante e lado"></div>
-          <p id="quality-stats-provenance" class="small-meta"></p>
-          <p class="hint">Larguras relativas à maior média exibida, não à chance de vitória.
-            Amostra de apenas uma partida; decisões correlacionadas.
-            Faixas por ordem do lance, não fases xadrezísticas detectadas.
-            Resultados e perfis são declarados no PGN, não certificações de fidelidade histórica.</p>
         </section>
         <section class="panel editorial-panel" aria-label="Comentário editorial fictício de xadrez">
-          <div class="panel-kicker">NARRATIVA OPCIONAL · FICÇÃO EDITORIAL</div>
-          <h2>Comentários e coletiva fictícia</h2>
+          <div class="panel-kicker">NARRAÇÃO</div>
+          <h2>Comentários da partida</h2>
           <button type="button" id="editorial-toggle" aria-pressed="false">Ativar comentários</button>
-          <p class="hint">Interpretação editorial baseada somente em lances registrados.
-            Nunca são declarações, pensamentos ou entrevistas reais dos enxadristas históricos.
-            Não altera motor, PGN, relógio ou classificação.</p>
-          <p id="editorial-status" role="status" aria-live="polite">Desativado. Ative para ver a narração.</p>
+          <p class="hint">Falas fictícias, criadas para divertir.</p>
+          <p id="editorial-status" role="status" aria-live="polite"></p>
           <div id="editorial-current" class="editorial-current" hidden>
             <strong id="editorial-kind">Comentário do tabuleiro</strong>
             <p id="editorial-text"></p>
           </div>
           <div id="editorial-postgame" class="editorial-postgame" hidden>
-            <h3>Coletiva editorial pós-partida — fictícia</h3>
+            <h3>Coletiva fictícia</h3>
             <p id="editorial-question"></p>
             <p id="editorial-answer"></p>
-            <p class="hint">Baseada em resultado terminal e recibo reconciliado; não é fala atribuída a qualquer pessoa real.</p>
           </div>
         </section>
         <section class="panel history">
@@ -219,22 +207,16 @@
           <div class="headline" id="headline" aria-live="polite">Posição inicial</div>
           <ol id="moves" aria-label="Histórico completo, brancas à esquerda e pretas à direita"></ol>
           <div class="seek-label"><label for="seek">Revisão</label><span id="ply-count">0 / 0</span></div>
-          <input type="range" id="seek" min="0" max="0" value="0" step="1" aria-label="Navegar pelos meios-lances">
+          <input type="range" id="seek" min="0" max="0" value="0" step="1" aria-label="Navegar pelos lances">
           <div class="buttons" aria-label="Controles de replay">
             <button type="button" id="start" title="Primeiro lance" aria-label="Ir ao início">⏮</button>
             <button type="button" id="prev" title="Lance anterior" aria-label="Lance anterior">◀</button>
-            <button type="button" id="pause" class="accent" aria-pressed="false">⏸ Pausar visualização</button>
+            <button type="button" id="pause" class="accent" aria-pressed="false">⏸ Pausar</button>
             <button type="button" id="next" title="Próximo lance" aria-label="Próximo lance">▶</button>
             <button type="button" id="end" title="Último lance" aria-label="Ir ao fim">⏭</button>
           </div>
           <button type="button" class="live-button" id="live">● Voltar ao vivo</button>
-          <p class="hint" id="view-status">A reprodução segue o lance mais recente.</p>
-        </section>
-        <section class="panel footer-note">
-          <div class="panel-kicker">CONTROLE DE OPERAÇÃO</div>
-          <p>Esta página não envia lances nem para o motor. Pausar aqui não pausa o torneio.</p>
-          <p>Para interromper a execução, utilize <code>tournament-stop</code> em outra aba do terminal.</p>
-          <div class="small-meta" id="updated">—</div>
+          <p class="hint" id="view-status"></p>
         </section>
       </aside>
     </div>

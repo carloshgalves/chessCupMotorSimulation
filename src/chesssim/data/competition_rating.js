@@ -70,51 +70,35 @@
   }
   const playerName = slug => window.ChessSimHistoryPlayerName ?
     window.ChessSimHistoryPlayerName(slug) : slug;
-  const statusText = row => row.status === "sem_amostra" ?
-    "Inicial, sem partidas verificadas" : row.status === "provisional" ?
-    "Provisório: amostra inferior a 30 partidas" :
-    "Observado, ainda experimental";
   function playerClear() {
     $("history-rating-status").textContent = "";
     $("history-rating-value").textContent = "";
-    $("history-rating-proof").textContent = "";
   }
   function renderPlayer(report) {
     const row = report.ratings[0];
     $("history-rating-value").textContent =
-      "Elo ChessSimulation (" + modeLabel(report.modality) + "): " +
-      row.display_rating + " · " + statusText(row) +
-      " · " + row.games + " partidas; " + row.points_3_1_0 +
-      " pontos (3/1/0).";
-    $("history-rating-proof").textContent =
-      "Ranking: " + (row.rank === null ? "sem classificação" : row.rank) +
-      ". Precisão de lances: não medida. Força UCI: não avaliada. " +
-      "Rating inicial 2500 é só uma escala competitiva; não indica " +
-      "rating FIDE nem fidelidade histórica." +
-      (report.coverage.partial ?
-       " Cobertura parcial: registros inválidos não entram no Elo." : "");
+      "Elo " + row.display_rating + " · " + (row.rank === null ? "sem classificação" :
+      row.rank + "º no ranking") + " · " + row.games + " partidas";
     const last = (report.rating_changes || []).find(e =>
       e.white === row.slug || e.black === row.slug);
     let detail = "";
     if (last) {
       const color = last.white === row.slug ? "white" : "black";
       if ([last[color+"_before"],last[color+"_after"],last["delta_"+color]].every(decimal)) {
-        detail = " Última partida " + last.id + ". Anterior " +
-          Number(last[color+"_before"]).toFixed(1) + ", posterior " +
-          Number(last[color+"_after"]).toFixed(1) + ", variação " +
+        detail = "Última partida: " +
           (Number(last["delta_"+color]) > 0 ? "+" : "") +
-          Number(last["delta_"+color]).toFixed(1) + ".";
+          Number(last["delta_"+color]).toFixed(1);
       }
     }
     $("history-rating-status").textContent =
-      "Resultados reais do simulador." + detail;
+      detail;
   }
   async function loadPlayer(slug) {
     const id = ++state.playerSeq;
     const mode = $("history-rating-mode").value;
     if (!MODALITIES.has(mode)) return;
     state.playerPending = true;
-    $("history-rating-status").textContent = "Calculando Elo experimental local…";
+    $("history-rating-status").textContent = "Carregando…";
     try {
       const res = await fetch("/api/history/players/" + slug +
                               "/rating?modality=" + mode, {cache:"no-store"});
@@ -129,7 +113,7 @@
         state.playerPending = false;
         playerClear();
         $("history-rating-status").textContent =
-          "Elo local indisponível. Nenhuma força foi presumida.";
+          "Não foi possível carregar o Elo.";
       }
     }
   }
@@ -160,7 +144,6 @@
   }
   function clearBoard() {
     $("competition-rating-status").textContent = "";
-    $("competition-rating-meta").textContent = "";
     $("competition-rating-rows").replaceChildren();
     $("competition-rating-changes").replaceChildren();
   }
@@ -169,7 +152,7 @@
     const mode = $("competition-rating-mode").value;
     if (!MODALITIES.has(mode)) return;
     state.boardPending = true;
-    $("competition-rating-status").textContent = "Calculando ranking experimental…";
+    $("competition-rating-status").textContent = "Carregando…";
     try {
       const response = await fetch("/api/competition/ratings?modality=" + mode,
                                    {cache:"no-store"});
@@ -185,13 +168,9 @@
           row.rank === null ? "—" : row.rank,
           playerName(row.slug),
           row.display_rating,
-          statusText(row),
           row.games,
           row.wins + "/" + row.draws + "/" + row.losses,
-          row.points_3_1_0,
-          "Não medida",
-          row.score_range_exploratory === null ? "—" :
-            row.score_range_exploratory.join("–")
+          row.points_3_1_0
         ];
         for(const value of cells) tr.append(make("td",value));
         target.append(tr);
@@ -204,7 +183,7 @@
               !decimal(event[color + "_after"]) ||
               !decimal(event["delta_" + color])) continue;
           const tr = make("tr");
-          for (const value of [event.id,playerName(event[color]),
+          for (const value of [playerName(event.white) + " × " + playerName(event.black),playerName(event[color]),
                  Number(event[color + "_before"]).toFixed(1),
                  Number(event[color + "_after"]).toFixed(1),
                  (Number(event["delta_" + color]) > 0 ? "+" : "") +
@@ -214,22 +193,14 @@
           changes.append(tr);
         }
       }
-      $("competition-rating-meta").textContent =
-        modeLabel(mode) + ": " + report.counts.scored_games +
-        " partidas válidas nesse ritmo. Elo inicial 2500, K=" + report.k + ". " +
-        (report.mixed_modalities_warning ?
-         "Atenção: modalidades misturadas; ranking não é classificação FIDE. " : "") +
-        "Precisão de lances não medida; força UCI não avaliada. " +
-        "A faixa de score é apenas descritiva, não intervalo de Elo." +
-        (report.coverage.partial ? " Cobertura parcial: registros excluídos." : "");
-      $("competition-rating-status").textContent =
-        "Ranking experimental local: " + modeLabel(mode) + ".";
+      $("competition-rating-status").textContent = report.counts.scored_games ? "" :
+        "Nenhuma partida disputada neste ritmo.";
       state.boardPending = false;
     } catch (_) {
       if(id === state.boardSeq && $("competition-rating-leaderboard").open) {
         clearBoard();
         $("competition-rating-status").textContent =
-          "Ranking indisponível. Nenhum Elo fictício foi gerado.";
+          "Não foi possível carregar o ranking.";
         state.boardPending = false;
       }
     }
