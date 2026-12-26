@@ -10,10 +10,20 @@
    "artifact": "seq-caruana-s2",
    "report_sha256": "394a7964f3298bc63e31f800751f9c52afaf5d95d28f2e408aee577ff17676ca"
   },
+  "chigorin": {
+   "run": "51727895865",
+   "artifact": "seq-strength-equivalence-revision-chigorin-s4",
+   "report_sha256": "6179f6eee1ce8fe5e5e33e2281125157205feccbee2dc1a6d4ab1460c68b31ae"
+  },
   "ding-liren": {
    "run": "51511774584",
    "artifact": "seq-strength-equivalence-extension-ding-liren-s2",
    "report_sha256": "01b59b2faaa899ada3876a83d0ebd01cda123928359a914aa74135a789ad7ed3"
+  },
+  "gaprindashvili": {
+   "run": "51727872993",
+   "artifact": "seq-strength-equivalence-revision-gaprindashvili-s4",
+   "report_sha256": "c26ad22d6bc3e7bc31afe7efe856d3f42e2143edb7336fc61dc7a6aaa21ea363"
   },
   "gelfand": {
    "run": "50556249523",
@@ -29,6 +39,11 @@
    "run": "50556249523",
    "artifact": "seq-hou-yifan-s2",
    "report_sha256": "638bae5ce43e508ddd0ac472685cb9538e5fba45362b23668568ebeae5f5652f"
+  },
+  "judit-polgar": {
+   "run": "51727872993",
+   "artifact": "seq-strength-equivalence-revision-judit-polgar-s4",
+   "report_sha256": "34adf43ba5d6e68964e1dfe3fe05c5afd6a62aba0cf460b827daf8cd428aea16"
   },
   "karjakin": {
    "run": "50634057974",
@@ -83,10 +98,8 @@
  },
  "note": "Conversion and defense review required before registering the strength-equivalence passes",
  "players": [
-  "aronian",
-  "ding-liren",
-  "geller",
-  "keres",
-  "wesley-so"
+  "chigorin",
+  "gaprindashvili",
+  "judit-polgar"
  ]
 }
