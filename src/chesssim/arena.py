@@ -284,6 +284,7 @@ class ArenaManager:
                     self.leagues.busy or self.cups.busy or self.representation.busy,
                     "solo_busy": self._active or self.human.busy or self.representation.busy,
                     "parallel_games": self.slots.limit, "live_games": self.slots.running,
+                    "finished_games": self.slots.finished,
                     "duel_busy": self._active, "human_busy": self.human.busy,
                     "league_busy": self.leagues.busy, "cup_busy": self.cups.busy,
                     "representation_busy": self.representation.busy,

@@ -24,6 +24,7 @@ class GameSlots:
         if type(limit) is not int or not 1 <= limit <= MAX_GAMES:
             raise ValueError(f"Escolha de 1 a {MAX_GAMES} partidas simultâneas")
         self.limit = limit
+        self.finished = 0  # Places given back since the application opened.
         self._changed = Condition()
         self._held: Counter = Counter()
         self._waiting: Counter = Counter()
@@ -58,6 +59,7 @@ class GameSlots:
     def release(self, owner: str) -> None:
         with self._changed:
             self._held[owner] -= 1
+            self.finished += 1
             self._held += Counter()
             self._changed.notify_all()
 

@@ -47,7 +47,7 @@ def rate(games: list[dict], start: dict[str, Decimal]) -> tuple[dict, dict]:
     values, changes = dict(start), {}
     with localcontext() as ctx:
         ctx.prec = 38
-        for game in sorted(games, key=lambda g: g["id"]):
+        for game in sorted(games, key=lambda g: (g["finished"], g["id"])):
             white, black = game["white"], game["black"]
             change = DEFAULT_K * (SCORES[game["result"]] -
                                   expected_score(values[white], values[black]))

@@ -108,7 +108,7 @@ No clássico e no rápido, cada lance costuma ter um orçamento fixo de cálculo
 A aba **Estatísticas** de cada Copa, Liga ou Campeonato mostra fase, posição, Elo inicial e atual (final quando o evento termina), variação, performance e campanha de cada enxadrista. Ela se atualiza a cada partida concluída ou iniciada.
 
 - **Elo inicial:** o que o jogador tinha quando a primeira partida do evento começou. Outro torneio simultâneo não o altera.
-- **Elo atual:** o inicial mais as partidas deste evento. Pode diferir do Elo geral da História, que soma todos os eventos. Cada ritmo tem o seu, e a Copa permite escolher entre os que já foram jogados; o armagedom não conta.
+- **Elo atual:** o inicial mais as partidas deste evento. Pode diferir do Elo geral da História, que soma todos os eventos, na ordem em que as partidas terminam. Cada ritmo tem o seu, e a Copa permite escolher entre os que já foram jogados; o armagedom não conta.
 - **Performance:** média do Elo inicial dos adversários mais a diferença correspondente ao aproveitamento, limitada a 800 pontos.
 - **Posição na Copa:** campeão, quem segue na disputa e eliminados; em cada grupo, rodada alcançada, aproveitamento e vitórias. Empates em tudo dividem a posição.
 

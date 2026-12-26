@@ -25,7 +25,7 @@ function createBoard(kind){
   const state = {
     id:null,league:null,leagues:[],players:[],elo:new Map(),
     tab:"standings",round:null,historyOffset:0,historyPlayer:"",
-    loading:false,pending:false,request:0,rosterReady:false,
+    loading:false,pending:false,request:0,rosterReady:false,eloKey:null,
     leagueSignature:null,lastHistoryKey:null,lastRoundKey:null,
     arenaBusy:false
   };
@@ -282,19 +282,25 @@ function createBoard(kind){
       if(request!==state.request||!active())return;
       state.league=detail;
       render();
-      if(force||!state.elo.has(detail.modality))await loadElo(detail.modality);
+      // Any game finished in any event may change the general Elo.
+      const eloKey=[detail.modality,detail.completed_games,arena.finished_games,
+                    arena.solo_busy].join();
+      if(state.tab==="standings"&&(force||eloKey!==state.eloKey))
+        loadElo(detail.modality,eloKey);
     }catch(error){notify(error.message,true);}
     finally{state.loading=false;}
   }
-  async function loadElo(modality){
+  async function loadElo(modality,key){
     if(!["rapid","classical","blitz","bullet"].includes(modality))return;
+    state.eloKey=key;
     try{
       const data=await get("/api/competition/ratings?modality="+modality);
+      if(state.eloKey!==key)return;
       const mapping=new Map();
       for(const row of data.ratings||[])mapping.set(row.slug,row.display_rating);
       state.elo.set(modality,mapping);
       if(state.league?.modality===modality)drawTable();
-    }catch(_){/* Rating unavailable must not block league standings. */}
+    }catch(_){if(state.eloKey===key)state.eloKey=null;/* Rating unavailable must not block league standings. */}
   }
   function renderEmpty(){
     $("league-selection-empty").hidden=false;

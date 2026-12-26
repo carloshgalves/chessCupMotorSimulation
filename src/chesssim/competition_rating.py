@@ -21,8 +21,8 @@ from .catalog import load_roster
 from .history_stats import verified_competition_games
 
 SCHEMA = "chesssim-competition-elo-v2"
-LEDGER_SCHEMA = "chesssim-rating-ledger-v2"
-VERSION = "elo-logistic-decimal-pools-v2"
+LEDGER_SCHEMA = "chesssim-rating-ledger-v3"
+VERSION = "elo-logistic-decimal-pools-v3"
 UNIVERSE = "local-uci-observed-v2"
 BASELINE = Decimal("2500")
 DEFAULT_K = Decimal("10")
@@ -171,9 +171,11 @@ def build_rating_ledger(records: list[dict], *, k: object = DEFAULT_K,
         if type(rating_eligible) is not bool:
             raise ValueError("Elegibilidade de Elo deve ser booleana")
         date = record.get("recorded_utc")
-        if date is not None and (not isinstance(date, str) or
-                                 len(date) > 50 or not date.endswith("+00:00")):
-            raise ValueError("Timestamp não UTC ou não normalizado")
+        finished = record.get("finished_at_utc")
+        for when in (date, finished):
+            if when is not None and (not isinstance(when, str) or
+                                     len(when) > 50 or not when.endswith("+00:00")):
+                raise ValueError("Timestamp não UTC ou não normalizado")
         proof = record.get("engine_strength_config")
         if proof is not None and (not isinstance(proof, dict) or
                                   set(proof) != {"engine_sha256",
@@ -189,7 +191,8 @@ def build_rating_ledger(records: list[dict], *, k: object = DEFAULT_K,
         payload = {
             "game_id": game_id, "white": white, "black": black,
             "source": source, "result": result, "status": status,
-            "created_manifest_utc": date, "modality": record_modality,
+            "created_manifest_utc": date, "finished_utc": finished,
+            "modality": record_modality,
             "clock": clock, "engine_strength_config": proof,
             "evidence_pgn_sha256": evidence,
             "rating_eligible": rating_eligible,
@@ -209,10 +212,14 @@ def build_rating_ledger(records: list[dict], *, k: object = DEFAULT_K,
                  x["modality"] == modality]
     if len(completed) > MAX_EVENTS:
         raise ValueError("Limite de partidas para Elo excedido")
-    # Manifest timestamps are CREATION dates, not trusted play times. Missing
-    # dates sort last. Within one manifest, stable IDs determine order.
-    completed.sort(key=lambda x: (x["created_manifest_utc"] is None,
-                                  x["created_manifest_utc"] or "", x["game_id"]))
+    # Games count in the order they ended, so events played at the same time
+    # never rewrite each other's past. Records without that time (duels, which
+    # never overlap an event) use their creation date; undated ones come last.
+    def order(game: dict) -> tuple:
+        when = game["finished_utc"] or game["created_manifest_utc"]
+        return when is None, when or "", game["game_id"]
+
+    completed.sort(key=order)
     with localcontext() as ctx:
         ctx.prec = 38
         values = {p: BASELINE for p in participants}
@@ -247,6 +254,7 @@ def build_rating_ledger(records: list[dict], *, k: object = DEFAULT_K,
             event = {
                 "index": index, "id": game["game_id"],
                 "created_manifest_utc": game["created_manifest_utc"],
+                "finished_utc": game["finished_utc"],
                 "source": game["source"], "modality": game["modality"],
                 "clock": game["clock"], "white": w, "black": b, "result": game["result"],
                 "score_white": str(score_w),
@@ -287,7 +295,7 @@ def build_rating_ledger(records: list[dict], *, k: object = DEFAULT_K,
         },
         "modalities": sorted(modalities),
         "mixed_modalities_warning": len(modalities) > 1,
-        "ordering_rule": "manifest_created_utc_then_game_id_not_played_at",
+        "ordering_rule": "finished_utc_or_manifest_created_utc_then_game_id",
         "confidence_note": (
             "Faixa exploratória do score, baseada em Hoeffding sob hipótese de "
             "independência não garantida; não é IC de Elo, força ou precisão."
@@ -347,6 +355,7 @@ def verify_rating_ledger(snapshot: dict) -> bool:
                 "result": event["result"], "origin": event["source"],
                 "time_control": event["modality"], "clock": event["clock"],
                 "recorded_utc": event["created_manifest_utc"],
+                "finished_at_utc": event["finished_utc"],
                 "engine_strength_config": event["engine_strength_config"],
                 "evidence_pgn_sha256": event["evidence_pgn_sha256"],
             })

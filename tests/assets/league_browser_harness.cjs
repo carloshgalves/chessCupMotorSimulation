@@ -106,6 +106,7 @@ function snapshot(){
     source_warning:"Projeções estatísticas não são partidas UCI e não geram PGN."
   };
 }
+let rating="2515.0",finishedGames=0;
 const fetch=async(path,request={})=>{
   requests.push(path);
   if(request.method==="POST"){
@@ -139,14 +140,15 @@ const fetch=async(path,request={})=>{
     throw Error("Unexpected POST: "+path);
   }
   if(path==="/api/arena")return reply({
-    players,busy:false,duel_busy:false,human_busy:false,league_busy:false
+    players,busy:false,duel_busy:false,human_busy:false,league_busy:false,
+    finished_games:finishedGames
   });
   if(path==="/api/leagues")return reply({leagues:league?[{
     ...league,completed_games:started?2:0,total_games:56
   }]:[]});
   if(path==="/api/leagues/"+id)return reply(snapshot());
   if(path==="/api/competition/ratings?modality=rapid")return reply({
-    ratings:[{slug:"player0",display_rating:"2515.0"}]
+    ratings:[{slug:"player0",display_rating:rating}]
   });
   if(path==="/api/leagues/"+id+"/round/1"||
      path==="/api/leagues/"+id+"/round/2")return reply({
@@ -208,6 +210,15 @@ const flush=async()=>{
   assert.equal($("league-season-name").textContent,"♜ Liga dos Imortais");
   assert.equal($("league-standings-body").children[0].children[7].textContent,
                "2515.0");
+  // A game finished in another event refreshes the Elo column by itself.
+  const ratingReads=()=>requests.filter(p=>p.includes("/ratings?")).length;
+  const reads=ratingReads();
+  timers.find(t=>t.ms===2500).fn();await flush();
+  assert.equal(ratingReads(),reads);
+  rating="2520.0";finishedGames=1;
+  timers.find(t=>t.ms===2500).fn();await flush();
+  assert.equal(ratingReads(),reads+1);
+  assert.equal($("league-standings-body").children[0].children[7].textContent,"2520.0");
   $("league-export-json").events.click();
   assert.equal(download,"/api/leagues/"+id+"/export/json");
 

@@ -491,3 +491,20 @@ def test_completed_qualified_history_is_recovered_without_replay(tmp_path):
     rejected = rating_report(tmp_path, modality="unclassified")
     assert rejected["counts"]["scored_games"] == 0
     assert rejected["coverage"]["rejected_games"] == 1
+
+
+def test_simultaneous_events_never_rewrite_each_other():
+    def ended(i, white, black, created, finished, source):
+        return event(i, first=white, second=black, source=source,
+                     date=f"2026-12-{created:02d}T00:00:00+00:00") | {
+            "finished_at_utc": f"2026-12-26T{finished:02d}:00:00+00:00"}
+    first = [ended(1, "fischer", "tal", 1, 9, "cup"),
+             ended(1, "fischer", "karpov", 2, 11, "league")]
+    before = build_rating_ledger(first)
+    # The older Cup plays a tie-break after the League's game.
+    after = build_rating_ledger([ended(2, "fischer", "tal", 1, 12, "cup"), *first])
+    assert after["rating_ledger"][:2] == before["rating_ledger"]
+    assert by_slug(after, "karpov")["rating"] == by_slug(before, "karpov")["rating"]
+    assert verify_rating_ledger(after)
+    with pytest.raises(ValueError):
+        build_rating_ledger([first[0] | {"finished_at_utc": "ontem"}])
