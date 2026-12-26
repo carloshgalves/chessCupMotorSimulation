@@ -230,6 +230,11 @@
           </form>
           <form id="human-form" hidden>
             <h3>Configuração da partida</h3>
+            <label for="human-personality">Personalidades</label>
+            <select id="human-personality">
+              <option value="qualified">Homologadas</option>
+              <option value="legacy">Legado</option>
+            </select>
             <label for="human-opponent">Adversário (Rodent IV)</label>
             <select id="human-opponent" required></select>
             <p id="human-availability" class="note">Apenas perfis UCI efetivamente instalados podem jogar.</p>
@@ -261,7 +266,7 @@
                 </label>
               </div>
             </fieldset>
-            <fieldset class="human-fieldset">
+            <fieldset id="human-search-fields" class="human-fieldset">
               <legend>Busca do motor</legend>
               <label for="human-depth">Profundidade máxima (1–16)</label>
               <input id="human-depth" type="number" min="1" max="16" step="1" value="6" required>

@@ -72,6 +72,7 @@ button.primary{background:#4d856f;border-color:#78b69a;color:#fff;flex:1}
 #duel-form .note{margin-top:6px;line-height:1.35}
 #human-form h3{font-size:1.04rem;margin:10px 0 14px}
 #human-form .human-fieldset{margin-top:12px;padding:12px 0 4px}
+#human-personality{margin-bottom:10px}
 #human-form button.primary{width:100%;margin-top:14px}
 .human-side-buttons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
 .human-side-buttons button{min-width:0;font-size:.85rem;padding:8px 3px}

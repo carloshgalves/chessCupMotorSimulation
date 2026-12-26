@@ -35,7 +35,7 @@ from .event_journal import EventJournal
 from .live_events import MAX_EVENT_CLIENTS, same_origin, stream_events, stream_events_v2
 from .matches import _atomic_text, official_book_hashes, play_duel, validate
 from .peak_windows import CLOCK_PRESETS, PROVISIONAL_PEAKS
-from .qualified_runtime import MODE, SLUGS as QUALIFIED_SLUGS, resolve as resolve_qualified, validate_mode
+from .qualified_runtime import MODE, bundle_name, SLUGS as QUALIFIED_SLUGS, resolve as resolve_qualified, validate_mode
 
 MAX_JSON_BYTES = 4096
 PRESETS = {"official": (600, 2), **CLOCK_PRESETS}
@@ -300,6 +300,7 @@ class ArenaManager:
         self._process_lock = _lock(self.workspace)
         self._process_lock.__enter__()
         self._process_lock_closed = False
+        self._qualified_bundle = self.root / bundle_name()
         try:
             self.human = HumanGame(self.root, self.workspace,
                                    max_wall_seconds=self.max_game_wall_seconds)
@@ -371,6 +372,7 @@ class ArenaManager:
                     "league_busy": self.leagues.busy, "cup_busy": self.cups.busy,
                     "representation_busy": self.representation.busy,
                     "players": _profiles(self.root),
+                    "qualified_ready": self._qualified_bundle.is_dir(),
                     "presets": {name: {"initial_seconds": v[0], "increment_seconds": v[1]}
                                 for name, v in PRESETS.items()},
                     "opening_books_configured": self.opening_books is not None}

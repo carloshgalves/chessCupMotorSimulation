@@ -93,38 +93,60 @@
   function fillOpponents(players) {
     const select=el("human-opponent");
     const existing=select.value || "fischer";
+    const qualified=isQualified();
     select.replaceChildren();
     let available=0;
-    for(const p of players) {
+    const listed=qualified?players.filter(p=>p.qualified===true)
+      .map(p=>({...p,human_playable:true,human_profile_source:"qualified"})):players;
+    for(const p of listed) {
       const option=document.createElement("option");
       option.value=p.slug;
       option.disabled=!p.human_playable;
       option.dataset.profileSource=p.human_profile_source||"";
-      option.textContent=p.name+(p.human_profile_source==="shared_simple"?
+      option.textContent=p.name+(qualified?"":p.human_profile_source==="shared_simple"?
         " · motor-base compartilhado (não calibrado)":p.human_playable?
         " · perfil individual (não homologado)":" · instalação necessária");
       if(p.human_playable) available++;
       select.appendChild(option);
     }
-    const selectable=players.find(p=>p.slug===existing&&p.human_playable);
-    select.value=selectable?existing:(players.find(p=>p.human_playable)?.slug||"");
+    const selectable=listed.find(p=>p.slug===existing&&p.human_playable);
+    select.value=selectable?existing:(listed.find(p=>p.human_playable)?.slug||"");
     syncOpeningMode();
     state.ready=available>0;
-    el("human-availability").textContent=available+
-      "/64 adversários jogáveis. Motor-base compartilhado não representa estilo ou força histórica.";
+    el("human-availability").textContent=qualified?available+
+      " personalidades homologadas. Repertório e busca são fixos, definidos na homologação de cada uma.":available+
+      "/64 adversários jogáveis. Motor-base compartilhado não representa estilo ou força histórica."+
+      (state.qualifiedReady?"":" Homologadas indisponíveis nesta instalação: execute "+
+       "python -m chesssim.qualified_runtime prepare --rodent com a pasta do Rodent.");
+  }
+  function isQualified() {return el("human-personality").value==="qualified";}
+  function syncPersonalities(arena) {
+    const ready=arena.qualified_ready===true;
+    if(state.ready&&ready===state.qualifiedReady)return;
+    state.qualifiedReady=ready;
+    state.players=arena.players;
+    const personality=el("human-personality");
+    for(const option of personality.children)
+      if(option.value==="qualified")option.disabled=!ready;
+    personality.value=ready?"qualified":"legacy";
+    fillOpponents(state.players);
   }
   function syncOpeningMode() {
+    const qualified=isQualified();
     const shared=el("human-opponent").selectedOptions[0]?.dataset.profileSource==="shared_simple";
+    el("human-search-fields").hidden=qualified;
+    el("human-depth").disabled=qualified;
     const opening=el("human-opening");
     if(shared) opening.value="none";
-    opening.disabled=shared;
+    opening.disabled=shared||qualified;
   }
   function currentConfig() {
     const preset=el("human-clock").value;
     const config={
-      opponent:el("human-opponent").value, color:state.side,
-      depth:Number(el("human-depth").value),preset,
-      opening_mode:el("human-opening").value,
+      opponent:el("human-opponent").value, color:state.side, preset,
+      ...(isQualified()?{personality_mode:"qualified"}:{
+        depth:Number(el("human-depth").value),
+        opening_mode:el("human-opening").value}),
     };
     if (preset==="custom") {
       config.initial_seconds=Number(el("human-minutes").value)*60;
@@ -156,7 +178,7 @@
       const arena=await arenaResponse.json();
       const human=await humanResponse.json();
       if(seq!==state.updateSeq) return;
-      if(!state.ready)fillOpponents(arena.players);
+      syncPersonalities(arena);
       state.game=human.game;
       state.snapshotAt=Date.now();
       syncPlayback();
@@ -214,10 +236,13 @@
     const dl=el("human-info-details");
     dl.replaceChildren();
     if(!g)return;
+    const qualified=g.config.profile_source==="qualified";
     const details=[
-      ["Adversário",g.config.opponent],["Perfil",g.config.profile_source==="shared_simple"?
+      ["Adversário",g.config.opponent],["Perfil",qualified?"Homologado":g.config.profile_source==="shared_simple"?
         "Rodent Simple compartilhado — não calibrado":"Individual — não homologado"],["Você",signed[g.config.color]],
-      ["Profundidade",String(g.config.depth)],
+      ["Busca",qualified?"Fixa, definida na homologação":"Profundidade "+g.config.depth],
+      ["Abertura",qualified?"Repertório histórico":g.config.opening_mode==="internal"?
+        "Livro interno UCI":"Sem livro"],
       ["Ritmo",g.config.preset],["Lances",String(g.revision)],
       ["Origem","Jogo local contra Rodent IV; não é partida histórica"]
     ];
@@ -965,6 +990,7 @@
     });
   }
   el("human-opponent").addEventListener("change",syncOpeningMode);
+  el("human-personality").addEventListener("change",()=>fillOpponents(state.players));
   el("human-clock").addEventListener("change",()=>{
     el("human-custom-clock").hidden=el("human-clock").value!=="custom";
   });

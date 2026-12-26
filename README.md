@@ -31,6 +31,10 @@ A interface e os PGNs identificam a origem do perfil; perfis faltantes não
 são falsamente anunciados. Copas, Ligas, duelos e Elo competitivo permanecem
 inalterados. A homologação física no Debian/Chrome continua separada.
 
+O modo Jogar também oferece as personalidades homologadas, com repertório e
+busca próprios, quando o pacote homologado está instalado. Veja
+[o runtime homologado](docs/QUALIFIED_PRODUCT_RUNTIME.md#modo-jogar).
+
 Para instalar/verificar esse elenco numa instalação existente do Rodent IV:
 
 ```bash

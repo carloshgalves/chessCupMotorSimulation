@@ -90,7 +90,8 @@
       groups.append(node("p","Nenhum adversário no seu histórico."));
   }
   function profileLabel(game){
-    return game.profile_source==="shared_simple"?"Rodent Simple compartilhado (não calibrado)":
+    return game.profile_source==="qualified"?"Homologado":
+      game.profile_source==="shared_simple"?"Rodent Simple compartilhado (não calibrado)":
       game.profile_source==="individual"?"Perfil individual (não homologado)":"Origem do perfil não informada";
   }
   function fillGames(report){

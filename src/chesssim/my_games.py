@@ -24,7 +24,8 @@ import chess
 import chess.pgn
 
 from .catalog import find_player, load_roster
-from .human_game import IDENT_RX, SCHEMA, VALID_STATES
+from .human_game import (IDENT_RX, SCHEMA, VALID_STATES, qualified_headers,
+                         valid_profile_config)
 
 MAX_SESSIONS = 10000
 MAX_STATE_BYTES = 32768
@@ -154,13 +155,11 @@ def _document(workspace: Path, ident: str):
             conf["opponent"] not in roster or
             type(conf.get("color")) is not str or
             conf["color"] not in {"white", "black"} or
-            conf.get("profile_source", "individual") not in ("individual", "shared_simple") or
-            (conf.get("profile_source") == "shared_simple" and
-             conf.get("opening_mode") != "none") or
             not isinstance(hashes, dict) or
             any(type(hashes.get(k)) is not str or
                 not re.fullmatch(r"[0-9a-f]{64}", hashes[k])
                 for k in ("engine", "profile")) or
+            not valid_profile_config(conf, hashes) or
             type(state.get("revision")) is not int or
             not 0 <= state["revision"] <= 400):
         raise MyGamesInput("Metadados pessoais inválidos")
@@ -219,6 +218,7 @@ def _document(workspace: Path, ident: str):
             headers.get("EngineProfileSHA256") != hashes["profile"] or
             headers.get("EngineProfileSource", "individual") !=
             conf.get("profile_source", "individual") or
+            any(headers.get(k) != v for k, v in qualified_headers(conf).items()) or
             headers.get("SourceKind") != "human_vs_engine" or
             headers.get("TimeControl") != expected_clock or
             state["revision"] != board.ply()):

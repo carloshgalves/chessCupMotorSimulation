@@ -31,7 +31,13 @@ bundle fails closed.
 The integration workflow checks real bounded runs through all three execution
 paths; bounded smoke games are not competitive qualification results. Complete
 game evidence comes from runs 45401078247, 45408582198 and 45439726540. The
-human-play mode and the separate legacy CLI tournament remain unchanged.
+separate legacy CLI tournament remains unchanged.
+
+## Modo Jogar
+
+O modo Jogar oferece as mesmas personalidades homologadas. O servidor confere motor, perfil e repertório por SHA-256 antes da partida, a cada lance do motor e ao retomar uma partida interrompida. A busca segue a receita congelada, inclusive por fase, e o jogador escolhe só o adversário, a cor e o relógio. A semente do repertório é sorteada a cada partida e fica no PGN.
+
+Quando o pacote do registro atual está instalado, Homologadas é a opção inicial. Sem ele, a tela mostra o comando `prepare` e mantém o Legado. Cada mudança no registro exige um novo `prepare`. Partidas antigas continuam legíveis depois disso, mas uma partida interrompida só pode ser retomada com o mesmo motor. O resultado fica em Minhas Partidas e não altera o Elo.
 
 ## Tempo por lance nas partidas com relógio
 

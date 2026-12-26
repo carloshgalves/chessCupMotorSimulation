@@ -21,9 +21,12 @@ import chess.engine
 import chess.pgn
 
 from .catalog import find_player, load_roster
-from .clock_guard import guard
+from . import qualified_runtime
+from .clock_guard import DESCRIPTION as CLOCK_GUARD, guard
 from .matches import _atomic_text, _open_engine, file_hash, validate, official_book_hashes
+from .opening_books import select_book_move
 from .peak_windows import CLOCK_PRESETS
+from .qualified_runtime import MODE as QUALIFIED, validate_mode
 from .registry import registered_aliases
 
 SCHEMA = "chesssim-human-game-v1"
@@ -51,7 +54,7 @@ def _utc() -> str:
 def normalize_human(raw: object) -> dict:
     if not isinstance(raw, dict) or set(raw) - {
         "opponent", "color", "depth", "preset", "initial_seconds",
-        "increment_seconds", "opening_mode",
+        "increment_seconds", "opening_mode", "personality_mode",
     }:
         raise HumanInput("Configuração de partida desconhecida")
     opponent = raw.get("opponent")
@@ -60,15 +63,27 @@ def normalize_human(raw: object) -> dict:
     color = raw.get("color")
     if color not in ("white", "black", "random"):
         raise HumanInput("Escolha peças brancas, pretas ou aleatórias")
-    depth = raw.get("depth")
-    if type(depth) is not int or not 1 <= depth <= 16:
-        raise HumanInput("Profundidade máxima deve estar entre 1 e 16")
+    try:
+        qualified = validate_mode(raw, (opponent,)).get("personality_mode") == QUALIFIED
+    except ValueError as exc:
+        raise HumanInput(str(exc)) from exc
+    if qualified:
+        if "depth" in raw or "opening_mode" in raw:
+            raise HumanInput("Modo homologado possui política de busca e abertura próprias")
+        search = {"personality_mode": QUALIFIED, "opening_mode": "historical",
+                  "depth": qualified_runtime.assets()[opponent]["depth"],
+                  "seed": secrets.randbelow(2**31)}
+    else:
+        depth = raw.get("depth")
+        if type(depth) is not int or not 1 <= depth <= 16:
+            raise HumanInput("Profundidade máxima deve estar entre 1 e 16")
+        opening = raw.get("opening_mode", "none")
+        if opening not in ("none", "internal"):
+            raise HumanInput("Somente abertura desligada ou livro UCI interno")
+        search = {"depth": depth, "opening_mode": opening}
     preset = raw.get("preset")
     if type(preset) is not str or preset not in {*CLOCKS, "custom"}:
         raise HumanInput("Relógio da partida inválido")
-    opening = raw.get("opening_mode", "none")
-    if opening not in ("none", "internal"):
-        raise HumanInput("Somente abertura desligada ou livro UCI interno")
     if preset == "custom":
         initial = raw.get("initial_seconds")
         inc = raw.get("increment_seconds")
@@ -85,9 +100,63 @@ def normalize_human(raw: object) -> dict:
         "color": ("white" if secrets.randbelow(2) == 0 else "black")
         if color == "random" else color,
         "requested_color": color,
-        "depth": depth, "preset": preset, "clock": list(clock) if clock else None,
-        "opening_mode": opening,
+        "preset": preset, "clock": list(clock) if clock else None,
+        **search,
     }
+
+
+def valid_profile_config(conf: dict, hashes: dict) -> bool:
+    """Shape of the recorded engine choice.
+
+    Never compared with today's registry: a later recalibration must not make
+    a saved game unreadable. Playing on does require the exact same resources.
+    """
+    source = conf.get("profile_source", "individual")
+    if source == QUALIFIED:
+        resources = conf.get("qualified_resources")
+        slug = conf.get("opponent")
+        return (conf.get("personality_mode") == QUALIFIED and
+                conf.get("opening_mode") == "historical" and
+                type(conf.get("depth")) is int and 1 <= conf["depth"] <= 24 and
+                type(conf.get("seed")) is int and 0 <= conf["seed"] < 2**31 and
+                isinstance(resources, dict) and
+                resources.get("engine_sha256") == hashes.get("engine") and
+                resources.get("profile_sha256") == {slug: hashes.get("profile")} and
+                isinstance(resources.get("book_sha256"), dict) and
+                isinstance(resources["book_sha256"].get(slug), str) and
+                resources.get("depths") == {slug: conf["depth"]})
+    return (source in ("individual", "shared_simple") and
+            conf.get("personality_mode", "legacy") == "legacy" and
+            "qualified_resources" not in conf and
+            (source != "shared_simple" or conf.get("opening_mode") == "none"))
+
+
+def qualified_headers(conf: dict) -> dict:
+    """PGN provenance of a homologated opponent, empty for the other sources."""
+    if conf.get("profile_source") != QUALIFIED:
+        return {}
+    return {"PersonalityMode": conf["qualified_resources"]["version"],
+            "EngineBookSHA256": conf["qualified_resources"]["book_sha256"][conf["opponent"]],
+            "OpeningSeed": str(conf["seed"])}
+
+
+def resolve_qualified(root: Path, slug: str):
+    """Hash-verified folder, player, book and resources of one opponent."""
+    try:
+        folder, players, books, _, resources = qualified_runtime.resolve(root, (slug,))
+    except (OSError, ValueError, KeyError) as exc:
+        raise HumanInput(
+            "Motores homologados ausentes ou desatualizados nesta instalação. "
+            "Execute: python -m chesssim.qualified_runtime prepare --rodent PASTA") from exc
+    return folder, players[slug], books[slug], resources
+
+
+def qualified_search_limit(resources: dict, slug: str) -> str:
+    recipe = resources.get("phase_recipes", {}).get(slug)
+    if recipe:
+        return ";".join(f"{phase}:depth={r['depth']},nodes={r['cap']}" for phase, r in recipe.items())
+    cap = qualified_runtime.node_caps(resources, (slug,))[slug]
+    return f"depth={resources['depths'][slug]};nodes={cap}"
 
 
 def shared_human_profile(root: Path, opponent):
@@ -165,16 +234,16 @@ class HumanGame:
         if (not isinstance(config, dict) or
                 config.get("color") not in ("white", "black") or
                 config.get("opponent") not in {p.slug for p in load_roster()} or
-                config.get("opening_mode") not in ("none", "internal") or
-                config.get("profile_source", "individual") not in ("individual", "shared_simple") or
-                (config.get("profile_source") == "shared_simple" and config["opening_mode"] != "none") or
+                (config.get("profile_source") != QUALIFIED and
+                 (config.get("opening_mode") not in ("none", "internal") or
+                  type(config.get("depth")) is not int or
+                  not 1 <= config["depth"] <= 16)) or
                 config.get("preset") not in (*CLOCKS, "custom") or
-                type(config.get("depth")) is not int or
-                not 1 <= config["depth"] <= 16 or
                 not isinstance(hashes, dict) or
                 any(not isinstance(hashes.get(k), str) or
                     not re.fullmatch(r"[0-9a-f]{64}", hashes[k])
                     for k in ("engine", "profile")) or
+                not valid_profile_config(config, hashes) or
                 ((configured_clock is None) != (clocks is None)) or
                 (configured_clock is not None and
                  (not isinstance(configured_clock, list) or
@@ -207,6 +276,7 @@ class HumanGame:
                 game.headers.get("EngineSlug") != config["opponent"] or
                 game.headers.get("EngineProfileSource", "individual") !=
                 config.get("profile_source", "individual") or
+                any(game.headers.get(k) != v for k, v in qualified_headers(config).items()) or
                 game.headers.get("White") != expected_white or
                 game.headers.get("Black") != expected_black):
             raise ValueError("PGN humano diverge dos metadados de sessão")
@@ -325,15 +395,30 @@ class HumanGame:
                     black_clock=max(.001, limits[1]) if limits else None,
                     white_inc=conf["clock"][1] if limits else None,
                     black_inc=conf["clock"][1] if limits else None)
-                if limits:
-                    guard(limit, limits[0 if board.turn else 1], conf["clock"][1])
+                remaining = limits[0 if board.turn else 1] if limits else None
             opponent = find_player(conf["opponent"])
-            effective, exe, profiles, source = resolve_human_profile(self.root, opponent)
-            if (source != conf.get("profile_source", "individual") or
-                    file_hash(exe) != hashes["engine"] or
-                    file_hash(profiles[opponent.slug]) != hashes["profile"]):
-                raise ValueError("Motor ou perfil mudou durante a partida")
-            engine = self.engine_factory(self.root, exe, effective,
+            if conf.get("profile_source") == QUALIFIED:
+                root, effective, historical, resources = resolve_qualified(
+                    self.root, opponent.slug)
+                if resources != conf["qualified_resources"]:
+                    raise ValueError("Motor homologado mudou durante a partida")
+                book_move = select_book_move(historical, board, seed=conf["seed"])
+                if book_move is not None:
+                    self._play_engine_move(session_id, epoch, revision, book_move)
+                    return
+                exe = root / "rodent-iv-plain.exe"
+                limit.depth, limit.nodes = qualified_runtime.turn_limit(
+                    resources, opponent.slug, board)
+            else:
+                root = self.root
+                effective, exe, profiles, source = resolve_human_profile(root, opponent)
+                if (source != conf.get("profile_source", "individual") or
+                        file_hash(exe) != hashes["engine"] or
+                        file_hash(profiles[opponent.slug]) != hashes["profile"]):
+                    raise ValueError("Motor ou perfil mudou durante a partida")
+            if limits:
+                guard(limit, remaining, conf["clock"][1])
+            engine = self.engine_factory(root, exe, effective,
                                          book=conf["opening_mode"] == "internal")
             try:
                 with self._lock:
@@ -358,19 +443,7 @@ class HumanGame:
                         with self._lock:
                             if self._engine is engine:
                                 self._engine = None
-            with self._lock:
-                if (self._data["id"] != session_id or
-                        self._epoch != epoch or
-                        self._data["revision"] != revision or
-                        not self._is_engine_turn_locked()):
-                    return
-                self._tick_locked()
-                if self._data["status"] != "RUNNING":
-                    return
-                if proposed is None or proposed not in self._board.legal_moves:
-                    self._finish_locked("*", "IllegalEngineMove", "FAILED")
-                    return
-                self._append_locked(proposed)
+            self._play_engine_move(session_id, epoch, revision, proposed)
         except Exception as exc:
             print("Falha no motor do modo Jogar: " + type(exc).__name__ + ": " +
                   str(exc), flush=True)
@@ -385,23 +458,47 @@ class HumanGame:
                 # A user may have moved while the previous worker was closing.
                 self._spawn_locked()
 
+    def _play_engine_move(self, session_id, epoch, revision, proposed) -> None:
+        with self._lock:
+            if (self._data["id"] != session_id or
+                    self._epoch != epoch or
+                    self._data["revision"] != revision or
+                    not self._is_engine_turn_locked()):
+                return
+            self._tick_locked()
+            if self._data["status"] != "RUNNING":
+                return
+            if proposed is None or proposed not in self._board.legal_moves:
+                self._finish_locked("*", "IllegalEngineMove", "FAILED")
+                return
+            self._append_locked(proposed)
+
     def start(self, raw: object, *, duel_busy: bool = False) -> dict:
         conf = normalize_human(raw)
         with self._lock:
             if self._closed or duel_busy or self.busy:
                 raise HumanBusy("Já há uma partida ou duelo em execução")
             opponent = find_player(conf["opponent"])
-            try:
-                _, exe, profiles, source = resolve_human_profile(self.root, opponent)
-                if source == "shared_simple" and conf["opening_mode"] != "none":
-                    raise HumanInput("Motor compartilhado exige repertório desligado")
-                conf["profile_source"] = source
-                if conf["opening_mode"] == "internal":
-                    official_book_hashes(self.root, profiles)
-                hashes = {"engine": file_hash(exe),
-                          "profile": file_hash(profiles[opponent.slug])}
-            except (FileNotFoundError, ValueError, OSError) as exc:
-                raise HumanInput("Perfil UCI do adversário indisponível") from exc
+            if conf.get("personality_mode") == QUALIFIED:
+                resources = resolve_qualified(self.root, opponent.slug)[-1]
+                source = conf["profile_source"] = QUALIFIED
+                conf["qualified_resources"] = resources
+                hashes = {"engine": resources["engine_sha256"],
+                          "profile": resources["profile_sha256"][opponent.slug]}
+                search_limit = qualified_search_limit(resources, opponent.slug)
+            else:
+                try:
+                    _, exe, profiles, source = resolve_human_profile(self.root, opponent)
+                    if source == "shared_simple" and conf["opening_mode"] != "none":
+                        raise HumanInput("Motor compartilhado exige repertório desligado")
+                    conf["profile_source"] = source
+                    if conf["opening_mode"] == "internal":
+                        official_book_hashes(self.root, profiles)
+                    hashes = {"engine": file_hash(exe),
+                              "profile": file_hash(profiles[opponent.slug])}
+                except (FileNotFoundError, ValueError, OSError) as exc:
+                    raise HumanInput("Perfil UCI do adversário indisponível") from exc
+                search_limit = "depth=" + str(conf["depth"])
             ident = "human-" + datetime.now(timezone.utc).strftime(
                 "%Y%m%dT%H%M%SZ") + "-" + uuid.uuid4().hex[:12]
             parent = self.workspace / "human-games"
@@ -425,9 +522,12 @@ class HumanGame:
                 "EngineSHA256": hashes["engine"],
                 "EngineProfileSHA256": hashes["profile"],
                 "EngineSlug": opponent.slug, "EngineProfileSource": source,
-                "SearchLimit": "depth=" + str(conf["depth"]),
+                "SearchLimit": search_limit,
                 "SourceKind": "human_vs_engine",
+                **qualified_headers(conf),
             })
+            if source == QUALIFIED and conf["clock"]:
+                self._game.headers["ClockGuard"] = CLOCK_GUARD
             self._epoch += 1
             # Long classical/custom clocks must not hit the standard 1h
             # duel safety budget while both players still have time.
@@ -582,14 +682,18 @@ class HumanGame:
                 raise HumanBusy("Não existe partida interrompida elegível")
             conf = self._data["config"]
             p = find_player(conf["opponent"])
-            try:
-                _, exe, profiles, source = resolve_human_profile(self.root, p)
-                if (source != conf.get("profile_source", "individual") or
-                        file_hash(exe) != self._data["hashes"]["engine"] or
-                        file_hash(profiles[p.slug]) != self._data["hashes"]["profile"]):
-                    raise HumanInput("Motor ou perfil mudou desde o último checkpoint")
-            except (OSError, ValueError, FileNotFoundError) as exc:
-                raise HumanInput("Motor não disponível para retomada") from exc
+            if conf.get("profile_source") == QUALIFIED:
+                if resolve_qualified(self.root, p.slug)[-1] != conf["qualified_resources"]:
+                    raise HumanInput("O motor homologado mudou desde o início desta partida")
+            else:
+                try:
+                    _, exe, profiles, source = resolve_human_profile(self.root, p)
+                    if (source != conf.get("profile_source", "individual") or
+                            file_hash(exe) != self._data["hashes"]["engine"] or
+                            file_hash(profiles[p.slug]) != self._data["hashes"]["profile"]):
+                        raise HumanInput("Motor ou perfil mudou desde o último checkpoint")
+                except (OSError, ValueError, FileNotFoundError) as exc:
+                    raise HumanInput("Motor não disponível para retomada") from exc
             if self._data["clocks"] and min(self._data["clocks"]) <= 0:
                 raise HumanInput("Partida sem tempo restante")
             self._epoch += 1

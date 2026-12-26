@@ -118,15 +118,21 @@ for(const promo of ["q","r","b","n"]){
   $("human-promotion").appendChild(b);
 }
 $("human-clock").value="blitz";
+for(const value of ["qualified","legacy"]){
+  const option=new Node("option");option.value=value;
+  $("human-personality").appendChild(option);
+}
+$("human-personality").value="qualified";
+let qualifiedReady=false;
 $("human-depth").value="6";
 $("human-opening").value="none";
 $("human-minutes").value="10";
 $("human-increment").value="2";
 $("human-promotion").hidden=true;
 const players=[
-  {slug:"fischer",name:"Bobby Fischer",installed:true,human_playable:true,human_profile_source:"individual"},
+  {slug:"fischer",name:"Bobby Fischer",installed:true,qualified:true,human_playable:true,human_profile_source:"individual"},
   {slug:"tal",name:"Mikhail Tal",installed:true,human_playable:true,human_profile_source:"individual"},
-  {slug:"mequinho",name:"Henrique Mecking",installed:false,human_playable:true,human_profile_source:"shared_simple"},
+  {slug:"mequinho",name:"Henrique Mecking",installed:false,qualified:true,human_playable:true,human_profile_source:"shared_simple"},
   {slug:"unavailable",name:"Unavailable",installed:false,human_playable:false,human_profile_source:null}
 ];
 const reply=payload=>({ok:true,json:async()=>payload});
@@ -212,7 +218,7 @@ const fetch=async(path,options={})=>{
     throw Error("Unexpected POST: "+path);
   }
   if(path==="/api/arena")return reply({
-    players,busy:!!game&&game.status==="RUNNING",human_busy:!!game&&game.status==="RUNNING",
+    players,qualified_ready:qualifiedReady,busy:!!game&&game.status==="RUNNING",human_busy:!!game&&game.status==="RUNNING",
     duel_busy:false,session:null
   });
   if(path==="/api/arena/human")return reply({schema:"chesssim-human-game-v1",game});
@@ -678,5 +684,27 @@ const flush=async()=>{await new Promise(resolve=>setImmediate(resolve));await ne
   assert.equal($("duel-viewer").hidden,false);
   assert.equal($("human-viewer").hidden,true);
   assert(!nodes.has("human-clear"),"No reset button in approved design");
+
+  // Homologated engines become the initial choice once their bundle exists.
+  assert.equal($("human-personality").value,"legacy","no bundle, no homologated option");
+  assert.equal($("human-personality").children[0].disabled,true);
+  assert.match($("human-availability").textContent,/qualified_runtime prepare/);
+  game=null;qualifiedReady=true;
+  await intervals.find(x=>x.delay===1100).fn();await flush();
+  assert.equal($("human-personality").value,"qualified");
+  assert.deepEqual($("human-opponent").children.map(o=>o.value),["fischer","mequinho"]);
+  assert.equal($("human-search-fields").hidden,true);
+  assert.equal($("human-depth").disabled,true);
+  $("human-opponent").value="fischer";
+  await $("human-form").events.submit({preventDefault(){}});await flush();
+  const start=calls.at(-1).request;
+  assert.equal(start.personality_mode,"qualified");
+  assert(!("depth" in start)&&!("opening_mode" in start),"the recipe is not the browser's choice");
+  $("human-personality").value="legacy";
+  $("human-personality").events.change();
+  await intervals.find(x=>x.delay===1100).fn();await flush();
+  assert.equal($("human-personality").value,"legacy","polling keeps the player's choice");
+  assert.equal($("human-opponent").children.length,4);
+  assert.equal($("human-search-fields").hidden,false);
   console.log("Human play browser smoke: PASS");
 })().catch(err=>{console.error(err);process.exitCode=1;});
