@@ -32,6 +32,8 @@ class FourPlyEngine:
     def play(self,board,limit,game,info):
         self.calls.append((board.ply(),limit.depth,limit.white_clock,
                            limit.black_clock,limit.white_inc,limit.black_inc))
+        clock=limit.white_clock if board.turn else limit.black_clock
+        assert 0<limit.time<=clock/2
         uci=("f2f3","e7e5","g2g4","d8h4")[board.ply()]
         move=chess.Move.from_uci(uci)
         assert move in board.legal_moves

@@ -20,6 +20,7 @@ import chess.engine
 import chess.pgn
 
 from .catalog import Player
+from .clock_guard import DESCRIPTION as CLOCK_GUARD, guard
 from .game_diversity import audit_mainlines, mainline_identity
 from .registry import registered_aliases
 from .experimental_policy_adapter import ExperimentalPolicyAdapter, trace_summary
@@ -309,6 +310,8 @@ def _play_one(root: Path, exe: Path, white: Player, black: Player,
         if product_depths is not None:
             game.headers["ProductDepthWhite"] = str(product_depths[white.slug])
             game.headers["ProductDepthBlack"] = str(product_depths[black.slug])
+        if clock and (depth is not None or node_cap is not None or product_depths is not None):
+            game.headers["ClockGuard"] = CLOCK_GUARD
         if node_cap is not None:
             game.headers["NodeCap"] = str(node_cap)
         if historical_openings:
@@ -377,6 +380,8 @@ def _play_one(root: Path, exe: Path, white: Player, black: Player,
                 from .qualified_runtime import turn_limit as qualified_turn_limit
                 turn_limit.depth, turn_limit.nodes = qualified_turn_limit(
                     qualified_resources, white.slug if board.turn else black.slug, board)
+            if clock:
+                guard(turn_limit, clocks[idx], clock[1])
             opening_move = None
             opening_source = None
             if historical_openings:
