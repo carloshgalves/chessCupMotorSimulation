@@ -1,0 +1,289 @@
+{
+ "schema": "chesscup-common-strength-v1",
+ "openings": [
+  "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6",
+  "e4 e5 Nf3 Nc6 Bb5 Nf6 O-O Nxe4",
+  "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6",
+  "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nf6",
+  "e4 e5 Nf3 Nf6 Nxe5 d6 Nf3 Nxe4",
+  "e4 e5 Nc3 Nf6 Nf3 Nc6 Bb5 Bb4",
+  "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6",
+  "e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 Nf6",
+  "e4 c5 Nf3 e6 d4 cxd4 Nxd4 a6",
+  "e4 c5 Nf3 e6 d4 cxd4 Nxd4 Nc6",
+  "e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 g6",
+  "e4 c5 Nf3 Nc6 Bb5 g6 O-O Bg7",
+  "e4 c5 c3 Nf6 e5 Nd5 d4 cxd4",
+  "e4 e6 d4 d5 Nc3 Nf6 Bg5 Be7",
+  "e4 e6 d4 d5 Nc3 Bb4 e5 c5",
+  "e4 e6 d4 d5 Nd2 Nf6 e5 Nfd7",
+  "e4 e6 d4 d5 e5 c5 c3 Nc6",
+  "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5",
+  "e4 c6 d4 d5 exd5 cxd5 c4 Nf6",
+  "e4 c6 d4 d5 e5 Bf5 Nf3 e6",
+  "e4 d6 d4 Nf6 Nc3 g6 Nf3 Bg7",
+  "e4 d5 exd5 Qxd5 Nc3 Qa5 d4 Nf6",
+  "d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7",
+  "d4 d5 c4 e6 Nc3 Nf6 cxd5 exd5",
+  "d4 d5 c4 e6 Nc3 c5 cxd5 exd5",
+  "d4 d5 c4 c6 Nf3 Nf6 Nc3 dxc4",
+  "d4 d5 c4 c6 Nf3 Nf6 Nc3 e6",
+  "d4 d5 c4 dxc4 Nf3 Nf6 e3 e6",
+  "d4 d5 c4 e6 Nf3 Nf6 g3 Be7",
+  "d4 Nf6 c4 e6 Nc3 Bb4 e3 O-O",
+  "d4 Nf6 c4 e6 Nc3 Bb4 Qc2 O-O",
+  "d4 Nf6 c4 e6 Nf3 b6 g3 Ba6",
+  "d4 Nf6 c4 e6 Nf3 Bb4+ Bd2 Qe7",
+  "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6",
+  "d4 Nf6 c4 g6 Nc3 d5 cxd5 Nxd5",
+  "d4 Nf6 c4 g6 Nf3 Bg7 g3 O-O",
+  "d4 f5 g3 Nf6 Bg2 e6 c4 Be7",
+  "c4 e5 Nc3 Nf6 Nf3 Nc6 g3 d5",
+  "c4 c5 Nc3 Nc6 g3 g6 Bg2 Bg7",
+  "Nf3 d5 g3 Nf6 Bg2 c6 O-O Bg4"
+ ],
+ "opening_cp": [
+  38,
+  25,
+  4,
+  13,
+  44,
+  20,
+  43,
+  25,
+  43,
+  46,
+  16,
+  38,
+  16,
+  50,
+  66,
+  71,
+  29,
+  33,
+  18,
+  40,
+  48,
+  66,
+  13,
+  21,
+  32,
+  38,
+  25,
+  25,
+  37,
+  16,
+  29,
+  27,
+  35,
+  42,
+  26,
+  21,
+  55,
+  17,
+  26,
+  18
+ ],
+ "players": {
+  "aronian": {
+   "run": "51511774584",
+   "artifact": "seq-strength-equivalence-extension-aronian-s3",
+   "report_sha256": "c5367a91b762799dc5bd50246d4d1639e6fa3e5a37e9e33525e68281b1d798e1"
+  },
+  "capablanca": {
+   "run": "51481864319",
+   "artifact": "seq-strength-equivalence-frozen-capablanca-s1",
+   "report_sha256": "faa8b107de7453b8910287ecc879c9db13e0b8f8cacc9ecf070efa142dbef1fc"
+  },
+  "caruana": {
+   "run": "50556249523",
+   "artifact": "seq-caruana-s2",
+   "report_sha256": "394a7964f3298bc63e31f800751f9c52afaf5d95d28f2e408aee577ff17676ca"
+  },
+  "chiburdanidze": {
+   "run": "51481864319",
+   "artifact": "seq-strength-equivalence-frozen-chiburdanidze-s1",
+   "report_sha256": "fd48c64f5d77b0c5ab5778e71d83c34d7a52c92c3e94874764521660d6273cfe"
+  },
+  "chigorin": {
+   "run": "51727895865",
+   "artifact": "seq-strength-equivalence-revision-chigorin-s4",
+   "report_sha256": "6179f6eee1ce8fe5e5e33e2281125157205feccbee2dc1a6d4ab1460c68b31ae"
+  },
+  "ding-liren": {
+   "run": "51511774584",
+   "artifact": "seq-strength-equivalence-extension-ding-liren-s2",
+   "report_sha256": "01b59b2faaa899ada3876a83d0ebd01cda123928359a914aa74135a789ad7ed3"
+  },
+  "gelfand": {
+   "run": "50556249523",
+   "artifact": "seq-gelfand-s1",
+   "report_sha256": "62b6fcf694e32566387e4dedc464b2de8a665eca405676ea1ede7c0c5d9d24a0"
+  },
+  "geller": {
+   "run": "51511774584",
+   "artifact": "seq-strength-equivalence-extension-geller-s3",
+   "report_sha256": "3d421ff4b6a2609bb95252194c7093dd285c313aaac857246f893eaf1d6cc895"
+  },
+  "hou-yifan": {
+   "run": "50556249523",
+   "artifact": "seq-hou-yifan-s2",
+   "report_sha256": "638bae5ce43e508ddd0ac472685cb9538e5fba45362b23668568ebeae5f5652f"
+  },
+  "ivanchuk": {
+   "run": "51481864319",
+   "artifact": "seq-strength-equivalence-frozen-ivanchuk-s1",
+   "report_sha256": "64d404b908b766cbdbbca96119634130fbd3d70e53a6797779baf7f940dcf568"
+  },
+  "judit-polgar": {
+   "run": "51727872993",
+   "artifact": "seq-strength-equivalence-revision-judit-polgar-s4",
+   "report_sha256": "34adf43ba5d6e68964e1dfe3fe05c5afd6a62aba0cf460b827daf8cd428aea16"
+  },
+  "karjakin": {
+   "run": "50634057974",
+   "artifact": "seq-strength-equivalence-karjakin-s1",
+   "report_sha256": "0a0dfd91807172aa6fc719f64b3284b4e1f63972713d6f6cb48b7bb7a3b0316d"
+  },
+  "keres": {
+   "run": "51511774584",
+   "artifact": "seq-strength-equivalence-extension-keres-s2",
+   "report_sha256": "9de60a7f6d33868a8fd8ed38673c1049127c2cfdcc7897a63fa0611ee89ac53f"
+  },
+  "korchnoi": {
+   "run": "51481864319",
+   "artifact": "seq-strength-equivalence-frozen-korchnoi-s1",
+   "report_sha256": "60d65d17f8eee5ae7862873e03c95e202438717555ca4b2dab1671f98638139f"
+  },
+  "leko": {
+   "run": "50556249523",
+   "artifact": "seq-leko-s2",
+   "report_sha256": "cd2808294cd6fba7318af42eb15931c66ebf133daebfaec3fafe729b3d215089"
+  },
+  "mequinho": {
+   "run": "51511774584",
+   "artifact": "seq-strength-equivalence-extension-mequinho-s2",
+   "report_sha256": "581a7b4eb6784392f9df6659cfec7b829f8b30c0cbec981ce85ed3241391d9af"
+  },
+  "najdorf": {
+   "run": "51727895865",
+   "artifact": "seq-strength-equivalence-revision-najdorf-s5",
+   "report_sha256": "90b1cf889916ebe7b1a1bd9196b76550d2edfe5e4f4303a67bf2dbde69c07476"
+  },
+  "nepomniachtchi": {
+   "run": "50556249523",
+   "artifact": "seq-nepomniachtchi-s2",
+   "report_sha256": "3877628b37b0454913b7a511401705a0dca4950815ca83ede41dc50b20f09b01"
+  },
+  "pillsbury": {
+   "run": "50556249523",
+   "artifact": "seq-pillsbury-s2",
+   "report_sha256": "39c848b5aaba1b4c2ba13bd92d0f145f65e87d52c39f383f12e4ea7bcdc3c525"
+  },
+  "polugaevsky": {
+   "run": "50556249523",
+   "artifact": "seq-polugaevsky-s1",
+   "report_sha256": "f353d3c18d17ad799472f368b683fda2b461e5dc32dc042073150a3df5eaf920"
+  },
+  "portisch": {
+   "run": "51481864319",
+   "artifact": "seq-strength-equivalence-frozen-portisch-s1",
+   "report_sha256": "89e9b955260853f1d9399522650a436fa7ce16e821dfcdd6ffbc3ba870855048"
+  },
+  "reshevsky": {
+   "run": "50634057974",
+   "artifact": "seq-strength-equivalence-reshevsky-s1",
+   "report_sha256": "b201c13844e252c026156a9b832c1a11995920e84b2b0cf7e0ef55542437fcd6"
+  },
+  "spassky": {
+   "run": "51481864319",
+   "artifact": "seq-strength-equivalence-frozen-spassky-s1",
+   "report_sha256": "3ddbe07ae7c3bf7ae2f39c325ba746996fcd312a8a853dcbf2e7bbc2ff6bf3d9"
+  },
+  "svidler": {
+   "run": "50556249523",
+   "artifact": "seq-svidler-s2",
+   "report_sha256": "80c1151ca40ccbeb31ad137ed46146fd744afa6cec0ff825d1dd7b6cb947d1a3"
+  },
+  "wesley-so": {
+   "run": "51602763623",
+   "artifact": "seq-strength-equivalence-extension-wesley-so-s2",
+   "report_sha256": "d38dfc40106b8260cb5bd964643f73ba8bfbe3c39bd75c8ea0cec39ac34b0d3f"
+  }
+ },
+ "ratings": {
+  "aronian": {
+   "rating": 2830,
+   "year": 2014
+  },
+  "caruana": {
+   "rating": 2844,
+   "year": 2014
+  },
+  "chiburdanidze": {
+   "rating": 2560,
+   "year": 1988
+  },
+  "ding-liren": {
+   "rating": 2816,
+   "year": 2018
+  },
+  "gelfand": {
+   "rating": 2777,
+   "year": 2013
+  },
+  "hou-yifan": {
+   "rating": 2686,
+   "year": 2015
+  },
+  "ivanchuk": {
+   "rating": 2787,
+   "year": 2007
+  },
+  "judit-polgar": {
+   "rating": 2735,
+   "year": 2005
+  },
+  "karjakin": {
+   "rating": 2788,
+   "year": 2011
+  },
+  "korchnoi": {
+   "rating": 2695,
+   "year": 1979
+  },
+  "leko": {
+   "rating": 2763,
+   "year": 2005
+  },
+  "mequinho": {
+   "rating": 2635,
+   "year": 1977
+  },
+  "nepomniachtchi": {
+   "rating": 2795,
+   "year": 2023
+  },
+  "polugaevsky": {
+   "rating": 2645,
+   "year": 1972
+  },
+  "portisch": {
+   "rating": 2655,
+   "year": 1980
+  },
+  "spassky": {
+   "rating": 2690,
+   "year": 1971
+  },
+  "svidler": {
+   "rating": 2769,
+   "year": 2013
+  },
+  "wesley-so": {
+   "rating": 2822,
+   "year": 2017
+  }
+ },
+ "ratings_source": "Pico oficial de Elo FIDE, lido na Wikipedia em 2026-12-26 (lista de picos e fichas dos jogadores). Sem valor para quem teve o auge antes das listas da FIDE."
+}
