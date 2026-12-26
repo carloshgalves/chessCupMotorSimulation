@@ -93,7 +93,7 @@ não aparece.
 
 ## Empates sem material
 
-Copas, Ligas, Duelos com personalidades homologadas e Jogar terminam em empate
+Copas, Ligas, Campeonatos, Duelos com personalidades homologadas e Jogar terminam em empate
 quando não há peões, torres nem damas e cada lado tem no máximo uma peça menor,
 ou quando restam dois cavalos contra o rei. É mais amplo que a regra da FIDE:
 em Rei e Bispo contra Rei e Cavalo existe mate com a colaboração do adversário,

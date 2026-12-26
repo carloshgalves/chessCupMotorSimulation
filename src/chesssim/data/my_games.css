@@ -2,15 +2,6 @@
 #my-games-view{color:#e6f2f4;background:radial-gradient(circle at 70% 0,#173b42,transparent 58%),#0c2029;
   border:1px solid #3a6170;border-radius:13px;padding:clamp(12px,2vw,22px);
   --my-edge:#3d6271;--my-surface:#142d38;--my-accent:#80d5b3}
-body:has(#my-games-view:not([hidden])) .top>div:first-child{display:none}
-body:has(#my-games-view:not([hidden])) .top{background:#102630;border:1px solid #366274;
-  border-radius:12px;padding:7px 11px;margin-bottom:9px;gap:9px}
-body:has(#my-games-view:not([hidden])) .league-nav-brand{display:flex}
-body:has(#my-games-view:not([hidden])) .main-nav{width:100%;gap:6px}
-body:has(#my-games-view:not([hidden])) .main-nav button{min-height:35px;border:0;
-  background:transparent;padding:7px 11px;font-size:.84rem}
-body:has(#my-games-view:not([hidden])) #tab-my-games[aria-pressed=true]{background:#145641;
-  border:1px solid #32b67b;box-shadow:inset 0 -2px #52dda0}
 .my-games-heading{display:flex;gap:14px;align-items:center;justify-content:space-between;
   padding:4px 6px 15px;border-bottom:1px solid var(--my-edge)}
 .my-games-heading h2{font-size:clamp(1.35rem,2.4vw,2rem);margin:4px 0}
@@ -73,14 +64,6 @@ body:has(#my-games-view:not([hidden])) #tab-my-games[aria-pressed=true]{backgrou
 .my-games-download{display:block;color:#b3eac9;text-align:center;margin:14px auto 4px;
   font-size:.85rem}
 .my-games-download:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
-@media(max-width:990px){
-  body:has(#my-games-view:not([hidden])) .main-nav{flex-wrap:wrap}
-  body:has(#my-games-view:not([hidden])) .league-nav-brand{width:100%}
-}
-@media(max-width:550px){
-  body:has(#my-games-view:not([hidden])) .main-nav button{
-    flex:1 1 calc(50% - 6px);min-width:0;text-align:center;font-size:.8rem}
-}
 @media(max-width:1100px){
   .my-games-summary{grid-template-columns:repeat(3,minmax(0,1fr))}
   .my-games-filters{grid-template-columns:repeat(2,minmax(0,1fr))}

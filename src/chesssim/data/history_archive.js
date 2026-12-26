@@ -21,7 +21,7 @@
     unclassified:"Sem relógio"
   };
   const originLabel={
-    arena:"Duelo",tournament:"Torneio",league:"Liga",
+    arena:"Duelo",tournament:"Torneio",league:"Liga ou campeonato",
     cup:"Copa",projection:"Simulação rápida"
   };
   const resultLabel={

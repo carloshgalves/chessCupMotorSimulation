@@ -429,6 +429,24 @@ class ArenaManager:
                 raw, duel_busy=self._active or self.leagues.busy or
                 self.cups.busy or self.representation.busy)
 
+    def league_create(self, raw: object) -> dict:
+        """A Swiss starts from the current Elo order; equal ratings are drawn."""
+        if type(raw) is dict and raw.get("format") == "swiss":
+            entrants = raw.get("participants")
+            if type(entrants) is list and all(type(s) is str for s in entrants):
+                order = entrants.copy()
+                secrets.SystemRandom().shuffle(order)
+                modality = raw.get("modality", "rapid")
+                if type(modality) is str and modality in CLOCK_PRESETS:
+                    try:
+                        report = rating_report(self.workspace, modality=modality)
+                        elo = {r["slug"]: float(r["rating"]) for r in report["ratings"]}
+                        order.sort(key=lambda slug: -elo.get(slug, 0))
+                    except (OSError, ValueError, TypeError, KeyError):
+                        pass  # Without ratings the draw alone decides.
+                raw = {"seed": secrets.randbelow(2147483648), **raw, "participants": order}
+        return self.leagues.create(raw)
+
     def league_run(self, ident: str) -> dict:
         with self._lock:
             return self.leagues.run(ident, auto=True, arena_busy=self._active or self.human.busy or
@@ -863,7 +881,7 @@ def make_arena_handler(manager: ArenaManager, token: str):
                     stream_events_v2(self, report, manager.state, "arena:live")
                 else:
                     stream_events(self, report, manager.state)
-            elif url.path in ("/", "/arena.js", "/arena.css", "/history.js", "/history_replay.js", "/history_stats.js", "/competition_rating.js", "/history.css", "/chess-board.js", "/chess-board.css", "/board-preferences.js", "/human-play.js", "/league.js", "/league.css",
+            elif url.path in ("/", "/arena.js", "/arena.css", "/history.js", "/history_replay.js", "/history_stats.js", "/competition_rating.js", "/history.css", "/chess-board.js", "/chess-board.css", "/board-preferences.js", "/human-play.js", "/league.js", "/league.css", "/layout.css",
                               "/cup.js", "/cup.css", "/competition-observer.js", "/eval-bar.js", "/eval-bar.css", "/representation.js", "/representation.css",
                               "/history_archive.js", "/history_archive.css", "/my-games.js", "/my-games.css", "/viewer"):
                 asset = {"/": "arena.html", "/arena.js": "arena.js",
@@ -876,7 +894,7 @@ def make_arena_handler(manager: ArenaManager, token: str):
                          "/board-preferences.js": "board_preferences.js",
                          "/human-play.js": "human_play.js",
                          "/league.js": "league.js",
-                         "/league.css": "league.css",
+                         "/league.css": "league.css", "/layout.css": "layout.css",
                          "/cup.js": "cup.js", "/cup.css": "cup.css",
                          "/competition-observer.js": "competition_observer.js",
                          "/eval-bar.js": "eval_bar.js", "/eval-bar.css": "eval_bar.css",
@@ -986,7 +1004,7 @@ def make_arena_handler(manager: ArenaManager, token: str):
                     else:
                         self._json(202,manager.cups.pause(cup_action.group(1)))
                 elif route.path == "/api/leagues/create":
-                    self._json(201, manager.leagues.create(data))
+                    self._json(201, manager.league_create(data))
                 elif league_action:
                     if data:
                         raise LeagueInput("Ação da liga não aceita parâmetros")

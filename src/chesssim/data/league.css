@@ -1,23 +1,13 @@
 /* #59 — League dashboard, visually aligned to the approved screenshot. */
-#league-view{--league-bg:#0d222c;--league-surface:#102832;
+.league-shell{--league-bg:#0d222c;--league-surface:#102832;
   --league-edge:#34586a;--league-green:#35ad75;--league-gold:#edc75a;
   color:#e5f1f5;background:radial-gradient(circle at 65% 0,#163b44 0,transparent 50%),#0b2028;
   border:1px solid #3b6576;border-radius:13px;padding:12px;
   box-shadow:0 12px 30px #0003}
-body:has(#league-view:not([hidden])) .top>div:first-child{display:none}
-body:has(#league-view:not([hidden])) .top{border:1px solid #366274;
-  border-radius:12px;margin-bottom:8px;padding:7px 11px;background:#102630;gap:10px}
-body:has(#league-view:not([hidden])) .main-nav{width:100%;gap:6px}
-.league-nav-brand{display:none;align-items:center;gap:8px;white-space:nowrap;
+.league-nav-brand{display:flex;align-items:center;gap:8px;white-space:nowrap;
   font-size:1.05rem;font-weight:740;margin-right:auto;color:#f4f7f8}
 .league-nav-brand small{font-size:.69rem;padding:2px 6px;border-radius:12px;
   border:1px solid #3d5967;background:#223c49;color:#d5e5e8}
-body:has(#league-view:not([hidden])) .league-nav-brand{display:flex}
-body:has(#league-view:not([hidden])) .main-nav button{min-height:35px;
-  border:0;background:transparent;padding:7px 11px;font-size:.84rem}
-body:has(#league-view:not([hidden])) #tab-leagues[aria-pressed=true]{
-  background:#145641;border:1px solid #32b67b;box-shadow:inset 0 -2px #52dda0}
-body:has(#league-view:not([hidden])) #board-prefs{padding:6px 9px;min-width:0}
 .league-page-heading{display:flex;align-items:center;justify-content:space-between;
   gap:12px;padding:4px 10px 12px}
 .league-page-heading h2{margin:1px 0;font-size:1.45rem;letter-spacing:-.02em}
@@ -31,7 +21,7 @@ body:has(#league-view:not([hidden])) #board-prefs{padding:6px 9px;min-width:0}
   border-radius:10px;padding:10px;min-height:426px}
 .league-side-panel{display:flex;flex-direction:column;gap:8px}
 .league-overline{font-size:.73rem;letter-spacing:.05em;color:#b0cfda}
-#league-list{display:flex;flex-direction:column;gap:6px;margin-top:10px;max-height:590px;overflow-y:auto}
+.league-list{display:flex;flex-direction:column;gap:6px;margin-top:10px;max-height:590px;overflow-y:auto}
 .league-list-item{display:grid;grid-template-columns:22px minmax(0,1fr) 13px;align-items:start;
   width:100%;gap:6px;text-align:left;padding:9px 7px;background:#122d3b;
   border:1px solid #395568;border-radius:8px;min-height:64px;font-size:.75rem}
@@ -61,7 +51,7 @@ body:has(#league-view:not([hidden])) #board-prefs{padding:6px 9px;min-width:0}
   font-weight:750}
 .league-pane{padding:10px 0;min-width:0}
 .league-search-label{font-size:.75rem;color:#b9d0d6;margin:0 0 4px}
-#league-player-search{width:100%;background:#112f3d;border:1px solid #456577;
+.league-search{width:100%;background:#112f3d;border:1px solid #456577;
   color:white;border-radius:7px;min-height:34px;padding:6px 10px;font:inherit;
   font-size:.82rem;margin-bottom:10px}
 .league-table-scroll{max-height:445px;overflow:auto;scrollbar-width:thin}
@@ -122,8 +112,8 @@ tr:first-child .league-rank{color:#222;background:#e7c45d}
 .league-advanced-fields input,.league-advanced-fields select{font-size:.8rem;
   padding:6px 8px;min-height:34px;border-radius:6px;width:100%}
 .league-create-row button{min-height:34px;padding:6px 14px;white-space:nowrap}
-#league-advanced{margin-top:12px;padding-top:8px;border-top:1px solid #2e5060}
-#league-advanced summary{font-size:.76rem;color:#b9d8db;cursor:pointer}
+.league-advanced{margin-top:12px;padding-top:8px;border-top:1px solid #2e5060}
+.league-advanced summary{font-size:.76rem;color:#b9d8db;cursor:pointer}
 .league-advanced-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
   gap:10px;margin:12px 0}
 .league-participant-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
@@ -161,17 +151,15 @@ tr:first-child .league-rank{color:#222;background:#e7c45d}
   .league-create-row{grid-template-columns:repeat(2,minmax(0,1fr))}
   .league-create-row button{grid-column:1/-1}
   .league-nav-brand{font-size:.83rem}
-  body:has(#league-view:not([hidden])) .main-nav{flex-wrap:wrap}
 }
 @media(max-width:660px){
   .league-overview{grid-template-columns:minmax(0,1fr)}
   .league-list-panel,.league-center-panel{min-height:0}
-  #league-list{flex-direction:row;max-width:100%;overflow:auto}
+  .league-list{flex-direction:row;max-width:100%;overflow:auto}
   .league-list-item{min-width:160px}
   .league-side-panel{grid-template-columns:1fr}
   .league-participant-options{grid-template-columns:repeat(2,minmax(0,1fr))}
   .league-advanced-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
-  body:has(#league-view:not([hidden])) .league-nav-brand{width:100%}
 }
 @media(max-width:430px){
   .league-create-row,.league-advanced-fields{grid-template-columns:1fr}

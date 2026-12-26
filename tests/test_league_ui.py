@@ -111,3 +111,27 @@ def test_league_browser_navigation_create_rounds_and_exports():
         capture_output=True,text=True,timeout=15,check=False)
     assert result.returncode==0,result.stdout+"\n"+result.stderr
     assert "League browser smoke: PASS" in result.stdout
+
+
+def test_championships_mirror_every_control_the_shared_board_uses():
+    import re
+    html=(DATA/"arena.html").read_text(encoding="utf-8")
+    doc=Collect()
+    doc.feed(html)
+    ids=set(doc.ids)
+    source=(DATA/"league.js").read_text(encoding="utf-8")
+    used=set(re.findall(r'\$\("league-([a-z-]+[a-z])"\)',source))
+    leagues_only={"create-format","points-win","points-draw","points-loss"}
+    assert {"swiss-"+name for name in used-leagues_only}<=ids
+    assert {"league-"+name for name in used-{"create-rounds"}}<=ids
+    assert "tab-championships" in ids
+
+
+def test_every_tab_shares_one_frame():
+    sheets=[p for p in DATA.glob("*.css") if p.name!="layout.css"]
+    assert not [p.name for p in sheets if "body:has(" in p.read_text(encoding="utf-8")]
+    html=(DATA/"arena.html").read_text(encoding="utf-8")
+    doc=Collect()
+    doc.feed(html)
+    assert doc.styles[-1]=="/layout.css"
+    assert html.count('class="view-heading')==7

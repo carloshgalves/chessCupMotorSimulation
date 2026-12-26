@@ -2,7 +2,25 @@
 /* #59. Ligas: approved sports dashboard, all dynamic data comes from local APIs.
  * This UI does not execute engines, fabricate PGNs or assign Elo to seasons. */
 (() => {
-  const $ = id => document.getElementById(id);
+// Ligas and Campeonatos (Swiss) share the same board, one instance for each.
+const boards=[];
+const LEAGUE={
+  prefix:"league",tab:"tab-leagues",swiss:false,icon:"♜ ",
+  run:"liga",running:"● Liga em andamento",created:"Liga criada. É só começar!",
+  smaller:"escolha uma liga menor",waiting:"Aguardando liga",done:"Temporada concluída",
+  retired:"Criada em uma versão anterior. Você pode rever as partidas, mas não continuar esta liga.",
+  states:{READY:"Nova",PAUSED:"Pausada",COMPLETED:"Concluída",FAILED:"Interrompida"}
+};
+const SWISS={
+  prefix:"swiss",tab:"tab-championships",swiss:true,icon:"♞ ",
+  run:"campeonato",running:"● Campeonato em andamento",created:"Campeonato criado. É só começar!",
+  smaller:"escolha menos participantes",waiting:"Aguardando campeonato",done:"Campeonato concluído",
+  retired:"Criado em uma versão anterior. Você pode rever as partidas, mas não continuar.",
+  states:{READY:"Novo",PAUSED:"Pausado",COMPLETED:"Concluído",FAILED:"Interrompido"}
+};
+function createBoard(kind){
+  const $ = id => document.getElementById(
+    id.startsWith("league-")?kind.prefix+id.slice(6):id);
   const token = new URLSearchParams(window.location.hash.slice(1)).get("token");
   const state = {
     id:null,league:null,leagues:[],players:[],elo:new Map(),
@@ -12,12 +30,11 @@
     arenaBusy:false
   };
   const statuses = {
-    READY:"Nova",RUNNING:"Em andamento",PAUSED:"Pausada",
-    COMPLETED:"Concluída",FAILED:"Interrompida"
+    RUNNING:"Em andamento",...kind.states
   };
   const modes = {rapid:"Rápido · 15+10",classical:"Clássico · 60+30",
                  blitz:"Blitz · 3+2",bullet:"Bullet · 1+0"};
-  const formats = {single:"Turno único",double:"Turno e returno"};
+  const formats = {single:"Turno único",double:"Turno e returno",swiss:"Sistema suíço"};
   const executions = {engine_full:"Jogadas lance a lance",
                       fast_statistical:"Simulação rápida · só placares"};
   const $view=$("league-view");
@@ -48,6 +65,7 @@
     return !$view.hidden;
   }
   function showLeague(){
+    for(const other of boards)if(other!==self)other.hide();
     window.ChessSimMyGamesNavigation?.hide();
     window.ChessSimCupNavigation?.hide();
     // The History module preserves its own navigation/replay state.
@@ -55,18 +73,20 @@
     $("arena-view").hidden=true;
     $("history-view").hidden=true;
     $view.hidden=false;
-    for(const id of ["arena","history","leagues"])
-      $("tab-"+id).setAttribute("aria-pressed",String(id==="leagues"));
+    for(const id of ["tab-arena","tab-history"])$(id).setAttribute("aria-pressed","false");
+    $(kind.tab).setAttribute("aria-pressed","true");
     if(!state.rosterReady)loadRoster();
     refresh(true);
     $("league-heading").focus();
   }
   function hideLeague(){
     $view.hidden=true;
+    $(kind.tab).setAttribute("aria-pressed","false");
     state.request++;
   }
-  window.ChessSimLeagueNavigation=Object.freeze({hide:hideLeague,show:showLeague});
-  $("tab-leagues").addEventListener("click",showLeague);
+  const self={hide:hideLeague,show:showLeague};
+  boards.push(self);
+  $(kind.tab).addEventListener("click",showLeague);
   function safeUrl(path){
     // IDs/filters are strictly generated or validated, never interpolated HTML.
     return path;
@@ -105,10 +125,35 @@
       .filter(input=>input.checked).map(input=>input.value);
   }
   function isEngine(){return $("league-create-execution").value==="engine_full";}
+  // Same limits as the server: every round must have an unseen opponent.
+  function roundLimits(players){
+    const recommended=Math.max(2,Math.ceil(Math.log2(players)));
+    return [recommended,Math.max(recommended,Math.ceil(players/2))];
+  }
+  function fillChoices(select,values,label,chosen){
+    select.replaceChildren(...values.map(value=>{
+      const option=el("option",null,label(value));option.value=String(value);return option;
+    }));
+    select.value=String(chosen);
+  }
+  const range=(from,to)=>Array.from({length:to-from+1},(_,i)=>from+i);
+  function prepareSwiss(){
+    const most=isEngine()?state.players.filter(p=>p.qualified===true).length:64;
+    const count=$("league-create-count");
+    if(count.children.length!==most-3)
+      fillChoices(count,range(4,most),n=>n+" enxadristas",Math.min(Number(count.value)||16,most));
+    const players=Number(count.value),[recommended,limit]=roundLimits(players);
+    if(state.roundsFor!==players){
+      state.roundsFor=players;
+      fillChoices($("league-create-rounds"),range(2,limit),
+        n=>n+" rodadas"+(n===recommended?" · recomendado":""),recommended);
+    }
+  }
   function selectCount(reset=false){
     if(!state.players.length)return;
+    if(kind.swiss)prepareSwiss();
     const n=Number($("league-create-count").value);
-    if(![4,8,16,32,64].includes(n))return;
+    if(!kind.swiss&&![4,8,16,32,64].includes(n))return;
     // Only homologated players can play a real game; projections need no engine.
     const players=isEngine()?state.players.filter(p=>p.qualified===true):state.players;
     const box=$("league-participant-options");
@@ -147,7 +192,7 @@
     const playable=state.players.filter(p=>p.qualified===true).length;
     $("league-participant-caption").textContent=n+" de "+need+
       " jogadores selecionados."+(!isEngine()?"":
-      need>playable?" Só "+playable+" enxadristas jogam por enquanto; escolha uma liga menor.":"");
+      need>playable?" Só "+playable+" enxadristas jogam por enquanto; "+kind.smaller+".":"");
     $("league-create-submit").disabled=state.pending||n!==need||!token;
   }
   $("league-create-count").addEventListener("change",()=>selectCount(true));
@@ -161,16 +206,17 @@
       name:$("league-create-name").value.trim(),
       season:$("league-create-season").value.trim(),
       modality:$("league-create-modality").value,
-      format:$("league-create-format").value,
+      format:kind.swiss?"swiss":$("league-create-format").value,
+      ...(kind.swiss?{rounds:Number($("league-create-rounds").value)}:{}),
       execution_mode:$("league-create-execution").value,
       rated:$("league-create-execution").value === "engine_full" && $("league-rated").value !== "false",
       ...(isEngine()?{personality_mode:"qualified"}:{}),
       participants:selectedIds(),
-      points:{
+      ...(kind.swiss?{}:{points:{
         win:Number($("league-points-win").value),
         draw:Number($("league-points-draw").value),
         loss:Number($("league-points-loss").value)
-      },
+      }}),
     };
   }
   async function execute(handler){
@@ -193,8 +239,8 @@
     if(config.participants.length!==count){
       notify("Selecione exatamente "+count+" jogadores.",true);return;
     }
-    if(config.points.win<=config.points.draw||
-       config.points.draw<config.points.loss){
+    if(config.points&&(config.points.win<=config.points.draw||
+       config.points.draw<config.points.loss)){
       notify("A vitória deve valer mais que o empate, e o empate não menos que a derrota.",true);return;
     }
     await execute(async()=>{
@@ -202,7 +248,7 @@
       state.id=created.id;state.tab="standings";state.round=null;
       state.historyOffset=0;state.historyPlayer="";
       state.lastRoundKey=null;state.lastHistoryKey=null;
-      notify("Liga criada. É só começar!");
+      notify(kind.created);
     });
   });
   async function refresh(force=false){
@@ -214,7 +260,7 @@
         get("/api/leagues"),get("/api/arena")
       ]);
       if(request!==state.request||!active())return;
-      state.leagues=listing.leagues;
+      state.leagues=listing.leagues.filter(l=>(l.format==="swiss")===kind.swiss);
       state.arenaBusy=Boolean(arena.busy);
       if(!state.rosterReady){
         state.players=arena.players;
@@ -258,8 +304,8 @@
     $("league-export-pgn").disabled=true;
     $("league-export-json").disabled=true;
     $("league-progress-bar").style.width="0%";
-    $("league-progress-caption").textContent="Aguardando temporada";
-    $("league-next-round").textContent="Aguardando liga";
+    $("league-progress-caption").textContent=kind.waiting;
+    $("league-next-round").textContent=kind.waiting;
     $("league-next-match").textContent="—";
     $("league-progress-games").textContent="0/0";
     $("league-progress-complete").textContent="0";
@@ -298,7 +344,7 @@
     if(!g){renderEmpty();return;}
     $("league-selection-empty").hidden=true;
     $("league-selection").hidden=false;
-    $("league-season-name").textContent="♜ "+g.name;
+    $("league-season-name").textContent=kind.icon+g.name;
     replace("league-season-tags",
       tag(g.season),
       tag(modes[g.modality]||g.modality),
@@ -315,7 +361,7 @@
     const retired=g.execution_mode==="engine_full"&&g.config?.personality_mode!=="qualified";
     const next=g.games.find(m=>m.status!=="COMPLETED");
     $("league-next-round").textContent=g.status==="COMPLETED"?
-      "Temporada concluída":"Rodada "+g.round_current;
+      kind.done:"Rodada "+g.round_current;
     $("league-next-match").textContent=next?
       (next.name_white+" × "+next.name_black):"Nenhuma partida pendente";
     $("league-run").disabled=state.pending||
@@ -324,14 +370,14 @@
       retired;
     const running=g.status==="RUNNING";
     $("league-run").hidden=g.status==="COMPLETED";
-    $("league-run").textContent=running?"● Liga em andamento":
-      g.completed_games?"▶ Continuar liga":"▶ Começar liga";
+    $("league-run").textContent=running?kind.running:
+      (g.completed_games?"▶ Continuar ":"▶ Começar ")+kind.run;
     $("league-pause").disabled=state.pending||!running||!token;
-    $("league-pause").textContent=g.pause_requested?"■ Parar agora":"Ⅱ Pausar liga";
+    $("league-pause").textContent=g.pause_requested?"■ Parar agora":"Ⅱ Pausar "+kind.run;
     $("league-export-json").disabled=state.pending;
     $("league-export-pgn").disabled=state.pending||g.available_pgn===0;
     $("league-run-note").textContent=retired&&g.status!=="COMPLETED"?
-      "Criada em uma versão anterior. Você pode rever as partidas, mas não continuar esta liga.":
+      kind.retired:
       running?(g.pause_requested?"Vai parar ao fim desta partida.":
         "Ao fim de cada partida, a próxima começa sozinha."):
       g.status==="FAILED"?(g.message||"A partida não pôde ser concluída."):"";
@@ -357,6 +403,7 @@
   }
   for(const name of ["standings","rounds","games","details"])
     $("league-tab-"+name).addEventListener("click",()=>setTab(name));
+  const number=value=>String(value).replace(".",",");
   function drawTable(){
     const g=state.league;if(!g)return;
     const body=$("league-standings-body");
@@ -382,16 +429,16 @@
       });
       identity.appendChild(player);
       const cell=value=>el("td",null,String(value));
-      const points=el("td","league-points",row.points);
+      const points=el("td","league-points",number(row.points));
       tr.append(rank,identity,
         cell(row.played),cell(row.wins),cell(row.draws),cell(row.losses),
-        points,cell(rating.get(row.slug)||"—"));
+        points,...(kind.swiss?[cell(number(row.buchholz_cut1))]:[]),cell(rating.get(row.slug)||"—"));
       body.appendChild(tr);
     }
     if(!body.children.length){
       const empty=el("tr");
       const td=el("td",null,"Nenhum enxadrista corresponde à busca.");
-      td.colSpan=8;empty.appendChild(td);body.appendChild(empty);
+      td.colSpan=kind.swiss?9:8;empty.appendChild(td);body.appendChild(empty);
     }
   }
   $("league-player-search").addEventListener("input",()=>{
@@ -437,7 +484,12 @@
     get("/api/leagues/"+g.id+"/round/"+state.round).then(report=>{
       if(!state.league||state.league.id!==g.id||
          state.round!==report.round||state.tab!=="rounds")return;
-      replace("league-round-matches",...report.games.map(buildMatchItem));
+      replace("league-round-matches",...(report.paired===false?[
+        el("p","league-muted","Os confrontos desta rodada saem quando a anterior terminar.")
+      ]:report.games.map(buildMatchItem)));
+      $("league-round-bye").hidden=!report.bye;
+      $("league-round-bye").textContent=report.bye?
+        "Folga: "+report.bye.name+" (1 ponto)":"";
     }).catch(error=>notify(error.message,true));
   }
   $("league-round-selector").addEventListener("change",()=>{
@@ -501,15 +553,18 @@
     const g=state.league;if(!g)return;
     const config=g.config;
     const rows=[
-      ["Nome",g.name],["Temporada",g.season],
+      ["Nome",g.name],[kind.swiss?"Edição":"Temporada",g.season],
       ["Participantes",g.participants_count+" enxadristas"],
-      ["Formato",formats[g.format]],
+      ["Formato",formats[g.format]],["Rodadas",String(g.rounds_total)],
       ["Controle de tempo",modes[g.modality]],
       ["Partidas",executions[g.execution_mode]],
       ["Pontuação","Vitória "+config.points.win+
-                    ", empate "+config.points.draw+
+                    ", empate "+number(config.points.draw)+
                     ", derrota "+config.points.loss],
-      ["Desempates","Vitórias, confronto direto e Sonneborn–Berger"],
+      ...(kind.swiss?[["Emparceiramento","Regras do sistema suíço holandês da FIDE"],
+        ["Cabeças de chave",g.players.slice(0,4).map(p=>p.name).join(", ")]]:[]),
+      ["Desempates",kind.swiss?"Buchholz sem o pior adversário, Buchholz, Sonneborn–Berger e vitórias":
+        "Vitórias, confronto direto e Sonneborn–Berger"],
       ["Criada em",date(g.created_utc)],
       ["Iniciada em",date(g.execution_started_utc)],
       ["Atualizada em",date(g.updated_utc)]
@@ -541,4 +596,10 @@
     });
   refresh();
   setInterval(()=>{if(active())refresh();},2500);
+}
+createBoard(LEAGUE);
+createBoard(SWISS);
+window.ChessSimLeagueNavigation=Object.freeze({
+  hide(){for(const board of boards)board.hide();},show:boards[0].show
+});
 })();

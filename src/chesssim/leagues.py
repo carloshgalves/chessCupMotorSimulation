@@ -22,6 +22,7 @@ from .endgame import MAX_PLIES, proven_outcome
 from .matches import _play_one, _atomic_text, file_hash, validate
 from .qualified_runtime import MODE, RETIRED, UNAVAILABLE, is_retired, new_event, resolve as resolve_qualified, validate_mode, verify_headers, verify_openings
 from .peak_windows import CLOCK_PRESETS
+from . import swiss
 
 SCHEMA = "chesssim-league-v1"
 ENTRY_SCHEMA = "chesssim-league-game-v1"
@@ -29,6 +30,7 @@ ID_RX = re.compile(r"league-[0-9a-f]{16}\Z")
 MATCH_RX = re.compile(r"r[0-9]{3}-g[0-9]{2}\Z")
 RESULTS = {"1-0", "0-1", "1/2-1/2"}
 FORMATS = {"single", "double"}
+SWISS = "swiss"
 EXECUTIONS = {"engine_full", "fast_statistical"}
 ROUNDS_LIMIT = 126
 MAX_PLAYERS = 64
@@ -94,6 +96,9 @@ def schedule(participants: list[str], format: str = "single") -> list[list[dict]
 def normalize_config(raw: object, *, allow_retired: bool = False) -> dict:
     allowed = {"name", "season", "format", "modality", "participants",
                "execution_mode", "depth", "points", "seed", "personality_mode", "rated"}
+    is_swiss = type(raw) is dict and raw.get("format") == SWISS
+    if is_swiss:
+        allowed = allowed | {"rounds"}
     if type(raw) is not dict or set(raw) - allowed:
         raise LeagueInput("Configuração desconhecida de liga")
     name, season = raw.get("name"), raw.get("season", "Temporada 1")
@@ -105,7 +110,7 @@ def normalize_config(raw: object, *, allow_retired: bool = False) -> dict:
         raise LeagueInput("Identificação de temporada inválida")
     fmt, modality = raw.get("format", "single"), raw.get("modality", "rapid")
     if (type(fmt) is not str or type(modality) is not str or
-            fmt not in FORMATS or modality not in CLOCK_PRESETS):
+            not (is_swiss or fmt in FORMATS) or modality not in CLOCK_PRESETS):
         raise LeagueInput("Formato ou modalidade indisponível")
     participants = raw.get("participants")
     if type(participants) is not list:
@@ -115,7 +120,17 @@ def normalize_config(raw: object, *, allow_retired: bool = False) -> dict:
         all_slugs.add("menchik")
     if any(type(slug) is not str or slug not in all_slugs for slug in participants):
         raise LeagueInput("Liga contém enxadrista fora do catálogo")
-    schedule(participants, fmt)
+    if is_swiss:
+        if (not swiss.MIN_PLAYERS <= len(participants) <= swiss.MAX_PLAYERS or
+                len(set(participants)) != len(participants)):
+            raise LeagueInput("Informe de 4 a 64 participantes distintos")
+        recommended, limit = swiss.round_limits(len(participants))
+        total_rounds = raw.get("rounds", recommended)
+        if type(total_rounds) is not int or not 2 <= total_rounds <= limit:
+            raise LeagueInput(f"Escolha de 2 a {limit} rodadas para "
+                              f"{len(participants)} participantes")
+    else:
+        schedule(participants, fmt)
     execution = raw.get("execution_mode", "engine_full")
     if type(execution) is not str or execution not in EXECUTIONS:
         raise LeagueInput("Tipo de execução inválido")
@@ -126,8 +141,11 @@ def normalize_config(raw: object, *, allow_retired: bool = False) -> dict:
     depth = raw.get("depth", 6)
     if type(depth) is not int or not 1 <= depth <= 16:
         raise LeagueInput("Profundidade deve estar entre 1 e 16")
-    points = raw.get("points", {"win": 3, "draw": 1, "loss": 0})
-    if (type(points) is not dict or set(points) != {"win", "draw", "loss"} or
+    points = raw.get("points", swiss.POINTS if is_swiss else {"win": 3, "draw": 1, "loss": 0})
+    if is_swiss:
+        if points != swiss.POINTS:
+            raise LeagueInput("No sistema suíço, vitória vale 1 e empate vale meio ponto")
+    elif (type(points) is not dict or set(points) != {"win", "draw", "loss"} or
             any(type(points[k]) is not int or not 0 <= points[k] <= 9
                 for k in points) or
             not points["win"] > points["draw"] >= points["loss"]):
@@ -140,7 +158,36 @@ def normalize_config(raw: object, *, allow_retired: bool = False) -> dict:
     return {"name": name.strip(), "season": season.strip(), "format": fmt,
             "modality": modality, "clock": list(CLOCK_PRESETS[modality]),
             "participants": participants.copy(), "execution_mode": execution,
-            "depth": depth, "points": points.copy(), "seed": seed, **personality, **rating}
+            "depth": depth, "points": points.copy(), "seed": seed, **personality, **rating,
+            **({"rounds": total_rounds} if is_swiss else {})}
+
+
+def planned_rounds(config: dict, results: dict[str, str]
+                   ) -> tuple[list[list[dict]], list[str | None]]:
+    """Known rounds and the player resting in each one.
+
+    A round robin is fully known in advance; a Swiss round only exists after
+    every game of the previous round has a result.
+    """
+    if config["format"] == SWISS:
+        return swiss.swiss_rounds(config["participants"], config["rounds"],
+                                  config["seed"], results)
+    rounds = schedule(config["participants"], config["format"])
+    return rounds, [None] * len(rounds)
+
+
+def season_size(config: dict) -> tuple[int, int]:
+    """Total rounds and games."""
+    count = len(config["participants"])
+    if config["format"] == SWISS:
+        total = config["rounds"]
+    else:
+        total = (count - 1) * (2 if config["format"] == "double" else 1)
+    return total, total * (count // 2)
+
+
+def _results(entries: dict) -> dict[str, str]:
+    return {mid: entry["result"] for mid, entry in entries.items()}
 
 
 def _row_result(result: str, who: str, match: dict) -> tuple[int, int, int]:
@@ -158,6 +205,11 @@ def standings(config: dict, rounds: list[list[dict]], entries: dict) -> list[dic
     Multiway ties use SB (no ungrounded recursive mini-league); all remaining
     ties resolve by stable canonical roster slug.
     """
+    if config["format"] == SWISS:
+        results = _results(entries)
+        known, byes = planned_rounds(config, results)
+        rows = swiss.swiss_standings(config["participants"], known, byes, results)
+        return [{**row, "name": find_player(row["slug"]).name} for row in rows]
     pts = config["points"]
     rows = {slug: {"slug": slug, "name": find_player(slug).name,
                    "played": 0, "wins": 0, "draws": 0, "losses": 0,
@@ -339,11 +391,31 @@ class LeagueManager:
             raise ValueError("Recibos redirecionados")
         return root / (match_id + ".json")
 
+    def _receipt_results(self, state: dict) -> dict[str, str]:
+        """Unverified results, only to know which Swiss games to expect.
+
+        Each receipt is then checked against the pairing it implies.
+        """
+        folder = self._dir(state["id"]) / "receipts"
+        if state["config"]["format"] != SWISS or not folder.is_dir():
+            return {}
+        if folder.is_symlink():
+            raise ValueError("Pasta de recibos redirecionada")
+        results = {}
+        for path in folder.glob("*.json"):
+            if path.is_symlink() or path.stat().st_size > 8192:
+                raise ValueError("Recibo de liga inválido")
+            entry = json.loads(path.read_text(encoding="utf-8"))
+            if not isinstance(entry, dict) or entry.get("result") not in RESULTS:
+                raise ValueError("Registro de liga inválido")
+            results[path.stem] = entry["result"]
+        return results
+
     def _ledger(self, state: dict, verify: bool = True,
                 reconcile: bool = False) -> dict[str, dict]:
         directory = self._dir(state["id"])
         path = directory / "ledger.jsonl"
-        rounds = schedule(state["config"]["participants"], state["config"]["format"])
+        rounds, _ = planned_rounds(state["config"], self._receipt_results(state))
         expected = {m["id"]: m for rd in rounds for m in rd}
         registered: dict[str, dict] = {}
         if path.exists():
@@ -560,10 +632,10 @@ class LeagueManager:
         with self._lock:
             state = self._load(ident)
             config = state["config"]
-            rounds = schedule(config["participants"], config["format"])
             entries = self._ledger(state)
+            rounds, byes = planned_rounds(config, _results(entries))
             complete = len(entries)
-            total = sum(map(len, rounds))
+            rounds_total, total = season_size(config)
             if state["status"] == "COMPLETED" and complete != total:
                 raise ValueError("Temporada encerrada perdeu partidas comprovadas")
             current_idx = next((i for i,rd in enumerate(rounds)
@@ -576,7 +648,7 @@ class LeagueManager:
                 "status": state["status"],
                 "total_games": total, "completed_games": complete,
                 "pending_games": total-complete,
-                "rounds_total": len(rounds), "round_current": min(current_idx+1,len(rounds)),
+                "rounds_total": rounds_total, "round_current": min(current_idx+1,len(rounds)),
                 "running_games": 1 if self._active == ident and
                             state["current_match"] is not None else 0,
                 "message": state.get("message"),
@@ -597,6 +669,10 @@ class LeagueManager:
                  "completed": sum(m["id"] in entries for m in rd),
                  "total": len(rd)}
                 for idx, rd in enumerate(rounds, 1)
+            ] + [
+                {"round": idx, "virtual_week": idx, "virtual_day": (idx - 1) * 7 + 1,
+                 "completed": 0, "total": len(rounds[0])}
+                for idx in range(len(rounds) + 1, rounds_total + 1)
             ]
             games_round = [{
                 **m,
@@ -613,6 +689,7 @@ class LeagueManager:
                                 for slug in config["participants"]],
                     "standings": standings(config, rounds, entries),
                     "round_progress": round_progress,
+                    "bye": self._person(byes[min(current_idx, len(rounds) - 1)]),
                     "games": games_round, "recent": recent[-40:],
                     "created_utc": state["created_utc"],
                     "execution_started_utc": state.get("execution_started_utc"),
@@ -626,14 +703,21 @@ class LeagueManager:
                         "Partidas efetivas do Rodent IV; rating histórico não é validado."),
                     }
 
+    @staticmethod
+    def _person(slug: str | None) -> dict | None:
+        return {"slug": slug, "name": find_player(slug).name} if slug else None
+
     def round_detail(self, ident: str, round_number: int) -> dict:
         with self._lock:
             state = self._load(ident)
-            rounds = schedule(state["config"]["participants"],
-                              state["config"]["format"])
-            if type(round_number) is not int or not 1 <= round_number <= len(rounds):
+            rounds_total, _ = season_size(state["config"])
+            if type(round_number) is not int or not 1 <= round_number <= rounds_total:
                 raise LeagueInput("Rodada desconhecida")
             records = self._ledger(state)
+            rounds, byes = planned_rounds(state["config"], _results(records))
+            if round_number > len(rounds):
+                return {"id": ident, "round": round_number, "rounds_total": rounds_total,
+                        "games": [], "bye": None, "paired": False}
             games = []
             for match in rounds[round_number-1]:
                 entry = records.get(match["id"])
@@ -650,7 +734,8 @@ class LeagueManager:
                     "finished_utc": entry["finished_utc"] if entry else None,
                 })
             return {"id": ident, "round": round_number,
-                    "rounds_total": len(rounds), "games": games}
+                    "rounds_total": rounds_total, "games": games,
+                    "bye": self._person(byes[round_number-1]), "paired": True}
 
     def observe(self, ident, game_id=None):
         from .competition_observer import verified_playback
@@ -669,7 +754,7 @@ class LeagueManager:
                 return {"status": "UNAVAILABLE"}
             live = self.observer.ids(ident)
             games = []
-            for rd in schedule(cfg["participants"], cfg["format"]):
+            for rd in planned_rounds(cfg, _results(entries))[0]:
                 for m in rd:
                     entry = entries.get(m["id"])
                     games.append({**m, "status": "COMPLETED" if entry else
@@ -726,7 +811,7 @@ class LeagueManager:
                 if state["resources"] is not None and resources != state["resources"]:
                     raise LeagueInput("Motor ou perfis mudaram desde o início da temporada")
                 state["resources"] = resources
-            rounds = schedule(config["participants"], config["format"])
+            rounds, _ = planned_rounds(config, _results(completed))
             next_round = next((rd for rd in rounds if any(m["id"] not in completed
                             for m in rd)), None)
             if next_round is None:
@@ -748,7 +833,7 @@ class LeagueManager:
             games = ([m for rd in rounds for m in rd if m["id"] not in completed]
                      if auto else next_round)
             thread = Thread(target=self._execute_round,
-                            args=(ident, games, self._stop, self._abort),
+                            args=(ident, games, self._stop, self._abort, auto),
                             daemon=False, name="chesssim-league-round")
             self._thread = thread
             thread.start()
@@ -756,12 +841,27 @@ class LeagueManager:
                     "round": next_round[0]["round"]}
 
     def _execute_round(self, ident: str, matches: list[dict], stop: Event,
-                       abort: Event) -> None:
+                       abort: Event, auto: bool = False) -> None:
         def interrupted() -> bool:
             return abort.is_set() or self._shutdown.is_set()
 
+        def queue():
+            """The given games; then, for a Swiss, each round once it is paired."""
+            pending = matches
+            while pending:
+                yield from pending
+                if not auto:
+                    return
+                with self._lock:
+                    state = self._load(ident)
+                    entries = self._ledger(state)
+                    if state["config"]["format"] != SWISS:
+                        return
+                    rounds, _ = planned_rounds(state["config"], _results(entries))
+                    pending = [m for m in rounds[-1] if m["id"] not in entries]
+
         try:
-            for m in matches:
+            for m in queue():
                 if stop.is_set() or self._shutdown.is_set():
                     break
                 with self._lock:
@@ -798,8 +898,7 @@ class LeagueManager:
             with self._lock:
                 state = self._load(ident)
                 entries = self._ledger(state)
-                rounds = schedule(state["config"]["participants"], state["config"]["format"])
-                if len(entries) == sum(map(len, rounds)):
+                if len(entries) == season_size(state["config"])[1]:
                     state["status"] = "COMPLETED"
                     state["message"] = "Temporada concluída"
                 else:
@@ -911,8 +1010,8 @@ def verified_league_games(workspace: Path) -> tuple[list[dict], list[dict], int]
             state = auditor._load(ident)
             recorded = stamp(state["created_utc"])
             entries = auditor._ledger(state, verify=True, reconcile=False)
-            rounds = schedule(state["config"]["participants"], state["config"]["format"])
-            if state["status"] == "COMPLETED" and len(entries) != sum(map(len, rounds)):
+            if (state["status"] == "COMPLETED" and
+                    len(entries) != season_size(state["config"])[1]):
                 raise LeagueInput("Temporada finalizada sem evidências completas")
             season_games: list[dict] = []
             season_projections: list[dict] = []

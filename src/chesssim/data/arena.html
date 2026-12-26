@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="/my-games.css">
   <link rel="stylesheet" href="/league.css">
   <link rel="stylesheet" href="/cup.css">
+  <link rel="stylesheet" href="/layout.css">
   <script src="/arena.js" defer></script>
   <script src="/chess-board.js" defer></script>
   <script src="/eval-bar.js" defer></script>
@@ -32,17 +33,13 @@
 <body>
   <main class="layout">
     <header class="top">
-      <div>
-        <div class="overline">CHESSCUP</div>
-        <h1>Arena</h1>
-        <p>Assista a duelos entre grandes enxadristas ou jogue contra eles.</p>
-      </div>
+      <h1 class="league-nav-brand">♛ ChessCup</h1>
       <nav class="main-nav" aria-label="Áreas da aplicação">
-        <span class="league-nav-brand" aria-label="ChessCup">♛ ChessCup</span>
         <button id="tab-arena" type="button" aria-pressed="true" aria-controls="arena-view">⌂ Arena</button>
         <button id="tab-my-games" type="button" aria-pressed="false" aria-controls="my-games-view">▣ Minhas Partidas</button>
         <button id="tab-leagues" type="button" aria-pressed="false" aria-controls="league-view">♜ Ligas</button>
         <button id="tab-cups" type="button" aria-pressed="false" aria-controls="cup-view">🏆 Copas</button>
+        <button id="tab-championships" type="button" aria-pressed="false" aria-controls="swiss-view">♞ Campeonatos</button>
         <button id="tab-history" type="button" aria-pressed="false" aria-controls="history-view">▥ História</button>
       </nav>
 
@@ -125,7 +122,14 @@
       </details>
       <span id="connection" role="status" aria-live="polite">Conectando…</span>
     </header>
-    <div id="arena-view"><div class="columns">
+    <div id="arena-view">
+      <header class="view-heading">
+        <div>
+          <h2>⌂ Arena</h2>
+          <p>Assista a duelos entre grandes enxadristas ou jogue contra eles.</p>
+        </div>
+      </header>
+      <div class="columns">
       <section class="controls">
         <section class="panel">
           <div class="section-header">
@@ -314,7 +318,7 @@
 
 
     <section id="cup-view" class="cup-shell" aria-labelledby="cup-heading" hidden>
-      <header class="cup-header">
+      <header class="view-heading cup-header">
         <div><h2 id="cup-heading" tabindex="-1">🏆 Copas</h2>
           <p>Monte uma Copa, assista às partidas e descubra o campeão.</p></div>
         <button id="cup-new" type="button" class="primary">＋ Nova copa</button>
@@ -438,7 +442,7 @@
     </section>
 
     <section id="cup-create-view" class="cup-shell cup-creation" aria-labelledby="cup-create-heading" hidden>
-      <header class="cup-header">
+      <header class="view-heading cup-header">
         <div><h2 id="cup-create-heading" tabindex="-1">🏆 Criar Copa</h2>
           <p>Escolha o modelo e os participantes.</p></div>
         <button type="button" id="cup-back" class="cup-back">← Voltar às Copas</button>
@@ -556,7 +560,7 @@
       </div>
     </dialog>
     <section id="league-view" class="league-shell" aria-labelledby="league-heading" hidden>
-      <header class="league-page-heading">
+      <header class="view-heading league-page-heading">
         <div>
           <h2 id="league-heading" tabindex="-1">♜ Ligas</h2>
           <p>Todos contra todos, rodada a rodada.</p>
@@ -567,7 +571,7 @@
       <div class="league-overview">
         <aside class="league-list-panel">
           <span class="league-overline">MINHAS LIGAS</span>
-          <div id="league-list" role="group" aria-label="Selecionar liga"></div>
+          <div id="league-list" class="league-list" role="group" aria-label="Selecionar liga"></div>
           <p id="league-list-empty" class="league-muted">Nenhuma liga ainda. Crie a primeira abaixo.</p>
         </aside>
         <section class="league-center-panel" aria-label="Dados da temporada">
@@ -591,7 +595,7 @@
             </div>
             <div id="league-pane-standings" class="league-pane">
               <label for="league-player-search" class="league-search-label">Buscar enxadrista</label>
-              <input type="search" id="league-player-search" placeholder="Buscar enxadrista..." autocomplete="off">
+              <input type="search" id="league-player-search" class="league-search" placeholder="Buscar enxadrista..." autocomplete="off">
               <div class="league-table-scroll" role="region" aria-label="Classificação da temporada" tabindex="0">
                 <table class="league-standings-table">
                   <thead><tr><th>Pos</th><th>Enxadrista</th><th>J</th><th>V</th><th>E</th><th>D</th><th>Pts</th><th>Elo</th></tr></thead>
@@ -606,6 +610,7 @@
                 <select id="league-round-selector"></select>
               </div>
               <div id="league-round-matches" class="league-match-list"></div>
+              <p id="league-round-bye" class="league-tiny" hidden></p>
             </div>
             <div id="league-pane-games" class="league-pane" hidden>
               <div class="league-inline">
@@ -676,7 +681,7 @@
             <label>Temporada<input id="league-create-season" type="text" maxlength="40" required value="Temporada 1"></label>
             <button id="league-create-submit" type="submit" class="primary">Criar liga</button>
           </div>
-          <details id="league-advanced">
+          <details id="league-advanced" class="league-advanced">
             <summary>Participantes e opções</summary>
             <div class="league-advanced-fields">
               <label>Número de enxadristas
@@ -709,8 +714,148 @@
         </form>
       </section>
     </section>
+    <section id="swiss-view" class="league-shell" aria-labelledby="swiss-heading" hidden>
+      <header class="view-heading league-page-heading">
+        <div>
+          <h2 id="swiss-heading" tabindex="-1">♞ Campeonatos</h2>
+          <p>Sistema suíço: a cada rodada, cada um enfrenta quem está com pontuação igual ou próxima.</p>
+        </div>
+        <button id="swiss-new-shortcut" type="button" class="primary">＋ Novo campeonato</button>
+      </header>
+      <p id="swiss-alert" class="league-alert" role="status" aria-live="polite"></p>
+      <div class="league-overview">
+        <aside class="league-list-panel">
+          <span class="league-overline">MEUS CAMPEONATOS</span>
+          <div id="swiss-list" class="league-list" role="group" aria-label="Selecionar campeonato"></div>
+          <p id="swiss-list-empty" class="league-muted">Nenhum campeonato ainda. Crie o primeiro abaixo.</p>
+        </aside>
+        <section class="league-center-panel" aria-label="Dados do campeonato">
+          <div id="swiss-selection-empty" class="league-empty">
+            <h3>Escolha ou crie um campeonato</h3>
+            <p>A classificação aparece aqui.</p>
+          </div>
+          <div id="swiss-selection" hidden>
+            <header class="league-season-heading">
+              <div>
+                <h3 id="swiss-season-name">Campeonato</h3>
+                <div id="swiss-season-tags" class="league-tags"></div>
+              </div>
+              <span id="swiss-season-state" class="league-status-tag">Aguardando</span>
+            </header>
+            <div class="league-tabs" role="group" aria-label="Áreas do campeonato">
+              <button type="button" id="swiss-tab-standings" class="selected" aria-pressed="true">▥ Classificação</button>
+              <button type="button" id="swiss-tab-rounds" aria-pressed="false">▦ Rodadas</button>
+              <button type="button" id="swiss-tab-games" aria-pressed="false">☷ Partidas</button>
+              <button type="button" id="swiss-tab-details" aria-pressed="false">ⓘ Detalhes</button>
+            </div>
+            <div id="swiss-pane-standings" class="league-pane">
+              <label for="swiss-player-search" class="league-search-label">Buscar enxadrista</label>
+              <input type="search" id="swiss-player-search" class="league-search" placeholder="Buscar enxadrista..." autocomplete="off">
+              <div class="league-table-scroll" role="region" aria-label="Classificação do campeonato" tabindex="0">
+                <table class="league-standings-table">
+                  <thead><tr><th>Pos</th><th>Enxadrista</th><th>J</th><th>V</th><th>E</th><th>D</th><th>Pts</th><th title="Soma dos pontos dos adversários, sem o pior deles">Buchholz</th><th>Elo</th></tr></thead>
+                  <tbody id="swiss-standings-body"></tbody>
+                </table>
+              </div>
+              <p class="league-tiny">Desempate: Buchholz sem o pior adversário, Buchholz, Sonneborn–Berger e vitórias.</p>
+            </div>
+            <div id="swiss-pane-rounds" class="league-pane" hidden>
+              <div class="league-inline">
+                <label for="swiss-round-selector">Rodada</label>
+                <select id="swiss-round-selector"></select>
+              </div>
+              <div id="swiss-round-matches" class="league-match-list"></div>
+              <p id="swiss-round-bye" class="league-tiny" hidden></p>
+            </div>
+            <div id="swiss-pane-games" class="league-pane" hidden>
+              <div class="league-inline">
+                <label for="swiss-game-player">Enxadrista</label>
+                <select id="swiss-game-player"><option value="">Todos</option></select>
+              </div>
+              <div id="swiss-games-list" class="league-match-list"></div>
+              <div class="league-history-nav">
+                <button type="button" id="swiss-games-prev">← Anteriores</button>
+                <span id="swiss-games-page" class="league-muted"></span>
+                <button type="button" id="swiss-games-next">Próximos →</button>
+              </div>
+            </div>
+            <div id="swiss-pane-details" class="league-pane" hidden>
+              <dl id="swiss-detail-facts" class="league-facts"></dl>
+            </div>
+          </div>
+        </section>
+        <aside class="league-side-panel" aria-label="Progresso e ações do campeonato">
+          <section class="league-mini-panel">
+            <h3>Progresso do campeonato</h3>
+            <div class="league-progress-track"><div id="swiss-progress-bar" class="league-progress-fill"></div></div>
+            <p id="swiss-progress-caption" class="league-small">Aguardando campeonato</p>
+            <div class="league-stats-grid">
+              <div><span>Partidas</span><strong id="swiss-progress-games">0/0</strong></div>
+              <div><span>Concluídas</span><strong id="swiss-progress-complete">0</strong></div>
+              <div><span>Ao vivo</span><strong id="swiss-progress-running">0</strong></div>
+            </div>
+          </section>
+          <section class="league-mini-panel">
+            <h3>▣ Próxima partida</h3>
+            <p id="swiss-next-round" class="league-small">Aguardando campeonato</p>
+            <p id="swiss-next-match" class="league-next-match">—</p>
+            <button type="button" id="swiss-observe" class="league-wide">♟ Assistir</button>
+            <button type="button" id="swiss-view-matches" class="league-wide">Ver confrontos</button>
+            <button type="button" id="swiss-run" class="primary league-wide" disabled>▶ Começar campeonato</button>
+            <p id="swiss-run-note" class="league-small"></p>
+          </section>
+          <section class="league-mini-panel">
+            <h3>Ações do campeonato</h3>
+            <div class="league-export-actions">
+              <button type="button" id="swiss-export-pgn" disabled>⇩ Baixar partidas (PGN)</button>
+              <button type="button" id="swiss-export-json" disabled>⇩ Baixar dados</button>
+            </div>
+            <button type="button" id="swiss-pause" class="league-wide" disabled>Ⅱ Pausar campeonato</button>
+          </section>
+        </aside>
+      </div>
+      <section id="swiss-create-panel" class="league-create-panel" aria-label="Criar novo campeonato">
+        <h3>✚ Criar novo campeonato</h3>
+        <form id="swiss-create-form">
+          <div class="league-create-row swiss-create-row">
+            <label>Nome do campeonato<input id="swiss-create-name" type="text" maxlength="80" minlength="3" required value="Aberto dos Imortais"></label>
+            <label>Ritmo
+              <select id="swiss-create-modality">
+                <option value="rapid">Rápido · 15+10</option>
+                <option value="classical">Clássico · 60+30</option>
+                <option value="blitz">Blitz · 3+2</option>
+                <option value="bullet">Bullet · 1+0</option>
+              </select>
+            </label>
+            <label>Enxadristas
+              <select id="swiss-create-count"></select>
+            </label>
+            <label>Rodadas
+              <select id="swiss-create-rounds"></select>
+            </label>
+            <label>Edição<input id="swiss-create-season" type="text" maxlength="40" required value="Edição 1"></label>
+            <button id="swiss-create-submit" type="submit" class="primary">Criar campeonato</button>
+          </div>
+          <details id="swiss-advanced" class="league-advanced">
+            <summary>Participantes e opções</summary>
+            <div class="league-advanced-fields">
+              <label>Partidas
+                <select id="swiss-create-execution">
+                  <option value="engine_full">Jogadas lance a lance</option>
+                  <option value="fast_statistical">Simulação rápida · só placares</option>
+                </select>
+              </label>
+              <label>Ranking<select id="swiss-rated"><option value="true">Vale para o ranking</option><option value="false">Amistosa</option></select></label>
+            </div>
+            <p class="league-tiny">Vitória vale 1 ponto e empate, meio. Ninguém se enfrenta duas vezes, e as cores se alternam. Com número ímpar de enxadristas, um folga por rodada e ganha 1 ponto. A ordem inicial segue o Elo; entre iguais, há sorteio.</p>
+            <div id="swiss-participant-options" class="league-participant-options" role="group" aria-label="Participantes do campeonato"></div>
+            <p id="swiss-participant-caption" class="league-small"></p>
+          </details>
+        </form>
+      </section>
+    </section>
     <section id="my-games-view" class="my-games-view" aria-labelledby="my-games-heading" hidden>
-      <header class="my-games-heading">
+      <header class="view-heading my-games-heading">
         <div>
           <h2 id="my-games-heading" tabindex="-1">▣ Minhas Partidas</h2>
           <p>Tudo o que você jogou contra os grandes enxadristas.</p>
@@ -800,10 +945,11 @@
       </dialog>
     </section>
     <section id="history-view" class="history-shell" aria-labelledby="history-heading" hidden>
-      <header class="history-heading">
-        <span class="overline">64 ENXADRISTAS</span>
-        <h2 id="history-heading">História dos enxadristas</h2>
-        <p>Carreiras, feitos e o desempenho de cada um por aqui.</p>
+      <header class="view-heading history-heading">
+        <div>
+          <h2 id="history-heading">▥ História</h2>
+          <p>Carreiras, feitos e o desempenho de cada enxadrista.</p>
+        </div>
       </header>
       <p id="history-status" role="status" aria-live="polite"></p>
       <details id="competition-rating-leaderboard" class="competition-rating-panel">

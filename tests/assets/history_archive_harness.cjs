@@ -137,7 +137,7 @@ async function flush(){for(let i=0;i<15;i++)await new Promise(resolve=>setImmedi
   assert.equal(get("history-original").hidden,true);
   get("archive-player-roster").children[1].events.click();
   assert.deepEqual(opened,["tal"]);
-  assert(source.includes('tournament:"Torneio",league:"Liga"'));
+  assert(source.includes('tournament:"Torneio",league:"Liga ou campeonato"'));
   get("archive-search").value="";
   get("archive-origin").value="league";
   get("archive-color").value="black";

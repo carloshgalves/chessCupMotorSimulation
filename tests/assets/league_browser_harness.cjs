@@ -112,6 +112,7 @@ const fetch=async(path,request={})=>{
     assert.equal(request.headers["X-Chesssim-Token"],TOKEN);
     const payload=JSON.parse(request.body);
     if(path==="/api/leagues/create"){
+      if(payload.format==="swiss"){lastConfig=payload;return reply({id,status:"READY"});}
       assert.equal(payload.participants.length,8);
       assert.equal(payload.format,"double");
       assert.equal(payload.points.win,3);
@@ -254,5 +255,35 @@ const flush=async()=>{
   await flush();
   assert.equal($("league-run").disabled,true);
   assert($("league-run-note").textContent.includes("versão anterior"));
+  // Championships share the data but have their own tab, list and options.
+  $("tab-championships").events.click();
+  await flush();
+  assert.equal($("league-view").hidden,true);
+  assert.equal($("swiss-view").hidden,false);
+  assert.equal($("tab-leagues").attributes["aria-pressed"],"false");
+  assert.equal($("tab-championships").attributes["aria-pressed"],"true");
+  assert.equal($("swiss-list").children.length,0);
+  $("swiss-create-execution").value="engine_full";
+  $("swiss-create-execution").events.change();
+  assert.equal($("swiss-create-count").children.length,18); // 4 to 21, odd included
+  assert.equal($("swiss-create-count").value,"16");
+  assert.equal($("swiss-create-rounds").value,"4");
+  $("swiss-create-count").value="9";
+  $("swiss-create-count").events.change();
+  assert.deepEqual($("swiss-create-rounds").children.map(o=>o.value),["2","3","4","5"]);
+  assert.equal($("swiss-participant-options")
+               .querySelectorAll("input[type=checkbox]").filter(x=>x.checked).length,9);
+  $("swiss-create-name").value="Aberto";$("swiss-create-season").value="Edição 1";
+  $("swiss-create-modality").value="bullet";$("swiss-create-rounds").value="5";
+  await $("swiss-create-form").events.submit({preventDefault(){}});
+  await flush();
+  assert.equal($("swiss-alert").textContent,"Campeonato criado. É só começar!");
+  assert.equal(lastConfig.format,"swiss");
+  assert.equal(lastConfig.rounds,5);
+  assert.equal(lastConfig.participants.length,9);
+  assert(!("points" in lastConfig));
+  context.window.ChessSimLeagueNavigation.hide();
+  assert.equal($("swiss-view").hidden,true);
+  assert.equal($("tab-championships").attributes["aria-pressed"],"false");
   console.log("League browser smoke: PASS");
 })().catch(error=>{console.error(error);process.exitCode=1;});

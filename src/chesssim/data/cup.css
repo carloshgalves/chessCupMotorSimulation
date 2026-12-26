@@ -6,21 +6,6 @@
   --cup-green:#3cc98c;--cup-gold:#edd16f;color:#edf5f6;
   background:radial-gradient(circle at 50% -35%,#1c4552,transparent 60%),#0a202b;
   border:1px solid #31596b;border-radius:13px;padding:12px;box-shadow:0 10px 22px #0002}
-body:has(#cup-view:not([hidden])) .top>div:first-child,
-body:has(#cup-create-view:not([hidden])) .top>div:first-child{display:none}
-body:has(#cup-view:not([hidden])) .top,
-body:has(#cup-create-view:not([hidden])) .top{border:1px solid #386073;
-  border-radius:12px;margin-bottom:8px;padding:7px 11px;background:#0e2732;gap:10px}
-body:has(#cup-view:not([hidden])) .league-nav-brand,
-body:has(#cup-create-view:not([hidden])) .league-nav-brand{display:flex}
-body:has(#cup-view:not([hidden])) .main-nav,
-body:has(#cup-create-view:not([hidden])) .main-nav{width:100%;gap:6px}
-body:has(#cup-view:not([hidden])) .main-nav button,
-body:has(#cup-create-view:not([hidden])) .main-nav button{min-height:36px;
-  border:0;background:transparent;padding:7px 11px;font-size:.83rem}
-body:has(#cup-view:not([hidden])) #tab-cups,
-body:has(#cup-create-view:not([hidden])) #tab-cups{background:#145743;
-  border:1px solid #30cf8b;box-shadow:inset 0 -2px #5bdda0}
 .cup-header{display:flex;align-items:center;justify-content:space-between;gap:12px;
   padding:5px 11px 14px}
 .cup-header h2{font-size:1.54rem;line-height:1.2;margin:0 0 5px;letter-spacing:-.02em}

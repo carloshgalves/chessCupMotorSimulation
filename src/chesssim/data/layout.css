@@ -1,0 +1,103 @@
+/* One frame for every tab: same header, width, headings, panels and controls.
+   Loaded last; the other sheets only describe what is inside each view. */
+html{scrollbar-gutter:stable}
+.layout{max-width:1500px;padding:clamp(10px,1.6vw,24px)}
+.top{border:1px solid #366274;border-radius:12px;margin-bottom:10px;padding:7px 12px;
+  background:#102630;gap:12px;min-height:56px;flex-direction:row;align-items:center}
+.top h1{margin:0;letter-spacing:0;line-height:1.3}
+.main-nav{flex:1;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+.main-nav button{min-height:38px;padding:7px 12px;font-size:.84rem;white-space:nowrap;
+  border:1px solid transparent;background:transparent}
+.main-nav button[aria-pressed=true]{background:#145641;border-color:#32b67b;
+  color:#fff;box-shadow:inset 0 -2px #52dda0}
+#board-prefs{padding:2px 12px;border-radius:10px}
+#board-prefs>summary{min-height:32px;font-size:.84rem}
+
+#arena-view,#my-games-view,.league-shell,.cup-shell,#history-view.history-shell:not([hidden]){
+  padding:14px;border:1px solid #34586a;border-radius:13px;color:#e8f2f4;
+  background:radial-gradient(circle at 60% -10%,#183f4a 0,transparent 55%),#0b2028;
+  box-shadow:0 10px 26px #0003;min-height:760px}
+.view-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;
+  min-height:58px;max-width:none;margin:0 0 12px;padding:0 4px;border:0;text-align:left}
+.view-heading h2{margin:0;font-size:1.45rem;line-height:1.25;letter-spacing:-.02em;color:#f1f7f7}
+.view-heading p{margin:3px 0 0;font-size:.84rem;max-width:none;color:#aecad1}
+.view-heading button{flex:none;min-width:150px;min-height:40px;padding:8px 16px;font-size:.86rem}
+
+/* Panels */
+.panel,.viewer,.league-list-panel,.league-center-panel,.league-mini-panel,.league-create-panel,
+.cup-list-panel,.cup-central,.cup-mini-panel,.cup-config-panel,.cup-quick-create,.my-games-panel{
+  background:#0e2834;border:1px solid #37596a;border-radius:10px;box-shadow:none}
+.panel,.viewer{padding:16px}
+
+/* Ligas, Copas and Campeonatos: the same three columns, and a centre that keeps
+   its size whichever inner tab is open. */
+.league-overview,.cup-overview{display:grid;gap:10px;min-height:0;align-items:stretch;
+  grid-template-columns:minmax(180px,230px) minmax(0,1fr) minmax(220px,270px)}
+.league-list-panel,.cup-list-panel{padding:11px;min-height:0}
+.league-center-panel,.cup-central{padding:0;overflow:hidden;height:760px;min-height:0}
+.league-side-panel,.cup-right-panel{max-height:760px;overflow-y:auto;scrollbar-width:thin}
+#league-selection,#swiss-selection,#cup-selection{display:flex;flex-direction:column;height:100%}
+.league-season-heading,.cup-season-heading{margin:0;padding:12px 14px 10px;min-height:76px;
+  border-bottom:1px solid #294c5d;align-items:flex-start}
+.league-season-heading h3,.cup-season-heading h3{font-size:1.2rem;line-height:1.3;margin:0 0 5px}
+.league-tabs,.cup-tabs{flex:none;gap:3px;padding:3px 10px 0;background:#0c2530;
+  border-bottom:1px solid #365f6d}
+.league-tabs button,.cup-tabs button{min-height:40px;padding:8px 11px;font-size:.78rem;
+  font-weight:650;border:0;border-bottom:3px solid transparent;border-radius:0}
+.league-tabs button.selected,.cup-tabs button.active{border-bottom-color:#4ede9c;
+  color:#c8fce1;font-weight:650}
+.league-pane,.cup-pane{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;padding:12px 14px}
+.league-table-scroll,.league-match-list,.cup-bracket{max-height:none}
+.league-list,#cup-list{max-height:420px}
+.league-list-item,.cup-item{min-height:78px;padding:10px 8px;font-size:.78rem}
+.league-tag,.league-tags .league-tag,.cup-tags span,.league-status-tag,.cup-status{
+  font-size:.7rem;padding:3px 9px}
+.league-mini-panel,.cup-mini-panel{padding:12px 11px}
+.league-mini-panel h3,.cup-mini-panel h3{font-size:.88rem;margin:0 0 10px}
+.league-wide,.cup-full,.league-export-actions button,.cup-export-row button{
+  min-height:38px;margin-top:7px;padding:6px 9px;font-size:.78rem}
+.league-export-actions button,.cup-export-row button{margin-top:0;font-size:.72rem}
+.league-progress-track,.cup-progress-track{height:10px}
+.league-stats-grid>div,.cup-stat-grid>div{padding:8px 4px}
+
+/* Forms */
+select,input:not([type=checkbox]):not([type=radio]):not([type=range]){min-height:40px;
+  padding:8px 10px;border-radius:8px;font:inherit;font-size:.85rem;
+  background:#203a43;color:#fff;border:1px solid #56747d}
+.league-create-row,.cup-quick-create-row{align-items:end}
+.league-create-row label input,.league-create-row label select,.league-create-row button,
+.league-advanced-fields input,.league-advanced-fields select,.league-inline select,.league-search,
+.cup-quick-create input,.cup-quick-create select,.cup-quick-create-row button,
+.cup-config-fields input:not([type=checkbox]):not([type=radio]),.cup-config-fields select,
+.archive-filters input:not([type=checkbox]),.archive-filters select,
+.my-games-filters select,.my-games-filters button,.archive-hub select,.archive-hub input{
+  min-height:40px;padding:8px 10px;font-size:.82rem}
+.league-create-row label,.league-advanced-fields label,.cup-config-panel label,
+.my-games-filters label{font-size:.78rem}
+.league-create-row.swiss-create-row{grid-template-columns:1.4fr 1.1fr 1fr 1.2fr .9fr auto}
+
+/* História */
+.history-shell:has(#history-modern:not([hidden]))>.view-heading.history-heading{display:flex}
+.history-carousel{margin-top:4px}
+
+@media(max-width:1100px){
+  .league-overview,.cup-overview{grid-template-columns:minmax(170px,210px) minmax(0,1fr)}
+  .league-side-panel,.cup-right-panel{grid-column:1/-1;display:grid;max-height:none;
+    grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+  .league-create-row,.league-create-row.swiss-create-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .league-create-row button{grid-column:1/-1}
+}
+@media(max-width:860px){
+  .top{flex-wrap:wrap}
+  .main-nav{order:3;flex-basis:100%;justify-content:flex-start}
+}
+@media(max-width:700px){
+  .league-overview,.cup-overview{grid-template-columns:minmax(0,1fr)}
+  .league-center-panel,.cup-central{height:640px}
+  .main-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .main-nav button{padding:7px 2px;font-size:.72rem}
+  .view-heading{flex-wrap:wrap}
+}
+@media(max-width:430px){
+  .league-create-row,.league-create-row.swiss-create-row{grid-template-columns:1fr}
+}

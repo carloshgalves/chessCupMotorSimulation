@@ -535,3 +535,82 @@ def test_second_pause_interrupts_the_current_league_game(manager,monkeypatch):
     assert manager.pause(ident)["stopping"] is True
     after=wait(manager,ident)
     assert (after["status"],after["completed_games"])==("PAUSED",0)
+
+
+def swiss_config(n=9, rounds=4, execution="fast_statistical", **changes):
+    value=config(n=n,fmt="swiss",execution=execution,rounds=rounds,**changes)
+    value.pop("points")
+    return value
+
+
+def test_swiss_runs_to_the_end_pairing_each_round_from_the_results(tmp_path):
+    manager=leagues.LeagueManager(tmp_path,tmp_path)
+    try:
+        ident=manager.create(swiss_config())["id"]
+        first=manager.detail(ident)
+        assert (first["rounds_total"],first["total_games"])==(4,16)
+        assert len(first["round_progress"])==4 and first["bye"]
+        assert manager.round_detail(ident,2)["paired"] is False
+        manager.run(ident)
+        one=wait(manager,ident)
+        assert one["completed_games"]==4 and one["round_current"]==2
+        manager.run(ident,auto=True)
+        done=wait(manager,ident)
+        assert done["status"]=="COMPLETED" and done["completed_games"]==16
+        games=[g for n in range(1,5) for g in manager.round_detail(ident,n)["games"]]
+        assert len({frozenset((g["white"],g["black"])) for g in games})==16
+        byes=[manager.round_detail(ident,n)["bye"]["slug"] for n in range(1,5)]
+        assert len(set(byes))==4
+        assert sum(r["points"] for r in done["standings"])==4*(4+1)
+        assert [r["points"] for r in done["standings"]]==sorted(
+            (r["points"] for r in done["standings"]),reverse=True)
+        # A new process reads the same tournament back from the receipts.
+        again=leagues.LeagueManager(tmp_path,tmp_path)
+        assert again.detail(ident)["standings"]==done["standings"]
+        actual,projected,rejected=leagues.verified_league_games(tmp_path)
+        assert (len(actual),len(projected),rejected)==(0,16,0)
+    finally:
+        manager.shutdown()
+
+
+def test_swiss_rejects_a_changed_result(tmp_path):
+    manager=leagues.LeagueManager(tmp_path,tmp_path)
+    ident=manager.create(swiss_config())["id"]
+    manager.run(ident,auto=True);wait(manager,ident)
+    receipt=next((tmp_path/"leagues"/ident/"receipts").glob("r001-*.json"))
+    data=json.loads(receipt.read_text())
+    data["result"]="0-1" if data["result"]!="0-1" else "1-0"
+    receipt.write_text(json.dumps(data))
+    with pytest.raises(ValueError):
+        manager.detail(ident)
+    manager.shutdown()
+
+
+@pytest.mark.parametrize("changes",[
+    {"rounds":1},{"rounds":6},{"rounds":True},{"rounds":"4"},
+    {"points":{"win":3,"draw":1,"loss":0}},
+])
+def test_swiss_configuration_limits(changes):
+    with pytest.raises(leagues.LeagueInput):
+        leagues.normalize_config({**swiss_config(),**changes})
+
+
+def test_rounds_only_exist_for_the_swiss():
+    with pytest.raises(leagues.LeagueInput):
+        leagues.normalize_config({**config(),"rounds":3})
+    assert "rounds" not in leagues.normalize_config(config())
+
+
+def test_swiss_start_order_follows_the_elo(tmp_path,monkeypatch):
+    from chesssim import arena
+    manager=arena.ArenaManager(tmp_path,tmp_path/"w")
+    try:
+        value=swiss_config()
+        elo={slug:2500+10*i for i,slug in enumerate(value["participants"])}
+        monkeypatch.setattr(arena,"rating_report",lambda *_a,**_k:{
+            "ratings":[{"slug":s,"rating":str(v)} for s,v in elo.items()]})
+        ident=manager.league_create(value)["id"]
+        assert manager.leagues.detail(ident)["config"]["participants"]==\
+            value["participants"][::-1]
+    finally:
+        manager.shutdown()

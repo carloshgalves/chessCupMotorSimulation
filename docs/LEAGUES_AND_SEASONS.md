@@ -14,6 +14,20 @@ Na criação, os quatro campos principais são nome, ritmo, formato e rótulo de
 - Ordem de desempate: **pontos**, **vitórias**, **confronto direto**, **Sonneborn–Berger**, **slug canônico**. O confronto direto entra no desempate apenas se **exatamente dois jogadores** estiverem empatados em pontos/vitórias **e todos os confrontos programados entre ambos estiverem concluídos**; em empate entre três ou mais, usa-se Sonneborn–Berger diretamente. SB soma os pontos finais dos adversários derrotados e metade dos pontos dos adversários contra os quais se empatou. Nenhum saldo de gols.
 - A coluna **Elo exp.** é um **indicador externo por modalidade**, consultado ao módulo já implementado de Elo experimental. Não é a pontuação da Liga; não altera o Elo e não é rating FIDE.
 
+## Campeonatos no sistema suíço
+
+A aba **Campeonatos** usa o mesmo quadro das Ligas e a mesma pasta (`leagues/`), com `format: "swiss"` e a chave `rounds`. As partidas entram no Elo, no histórico e na revisão como as das Ligas.
+
+- **Participantes e rodadas:** de 4 a 64, inclusive em número ímpar. O número recomendado de rodadas é `ceil(log2(n))` e o máximo é cerca de metade do campo, o que garante um emparceiramento sem confrontos repetidos.
+- **Ordem inicial:** Elo do ritmo escolhido, com sorteio entre iguais. A ordem e a semente ficam gravadas na criação.
+- **Emparceiramento** (`swiss.py`): sistema holandês da FIDE (C.04.3). Cada rodada só é emparceirada quando a anterior termina, a partir dos resultados. Nesta ordem de prioridade: ninguém se enfrenta duas vezes nem folga duas vezes; o máximo de pares dentro do mesmo grupo de pontos; menor diferença de pontos; preferências de cor; menos flutuações repetidas; e, dentro do grupo, a metade de cima contra a de baixo.
+- **Cores:** alternância e equilíbrio. A mesma cor três vezes seguidas, ou diferença maior que dois, só ocorre se não houver outro emparceiramento ou, na última rodada, entre os líderes.
+- **Folga:** com número ímpar, um enxadrista folga por rodada e recebe 1 ponto.
+- **Pontuação:** 1, ½ e 0, fixa. **Desempates:** Buchholz sem o pior adversário, Buchholz, Sonneborn–Berger, vitórias e ordem inicial.
+- **Simplificação conhecida:** os critérios C18 a C21, que refinam a diferença de pontos de quem flutua repetidamente, não são aplicados. O programa não é um emparceirador homologado pela FIDE.
+
+Ao abrir um campeonato, o emparceiramento é recalculado a partir dos recibos. Um resultado alterado invalida o campeonato.
+
 ## Modos de execução e proveniência
 
 **engine_full:** usa um **Rodent IV instalado**, os perfis registrados e \`python-chess\`, um jogo por vez. A temporada congela os hashes do executável e de todos os arquivos de perfil no início da execução; se qualquer um mudar, a retomada da temporada é recusada até uma decisão humana. Cada jogo concluído ganha um PGN e recibo com SHA-256, resultado, termo de encerramento, jogadores, relógio, versão efetiva do motor/perfil (hash), modo e timestamps. **Sem perfil UCI real, a execução é recusada; não há lances ou PGNs fictícios**.
