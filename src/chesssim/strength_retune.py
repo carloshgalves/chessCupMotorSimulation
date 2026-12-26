@@ -21,7 +21,9 @@ from .cp_checkpoints import Paused
 from .measured_calibration import save
 from .qualified_runtime import assets
 
-# Registered on 2026-12-25, before any measurement of this round.
+# Registered on 2026-12-25 and amended the same day, before any confirmation
+# position was measured: the first training rows showed the starting budgets
+# to be too weak, so the prior of the correction now comes from those rows.
 RETUNE = {
     "schema": se.SCHEMA + "-retune",
     "base_criterion_sha256": se.CRITERION_SHA256,
@@ -30,8 +32,20 @@ RETUNE = {
     "start": "per phase, the budget where the pooled engine curve meets the player's loss estimated by a "
              "three-phase random-effects model of 51 players",
     "training_positions_per_phase": 900,
-    "budget_rule": "gap measured at the start, weighted by precision with the model's expectation of zero, moved "
-                   "along the pooled curve; peak positions alone when a phase has at least 150",
+    "budget_rule": "gap measured at the start, weighted by precision with a prior and moved along the pooled "
+                   "curve; peak positions alone when a phase has at least 150",
+    "prior": "expected gap of the plan plus the mean deviation from it seen in the training rows of all players; "
+             "its spread is the true spread of those deviations between players, never below 0.2; a "
+             "phase with fewer than 8 measured players gets no shift and a spread of 0.5, so that the player's "
+             "own measurement decides",
+    "prior_min_players": 8,
+    "opening_node_ceiling": 10_000_000,
+    "opening_curve": "beyond 5 million nodes the pooled curve keeps the slope of its last doubling; the other "
+                     "phases stay within 5 million",
+    "carried_training": "rows of the interrupted first launch, same panel, recipe and engines, pinned by digest",
+    "weakness_rule": "no pass while the pooled point of any phase shows the engine more than 0.5 weaker than "
+                     "the player; it only adds to the margins of CRITERION",
+    "weakest_phase_point": rv.WEAKEST_PHASE_POINT,
     "confirmation_positions_per_phase": 1200,
     "confirmation": "positions never measured nor exposed, from games disjoint from the training games, outside "
                     "every earlier TEST set and outside the diagnostic; peak first and never outnumbered, and "
@@ -48,6 +62,17 @@ RETUNE_SHA256 = sha256(json.dumps(RETUNE, sort_keys=True).encode()).hexdigest()
 
 
 # -------------------------------------------------------------------- budget
+
+def extend(curve):
+    """The pooled opening curve up to the higher ceiling of this round."""
+    (a, b), (x, y), top = curve["nodes"][-2:], curve["loss"][-2:], RETUNE["opening_node_ceiling"]
+    last = y - (x - y) / (log2(b) - log2(a)) * (log2(top) - log2(b))
+    return {"nodes": [*curve["nodes"], top], "loss": [*curve["loss"], last]}
+
+
+def rounded(cap):
+    return int(round(cap, -3)) if cap < 1_000_000 else int(round(cap, -4))
+
 
 def curve_loss(curve, cap):
     """Pooled engine loss at ``cap`` nodes, interpolated in log nodes."""
@@ -67,23 +92,28 @@ def curve_cap(curve, target):
         return nodes[0], "LOWEST_TESTED"
     for (a, b), (x, y) in zip(zip(nodes, nodes[1:]), zip(loss, loss[1:])):
         if x > y and target >= y:
-            return rv.clip(2 ** (log2(a) + (x - target) / (x - y) * (log2(b) - log2(a)))), None
+            return rounded(2 ** (log2(a) + (x - target) / (x - y) * (log2(b) - log2(a)))), None
     return nodes[-1], "HIGHEST_TESTED"
 
 
-def tune(rows, own, curves):
+def clustered_gap(rows):
+    """Human minus engine loss, with the variance clustered by game."""
+    games = defaultdict(list)
+    for r in rows:
+        games[r["game"]].append(r["scores"]["human"]["wp_loss"] - r["scores"]["start"]["wp_loss"])
+    gap = sum(map(sum, games.values())) / len(rows)
+    return gap, sum((sum(v) - gap * len(v)) ** 2 for v in games.values()) / len(rows) ** 2
+
+
+def tune(rows, own, curves, prior):
     """One correction of the starting budgets from the training games."""
     result = {}
     for p in cp.PHASES:
         usable = [r for r in rows if r["stable"] and r["phase"] == p]
         peak = [r for r in usable if r["peak"]]
         used = peak if len(peak) >= rv.REVISION["peak_only_from"] else usable
-        games = defaultdict(list)
-        for r in used:
-            games[r["game"]].append(r["scores"]["human"]["wp_loss"] - r["scores"]["start"]["wp_loss"])
-        gap = sum(map(sum, games.values())) / len(used)
-        variance = sum((sum(v) - gap * len(v)) ** 2 for v in games.values()) / len(used) ** 2
-        start, expected, spread = own["start"][p], own["expected_gap"][p], own["model_sd"][p]
+        gap, variance = clustered_gap(used)
+        start, expected, spread = own["start"][p], own["expected_gap"][p] + prior[p]["shift"], prior[p]["sd"]
         weight = spread ** 2 / (spread ** 2 + variance)
         best = expected + weight * (gap - expected)
         cap, bound = curve_cap(curves[p], curve_loss(curves[p], start) + best)
@@ -91,6 +121,37 @@ def tune(rows, own, curves):
                      "peak_only": used is peak, "gap": gap, "standard_error": sqrt(variance), "weight": weight,
                      "gap_used": best}
     return result
+
+
+# ---------------------------------------------------------- carried training
+
+def read_seed(folder):
+    """Training rows of the interrupted launch, with their hash chain checked."""
+    rows = {}
+    for path in sorted(Path(folder).glob("training-s*.jsonl")):
+        lines = path.read_bytes().split(b"\n")[:-1]  # drops a row cut by the interruption
+        previous = json.loads(lines[0])["binding"] if lines else None
+        for line in lines[1:]:
+            record = json.loads(line)
+            if record["previous"] != previous or record["hash"] != cp.digest([previous, record["row"]]):
+                raise ValueError("Carried journal hash mismatch: " + path.name)
+            previous = record["hash"]
+            rows[record["row"]["id"]] = record["row"]
+    return rows
+
+
+def carried(folder, training, own):
+    seed = own.get("seed")
+    if not seed:
+        return {}
+    rows = read_seed(folder)
+    if len(rows) != seed["rows"] or cp.digest(rows) != seed["sha256"]:
+        raise ValueError("Carried training rows differ from the plan")
+    wanted = [r for r in training if r["id"] in rows]
+    if len(wanted) != len(rows):
+        raise ValueError("Carried training rows outside the panel")
+    se.verify_measured([rows[r["id"]] for r in wanted], wanted, {"start": None}, {"start"}, se.REF_DEPTHS)
+    return rows
 
 
 # -------------------------------------------------------------------- panels
@@ -152,8 +213,9 @@ def load_plan(path):
     plan = se.load_plan(path)
     if plan.get("retune_sha256") != RETUNE_SHA256:
         raise ValueError("Plan was not frozen with this retune")
+    curves = {**plan["curves"], "opening": extend(plan["curves"]["opening"])}
     for spec in plan["players"].values():
-        spec["curves"] = plan["curves"]
+        spec["curves"], spec["prior"] = curves, plan["prior"]
     return plan
 
 
@@ -170,6 +232,7 @@ def stages(args, slug, spec, identity, used):
     if sha256(raw).hexdigest() != spec["profile_sha256"]:
         raise ValueError("Profile bytes changed")
     training, fresh = panels["training"], panels["confirmation"]
+    known = carried(state / "seed", training, own)
     start = {p: {"depth": se.LADDER_DEPTH, "cap": own["start"][p]} for p in cp.PHASES}
 
     def support(rows):
@@ -185,7 +248,7 @@ def stages(args, slug, spec, identity, used):
               "untouched_games_support": support([r for r in fresh if r["untouched"]]),
               "years": [min(r["year"] for r in fresh), max(r["year"] for r in fresh)],
               "profile_sha256": spec["profile_sha256"], "profile_base64": spec["profile_base64"],
-              "provisional": spec.get("provisional", False), "engine_sha256": cp.RODENT_HASHES["rodent"],
+              "carried_training": own.get("seed"), "provisional": spec.get("provisional", False), "engine_sha256": cp.RODENT_HASHES["rodent"],
               "stockfish_sha256": cp.STOCKFISH_SHA}
     if args.preflight:
         probe = [next(r for r in training if r["phase"] == p) for p in cp.PHASES]
@@ -195,9 +258,14 @@ def stages(args, slug, spec, identity, used):
         save(state / "preflight.json", report)
         return report
 
-    budgets = rv.locked(state / "selection.json", identity, lambda: tune(
-        rv.measure(slug, "training", training, {"player": raw}, {"start": ("player", start)}, {"start"},
-                   args, identity), own, spec["curves"]))
+    def trained():
+        rest = [r for r in training if r["id"] not in known]
+        new = rv.measure(slug, "training", rest, {"player": raw}, {"start": ("player", start)}, {"start"},
+                         args, identity) if rest else []
+        rows = {**known, **{r["id"]: r for r in new}}
+        return tune([rows[r["id"]] for r in training], own, spec["curves"], spec["prior"])
+
+    budgets = rv.locked(state / "selection.json", identity, trained)
     recipes = {p: {"depth": budgets[p]["depth"], "cap": budgets[p]["cap"]} for p in cp.PHASES}
     print("SEQ_LOCKED", slug, json.dumps(recipes, sort_keys=True), flush=True)
     rows = rv.measure(slug, "confirm", fresh, {"player": raw},
@@ -206,6 +274,7 @@ def stages(args, slug, spec, identity, used):
     stats = {"pooled": se.confirmation_stats(rows, level=level)}
     decision = se.decide(stats["pooled"])
     stats["peak"] = se.peak_decision(decision, rows, level)
+    rv.bar_weak(stats["pooled"], decision)
     report.update(selection=budgets, recipe=["Seq" + spec["profile_sha256"][:16], recipes],
                   confirmation=stats, decision=decision)
     if decision["outcome"] != "FAIL":
@@ -215,7 +284,34 @@ def stages(args, slug, spec, identity, used):
     return report
 
 
-def retune_plan(frozen, corpus, model):
+def training_prior(players, seeds):
+    """Mean and true spread, between players, of the measured deviations."""
+    result = {}
+    for p in cp.PHASES:
+        found = []
+        for slug, rows in seeds.items():
+            usable = [r for r in rows.values() if r["stable"] and r["phase"] == p]
+            peak = [r for r in usable if r["peak"]]
+            used = peak if len(peak) >= rv.REVISION["peak_only_from"] else usable
+            if len(used) < rv.REVISION["peak_only_from"]:
+                continue
+            gap, variance = clustered_gap(used)
+            found.append((gap - players[slug]["expected_gap"][p], variance))
+        if len(found) < RETUNE["prior_min_players"]:
+            result[p] = {"shift": 0.0, "sd": 0.5, "players": len(found)}
+            continue
+        weights = [1 / v for _, v in found]
+        mean = sum(w * g for w, (g, _) in zip(weights, found)) / sum(weights)
+        excess = sum(w * (g - mean) ** 2 for w, (g, _) in zip(weights, found)) - len(found) + 1
+        spread = max(0, excess / (sum(weights) - sum(w * w for w in weights) / sum(weights)))
+        weights = [1 / (v + spread) for _, v in found]
+        shift = sum(w * g for w, (g, _) in zip(weights, found)) / sum(weights)
+        result[p] = {"shift": round(shift, 4), "sd": round(max(.2, sqrt(spread)), 4), "players": len(found),
+                     "shift_error": round(1 / sqrt(sum(weights)), 4)}
+    return result
+
+
+def retune_plan(frozen, corpus, model, seeds, runs):
     players = {}
     for slug, own in sorted(model["players"].items()):
         if slug not in assets() or own["previous_status"] not in ("FAIL", "INCONCLUSIVE"):
@@ -224,10 +320,13 @@ def retune_plan(frozen, corpus, model):
         players[slug] = {**{k: v for k, v in frozen["players"][slug].items() if k != "frozen_recheck"},
                          "extension": {"source": {"file": record["source_file"].removesuffix(".zip"),
                                                   "url": record["url"], "pgn_sha256": record["pgn_sha256"]}},
-                         "retune": own}
+                         "retune": {**own, **({"seed": {**runs[slug], "rows": len(seeds[slug]),
+                                                        "sha256": cp.digest(seeds[slug])}}
+                                              if seeds.get(slug) else {})}}
     return {"schema": RETUNE["schema"] + "-plan", "criterion_sha256": se.CRITERION_SHA256,
             "extension_sha256": se.EXTENSION_SHA256, "retune_sha256": RETUNE_SHA256,
-            "model": model["model"], "curves": model["curves"], "players": players}
+            "model": model["model"], "curves": model["curves"],
+            "prior": training_prior(model["players"], seeds), "players": players}
 
 
 def main():
@@ -237,11 +336,15 @@ def main():
     pl.add_argument("--frozen", type=Path, default=Path("docs/evidence/strength-equivalence-frozen-plan.json"))
     pl.add_argument("--corpus", type=Path, required=True, help="Folder with <slug>.source.json")
     pl.add_argument("--model", type=Path, required=True)
+    pl.add_argument("--seeds", type=Path, required=True, help="Folder with <slug>/training-s*.jsonl")
+    pl.add_argument("--seed-runs", type=Path, required=True, help="JSON: player -> run, artifact")
     pl.add_argument("--output", type=Path, required=True)
     rv.run_arguments(sub.add_parser("run"))
     args = parser.parse_args()
     if args.action == "plan":
-        save(args.output, retune_plan(se.load_plan(args.frozen), args.corpus, cp.load(args.model)))
+        runs = cp.load(args.seed_runs)
+        save(args.output, retune_plan(se.load_plan(args.frozen), args.corpus, cp.load(args.model),
+                                      {s: read_seed(args.seeds / s) for s in runs}, runs))
         return
     try:
         result = rv.run(args, load_plan, stages, RETUNE_SHA256, registry=True)

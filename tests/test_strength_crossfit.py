@@ -47,14 +47,15 @@ def test_rules_are_frozen_and_keep_the_criterion():
 
 def test_plan_is_bound_to_the_frozen_rules():
     plan = cf.load_plan(PLAN)["players"]
-    assert set(plan) == {"morphy", "staunton"} and not set(plan) & set(assets())
+    assert set(plan) == {"euwe", "kosteniuk", "morphy", "staunton", "zukertort"} and not set(plan) & set(assets())
     for spec in plan.values():
         own = spec["crossfit"]
         assert str(own["attempt"]) in cf.CROSSFIT["interval_level_by_attempt"]
         assert set(own["variants"]) <= set(cf.SHARES)
         assert sha256(base64.b64decode(spec["profile_base64"])).hexdigest() == spec["profile_sha256"]
-        for caps in own["grid"].values():
-            assert caps == sorted(set(caps)) and se.NODE_FLOOR <= caps[0] and caps[-1] <= se.NODE_CEILING
+        for phase, caps in own["grid"].items():
+            ceiling = 2 * se.NODE_CEILING if phase == "opening" else se.NODE_CEILING
+            assert caps == sorted(set(caps)) and se.NODE_FLOOR <= caps[0] and caps[-1] <= ceiling
 
 
 def test_folds_keep_games_whole():

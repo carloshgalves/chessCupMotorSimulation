@@ -228,6 +228,8 @@ def stages(args, slug, spec, identity, _used):
     rows = strength("strength", panel, wanted)
     result = rv.locked(state / "selection.json", identity, lambda: crossfit(rows, style, names, grid, level))
     final, decision = result["final"], dict(result["decision"])
+    for stats in (result["confirmation"], result["final_check"]):
+        rv.bar_weak(stats["pooled"], decision)
     raw = profiles[final["variant"]]
     profile = sha256(raw).hexdigest()
     report.update(
@@ -244,8 +246,9 @@ def stages(args, slug, spec, identity, _used):
     return report
 
 
-def crossfit_plan(revision, folder, runs, grids, variants):
-    players = {}
+def crossfit_plan(revision, folder, runs, grids, variants, base=None):
+    """Plan entries for ``runs``; players already frozen in ``base`` stay as they are."""
+    players = dict(base or {})
     for slug, run_id in sorted(runs.items()):
         raw = (Path(folder) / slug / "report.json").read_bytes()
         report = json.loads(raw)
@@ -253,11 +256,16 @@ def crossfit_plan(revision, folder, runs, grids, variants):
                 or report["status"] not in ("FAIL", "INCONCLUSIVE") or slug in assets()):
             raise ValueError("Not eligible for the cross-validation: " + slug)
         spec = {k: v for k, v in revision["players"][slug].items() if k != "revision"}
+        if base is not None:
+            # Later entries start from the profile that the revision chose.
+            spec.update(profile_base64=report["profile_base64"], profile_sha256=report["profile_sha256"])
         players[slug] = {**spec, "crossfit": {
             "attempt": report["attempt"] + 1, "previous_status": report["status"], "previous_run": run_id,
-            "previous_report_sha256": sha256(raw).hexdigest(), "grid": grids[slug], "variants": variants[slug]}}
+            "previous_report_sha256": sha256(raw).hexdigest(), "grid": grids[slug], "variants": variants[slug],
+            **({"profile_from_revision": report["selection"]["variant"]} if base is not None else {})}}
     return {"schema": CROSSFIT["schema"] + "-plan", "criterion_sha256": se.CRITERION_SHA256,
-            "extension_sha256": se.EXTENSION_SHA256, "crossfit_sha256": CROSSFIT_SHA256, "players": players}
+            "extension_sha256": se.EXTENSION_SHA256, "crossfit_sha256": CROSSFIT_SHA256,
+            "players": dict(sorted(players.items()))}
 
 
 def main():
@@ -267,13 +275,15 @@ def main():
     pl.add_argument("--revision", type=Path, default=Path("docs/evidence/strength-equivalence-revision-plan.json"))
     pl.add_argument("--reports", type=Path, required=True, help="Folder with <slug>/report.json")
     pl.add_argument("--settings", type=Path, required=True, help="JSON: player -> run, grid, variants")
+    pl.add_argument("--base", type=Path, help="Frozen plan whose players are kept and extended")
     pl.add_argument("--output", type=Path, required=True)
     rv.run_arguments(sub.add_parser("run"))
     args = parser.parse_args()
     if args.action == "plan":
         chosen = cp.load(args.settings)
         runs, grids, variants = ({s: v[k] for s, v in chosen.items()} for k in ("run", "grid", "variants"))
-        save(args.output, crossfit_plan(rv.load_plan(args.revision), args.reports, runs, grids, variants))
+        save(args.output, crossfit_plan(rv.load_plan(args.revision), args.reports, runs, grids, variants,
+                                         load_plan(args.base)["players"] if args.base else None))
         return
     try:
         result = rv.run(args, load_plan, stages, CROSSFIT_SHA256)

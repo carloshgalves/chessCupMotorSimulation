@@ -35,6 +35,9 @@ GROUPS = {"mobility": ("OwnMobility", "OppMobility", "Outposts"),
 VARIANTS = {"anchor": (1, 1, 1), "soft": (.5, .5, .5), "strong": (1.25, 1.25, 1.25),
             "no-mobility": (0, 1, 1), "no-attack": (1, 0, 1), "no-structure": (1, 1, 0)}
 DEFAULT_REFERENCE = {"depths": list(se.REF_DEPTHS), "cap": se.REFERENCE_NODE_CAP}
+# Set by the maintainer's order of 2026-12-25: stricter than the margin of 1.0
+# of CRITERION, and only on the weak side.
+WEAKEST_PHASE_POINT = -0.5
 LEVELS = {"low": 0.25, "mid": 1.0, "high": 4.0}
 
 # Registered on 2026-12-25, before any measurement of this round.
@@ -373,6 +376,14 @@ def run(args, loader=None, stages=None, seal=REVISION_SHA256, registry=False):
             return (stages or _stages)(args, slug, plan["players"][slug], identity, exclusions.get(slug, {}))
         finally:
             timer.cancel()
+
+
+def bar_weak(stats, decision):
+    """No pass while a phase shows the engine well below the player."""
+    weak = ["WEAK_" + p.upper() for p in cp.PHASES if stats["point"]["phase"][p] < WEAKEST_PHASE_POINT]
+    decision["weak"] = sorted({*decision.get("weak", []), *weak})
+    if weak and decision["outcome"] == "PRODUCT_PASS":
+        decision["outcome"] = "INCONCLUSIVE"
 
 
 def clock_check(args, slug, prior, data, raw, recipes, identity, report, decision):

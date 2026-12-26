@@ -75,6 +75,15 @@ jobs:
         run: |
           [[ "$PLAYER" =~ ^[a-z-]+$ && "$PLAN" =~ ^strength-equivalence(-frozen|-extension|-revision|-crossfit|-retune)?$ ]]
           echo "previous=$((SEGMENT-1))" >> "$GITHUB_OUTPUT"
+          # Training rows of an interrupted launch, named and pinned by the plan.
+          python - >> "$GITHUB_OUTPUT" <<'PY'
+          import json, os, re
+          plan = json.load(open(f"docs/evidence/{os.environ['PLAN']}-plan.json"))
+          seed = plan["players"].get(os.environ["PLAYER"], {}).get("retune", {}).get("seed")
+          if seed and os.environ["SEGMENT"] == "1":
+              assert re.fullmatch(r"seq-strength-equivalence-retune-[a-z-]+-s[1-7]", seed["artifact"])
+              print(f"seed_run={int(seed['run'])}\nseed_artifact={seed['artifact']}")
+          PY
           if [[ "$MODE" == resume ]]; then
             [[ "$RESUME_RUN" =~ ^[0-9]+$ && "$SOURCE_REF" =~ ^[0-9a-f]{40}$ ]]
             [[ "$(git -C v1-source rev-parse HEAD)" == "$SOURCE_REF" ]]
@@ -107,11 +116,19 @@ jobs:
           path: resume-segments
           run-id: ${{ inputs.resume_run }}
           github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        if: steps.setup.outputs.seed_run != ''
+        with:
+          name: ${{ steps.setup.outputs.seed_artifact }}
+          path: seed-segment
+          run-id: ${{ steps.setup.outputs.seed_run }}
+          github-token: ${{ github.token }}
       - name: Calibrate
         id: calibrate
         run: |
           root=$PWD src=$PWD
           mkdir -p state
+          if [[ -d seed-segment ]]; then mkdir -p state/seed; cp seed-segment/training-s*.jsonl state/seed/; fi
           # Older runs named artifacts seq-<player>-sN; keep only this player's.
           keep() { [[ "$(basename "$1")" =~ ^seq-(strength-equivalence-(extension-)?)?$PLAYER-s[1-7]$ ]]; }
           for d in v1-segments/*/ resume-segments/*/; do [[ -d "$d" ]] && ! keep "$d" && rm -rf "$d"; done

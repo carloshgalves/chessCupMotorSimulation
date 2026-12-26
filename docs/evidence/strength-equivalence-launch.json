@@ -1,19 +1,10 @@
 {
  "mode": "run",
- "plan": "retune",
+ "plan": "crossfit",
  "players": [
-  "anderssen",
-  "botvinnik",
-  "karpov",
-  "kasparov",
-  "larsen",
-  "lasker",
-  "nimzowitsch",
-  "reti",
-  "rubinstein",
-  "steinitz",
-  "tal",
-  "tarrasch"
+  "euwe",
+  "kosteniuk",
+  "zukertort"
  ],
- "note": "Computed per-phase budgets for the registry engines whose diagnostic was FAIL; margins unchanged, registry untouched"
+ "note": "Cross-validation for three more pending players with few games; margins unchanged"
 }
