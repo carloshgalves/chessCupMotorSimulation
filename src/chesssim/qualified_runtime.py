@@ -45,7 +45,7 @@ def asset_node_cap(asset):
 
 def node_caps(resources, slugs):
     """Validate frozen per-player budgets, including legacy uniform snapshots."""
-    registry = assets()
+    registry = _registry()
     expected = {slug: asset_node_cap(registry[slug]) for slug in slugs}
     recorded = resources.get("node_caps")
     if recorded is None:
@@ -78,7 +78,7 @@ def asset_phase_recipes(asset):
 
 def phase_recipes(resources, slugs):
     """Validate recorded per-phase budgets against the frozen registry."""
-    registry = assets()
+    registry = _registry()
     expected = {s: asset_phase_recipes(registry[s]) for s in slugs}
     recorded = resources.get("phase_recipes") or {}
     if any(recorded.get(s) != v for s, v in expected.items()):
@@ -193,6 +193,23 @@ def assets():
                 or not a.get("alias")):
             raise ValueError("Incomplete reviewed release: " + slug)
     return result
+
+
+_checked = (None, None)
+
+
+def _registry():
+    """The checked registry, read again only when its file changes.
+
+    Every saved game is validated against it, so parsing it each time made
+    history checks compete with the clocks of simultaneous games. Read-only.
+    """
+    global _checked
+    stat = files("chesssim.data").joinpath("qualified_game_assets.json").stat()
+    key = (assets, stat.st_ino, stat.st_size, stat.st_mtime_ns)
+    if _checked[0] != key:
+        _checked = (key, assets())
+    return _checked[1]
 
 
 SLUGS = frozenset(assets())
@@ -430,7 +447,7 @@ def headers(game, white, black, resources, seed, number):
 
 def verify_headers(game, white, black, resources, seed, number):
     import chess.pgn
-    registry = assets()
+    registry = _registry()
     node_caps(resources, (white, black))
     if (resources.get("personality_mode") != MODE or resources.get("version") != VERSION):
         raise ValueError("Snapshot homologado inválido")

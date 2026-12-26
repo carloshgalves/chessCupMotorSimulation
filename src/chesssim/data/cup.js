@@ -121,7 +121,7 @@
     }
     state.presets=presets;
     state.players=arena.players;
-    state.busy=Boolean(arena.busy);
+    state.busy=Boolean(arena.solo_busy);
     setPreset(state.createPreset,true);
   }
   async function load(force=false){
@@ -137,7 +137,7 @@
       if(version!==state.version||state.view==="none")return;
       const oldBusy=state.busy;
       state.cups=listing.cups;
-      state.busy=Boolean(arena.busy);
+      state.busy=Boolean(arena.solo_busy);
       if(!state.id||!state.cups.some(x=>x.id===state.id)){
         state.id=state.cups[0]?.id||null;
         state.selectedMatch=null;state.selectedWomanGameId=null;
@@ -235,7 +235,9 @@
   }
   const roundTitle=(number,count)=>count===1?"Final":count===2?"Semifinais":
     count===4?"Quartas de final":number===1?"Primeira rodada":"Rodada "+number;
-  const matchStatus=match=>match.winner?"✓ "+name(match.winner):
+  const live=()=>state.detail?.live||[];
+  const isLive=match=>Boolean(match.next_game&&live().includes(match.next_game.id));
+  const matchStatus=match=>match.winner?"✓ "+name(match.winner):isLive(match)?"● Ao vivo":
     match.status==="WAITING"?"Aguardando":match.games.length?"Em disputa":"A jogar";
   // What the user could ask for next, besides the natural order of the Cup.
   function chosenGame(){
@@ -280,7 +282,7 @@
     $("cup-progress-matches").textContent=
       data.completed_matches+"/"+data.total_matches;
     $("cup-progress-games").textContent=String(data.completed_games);
-    $("cup-progress-running").textContent=String(data.status==="RUNNING"?1:0);
+    $("cup-progress-running").textContent=String(live().length);
     $("cup-export-json").disabled=state.commandPending;
     $("cup-export-pgn").disabled=state.commandPending||data.available_pgn===0;
     const retired=data.execution_mode==="engine_full"&&data.config.personality_mode!=="qualified";
@@ -290,14 +292,17 @@
     $("cup-run").disabled=!mayRun;
     $("cup-run-warning").textContent=retired&&data.status!=="COMPLETED"?
       "Criada em uma versão anterior. Você pode rever as partidas, mas não continuar esta Copa.":
-      data.status==="RUNNING"?(data.pause_requested?"Vai parar ao fim desta partida.":
-        "Ao fim de cada partida, a próxima começa sozinha."):"";
+      data.status==="RUNNING"?(data.pause_requested?live().length>1?"Vai parar quando as partidas ao vivo terminarem.":
+        "Vai parar ao fim desta partida.":
+        !live().length?"Todas as vagas estão ocupadas. Começa assim que uma partida de outro torneio terminar.":
+        "As próximas partidas começam sozinhas."):"";
     $("cup-run").hidden=data.status==="COMPLETED";
     $("cup-run").textContent=data.status==="RUNNING"?"● Copa em andamento":
       data.completed_games?"▶ Continuar Copa":"▶ Começar Copa";
     const chosen=retired?null:chosenGame();
     const running=data.status==="RUNNING";
-    const special=chosen&&chosen.game!==(running?data.current_game:data.next_game?.id);
+    const special=chosen&&!live().includes(chosen.game)&&
+      (running||chosen.game!==data.next_game?.id);
     $("cup-run-match").hidden=!special;
     $("cup-run-match").disabled=state.commandPending||!token||
       (running?data.pause_requested:!mayRun);
@@ -511,7 +516,8 @@
         const card=node("button","cup-bracket-game");
         card.type="button";
         card.setAttribute("aria-pressed",String(match.id===state.selectedMatch));
-        card.appendChild(node("span","cup-bracket-match-id",matchTitle(match)));
+        card.classList.toggle("live",isLive(match));
+        card.appendChild(node("span","cup-bracket-match-id",(isLive(match)?"● ":"")+matchTitle(match)));
         const scores=matchScores(match);
         for(let i=0;i<2;i++){
           const line=node("span","cup-bracket-line");
@@ -563,7 +569,7 @@
           });
           card.append(node("small",null,"Rodada "+round.round),
                       node("span",null,name(game.white)+" × "+name(game.black)),
-                      node("strong",null,game.result||"A jogar"));
+                      node("strong",null,game.result||(live().includes(game.id)?"● Ao vivo":"A jogar")));
           box.appendChild(card);
         }
       }
@@ -888,8 +894,8 @@
     const id=state.id;
     const start=await post("/api/cups/"+id+"/run",body);
     state.lastRun={id};
-    note(start.queued?(state.detail?.format==="double_round_robin"?"Esta partida será a próxima.":
-      "Este confronto começa assim que o atual tiver um vencedor."):"");
+    note(start.queued?(state.detail?.format==="double_round_robin"?"Esta partida começa assim que abrir uma vaga.":
+      "Este confronto começa assim que abrir uma vaga."):"");
   });
   $("cup-run").addEventListener("click",()=>play({}));
   $("cup-run-match").addEventListener("click",()=>{
@@ -925,7 +931,12 @@
     setPane("matches");
   }
   $("cup-open-match").addEventListener("click",viewMatch);
-  $("cup-observe").addEventListener("click",()=>{if(state.id)window.CompetitionObserver.open("cups",state.id);});
+  $("cup-observe").addEventListener("click",()=>{
+    if(!state.id)return;
+    // The selected pairing, when it is being played; otherwise any live game.
+    const game=chosenGame()?.game;
+    window.CompetitionObserver.open("cups",state.id,live().includes(game)?game:null);
+  });
   $("cup-performance-link").addEventListener("click",()=>{
     const slug=$("cup-performance-link").dataset.player;
     if(slug&&/^[a-z0-9-]+$/.test(slug)){

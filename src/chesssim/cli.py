@@ -252,6 +252,9 @@ def main(argv: list[str] | None = None) -> int:
                        help="Biblioteca local de personagens fictícios da #63 (consulta, não jogável)")
     arena.add_argument("--max-game-wall-seconds", type=float, default=3600,
                        help="Limite de duração operacional por partida")
+    arena.add_argument("--parallel-games", type=int,
+                       help="Partidas simultâneas somando Copas, Ligas e Campeonatos, "
+                            "de 1 a 8 (padrão: até 6, conforme o processador)")
 
     watch = sub.add_parser("watch", help="Tabuleiro local ao vivo para torneio ou duelo")
     watch.add_argument("--run", type=Path, required=True,
@@ -1321,7 +1324,8 @@ def main(argv: list[str] | None = None) -> int:
             from .arena import serve
             serve(rodent_root(args), args.out, port=args.port,
                   custom_library=args.custom_library,
-                  max_game_wall_seconds=args.max_game_wall_seconds)
+                  max_game_wall_seconds=args.max_game_wall_seconds,
+                  parallel_games=args.parallel_games)
         elif args.command == "watch":
             from .live_board import serve
             serve(args.run, port=args.port, quality_report=args.quality_report)

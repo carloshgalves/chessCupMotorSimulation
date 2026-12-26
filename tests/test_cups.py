@@ -551,13 +551,14 @@ def test_a_pairing_can_be_queued_while_the_cup_is_running(manager,monkeypatch):
         assert manager.detail(ident)["queued"]==second
         # The pairing being played is still undecided, so the queue keeps waiting.
         computed=manager._state(manager._manifest(ident))
-        first=computed["next_game"]
-        assert manager._after(computed,first)["id"]==first["id"]
-        assert manager._queued==second
-        # Once it has a winner, the queued pairing starts and leaves the queue.
-        computed["bracket"][0]["matches"][0]["next_game"]=None
-        assert manager._after(computed,first)["match_id"]==second
-        assert manager._queued is None
+        idle=cups.Session(ident,auto=True)
+        idle.queued=second
+        first=computed["bracket"][0]["matches"][0]
+        first["games"].append({"finished_utc":"2026-01-01T00:00:00+00:00"})
+        assert manager._pick(idle,computed)["match_id"]==first["id"]
+        # Once it has a winner, the queued pairing starts.
+        first["next_game"]=None
+        assert manager._pick(idle,computed)["match_id"]==second
     finally:
         manager.pause(ident);manager.pause(ident)
         await_game(manager,ident)
@@ -583,10 +584,10 @@ def test_a_tie_goes_through_every_tiebreak_before_the_queued_pairing(manager,mon
     scripted(monkeypatch,"r01-m01")
     ident=manager.create(settings(players=FOUR))["id"]
     original=manager._play_game
-    def queue_during_first_game(ident,spec,*args):
+    def queue_during_first_game(session,spec):
         if spec["id"]=="r01-m01-s0-g1":
             manager.run(ident,match="r01-m02",auto=True)
-        return original(ident,spec,*args)
+        return original(session,spec)
     monkeypatch.setattr(manager,"_play_game",queue_during_first_game)
     manager.run(ident,auto=True)
     order=played(await_game(manager,ident))

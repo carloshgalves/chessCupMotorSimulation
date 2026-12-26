@@ -19,6 +19,7 @@ import chess.pgn
 
 from .catalog import find_player, load_roster
 from .endgame import MAX_PLIES, proven_outcome
+from .game_slots import GameSlots, Session
 from .matches import _play_one, _atomic_text, file_hash, validate
 from .qualified_runtime import MODE, RETIRED, UNAVAILABLE, is_retired, new_event, resolve as resolve_qualified, validate_mode, verify_headers, verify_openings
 from .peak_windows import CLOCK_PRESETS
@@ -294,7 +295,8 @@ def default_engine_runner(root: Path, match: dict, config: dict,
 
 
 class LeagueManager:
-    def __init__(self, root: Path, workspace: Path, *, runner=None):
+    def __init__(self, root: Path, workspace: Path, *, runner=None,
+                 slots: GameSlots | None = None):
         self.root = root
         self.workspace = workspace
         self.folder = workspace / "leagues"
@@ -305,10 +307,8 @@ class LeagueManager:
         self.observer = Observer()
         self.runner = runner or default_engine_runner
         self._lock = RLock()
-        self._thread: Thread | None = None
-        self._active: str | None = None
-        self._stop = Event()
-        self._abort = Event()
+        self.slots = slots or GameSlots()
+        self._sessions: dict[str, Session] = {}
         self._shutdown = Event()
         # Repeated league polls must not reparse thousands of PGNs.
         # Stat changes invalidate the cache; export forces full verification.
@@ -331,7 +331,7 @@ class LeagueManager:
     @property
     def busy(self) -> bool:
         with self._lock:
-            return self._active is not None
+            return bool(self._sessions)
 
     def _dir(self, ident: str) -> Path:
         if type(ident) is not str or not ID_RX.fullmatch(ident):
@@ -631,6 +631,8 @@ class LeagueManager:
     def detail(self, ident: str, *, compact: bool = False) -> dict:
         with self._lock:
             state = self._load(ident)
+            session = self._sessions.get(ident)
+            live = list(session.games) if session else []
             config = state["config"]
             entries = self._ledger(state)
             rounds, byes = planned_rounds(config, _results(entries))
@@ -649,10 +651,9 @@ class LeagueManager:
                 "total_games": total, "completed_games": complete,
                 "pending_games": total-complete,
                 "rounds_total": rounds_total, "round_current": min(current_idx+1,len(rounds)),
-                "running_games": 1 if self._active == ident and
-                            state["current_match"] is not None else 0,
+                "running_games": len(live), "live": live,
                 "message": state.get("message"),
-                "pause_requested": self._active == ident and self._stop.is_set(),
+                "pause_requested": session is not None and session.hold.is_set(),
             }
             if compact:
                 return overview
@@ -677,8 +678,7 @@ class LeagueManager:
             games_round = [{
                 **m,
                 "status": "COMPLETED" if m["id"] in entries else
-                          "RUNNING" if self._active == ident and
-                          state["current_match"] == m["id"] else "PENDING",
+                          "RUNNING" if m["id"] in live else "PENDING",
                 "result": entries[m["id"]]["result"] if m["id"] in entries else None,
                 "source": entries[m["id"]]["source"] if m["id"] in entries else None,
                 "name_white": find_player(m["white"]).name,
@@ -713,6 +713,8 @@ class LeagueManager:
             rounds_total, _ = season_size(state["config"])
             if type(round_number) is not int or not 1 <= round_number <= rounds_total:
                 raise LeagueInput("Rodada desconhecida")
+            session = self._sessions.get(ident)
+            live = session.games if session else {}
             records = self._ledger(state)
             rounds, byes = planned_rounds(state["config"], _results(records))
             if round_number > len(rounds):
@@ -725,9 +727,8 @@ class LeagueManager:
                     **match,
                     "white_name": find_player(match["white"]).name,
                     "black_name": find_player(match["black"]).name,
-                    "status": ("COMPLETED" if entry else "RUNNING"
-                               if self._active == ident and
-                               state["current_match"] == match["id"] else "PENDING"),
+                    "status": ("COMPLETED" if entry else
+                               "RUNNING" if match["id"] in live else "PENDING"),
                     "result": entry["result"] if entry else None,
                     "source": entry["source"] if entry else None,
                     "pgn": bool(entry and entry["pgn"]),
@@ -794,8 +795,10 @@ class LeagueManager:
 
     def run(self, ident: str, *, auto: bool = False, arena_busy: bool = False) -> dict:
         with self._lock:
-            if self._active is not None or arena_busy or self._shutdown.is_set():
-                raise LeagueBusy("Já existe duelo, partida ou liga em execução")
+            if ident in self._sessions:
+                raise LeagueBusy("Esta competição já está em andamento")
+            if arena_busy or self._shutdown.is_set():
+                raise LeagueBusy("Termine primeiro o duelo ou a partida em andamento")
             state = self._load(ident)
             if state["status"] == "COMPLETED":
                 raise LeagueInput("Temporada já concluída")
@@ -827,115 +830,130 @@ class LeagueManager:
             if state["started_utc"] is None:
                 state["started_utc"] = utc()
             self._save(state)
-            self._stop = Event()
-            self._active = ident
-            self._abort = Event()
-            games = ([m for rd in rounds for m in rd if m["id"] not in completed]
-                     if auto else next_round)
-            thread = Thread(target=self._execute_round,
-                            args=(ident, games, self._stop, self._abort, auto),
-                            daemon=False, name="chesssim-league-round")
-            self._thread = thread
-            thread.start()
+            session = Session(ident, auto=auto)
+            session.thread = Thread(target=self._execute, daemon=False,
+                                    args=(session, next_round[0]["round"]),
+                                    name="chesssim-league")
+            self._sessions[ident] = session
+            session.thread.start()
             return {"id": ident, "status": "RUNNING",
                     "round": next_round[0]["round"]}
 
-    def _execute_round(self, ident: str, matches: list[dict], stop: Event,
-                       abort: Event, auto: bool = False) -> None:
-        def interrupted() -> bool:
-            return abort.is_set() or self._shutdown.is_set()
+    def _execute(self, session: Session, first_round: int) -> None:
+        """Play a round at a time: the next one waits for every result.
 
-        def queue():
-            """The given games; then, for a Swiss, each round once it is paired."""
-            pending = matches
-            while pending:
-                yield from pending
-                if not auto:
-                    return
-                with self._lock:
-                    state = self._load(ident)
-                    entries = self._ledger(state)
-                    if state["config"]["format"] != SWISS:
-                        return
-                    rounds, _ = planned_rounds(state["config"], _results(entries))
-                    pending = [m for m in rounds[-1] if m["id"] not in entries]
+        Without auto, only ``first_round`` is played.
+        """
+        ident = session.ident
+
+        def pick(commit: bool) -> dict | None:
+            state = self._load(ident)
+            entries = self._ledger(state, reconcile=True)
+            rounds, _ = planned_rounds(state["config"], _results(entries))
+            pending = next((games for rd in rounds
+                            if (games := [m for m in rd if m["id"] not in entries])), [])
+            if pending and not session.auto and pending[0]["round"] != first_round:
+                return None
+            match = next((m for m in pending if m["id"] not in session.games), None)
+            if match is not None and commit:
+                state["current_match"] = next(iter(session.games), match["id"])
+                state["updated_utc"] = utc()
+                self._save(state)
+            return match
 
         try:
-            for m in queue():
-                if stop.is_set() or self._shutdown.is_set():
-                    break
-                with self._lock:
-                    state = self._load(ident)
-                    completed = self._ledger(state, reconcile=True)
-                    if m["id"] in completed:
-                        continue
-                    state["current_match"] = m["id"]
-                    state["updated_utc"] = utc()
-                    self._save(state)
-                    config = state["config"]
-                began = utc()
-                if config["execution_mode"] == "fast_statistical":
-                    result = projected_result(config, m)
-                    game = None
-                    meta = None
-                    termination = "StatisticalProjection"
-                else:
-                    with self.observer.capture(ident, m, [config["clock"][0]] * 2):
-                        game, meta = self.runner(self.root, m, config,
-                                                 interrupted)
-                    if interrupted() and meta.get("status") == "INCOMPLETE":
-                        break  # Leave the unproven game pending.
-                    if (meta.get("status") != "COMPLETED" or
-                            meta.get("result") not in RESULTS):
-                        raise RuntimeError("Partida não foi concluída; nenhuma pontuação aplicada")
-                    result = meta["result"]
-                    termination = meta.get("termination", "Unknown")
-                with self._lock:
-                    state = self._load(ident)
-                    self._ledger(state)
-                    self._record(state, m, result, began, pgn=game, meta=meta,
-                                 termination=termination)
             with self._lock:
-                state = self._load(ident)
-                entries = self._ledger(state)
-                if len(entries) == season_size(state["config"])[1]:
-                    state["status"] = "COMPLETED"
-                    state["message"] = "Temporada concluída"
-                else:
-                    state["status"] = "PAUSED"
-                    state["message"] = ("Rodada concluída" if not stop.is_set()
-                                        else "Liga pausada")
-                state["current_match"] = None
-                state["updated_utc"] = utc()
-                self._save(state)
+                method = self._load(ident)["config"]["execution_mode"]
+            session.drive(None if method == "fast_statistical" else self.slots,
+                          self._lock, self._shutdown, pick,
+                          lambda match: self._play_match(session, match))
         except Exception as exc:
-            with self._lock:
-                state = self._load(ident)
-                state["status"] = "FAILED"
-                state["current_match"] = None
-                state["updated_utc"] = utc()
-                state["message"] = ("A partida não pôde ser concluída e não contou "
-                                    "para a classificação")
-                self._save(state)
-            print("Falha da liga local: " + type(exc).__name__ + ": " +
-                  str(exc), flush=True)
+            self._report(session, exc)
         finally:
             with self._lock:
-                self._active = None
-                self._thread = None
+                try:
+                    self._finish(session)
+                finally:
+                    del self._sessions[ident]
+
+    def _play_match(self, session: Session, m: dict) -> None:
+        ident = session.ident
+
+        def interrupted() -> bool:
+            return session.stop.is_set() or self._shutdown.is_set()
+
+        try:
+            with self._lock:
+                config = self._load(ident)["config"]
+            began = utc()
+            if config["execution_mode"] == "fast_statistical":
+                result = projected_result(config, m)
+                game = None
+                meta = None
+                termination = "StatisticalProjection"
+            else:
+                with self.observer.capture(ident, m, [config["clock"][0]] * 2):
+                    game, meta = self.runner(self.root, m, config, interrupted)
+                if interrupted() and meta.get("status") == "INCOMPLETE":
+                    with self._lock:
+                        session.interrupted += 1
+                    return  # Leave the unproven game pending.
+                if (meta.get("status") != "COMPLETED" or
+                        meta.get("result") not in RESULTS):
+                    raise RuntimeError("Partida não foi concluída; nenhuma pontuação aplicada")
+                result = meta["result"]
+                termination = meta.get("termination", "Unknown")
+            with self._lock:
+                state = self._load(ident)
+                self._ledger(state)
+                self._record(state, m, result, began, pgn=game, meta=meta,
+                             termination=termination)
+        except Exception as exc:
+            self._report(session, exc)
+
+    @staticmethod
+    def _report(session: Session, exc: Exception) -> None:
+        """The other games finish and count; then the season shows the problem."""
+        session.fail("FAILED", "A partida não pôde ser concluída e não contou "
+                               "para a classificação")
+        print("Falha da liga local: " + type(exc).__name__ + ": " + str(exc), flush=True)
+
+    def _finish(self, session: Session) -> None:
+        state = self._load(session.ident)
+        if session.failure:
+            state["status"], state["message"] = session.failure
+        elif len(self._ledger(state)) == season_size(state["config"])[1]:
+            state["status"] = "COMPLETED"
+            state["message"] = "Temporada concluída"
+        elif session.interrupted:
+            state["status"] = "PAUSED"
+            state["message"] = ("Partida interrompida; ela recomeça do início"
+                                if session.interrupted == 1 else
+                                "Partidas interrompidas; elas recomeçam do início")
+        else:
+            state["status"] = "PAUSED"
+            state["message"] = ("Pausada" if session.hold.is_set() else "Rodada concluída")
+        state["current_match"] = None
+        state["updated_utc"] = utc()
+        self._save(state)
 
     def pause(self, ident: str) -> dict:
         with self._lock:
-            if self._active != ident:
-                raise LeagueBusy("Nenhuma rodada dessa liga em execução")
-            if not self._stop.is_set():
-                self._stop.set()
+            session = self._sessions.get(ident)
+            if session is None:
+                raise LeagueBusy("Esta competição não está em execução")
+            many = len(session.games) > 1
+            if not session.hold.is_set():
+                session.hold.set()
                 return {"id": ident, "pause_requested": True, "stopping": False,
-                        "message": "A liga vai parar quando esta partida terminar"}
-            # A second request does not wait for the current game.
-            self._abort.set()
+                        "message": "Vai parar quando " + (
+                            "as partidas em andamento terminarem" if many else
+                            "esta partida terminar")}
+            # A second request does not wait for the current games.
+            session.stop.set()
             return {"id": ident, "pause_requested": True, "stopping": True,
-                    "message": "Partida interrompida; ela recomeça do início"}
+                    "message": ("Partidas interrompidas; elas recomeçam do início" if many else
+                                "Partida interrompida; ela recomeça do início")}
 
     def export(self, ident: str, fmt: str) -> tuple[bytes, str]:
         with self._lock:
@@ -965,9 +983,8 @@ class LeagueManager:
     def shutdown(self) -> None:
         self._shutdown.set()
         with self._lock:
-            self._stop.set()
-            thread = self._thread
-        if thread is not None:
+            threads = [session.thread for session in self._sessions.values()]
+        for thread in threads:
             thread.join()
 
 

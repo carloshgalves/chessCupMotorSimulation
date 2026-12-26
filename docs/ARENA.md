@@ -91,6 +91,18 @@ avaliação não influencia os lances. O Stockfish é procurado em
 `CHESSSIM_STOCKFISH`, no `PATH` e em `/usr/games/stockfish`. Sem ele, o botão
 não aparece.
 
+## Partidas simultâneas
+
+Copas, Ligas e Campeonatos dividem as mesmas vagas: até 6 partidas ao mesmo tempo, ou metade dos processadores lógicos em máquinas menores. `--parallel-games N` aceita de 1 a 8. Vários torneios podem ficar abertos juntos; cada vaga que abre vai para o torneio com menos partidas em andamento.
+
+- **Copa:** um confronto iniciado mantém a preferência até ter vencedor, com os desempates em sequência. As vagas restantes seguem a ordem da chave. Se a rodada já não tem confrontos a começar, a seguinte avança com os que estiverem definidos.
+- **Liga, Campeonato e Torneio Feminino:** a rodada é simultânea e a próxima espera todos os resultados. Ninguém joga duas partidas ao mesmo tempo no mesmo torneio.
+- **Pausar** espera as partidas em andamento; **Parar agora** interrompe todas as daquele torneio, e elas recomeçam do início. Os outros torneios continuam.
+- **Se uma partida falha**, as outras terminam e contam antes de o torneio parar.
+- **Duelo, Jogar e a análise de estilo** continuam exclusivos: não começam com um torneio em andamento, nem o contrário.
+
+No clássico e no rápido, cada lance costuma ter um orçamento fixo de cálculo, e a simultaneidade só muda a duração. Em ritmos curtos o relógio limita o cálculo; por isso as vagas não passam do que o processador comporta.
+
 ## Empates sem material
 
 Copas, Ligas, Campeonatos, Duelos com personalidades homologadas e Jogar terminam em empate

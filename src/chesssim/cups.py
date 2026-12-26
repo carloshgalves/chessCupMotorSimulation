@@ -23,6 +23,7 @@ from .cup_games import play_cup_game
 from .endgame import proven_outcome
 from .cup_variety import POLICY, MAX_ATTEMPTS, RETRIES_PER_RUN, opening_seed, completed_mainlines
 from .game_diversity import mainline_identity
+from .game_slots import GameSlots, Session
 from .matches import _atomic_text, file_hash
 from .qualified_runtime import MODE, RETIRED, UNAVAILABLE, is_retired, new_event, resolve as resolve_qualified, verify_headers
 
@@ -61,7 +62,8 @@ def _format_result(result: str, white: str, black: str) -> dict:
 
 
 class CupManager:
-    def __init__(self, root: Path, workspace: Path, *, runner=None):
+    def __init__(self, root: Path, workspace: Path, *, runner=None,
+                 slots: GameSlots | None = None):
         self.root = root
         self.folder = workspace / "cups"
         if self.folder.is_symlink():
@@ -71,11 +73,8 @@ class CupManager:
         self.observer = Observer()
         self.runner = runner or play_cup_game
         self._lock = RLock()
-        self._worker: Thread | None = None
-        self._active: str | None = None
-        self._stop = Event()
-        self._hold = Event()
-        self._queued: str | None = None
+        self.slots = slots or GameSlots()
+        self._sessions: dict[str, Session] = {}
         self._closed = Event()
         self._pgn_cache: dict[tuple[str,str,str], tuple[int,int,int]] = {}
         self._recover_crashed_sessions()
@@ -95,7 +94,7 @@ class CupManager:
     @property
     def busy(self) -> bool:
         with self._lock:
-            return self._active is not None
+            return bool(self._sessions)
 
     def _dir(self, ident: str) -> Path:
         if type(ident) is not str or not CUP_RX.fullmatch(ident):
@@ -615,37 +614,53 @@ class CupManager:
                         if k not in ("status", "result", "source", "pgn")}
         raise CupInput("Confronto não encontrado nesta Copa")
 
-    @staticmethod
-    def _undecided(computed:dict, spec:dict) -> dict | None:
-        """The next game of the pairing just played: tie-breaks up to armageddon."""
-        for rd in computed.get("bracket", []):
-            for match in rd["matches"]:
-                if match["id"] == spec.get("match_id") and match["next_game"]:
-                    return match["next_game"]
-        return None
+    def _pick(self, session:Session, computed:dict) -> dict | None:
+        """The next game that may start beside the ones being played.
 
-    def _after(self, computed:dict, spec:dict) -> dict | None:
-        """A queued pairing waits until the current one has a winner."""
-        pending = self._undecided(computed, spec)
-        if pending is not None:
-            return pending
-        target, self._queued = self._queued, None
-        if target is not None:
-            try:
-                return self._choose(computed, target)
-            except CupInput:
-                pass  # Decided by the game that just ended.
-        return computed["next_game"]
+        A pairing already under way comes first, so every tie goes through its
+        tie-breaks up to armageddon before a new pairing takes the place.
+        """
+        if session.started and not session.auto:
+            return None
+        if "bracket" not in computed:
+            return self._pick_round_robin(session, computed)
+        playing = {spec["match_id"] for spec in session.games.values()}
+        ready = [m for rd in computed["bracket"] for m in rd["matches"]
+                 if m["next_game"] and m["id"] not in playing]
+        ready.sort(key=lambda m: m["games"][-1]["finished_utc"] if m["games"] else "",
+                   reverse=True)  # Stable: untouched pairings keep the bracket order.
+        under_way = [m for m in ready if m["games"]]
+        ranked = ([m for m in ready if m["id"] == session.first] + under_way +
+                  [m for m in ready if m["id"] == session.queued] + ready)
+        return ranked[0]["next_game"] if ranked else None
+
+    def _pick_round_robin(self, session:Session, computed:dict) -> dict | None:
+        """Games of the current round, or the one the user asked for."""
+        occupied = {spec[side] for spec in session.games.values()
+                    for side in ("white", "black")}
+        pending = [[g for g in rd["games"] if g["status"] != "COMPLETED"]
+                   for rd in computed["rounds"]]
+        current = next((games for games in pending if games), [])
+        asked = [g for wanted in (session.first, session.queued)
+                 for games in pending for g in games if g["id"] == wanted]
+        for game in asked + current:
+            if game["id"] not in session.games and not {game["white"], game["black"]} & occupied:
+                return self._choose(computed, game["id"])
+        return None
 
     def run(self, ident:str,*, match:str|None=None, auto:bool=False,
             arena_busy=False) -> dict:
         with self._lock:
-            if match is not None and self._active==ident and not self._hold.is_set():
+            session=self._sessions.get(ident)
+            if match is not None and session is not None and not session.hold.is_set():
                 self._choose(self._state(self._manifest(ident)),match)
-                self._queued=match
+                if any(match in (g["id"],g.get("match_id")) for g in session.games.values()):
+                    raise CupInput("Este confronto já está em andamento")
+                session.queued=match
                 return {"id":ident,"status":"RUNNING","queued":match}
-            if self.busy or arena_busy or self._closed.is_set():
-                raise CupBusy("Já existe partida, liga ou Copa em execução")
+            if session is not None or arena_busy or self._closed.is_set():
+                raise CupBusy("Esta Copa já está em andamento" if session is not None else
+                              "Termine primeiro o duelo ou a partida em andamento")
             state=self._manifest(ident)
             computed=self._state(state)
             spec=computed["next_game"]
@@ -666,29 +681,71 @@ class CupManager:
             state["message"]=None
             state["updated_utc"]=utc()
             self._save(state)
-            self._stop=Event()
-            self._hold=Event()
-            self._queued=None
-            self._active=ident
-            thread=Thread(target=self._play,args=(ident,spec,self._stop,self._hold,auto),
-                          name="chesssim-cup-game",daemon=True)
-            self._worker=thread
-            thread.start()
+            session=Session(ident,auto=auto)
+            session.first=match
+            session.thread=Thread(target=self._play,args=(session,),
+                                  name="chesssim-cup",daemon=True)
+            self._sessions[ident]=session
+            session.thread.start()
             return {"id":ident,"status":"RUNNING","game":spec["id"],
                     "stage":spec["stage"]}
 
-    def _play(self,ident:str,spec:dict,stop:Event,hold:Event,auto:bool) -> None:
+    def _play(self,session:Session) -> None:
         """Play one game or, with auto, keep going until the Cup ends or is paused."""
+        ident=session.ident
+        def pick(commit:bool) -> dict | None:
+            state=self._manifest(ident)
+            computed=self._state(state)
+            spec=None if computed["champion"] else self._pick(session,computed)
+            if spec is not None and commit:
+                played=(spec["id"],spec.get("match_id"))
+                session.first=None
+                if session.queued in played:
+                    session.queued=None
+                state["current_game"]=next(iter(session.games),spec["id"])
+                state["updated_utc"]=utc()
+                self._save(state)
+            return spec
         try:
-            while spec is not None:
-                spec=self._play_game(ident,spec,stop,hold,auto)
+            with self._lock:
+                method=self._manifest(ident)["config"]["execution_mode"]
+            session.drive(None if method=="fast_statistical" else self.slots,
+                          self._lock,self._closed,pick,
+                          lambda spec:self._play_game(session,spec))
+        except Exception as exc:
+            self._report(session,exc)
         finally:
             with self._lock:
-                self._active=None
-                self._worker=None
+                try:
+                    self._finish(session)
+                finally:
+                    del self._sessions[ident]
 
-    def _play_game(self,ident:str,spec:dict,stop:Event,hold:Event,
-                   auto:bool) -> dict | None:
+    def _finish(self,session:Session) -> None:
+        state=self._manifest(session.ident)
+        champion=self._state(state)["champion"] if session.failure is None else None
+        if champion:
+            state.update(status="COMPLETED",champion=champion,message="Campeão definido")
+        elif session.failure:
+            state["status"],state["message"]=session.failure
+        elif session.interrupted:
+            state.update(status="PAUSED",message=(
+                "Partida interrompida; ela recomeça do início" if session.interrupted==1 else
+                "Partidas interrompidas; elas recomeçam do início"))
+        else:
+            state.update(status="PAUSED",message="Copa pausada")
+        state["current_game"]=None
+        state["updated_utc"]=utc()
+        self._save(state)
+
+    @staticmethod
+    def _report(session:Session,exc:Exception) -> None:
+        """The other games finish and count; then the Cup shows the problem."""
+        session.fail("FAILED","A partida não pôde ser concluída e não contou para o placar")
+        print("Falha na Copa local: "+type(exc).__name__+": "+str(exc),flush=True)
+
+    def _play_game(self,session:Session,spec:dict) -> None:
+        ident=session.ident
         try:
             with self._lock:
                 state=self._manifest(ident)
@@ -696,12 +753,10 @@ class CupManager:
             started=utc()
             if config["execution_mode"]=="fast_statistical":
                 game=None
-                result=projected_game(config,spec)
-                meta={"result":result,"status":"COMPLETED",
+                meta={"result":projected_game(config,spec),"status":"COMPLETED",
                       "termination":"SyntheticProjection",
                       "clock_left":None}
             else:
-                known = completed_mainlines(self.folder.parent, spec["white"], spec["black"])
                 attempts = self._dir(ident) / "variation"
                 for retry in range(RETRIES_PER_RUN):
                     if attempts.is_symlink():
@@ -724,14 +779,16 @@ class CupManager:
                     with self.observer.capture(ident,spec,initial):
                         game,meta=self.runner(
                             self.root,spec,config,state["resources"],
-                            lambda:stop.is_set() or self._closed.is_set())
+                            lambda:session.stop.is_set() or self._closed.is_set())
                     if meta["status"] != "COMPLETED":
                         attempt_record["status"] = "INCOMPLETE"
                         _atomic_text(attempt_path, json.dumps(attempt_record))
                         _atomic_text(attempt_path.with_suffix(".pgn"), str(game) + "\n")
-                    if meta["status"] != "COMPLETED":
                         break
                     digest, plies = mainline_identity(game)
+                    # Read after the game: another competition may have just
+                    # finished one between the same two players.
+                    known = completed_mainlines(self.folder.parent, spec["white"], spec["black"])
                     duplicate = known.get(digest) if plies else None
                     attempt_record.update(status="DUPLICATE" if duplicate else "DISTINCT",
                                           mainline_sha256=digest, duplicate_of=duplicate)
@@ -740,66 +797,43 @@ class CupManager:
                     _atomic_text(attempt_path, json.dumps(attempt_record))
                     if not duplicate:
                         break
-                    if stop.is_set() or retry == RETRIES_PER_RUN - 1:
-                        with self._lock:
-                            state=self._manifest(ident)
-                            state.update(status="PAUSED", current_game=None, updated_utc=utc(),
-                                         message="A partida saiu repetida e não contou para o placar")
-                            self._save(state)
-                        return None
+                    if session.stop.is_set() or retry == RETRIES_PER_RUN - 1:
+                        session.fail("PAUSED","A partida saiu repetida e não contou para o placar")
+                        return
                     with self._lock:
                         state=self._manifest(ident)
                         state["message"]="A partida saiu repetida e será jogada de novo"
                         self._save(state)
-            if stop.is_set() and meta["status"]!="COMPLETED":
+            if meta["status"]!="COMPLETED" and (session.stop.is_set() or self._closed.is_set()):
                 with self._lock:
-                    state=self._manifest(ident)
-                    state["status"]="PAUSED"
-                    state["message"]="Partida interrompida; ela recomeça do início"
-                    state["current_game"]=None
-                    state["updated_utc"]=utc()
-                    self._save(state)
-                return None
+                    session.interrupted+=1
+                return
             with self._lock:
                 state=self._manifest(ident)
                 self._persist_game(state,spec,game,meta,started_utc=started)
-                computed=self._state(state)
-                following=(self._after(computed,spec)
-                           if auto and not computed["champion"] and not hold.is_set()
-                           and not stop.is_set() and not self._closed.is_set() else None)
-                state["current_game"]=following["id"] if following else None
-                state["status"]=("COMPLETED" if computed["champion"] else
-                                 "RUNNING" if following else "PAUSED")
-                state["champion"]=computed["champion"]
-                state["message"]=("Campeão definido" if computed["champion"] else
-                                  None if following else "Copa pausada")
+                state["message"]=None
                 state["updated_utc"]=utc()
                 self._save(state)
-                return following
         except Exception as exc:
-            with self._lock:
-                state=self._manifest(ident)
-                state["status"]="FAILED"
-                state["current_game"]=None
-                state["message"]="A partida não pôde ser concluída e não contou para o placar"
-                state["updated_utc"]=utc()
-                self._save(state)
-            print("Falha na Copa local: "+type(exc).__name__+": "+str(exc),
-                  flush=True)
-            return None
+            self._report(session,exc)
 
     def pause(self,ident:str) -> dict:
         with self._lock:
-            if self._active!=ident:
-                raise CupBusy("Nenhuma partida desta Copa em execução")
-            if not self._hold.is_set():
-                self._hold.set()
+            session=self._sessions.get(ident)
+            if session is None:
+                raise CupBusy("Esta Copa não está em execução")
+            many=len(session.games)>1
+            if not session.hold.is_set():
+                session.hold.set()
                 return {"id":ident,"pause_requested":True,"stopping":False,
-                        "message":"A Copa vai parar quando esta partida terminar"}
-            # A second request does not wait for the current game.
-            self._stop.set()
+                        "message":"A Copa vai parar quando "+(
+                            "as partidas em andamento terminarem" if many else
+                            "esta partida terminar")}
+            # A second request does not wait for the current games.
+            session.stop.set()
             return {"id":ident,"pause_requested":True,"stopping":True,
-                    "message":"Partida interrompida; ela recomeça do início"}
+                    "message":("Partidas interrompidas; elas recomeçam do início" if many else
+                               "Partida interrompida; ela recomeça do início")}
 
     def detail(self,ident:str,*,compact:bool=False) -> dict:
         with self._lock:
@@ -807,6 +841,7 @@ class CupManager:
             summary=self._state(state)
             cfg=state["config"]
             total=summary["total_matches"]
+            session=self._sessions.get(ident)
             overview={
                 "schema":SCHEMA,"id":ident,"name":cfg["name"],"edition":cfg["edition"],
                 "preset":cfg["preset"],"format":cfg["format"],
@@ -817,8 +852,9 @@ class CupManager:
                 "total_matches":total,"champion":summary["champion"],
                 "status":state["status"],"current_game":state["current_game"],
                 "message":state.get("message"),
-                "pause_requested":self._active==ident and self._hold.is_set(),
-                "queued":self._queued if self._active==ident else None,
+                "pause_requested":session is not None and session.hold.is_set(),
+                "queued":session.queued if session else None,
+                "live":list(session.games) if session else [],
                 "available_pgn":sum(bool(x["pgn"]) for x in summary["game_receipts"].values()),
             }
             if compact:
@@ -943,9 +979,8 @@ class CupManager:
     def shutdown(self) -> None:
         self._closed.set()
         with self._lock:
-            self._stop.set()
-            worker=self._worker
-        if worker is not None:
-            # Keep the workspace execution lock until the UCI worker stops.
+            workers=[session.thread for session in self._sessions.values()]
+        for worker in workers:
+            # Keep the workspace execution lock until the UCI workers stop.
             # Releasing the lock while an old worker writes receipts is unsafe.
             worker.join()

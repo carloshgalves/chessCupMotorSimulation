@@ -27,6 +27,7 @@ from .representation import RepresentationLab, RepresentationInput
 from .competition_rating import rating_report, RATING_POOLS
 from .human_game import HumanGame, HumanInput, HumanBusy
 from .my_games import listing as personal_listing, replay as personal_replay, pgn as personal_pgn, MyGamesInput
+from .game_slots import GameSlots, default_games
 from .leagues import LeagueManager, LeagueInput, LeagueBusy
 from .cups import CupManager, CupBusy
 from .cup_rules import CupInput, presets as cup_presets
@@ -162,7 +163,10 @@ class ArenaManager:
     def __init__(self, root: Path, workspace: Path, *,
                         custom_library: Path | None = None,
                  max_game_wall_seconds: float = 3600,
+                 parallel_games: int | None = None,
                  runner=None):
+        # Copas, Ligas and Campeonatos share one number of simultaneous games.
+        self.slots = GameSlots(default_games() if parallel_games is None else parallel_games)
         self.root = root.expanduser().resolve(strict=True)
         # Validate optional metadata location before creating or locking the
         # Arena workspace, so invalid opt-in config has zero session effects.
@@ -211,9 +215,9 @@ class ArenaManager:
             self.human = HumanGame(self.root, self.workspace,
                                    max_wall_seconds=self.max_game_wall_seconds)
             try:
-                self.leagues = LeagueManager(self.root, self.workspace)
+                self.leagues = LeagueManager(self.root, self.workspace, slots=self.slots)
                 try:
-                    self.cups = CupManager(self.root, self.workspace)
+                    self.cups = CupManager(self.root, self.workspace, slots=self.slots)
                     self.representation = RepresentationLab(self.root, self.workspace)
                 except BaseException:
                     self.leagues.shutdown()
@@ -275,6 +279,8 @@ class ArenaManager:
             ready = self._qualified_bundle.is_dir()
             return {"session": selected, "busy": self._active or self.human.busy or
                     self.leagues.busy or self.cups.busy or self.representation.busy,
+                    "solo_busy": self._active or self.human.busy or self.representation.busy,
+                    "parallel_games": self.slots.limit, "live_games": self.slots.running,
                     "duel_busy": self._active, "human_busy": self.human.busy,
                     "league_busy": self.leagues.busy, "cup_busy": self.cups.busy,
                     "representation_busy": self.representation.busy,
@@ -449,14 +455,14 @@ class ArenaManager:
 
     def league_run(self, ident: str) -> dict:
         with self._lock:
-            return self.leagues.run(ident, auto=True, arena_busy=self._active or self.human.busy or
-                self.cups.busy or self.representation.busy)
+            return self.leagues.run(ident, auto=True, arena_busy=self._active or
+                self.human.busy or self.representation.busy)
 
     def cup_run(self, ident: str, match: str | None = None) -> dict:
         with self._lock:
             return self.cups.run(
-                ident, match=match, auto=True, arena_busy=self._active or self.human.busy or
-                self.leagues.busy or self.representation.busy)
+                ident, match=match, auto=True, arena_busy=self._active or
+                self.human.busy or self.representation.busy)
 
     def representation_start(self, slug: str, raw: object) -> dict:
         # Serialize the reservation of the shared UCI resource with every
@@ -477,6 +483,9 @@ class ArenaManager:
     def shutdown(self) -> None:
         self.evaluator.shutdown()
         self.representation.shutdown()
+        # Interrupt both before waiting for either.
+        self.cups._closed.set()
+        self.leagues._shutdown.set()
         self.cups.shutdown()
         self.leagues.shutdown()
         self.human.shutdown()
@@ -1041,11 +1050,13 @@ def make_arena_handler(manager: ArenaManager, token: str):
 def create_server(root: Path, workspace: Path, *, port: int = 8766,
                   custom_library: Path | None = None,
                   max_game_wall_seconds: float = 3600,
+                  parallel_games: int | None = None,
                   runner=None):
     if not isinstance(port, int) or not 0 <= port <= 65535:
         raise ValueError("Porta inválida")
     manager = ArenaManager(root, workspace, custom_library=custom_library,
                            max_game_wall_seconds=max_game_wall_seconds,
+                           parallel_games=parallel_games,
                            runner=runner)
     token = secrets.token_urlsafe(32)
     try:
@@ -1064,10 +1075,12 @@ def create_server(root: Path, workspace: Path, *, port: int = 8766,
 
 def serve(root: Path, workspace: Path, *, port: int = 8766,
           custom_library: Path | None = None,
-          max_game_wall_seconds: float = 3600) -> None:
+          max_game_wall_seconds: float = 3600,
+          parallel_games: int | None = None) -> None:
     server = create_server(root, workspace, port=port,
                            custom_library=custom_library,
-                           max_game_wall_seconds=max_game_wall_seconds)
+                           max_game_wall_seconds=max_game_wall_seconds,
+                           parallel_games=parallel_games)
     print(f"Arena local: http://127.0.0.1:{server.server_port}/#token={server.arena_token}",
           flush=True)
     if not server.arena_manager.status()["qualified_ready"]:

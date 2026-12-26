@@ -116,7 +116,7 @@ function createBoard(kind){
         throw new Error("O catálogo não contém 64 enxadristas");
       state.players=arena.players;
       state.rosterReady=true;
-      state.arenaBusy=Boolean(arena.busy);
+      state.arenaBusy=Boolean(arena.solo_busy);
       selectCount(true);
     }catch(error){notify(error.message,true);}
   }
@@ -261,7 +261,7 @@ function createBoard(kind){
       ]);
       if(request!==state.request||!active())return;
       state.leagues=listing.leagues.filter(l=>(l.format==="swiss")===kind.swiss);
-      state.arenaBusy=Boolean(arena.busy);
+      state.arenaBusy=Boolean(arena.solo_busy);
       if(!state.rosterReady){
         state.players=arena.players;
         state.rosterReady=true;
@@ -378,8 +378,10 @@ function createBoard(kind){
     $("league-export-pgn").disabled=state.pending||g.available_pgn===0;
     $("league-run-note").textContent=retired&&g.status!=="COMPLETED"?
       kind.retired:
-      running?(g.pause_requested?"Vai parar ao fim desta partida.":
-        "Ao fim de cada partida, a próxima começa sozinha."):
+      running?(g.pause_requested?g.running_games>1?"Vai parar quando as partidas ao vivo terminarem.":
+        "Vai parar ao fim desta partida.":
+        g.running_games===0?"Todas as vagas estão ocupadas. Começa assim que uma partida de outro torneio terminar.":
+        "As próximas partidas começam sozinhas."):
       g.status==="FAILED"?(g.message||"A partida não pôde ser concluída."):"";
     updateTabs();
     if(state.tab==="standings")drawTable();

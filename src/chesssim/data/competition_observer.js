@@ -19,21 +19,34 @@
   const next=button(bar,"Próxima partida",()=>navigate(1));
   button(bar,"Ao vivo",()=>{follow=true;playing=false;chosen=null;poll();});
   bar.append(select);
+  // Every game being played now, one click away.
+  const lives=make("div");lives.className="competition-live-games";lives.setAttribute("aria-label","Partidas ao vivo");let livesKey="";
   const first=button(controls,"|◀",()=>seek(0)), prev=button(controls,"◀",()=>seek(ply-1));
   const forward=button(controls,"▶",()=>seek(ply+1)), end=button(controls,"▶|",()=>seek(Infinity));
   const play=button(controls,"Reproduzir",()=>{follow=false;playing=!playing;paint();});
   controls.append(position,speed);
   button(controls,"Fechar",()=>dlg.close());
-  const live=window.ChessSimEval?.attach(board,{toggleHost:controls});dlg.append(heading,status,bar,layout,controls);document.body.append(dlg);
+  const live=window.ChessSimEval?.attach(board,{toggleHost:controls});dlg.append(heading,status,lives,bar,layout,controls);document.body.append(dlg);
   const statusName={RUNNING:"Ao vivo",COMPLETED:"Concluída",PENDING:"A jogar"};
   const name=s=>s||"A definir";
   const clock=v=>v==null?"—":Math.floor(Math.max(0,v)/60)+":"+String(Math.floor(Math.max(0,v)%60)).padStart(2,"0");
   async function get(path){const r=await fetch(path,{cache:"no-store"});const j=await r.json();if(!r.ok)throw Error(j.error||"Não foi possível carregar a partida");return j;}
   function seek(n){follow=false;playing=false;ply=Math.max(0,Math.min(n,(data?.states?.length||1)-1));paint();}
   function navigate(n){const i=games.findIndex(g=>g.id===chosen);const g=games[i+n];if(g)choose(g.id);}
-  function choose(id){epoch++;chosen=id;follow=false;playing=false;data=null;ply=0;paint();poll();}
+  function choose(id){epoch++;chosen=id;follow=games.some(g=>g.id===id&&g.status==="RUNNING");linger=0;playing=false;data=null;ply=0;paint();poll();}
   select.addEventListener("change",()=>choose(select.value));
+  function paintLives(){
+    const now=games.filter(g=>g.status==="RUNNING");
+    const key=chosen+"|"+now.map(g=>g.id).join(" ");
+    if(key===livesKey)return;
+    livesKey=key;lives.hidden=now.length<2;
+    lives.replaceChildren();
+    for(const g of now)
+      button(lives,"● "+name(g.white_name||g.white)+" × "+name(g.black_name||g.black),()=>choose(g.id))
+        .setAttribute("aria-pressed",String(g.id===chosen));
+  }
   function paint(){
+    paintLives();
     const i=games.findIndex(g=>g.id===chosen);previous.disabled=i<=0;next.disabled=i<0||i>=games.length-1;
     select.value=chosen||"";
     const g=games[i];status.textContent=g?name(g.white_name||g.white)+" × "+name(g.black_name||g.black)+" · "+(g.result||(statusName[g.status]||"")):"Nenhuma partida disponível";
@@ -55,12 +68,16 @@
         games=list.games;lastList=performance.now();
         if(watched&&list.live.includes(watched))follow=true;
         // Leave the final position on screen before moving to the next game.
-        if(follow&&chosen&&list.live.length&&list.live[0]!==chosen&&data?.moves?.length){
+        // Then prefer the same pairing, and otherwise any other live game.
+        const pairing=id=>id?.split("-s")[0];
+        const upcoming=list.live.includes(chosen)?chosen:
+          list.live.find(id=>pairing(id)===pairing(chosen))||list.live[0];
+        if(follow&&chosen&&upcoming&&upcoming!==chosen&&data?.moves?.length){
           linger=linger||performance.now()+4000;
-          if(performance.now()<linger)list.live=[chosen];else linger=0;
+          if(performance.now()>=linger)linger=0;
         }else linger=0;
         watched=null;
-        if(follow)chosen=list.live[0]||chosen||games.find(g=>g.status==="PENDING")?.id||games.at(-1)?.id;
+        if(follow&&!linger)chosen=upcoming||chosen||games.find(g=>g.status==="PENDING")?.id||games.at(-1)?.id;
         if(!games.some(g=>g.id===chosen))chosen=games[0]?.id||null;
         select.replaceChildren(...games.map(g=>{const o=make("option",name(g.white_name||g.white)+" × "+name(g.black_name||g.black)+" · "+(g.result||statusName[g.status]||""));o.value=g.id;return o;}));
       }
