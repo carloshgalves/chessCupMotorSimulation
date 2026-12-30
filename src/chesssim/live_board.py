@@ -39,6 +39,8 @@ _ASSETS = {"/": ("monitor.html", "text/html; charset=utf-8"),
            "/chess-board.css": ("chess_board.css", "text/css; charset=utf-8"),
            "/eval-bar.js": ("eval_bar.js", "text/javascript; charset=utf-8"),
            "/eval-bar.css": ("eval_bar.css", "text/css; charset=utf-8"),
+           "/player-bar.js": ("player_bar.js", "text/javascript; charset=utf-8"),
+           "/player-bar.css": ("player_bar.css", "text/css; charset=utf-8"),
            "/app.css": ("monitor.css", "text/css; charset=utf-8")}
 
 
@@ -154,6 +156,7 @@ def _duel_snapshot(run: Path, folder: Path, *, match_id: str | None = None,
             "number": index,
             "white": game.headers.get("White", "Brancas"),
             "black": game.headers.get("Black", "Pretas"),
+            "time_control": game.headers.get("TimeControl", "-"),
             "event": game.headers.get("Event", "Copa dos Imortais"),
             "result": game.headers.get("Result", "*"),
             "termination": game.headers.get("Termination"),

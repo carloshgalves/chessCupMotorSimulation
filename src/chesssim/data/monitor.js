@@ -307,6 +307,7 @@ function clockText(seconds) {
   const min = Math.floor(rounded / 60);
   return String(min).padStart(2, "0") + ":" + String(rounded % 60).padStart(2, "0");
 }
+const playerRatings = window.ChessSimPlayers?.follow($("white-rating"), $("black-rating"));
 const liveEval = window.ChessSimEval?.attach($("board").parentNode, {toggleHost:$("board-tools")});
 function paintBoard(state) {
   // Geometry, silhouettes and FEN parsing are shared with the History tab.
@@ -764,6 +765,8 @@ function render() {
   $("match-title").textContent = names;
   $("white-name").textContent = game ? game.white : "—";
   $("black-name").textContent = game ? game.black : "—";
+  playerRatings?.(game && {id:"duel:" + game.id.replace(":game-", ":"),
+    white:game.white, black:game.black, pace:game.time_control, live:game.live});
   $("headline").textContent = game && cursor ? 
     Math.ceil(cursor / 2) + (cursor % 2 ? ". " : "... ") + state.san :
     "Posição inicial";

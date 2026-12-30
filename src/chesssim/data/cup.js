@@ -977,11 +977,16 @@
         button.addEventListener("click",()=>replayPly(index+1));
         li.appendChild(button);return li;
       }));
+      const clock=data.game.clock||[];
+      replayPlayers?.update({id:"cup:"+state.id+":"+id,white:data.game.white,black:data.game.black,
+        pace:clock.length?clock[0]+"+"+clock.at(-1):""},
+        {white:name(data.game.white),black:name(data.game.black)});
       replayPly(0);
       $("cup-replay-dialog").showModal();
     }catch(error){note(error.message,true);}
   }
   const replayEval=window.ChessSimEval?.attach($("cup-replay-board"),{toggleHost:$("cup-replay-tools")});
+  const replayPlayers=window.ChessSimPlayers?.mount($("cup-replay-board"));
   function replayPly(ply){
     const p=state.playback;if(!p)return;
     p.ply=Math.max(0,Math.min(ply,p.states.length-1));

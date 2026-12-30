@@ -258,8 +258,13 @@
       }
     }
   }
+  const players = window.ChessSimPlayers?.mount(byId("history-replay-board"));
   function renderMeta() {
     const item = replay.game;
+    // Partidas históricas reais não têm rating do simulador.
+    players?.update(item.duel ? {id:"duel:" + item.duel,
+      white:item.white_slug, black:item.black_slug} : null,
+      {white:playerName(item.white_slug), black:playerName(item.black_slug)});
     const box = byId("history-replay-meta");
     box.replaceChildren();
     box.append(make("p", originText(item) + " · " + resultText(item),

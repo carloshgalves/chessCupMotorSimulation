@@ -315,10 +315,14 @@
         btn.type="button";btn.addEventListener("click",()=>paint(i+1));
         li.append(btn);moves.append(li);
       });
+      replayPlayers?.update({id:game.id,white:data.game.white,black:data.game.black,
+        pace:game.modality||""},
+        {white:playerName(data.game.white),black:playerName(data.game.black)});
       paint(0);
       $("archive-replay-dialog").showModal();
     }catch(error){status(error.message,true);}
   }
+  const replayPlayers=window.ChessSimPlayers?.mount($("archive-replay-board"));
   function paint(ply){
     if(!replayState.states)return;
     const max=replayState.states.length-1;

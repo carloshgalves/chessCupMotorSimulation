@@ -34,6 +34,7 @@ from .cup_rules import CupInput, presets as cup_presets
 from .live_board import SCHEMA, make_handler, snapshot
 from .event_journal import EventJournal
 from .event_stats import EventStatistics
+from .game_rating import GameRatingInput, GameRatings
 from .live_eval import LiveEvaluator
 from .live_events import MAX_EVENT_CLIENTS, same_origin, stream_events, stream_events_v2
 from .matches import _atomic_text, play_duel
@@ -224,6 +225,7 @@ class ArenaManager:
                 try:
                     self.cups = CupManager(self.root, self.workspace, slots=self.slots)
                     self.representation = RepresentationLab(self.root, self.workspace)
+                    self.game_ratings = GameRatings(self.workspace)
                     self.event_stats = EventStatistics(self.workspace, self.cups,
                                                        self.leagues)
                 except BaseException:
@@ -714,6 +716,18 @@ def make_arena_handler(manager: ArenaManager, token: str):
                 except (OSError, ValueError, TypeError, KeyError,
                         json.JSONDecodeError, UnicodeError):
                     self._json(503, {"error": "Partida pessoal indisponível"})
+            elif url.path == "/api/competition/game-rating":
+                try:
+                    query = parse_qs(url.query, strict_parsing=True, keep_blank_values=True)
+                    if (set(query) != {"id", "white", "black", "pace"} or
+                            any(len(v) != 1 or len(v[0]) > 512 for v in query.values())):
+                        raise GameRatingInput("Consulta inválida")
+                    self._json(200, manager.game_ratings.lookup(
+                        *(query[k][0] for k in ("id", "white", "black", "pace"))))
+                except GameRatingInput as exc:
+                    self._json(400, {"error": str(exc)})
+                except (OSError, ValueError, KeyError, TypeError, json.JSONDecodeError):
+                    self._json(503, {"error": "Rating indisponível no momento"})
             elif url.path == "/api/competition/ratings":
                 modality = _rating_query(url.query)
                 if modality is None:
@@ -911,7 +925,7 @@ def make_arena_handler(manager: ArenaManager, token: str):
                 else:
                     stream_events(self, report, manager.state)
             elif url.path in ("/", "/engine-family.js", "/arena.js", "/arena.css", "/history.js", "/history_replay.js", "/history_stats.js", "/competition_rating.js", "/history.css", "/chess-board.js", "/chess-board.css", "/board-preferences.js", "/human-play.js", "/league.js", "/league.css", "/layout.css",
-                              "/cup.js", "/cup.css", "/competition-observer.js", "/event-stats.js", "/event-stats.css", "/rating-list.js", "/eval-bar.js", "/eval-bar.css", "/representation.js", "/representation.css",
+                              "/cup.js", "/cup.css", "/competition-observer.js", "/event-stats.js", "/event-stats.css", "/rating-list.js", "/eval-bar.js", "/eval-bar.css", "/player-bar.js", "/player-bar.css", "/representation.js", "/representation.css",
                               "/history_archive.js", "/history_archive.css", "/my-games.js", "/my-games.css", "/viewer"):
                 asset = {"/": "arena.html", "/arena.js": "arena.js", "/engine-family.js": "engine_family.js",
                          "/arena.css": "arena.css", "/history.js": "history.js",
@@ -929,6 +943,7 @@ def make_arena_handler(manager: ArenaManager, token: str):
                          "/rating-list.js": "rating_list.js",
                          "/event-stats.js": "event_stats.js", "/event-stats.css": "event_stats.css",
                          "/eval-bar.js": "eval_bar.js", "/eval-bar.css": "eval_bar.css",
+                         "/player-bar.js": "player_bar.js", "/player-bar.css": "player_bar.css",
                          "/representation.js": "representation.js",
                          "/representation.css": "representation.css",
                          "/history_archive.js": "history_archive.js",

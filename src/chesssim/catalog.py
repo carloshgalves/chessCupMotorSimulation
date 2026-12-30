@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from functools import lru_cache
 from importlib.resources import files
 import json
 
@@ -30,6 +31,7 @@ class Player:
         return self.rodent_file or (self.slug + ".txt")
 
 
+@lru_cache(maxsize=1)
 def load_roster() -> tuple[Player, ...]:
     raw = json.loads(files("chesssim.data").joinpath("roster.json").read_text(encoding="utf-8"))
     result = tuple(Player(number=i, **p) for i, p in enumerate(raw["players"], 1))

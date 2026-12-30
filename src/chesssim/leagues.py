@@ -55,6 +55,18 @@ def canonical(obj: object) -> bytes:
                       separators=(",", ":"), allow_nan=False).encode("utf-8")
 
 
+_PROVEN: dict[str, dict] = {}
+
+
+def _proven(folder: Path) -> dict:
+    """Games already parsed by this process, shared by the league and the Elo.
+
+    Each one is tied to its receipt, season and file identity: any change to
+    them makes the game be read and proven again.
+    """
+    return _PROVEN.setdefault(str(folder.resolve()), {})
+
+
 def digest(obj: object) -> str:
     return sha256(canonical(obj)).hexdigest()
 
@@ -334,6 +346,8 @@ def default_engine_runner(root: Path, match: dict, config: dict,
 
 
 class LeagueManager:
+    _season = ""  # Identity of the season being read, set by _ledger.
+
     def __init__(self, root: Path, workspace: Path, *, runner=None,
                  slots: GameSlots | None = None):
         self.root = root
@@ -351,7 +365,7 @@ class LeagueManager:
         self._shutdown = Event()
         # Repeated league polls must not reparse thousands of PGNs.
         # Stat changes invalidate the cache; export forces full verification.
-        self._verified_pgn: dict[tuple[str, str, str], tuple[int, int, int, int]] = {}
+        self._verified_pgn = _proven(self.folder)
         self._recover_interrupted()
 
     def _recover_interrupted(self) -> None:
@@ -457,6 +471,7 @@ class LeagueManager:
         rounds, _ = planned_rounds(state["config"], self._receipt_results(state))
         expected = {m["id"]: m for rd in rounds for m in rd}
         registered: dict[str, dict] = {}
+        self._season = digest([state["id"], state["config"], state.get("resources")])
         if path.exists():
             if path.is_symlink() or path.stat().st_size > MAX_LEDGER_BYTES:
                 raise ValueError("Ledger ausente de integridade")
@@ -546,7 +561,7 @@ class LeagueManager:
                     raise ValueError("PGN da liga ausente ou alterado")
                 stats = pgn.stat()
                 signature = (stats.st_ino, stats.st_size, stats.st_mtime_ns, stats.st_ctime_ns)
-                key = (state["id"], match["id"], proof)
+                key = (self._season, match["id"], proof)
                 if self._verified_pgn.get(key) != signature:
                     if file_hash(pgn) != entry.get("pgn_sha256"):
                         raise ValueError("PGN da liga ausente ou alterado")
@@ -803,7 +818,8 @@ class LeagueManager:
                                   "result": entry["result"] if entry else None,
                                   "white_name": find_player(m["white"]).name,
                                   "black_name": find_player(m["black"]).name})
-            return {"games": games, "live": live}
+            return {"games": games, "live": live,
+                    "pace": "+".join(map(str, cfg["clock"]))}
 
     def history(self, ident: str, *, player: str | None = None,
                 offset: int = 0, limit: int = 50) -> dict:
@@ -1045,7 +1061,7 @@ def verified_league_games(workspace: Path) -> tuple[list[dict], list[dict], int]
         raise LeagueInput("Limite de temporadas para auditoria excedido")
     auditor = object.__new__(LeagueManager)
     auditor.folder = folder
-    auditor._verified_pgn = {}
+    auditor._verified_pgn = _proven(folder)
     games: list[dict] = []
     projections: list[dict] = []
     rejected = 0

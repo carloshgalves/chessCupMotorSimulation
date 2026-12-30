@@ -1,0 +1,14 @@
+.game-stage{width:100%;max-width:510px;min-width:0;margin:0 auto}
+.game-player{display:flex;align-items:center;gap:8px;min-height:40px;padding:4px 2px}
+.game-player-piece{flex:0 0 14px;height:14px;border-radius:3px;border:1px solid #8fa6ae}
+.game-player-piece.white{background:#f3f1ea}
+.game-player-piece.black{background:#15232b}
+.game-player-name{min-width:0;overflow-wrap:anywhere;font-size:1rem}
+.game-player-clock{margin-left:auto;padding:4px 10px;border-radius:7px;background:#0b171b;color:#e8f2f6;font-weight:700;font-variant-numeric:tabular-nums}
+.game-player-clock.active{background:#33515a;box-shadow:inset 0 0 0 2px #79a79c}
+.game-player-clock[hidden],.player-rating[hidden]{display:none}
+.player-rating{display:inline-flex;gap:6px;align-items:baseline;font-variant-numeric:tabular-nums;font-weight:600}
+.player-rating-value{color:#c4d5da}
+.player-rating-change{font-size:.85em;color:#c4d5da}
+.player-rating-change.up{color:#7ce8ba}
+.player-rating-change.down{color:#ffb1a1}

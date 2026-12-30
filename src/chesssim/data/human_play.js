@@ -310,6 +310,7 @@
   const liveEval=window.ChessSimEval?.attach(board.parentNode,{
     toggleHost:el("human-board-tools"),key:"chesssim-eval-play",initial:false,
     flipped:()=>state.flipped});
+  const opponentRating=window.ChessSimPlayers?.follow(el("human-white-rating"),el("human-black-rating"));
   function render() {
     if(state.mode!=="human")return;
     const g=state.game;
@@ -329,6 +330,9 @@
       blackAtBottom?g.white:g.black;
     el("human-white-name").textContent=!g?"Você":
       blackAtBottom?g.black:g.white;
+    // The opponent is always above the board, whatever the color.
+    opponentRating?.(g&&{black:g.config.opponent,live:g.status==="RUNNING",
+      pace:g.config.clock?.length===2?g.config.clock.join("+"):""});
     clocks();drawMoves(g);info(g);
     const ongoing=g?.status==="RUNNING";
     const pacing=!!g&&state.displayPly<g.revision;

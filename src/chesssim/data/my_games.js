@@ -139,6 +139,7 @@
       if(version===state.version)inform(error.message,true);
     }
   }
+  const players=window.ChessSimPlayers?.mount($("my-games-board"));
   function paint(ply){
     if(!state.replay)return;
     const states=state.replay.states;
@@ -184,6 +185,10 @@
       const download=$("my-games-download");
       download.href="/api/my-games/"+encodeURIComponent(id)+"/pgn";
       download.download=id+".pgn";
+      const own=data.game.color,rival=own==="white"?"black":"white";
+      players?.update({[rival]:data.game.opponent,
+        pace:data.game.clock?.length===2?data.game.clock.join("+"):""},
+        {[own]:"Você",[rival]:data.game.opponent_name});
       paint(0);
       $("my-games-dialog").showModal();
     }catch(error){

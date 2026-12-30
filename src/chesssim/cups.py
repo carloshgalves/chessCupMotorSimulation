@@ -54,6 +54,11 @@ def _spec_time(spec: dict) -> str:
     return f"{clock[0]}+{clock[1]}"
 
 
+def _pace(clock: list[int]) -> str:
+    """Clock that names the pace; Armageddon gives each side its own time."""
+    return f"{clock[0]}+{clock[-1]}"
+
+
 def _format_result(result: str, white: str, black: str) -> dict:
     if result not in ("1-0","0-1","1/2-1/2"):
         raise ValueError("Resultado sem prova")
@@ -941,9 +946,12 @@ class CupManager:
                 else:
                     pending.extend(g for g in rd.get("games", []) if g["id"] not in rows)
             live = self.observer.ids(ident)
+            for g in games:
+                g["pace"] = _pace(rows[g["id"]]["clock"])
             for spec in pending:
                 if spec["id"] not in rows:
-                    games.append({**spec, "status": "RUNNING" if spec["id"] in live else "PENDING"})
+                    games.append({**spec, "pace": _pace(spec["clock"]),
+                                  "status": "RUNNING" if spec["id"] in live else "PENDING"})
             games.sort(key=lambda g: g["id"])
             for g in games:
                 g.update(white_name=find_player(g["white"]).name, black_name=find_player(g["black"]).name)

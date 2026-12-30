@@ -7,9 +7,11 @@
   <link rel="stylesheet" href="/chess-board.css">
   <link rel="stylesheet" href="/app.css">
   <link rel="stylesheet" href="/eval-bar.css">
+  <link rel="stylesheet" href="/player-bar.css">
   <script src="/chess-board.js" defer></script>
   <script src="/board-preferences.js" defer></script>
   <script src="/eval-bar.js" defer></script>
+  <script src="/player-bar.js" defer></script>
   <script src="/app.js" defer></script>
 </head>
 <body>
@@ -104,7 +106,7 @@
     <div class="content">
       <section class="arena" aria-label="Arena">
         <div class="player black-player">
-          <div><div class="eyebrow">PRETAS</div><div class="player-name" id="black-name">—</div></div>
+          <div><div class="eyebrow">PRETAS</div><div class="player-name"><span id="black-name">—</span> <span class="player-rating" id="black-rating" hidden></span></div></div>
           <div><div class="clock" id="black-clock" aria-label="Relógio das pretas">—:—</div></div>
         </div>
         <div class="board-shell">
@@ -114,7 +116,7 @@
            </div>
         </div>
         <div class="player white-player">
-          <div><div class="eyebrow">BRANCAS</div><div class="player-name" id="white-name">—</div></div>
+          <div><div class="eyebrow">BRANCAS</div><div class="player-name"><span id="white-name">—</span> <span class="player-rating" id="white-rating" hidden></span></div></div>
           <div class="clock" id="white-clock" aria-label="Relógio das brancas">—:—</div>
         </div>
         <div id="board-tools" class="board-tools"></div>

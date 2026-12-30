@@ -66,6 +66,8 @@ class _Entry:
             "status": self.status, "result": self.result,
             "event": self.event, "date": self.date,
             "source": self.source, "pgn_sha256": self.sha256,
+            "duel": (self.path.parent.name + ":" + self.path.name.split(".")[0][5:]
+                     if self.origin == "simulation" else None),
         }
 
 
