@@ -133,7 +133,7 @@ jobs:
                                      and name != root + "portrait_candidates.json")
               roster = json.loads(archive.read("chesssim/data/roster.json"))["players"]
               active = {player["slug"] for player in roster}
-              retired = {"menchik"}
+              retired = {"menchik", "philidor"}
               assert len(roster) == len(active) == 64
               assert "kosteniuk" in active and not active & retired
               expected_packs = {root + slug + ".json" for slug in active | retired}

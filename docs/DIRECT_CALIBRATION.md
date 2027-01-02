@@ -38,7 +38,8 @@ erro, `used` o nível adotado, `expected` o que o motor deve mostrar.
 
 ## Aberturas
 
-`src/chesssim/data/calibrated_openings.json` guarda duas camadas, até 16 meios-lances:
+`calibrated_openings.json` e `calibrated_openings_era.json`, em `src/chesssim/data/`, guardam
+duas camadas, até 16 meios-lances:
 
 - **Repertório próprio:** os lances do jogador nas partidas do auge (e dos anos
   próximos, se forem menos de 200), com a frequência real.

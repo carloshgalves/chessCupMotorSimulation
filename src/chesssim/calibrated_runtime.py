@@ -33,6 +33,8 @@ OPENINGS_SCHEMA = "chesssim-calibrated-openings-v1"
 REGISTRIES = {"calibrated-historical-v1": "calibrated_game_assets.json",
               "calibrated-historical-v2": "calibrated_game_assets_v2.json"}
 OPENINGS = "calibrated_openings.json"
+# Separate only to respect the repository limit of 3 MiB per file.
+ERA_OPENINGS = "calibrated_openings_era.json"
 STATUS = "EXPERIMENTAL_CALCULATED"
 MAX_PLIES = 16
 # The era layer keeps moves of the last decades before the end of the peak.
@@ -146,9 +148,10 @@ def build_book(slug, asset, openings):
 
 def openings():
     doc = json.loads(_data(OPENINGS).read_text(encoding="utf-8"))
-    if doc["schema"] != OPENINGS_SCHEMA:
+    era = json.loads(_data(ERA_OPENINGS).read_text(encoding="utf-8"))
+    if doc["schema"] != OPENINGS_SCHEMA or era["schema"] != OPENINGS_SCHEMA:
         raise ValueError("Repertórios da nova calibração inválidos")
-    return doc
+    return {**doc, "era": era["era"]}
 
 
 def prepare(root):
