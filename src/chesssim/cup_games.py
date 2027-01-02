@@ -48,6 +48,10 @@ def play_cup_game(root, spec: dict, config: dict, resources: dict,
     else:
         base = [float(clock[0]), float(clock[0])]
         inc = clock[1]
+    control = spec.get("control")
+    # Later controls may come back many times in a long game.
+    allowance = (control["next_seconds"] * max_plies // control["next_moves"]
+                 if control else 2 * 1800)
     white_engine = factory(root, exe, white, book=False)
     black_engine = None
     try:
@@ -59,7 +63,9 @@ def play_cup_game(root, spec: dict, config: dict, resources: dict,
             "Site": "Local", "Date": datetime.now(timezone.utc).strftime("%Y.%m.%d"),
             "Round": str(spec["round"]), "White": white.name,
             "Black": black.name, "Result": "*",
-            "TimeControl": (f"40/{clock[0]}:{spec['extra_after_40']}+{inc}"
+            "TimeControl": (f"{control['first_moves']}/{clock[0]}:"
+                            f"{control['next_moves']}/{control['next_seconds']}"
+                            if control else f"40/{clock[0]}:{spec['extra_after_40']}+{inc}"
                             if spec["extra_after_40"] else
                             f"{clock[0]}+{inc}" if len(clock)==2 else
                             f"{clock[0]}/{clock[1]}+{inc}"),
@@ -98,7 +104,7 @@ def play_cup_game(root, spec: dict, config: dict, resources: dict,
                 termination = "OperatorStop"
                 break
             if monotonic() - started >= min(
-                86400, sum(base) + 2 * 1800 + max_plies * inc + 600
+                86400, sum(base) + allowance + max_plies * inc + 600
             ):
                 termination = "WallTimeLimit"
                 break
@@ -148,6 +154,10 @@ def play_cup_game(root, spec: dict, config: dict, resources: dict,
             if spec["extra_after_40"] and board.ply() == 79 + idx:
                 # 40th move = ply 79 for white; 80 for black.
                 clocks[idx] += spec["extra_after_40"]
+            done = (board.ply() + 1) // 2
+            if (control and done >= control["first_moves"]
+                    and (done - control["first_moves"]) % control["next_moves"] == 0):
+                clocks[idx] += control["next_seconds"]
             node.set_clock(clocks[idx])
             publish(game, clocks)
         outcome = game_outcome(board)

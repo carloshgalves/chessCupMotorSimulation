@@ -89,12 +89,13 @@ const presets={
   world_champions:{participants:players.slice(0,18).map(x=>x.slug),format:"knockout"},
   women:{participants:women,format:"double_round_robin"},
   custom:{participants:[],format:"knockout"},
+  candidates:{participants:players.map(x=>x.slug),format:"knockout"},
   country_filters:{brazil:{
     label:"Brasil",participants:["mequinho"],
     source:"https://ratings.fide.com/profile/2100010"
   }},
 };
-for(const kind of ["standard","world_champions","women","custom"]){
+for(const kind of ["standard","world_champions","women","custom","candidates"]){
   const b=new Elem("button");
   b.dataset.cupPreset=kind;
   $("cup-creation-presets").appendChild(b);
@@ -225,7 +226,7 @@ async function flush(){
   assert.equal($("cup-view").hidden,false);
   assert.equal($("arena-view").hidden,true);
   assert.equal($("cup-no-selection").hidden,false);
-  assert.equal($("cup-creation-presets").children.length,4);
+  assert.equal($("cup-creation-presets").children.length,5);
 
   $("cup-new").events.click();
   await flush();
@@ -374,5 +375,16 @@ async function flush(){
   assert.equal($("cup-save").disabled,true);
   assert($("cup-country-warning").textContent.includes("Mínimo de 2"));
   assert(!ids.has("cup-clear"));
+  // Candidates: up to sixteen players, ten by default, decided by wins.
+  $("cup-country-filter").value="";
+  $("cup-creation-presets").children.find(
+    button=>button.dataset.cupPreset==="candidates").events.click();
+  assert.equal($("cup-summary-players").textContent,"10");
+  assert.equal($("cup-summary-matches").textContent,"9");
+  assert.equal($("cup-count").children.length,15);
+  assert.equal($("cup-armageddon").hidden,true);
+  assert($("cup-creation-stages").children[0].textContent.includes("3 vitórias"));
+  custom.events.click();
+  assert.equal($("cup-armageddon").hidden,false);
   console.log("Cup browser smoke: PASS");
 })().catch(e=>{console.error(e);process.exitCode=1;});

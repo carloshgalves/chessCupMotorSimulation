@@ -207,7 +207,7 @@ def _projections(workspace: Path, slug: str, names: dict) -> tuple[list[dict], i
                 if len(rows) >= MAX_SYNTHETIC_ROWS:
                     raise ArchiveInput("Limite de projeções excedido")
                 stage = entry["stage"]
-                mode = ("classical" if stage == "classical" else
+                mode = ("classical" if stage in {"classical", "candidates_match"} else
                         "rapid" if stage in {"rapid15","rapid10",
                                              "women_double_round_robin"} else
                         "blitz" if stage in {"blitz5","blitz3"} else

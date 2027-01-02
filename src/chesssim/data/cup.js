@@ -15,7 +15,7 @@
   };
   const labels={
     standard:"Clássica",world_champions:"Campeões Mundiais",
-    women:"Feminino",custom:"Personalizada",
+    women:"Feminino",custom:"Personalizada",candidates:"Candidatos",
     READY:"Não iniciada",RUNNING:"Em andamento",PAUSED:"Pausada",
     FAILED:"Interrompida",COMPLETED:"Concluída",
   };
@@ -27,6 +27,7 @@
     blitz3:"Blitz · 3+2",
     armageddon:"Armagedom",
     women_double_round_robin:"Rápido · 15+10",
+    candidates_match:"Clássico · 2h30 para 40 lances",
   };
   const stages=[
     ["classical","2 partidas clássicas · 90+30 após 40 lances"],
@@ -36,6 +37,15 @@
     ["blitz3","Blitz 3+2 · 2 partidas"],
     ["armageddon","Armagedom · brancas 4+2, menor lance de pretas"],
   ];
+  const candidatesStages=[
+    "Final · 5 vitórias, até 24 partidas",
+    "Semifinais · 4 vitórias, até 20 partidas",
+    "Fases anteriores · 3 vitórias, até 16 partidas",
+  ];
+  const candidatesDecision={wins:"por vitórias",lead:"o adversário já não alcançava",
+    lot:"por sorteio, depois do empate"};
+  const isCandidates=data=>data?.preset==="candidates";
+  const plural=(n,one,many)=>n+" "+(n===1?one:many);
   const node=(tag,className,text)=>{
     const element=document.createElement(tag);
     if(className)element.className=className;
@@ -257,7 +267,8 @@
   }
   function matchScores(match){
     const players=match.players||[];
-    const scores=match.score||{};
+    // A Candidates match is decided by wins; draws do not count.
+    const scores=match.wins||match.score||{};
     return players.map(slug=>slug?Number(scores[slug]||0).toLocaleString("pt-BR",
       {maximumFractionDigits:1}):"—");
   }
@@ -389,7 +400,13 @@
     const scores=matchScores(match);
     $("cup-selected-score").textContent=
       name(match.players[0])+" "+scores[0]+" — "+scores[1]+" "+name(match.players[1]);
-    $("cup-next-stage").textContent=match.winner
+    const long=match.rules;
+    $("cup-next-stage").textContent=long
+      ?plural(match.games.length,"partida","partidas")+" · "+
+        plural(match.games.filter(g=>g.result==="1/2-1/2").length,"empate","empates")+". "+
+        (match.winner?"Classificado: "+name(match.winner)+" ("+candidatesDecision[match.decided_by]+")"
+         :"Avança quem chegar a "+long.wins+" vitórias; máximo de "+long.max_games+" partidas.")
+      :match.winner
       ?"Classificado: "+name(match.winner)
       :match.status==="BYE"?"Passou direto para a próxima fase"
       :match.next_game
@@ -461,7 +478,15 @@
                   node("li",null,"20 partidas possíveis"));
       return;
     }
+    $("cup-stages-title").textContent=isCandidates(data)?"Vitórias para avançar":"Fases do desempate";
     const match=selectedMatch();
+    if(isCandidates(data)){
+      const fromFinal=match?Math.min(data.bracket.length-match.round,2):-1;
+      candidatesStages.forEach((text,i)=>{
+        if(i<data.bracket.length)list.appendChild(node("li",i===fromFinal?"active":"",text));
+      });
+      return;
+    }
     const stage=match?.next_game?.stage||
       match?.stage||data.next_game?.stage;
     const stageIndex=stages.findIndex(x=>x[0]===stage);
@@ -530,7 +555,7 @@
           line.append(node("span",null,slug?"♟":"◌"),
                       node("span",null,slug?name(slug):
                         match.status==="WAITING"?"Aguardando vencedor":"Vaga direta"),
-                      node("strong",null,match.winner===slug&&slug?"✓":
+                      node("strong",null,match.winner===slug&&slug?(match.rules?"✓ "+scores[i]:"✓"):
                         match.games.length?scores[i]:"—"));
           card.appendChild(line);
         }
@@ -688,7 +713,14 @@
   function rules(){
     const cfg=state.detail.config;
     const box=$("cup-rules-content");box.replaceChildren();
-    const lines=[
+    const long=isCandidates(state.detail);
+    const lines=long?[
+      ["Sorteio","A chave é sorteada na criação. Se sobrarem vagas, alguns jogadores passam direto."],
+      ["Para avançar","Só as vitórias contam. Vence quem chegar primeiro a 3 vitórias nas fases iniciais, 4 nas semifinais e 5 na final."],
+      ["Limite","No máximo 16, 20 e 24 partidas. No limite, avança quem tiver mais vitórias; se estiver igual, decide o sorteio, como em 1974."],
+      ["Ritmo","2h30 para 40 lances e mais 1 hora a cada 16 lances, sem tempo extra por lance. As cores alternam."],
+      ["Empates","A partida termina empatada quando ninguém tem peças suficientes para vencer, na terceira repetição ou após 50 lances sem captura nem avanço de peão."],
+    ]:[
       ["Sorteio","A chave é sorteada na criação da Copa. Com número ímpar de vagas, alguns jogadores passam direto."],
       ["Armagedom",cfg.armageddon.white_seconds+" s para as brancas, com "+
         cfg.armageddon.increment_seconds+" s por lance. As pretas ficam com quem aceitar menos tempo, entre "+
@@ -699,8 +731,9 @@
     for(const [title,desc] of lines){
       box.append(node("h4",null,title),node("p",null,desc));
     }
-    const a=node("a",null,"Regulamento da Copa do Mundo da FIDE");
-    a.href="https://calendar.fide.com/event_files/2644/WorldCup2025Regulations.pdf";
+    const a=node("a",null,long?"Ciclo mundial de 1973 a 1975":"Regulamento da Copa do Mundo da FIDE");
+    a.href=long?"https://en.wikipedia.org/wiki/World_Chess_Championship_1975":
+      "https://calendar.fide.com/event_files/2644/WorldCup2025Regulations.pdf";
     a.target="_blank";a.rel="noopener noreferrer";
     box.appendChild(a);
   }
@@ -716,7 +749,7 @@
     return Math.max(2,Math.min(Math.max(2,requested),Math.max(2,allow)));
   }
   function setPreset(preset,initial=false){
-    if(!["standard","world_champions","women","custom"].includes(preset))return;
+    if(!["standard","world_champions","women","custom","candidates"].includes(preset))return;
     state.createPreset=preset;
     for(const button of $("cup-creation-presets").querySelectorAll("button")){
       button.classList.toggle("active",button.dataset.cupPreset===preset);
@@ -732,28 +765,41 @@
       eligible=country?.participants.slice()||
         state.players.map(p=>p.slug);
     }
-    if(preset==="standard")eligible=state.players.map(p=>p.slug);
+    if(preset==="standard"||preset==="candidates")eligible=state.players.map(p=>p.slug);
     // The women's format needs its five fixed players, so it is never trimmed.
     if(preset==="women"&&!initial)$("cup-execution").value="fast_statistical";
     if(preset!=="women"&&$("cup-execution").value==="engine_full")
       eligible=eligible.filter(slug=>family.plays(player(slug)));
     const count=$("cup-count");
     const oldCount=num(count.value)||8;
-    const requested=preset==="women"?5:preset==="world_champions"?
+    const candidates=preset==="candidates";
+    $("cup-armageddon").hidden=candidates;
+    $("cup-stages-note").hidden=candidates;
+    state.cupStages??=[...$("cup-creation-stages").children];
+    replace("cup-creation-stages",...(candidates?
+      [...candidatesStages].reverse().concat("2h30 para 40 lances, depois 1 hora a cada 16",
+        "Igualdade no limite de partidas: sorteio").map(text=>node("li",null,text)):state.cupStages));
+    if(!initial&&candidates&&/^Copa dos Imortais/.test($("cup-name").value))
+      $("cup-name").value="Candidatos";
+    else if(!candidates&&$("cup-name").value==="Candidatos")
+      $("cup-name").value="Copa dos Imortais";
+    const requested=preset==="women"?5:candidates?(state.createdCandidates?oldCount:10):preset==="world_champions"?
       eligible.length:oldCount;
     count.replaceChildren();
     const sizes=preset==="women"?[5]:
-      Array.from({length:Math.max(1,eligible.length-1)},(_,i)=>i+2);
+      Array.from({length:Math.max(1,Math.min(eligible.length,candidates?16:64)-1)},(_,i)=>i+2);
     for(const n of sizes){
       const opt=node("option",null,n+" participantes");
       opt.value=String(n);count.appendChild(opt);
     }
-    count.value=String(choosePresetCount(eligible,requested));
+    count.value=String(choosePresetCount(eligible,candidates?Math.min(16,requested):requested));
+    state.createdCandidates=candidates;
     count.disabled=preset==="women";
     $("cup-preset-description").textContent=preset==="world_champions"
       ?"Todos os campeões do mundo."
       :preset==="women"?"Cinco jogadoras, todas contra todas em turno e returno."
       :preset==="standard"?"Mata-mata com partidas clássicas e desempates."
+      :candidates?"Confrontos longos como em 1974: só as vitórias contam. Marque os dez primeiros da liga, sem o campeão mundial."
       :"Escolha de 2 a 64 jogadores.";
     state.seedFromPreset=eligible.slice();
     fillParticipants(true);
@@ -843,7 +889,7 @@
     $("cup-create-heading").focus();
   }
   $("cup-new").addEventListener("click",()=>openCreate());
-  for(const kind of ["standard","world_champions","women","custom"]){
+  for(const kind of ["standard","world_champions","women","custom","candidates"]){
     $("cup-preset-shortcut-"+kind).addEventListener("click",()=>openCreate(kind));
   }
   $("cup-quick-configure").addEventListener("click",()=>{
@@ -854,7 +900,7 @@
     openCreate(preset);
     $("cup-name").value=name;
     $("cup-edition").value=edition;
-    if(preset!=="women"&&preset!=="world_champions"){
+    if(!["women","world_champions","candidates"].includes(preset)){
       $("cup-count").value=n;
       fillParticipants(true);
     }

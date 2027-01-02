@@ -589,7 +589,7 @@ def _cup_games(root: Path, names: dict[str, str], slug: str | None,
                     continue
                 coverage["candidate_games"] += 1
                 stage = row["stage"]
-                if stage == "classical":
+                if stage in {"classical", "candidates_match"}:
                     modality = "classical"
                 elif stage in {"rapid15", "rapid10", "women_double_round_robin"}:
                     modality = "rapid"
@@ -604,7 +604,7 @@ def _cup_games(root: Path, names: dict[str, str], slug: str | None,
                 # The Armageddon clock is asymmetric. Count its actual PGN
                 # in player History, but do not use it to shift any Elo pool.
                 eligible = stage != "armageddon"
-                duel = (game_id.split("-s", 1)[0]
+                duel = (game_id.rsplit("-c", 1)[0].split("-s", 1)[0]
                         if stage != "women_double_round_robin" else
                         "-".join(sorted((row["white"], row["black"]))))
                 began = _timestamp(row.get("started_utc"))

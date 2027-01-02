@@ -21,7 +21,7 @@ from .competition_rating import (BASELINE, DEFAULT_K, SCORES, build_rating_ledge
 from .history_stats import verified_competition_games
 
 POOLS = ("classical", "rapid", "blitz", "bullet")
-CUP_POOLS = {"classical": "classical", "rapid15": "rapid", "rapid10": "rapid",
+CUP_POOLS = {"classical": "classical", "candidates_match": "classical", "rapid15": "rapid", "rapid10": "rapid",
              "women_double_round_robin": "rapid", "blitz5": "blitz", "blitz3": "blitz"}
 # A perfect (or null) score has no finite performance; FIDE limits it to 800.
 PERFORMANCE_LIMIT = 800

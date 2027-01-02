@@ -348,6 +348,7 @@
             <button id="cup-preset-shortcut-standard" type="button">🏆 Clássica <small>Mata-mata de 2 a 64</small></button>
             <button id="cup-preset-shortcut-world_champions" type="button">♛ Campeões Mundiais <small>Todos os campeões</small></button>
             <button id="cup-preset-shortcut-women" type="button">♕ Torneio Feminino <small>5 jogadoras · turno e returno</small></button>
+            <button id="cup-preset-shortcut-candidates" type="button">⚔ Candidatos <small>Confrontos longos, como em 1974</small></button>
             <button id="cup-preset-shortcut-custom" type="button">◇ Personalizada <small>Escolha o elenco</small></button>
           </div>
         </aside>
@@ -426,7 +427,7 @@
             <button type="button" id="cup-performance-link" class="cup-full" disabled>↗ Ver perfil e estatísticas</button>
           </section>
           <section class="cup-mini-panel">
-            <h3>Fases do desempate</h3>
+            <h3 id="cup-stages-title">Fases do desempate</h3>
             <ol id="cup-tiebreak-list" class="cup-tiebreak-list"></ol>
           </section>
           <section class="cup-mini-panel">
@@ -445,6 +446,7 @@
           <label>Nome da Copa<input type="text" id="cup-quick-name" maxlength="80" value="Copa dos Imortais II"></label>
           <label>Modelo<select id="cup-quick-preset">
             <option value="standard">Clássica</option><option value="world_champions">Campeões Mundiais</option>
+            <option value="candidates">Candidatos</option>
             <option value="women">Feminino</option><option value="custom">Personalizada</option>
           </select></label>
           <label>Participantes<select id="cup-quick-count">
@@ -472,6 +474,7 @@
             <button data-cup-preset="standard" type="button" class="active">🏆 <strong>Clássica</strong><small>Eliminatória de 2 a 64 participantes</small></button>
             <button data-cup-preset="world_champions" type="button">♛ <strong>Campeões Mundiais</strong><small>Todos os campeões do mundo</small></button>
             <button data-cup-preset="women" type="button">♕ <strong>Feminino</strong><small>5 jogadoras, 10 rodadas</small></button>
+            <button data-cup-preset="candidates" type="button">⚔ <strong>Candidatos</strong><small>Por vitórias, como em 1974</small></button>
             <button data-cup-preset="custom" type="button">◇ <strong>Personalizada</strong><small>Escolha quem joga</small></button>
           </div>
         </aside>
@@ -520,7 +523,7 @@
               <label>Ranking<select id="cup-rated"><option value="true">Vale para o ranking</option><option value="false">Amistosa</option></select></label>
               </div>
             </fieldset>
-            <fieldset>
+            <fieldset id="cup-armageddon">
               <legend>Armagedom</legend>
               <p class="cup-muted">Partida decisiva. As pretas ficam com quem aceitar jogar com menos tempo, e o empate classifica as pretas.</p>
               <div class="cup-config-fields cup-four">
@@ -539,7 +542,7 @@
         <aside class="cup-creation-right">
           <section class="cup-mini-panel">
             <h3>⚒ Regras do confronto</h3>
-            <p class="cup-muted">Cada etapa só acontece se a anterior terminar empatada.</p>
+            <p id="cup-stages-note" class="cup-muted">Cada etapa só acontece se a anterior terminar empatada.</p>
             <ol id="cup-creation-stages" class="cup-tiebreak-list">
               <li>2 partidas clássicas · 90 min para 40 lances, depois 30 min + 30 s/lance</li>
               <li>Rápido 15+10 · 2 partidas</li>

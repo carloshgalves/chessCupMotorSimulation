@@ -16,7 +16,8 @@ import chess.pgn
 
 from .catalog import find_player
 from .cup_rules import (
-    CupInput, RULES_VERSION, STAGES, checksum,
+    CANDIDATES_SOURCE, CupInput, STAGES, candidates_decision,
+    candidates_game, candidates_rules, checksum,
     normalize, projected_game, seed_slots, stage_game, women_schedule,
 )
 from .cup_games import play_cup_game
@@ -32,7 +33,7 @@ RECEIPT_SCHEMA = "chesssim-cup-game-v1"
 MAX_CUP_GAMES = 4096
 MAX_CUP_PGN_BYTES = 2_000_000
 CUP_RX = re.compile(r"cup-[0-9a-f]{16}\Z")
-GAME_RX = re.compile(r"(?:r[0-9]{2}-m[0-9]{2}-s[0-5]-g[12]|w[0-9]{2}-g0[12])\Z")
+GAME_RX = re.compile(r"(?:r[0-9]{2}-m[0-9]{2}-(?:s[0-5]-g[12]|c[0-9]{2})|w[0-9]{2}-g0[12])\Z")
 HEXSHA = re.compile(r"[0-9a-f]{64}\Z")
 SOURCE_URL = "https://calendar.fide.com/event_files/2644/WorldCup2025Regulations.pdf"
 
@@ -47,6 +48,10 @@ def utc() -> str:
 
 def _spec_time(spec: dict) -> str:
     clock = spec["clock"]
+    if spec.get("control"):
+        control = spec["control"]
+        return (f"{control['first_moves']}/{clock[0]}:"
+                f"{control['next_moves']}/{control['next_seconds']}")
     if spec["extra_after_40"]:
         return f"40/{clock[0]}:{spec['extra_after_40']}+{clock[1]}"
     if len(clock) == 3:
@@ -334,6 +339,41 @@ class CupManager:
         champion=None
         games_count=0
         completed_matches=0
+        rounds=len(slots).bit_length()-1
+        def record(match,spec,entry):
+            nonlocal games_count
+            expected_ids.add(spec["id"])
+            self._verify_game(state,spec,entry,force=force)
+            games_count+=1
+            match["games"].append({
+                "id":spec["id"], "stage":spec["stage"],
+                "white":spec["white"],"black":spec["black"],
+                "result":entry["result"],
+                "source":entry["source"],"pgn":entry["pgn"],
+                "bid_proof":entry.get("bid_proof"),
+                "color_draw":entry.get("color_draw"),
+                "finished_utc":entry["finished_utc"],
+            })
+            for slug,points in _format_result(entry["result"],spec["white"],spec["black"]).items():
+                match["score"][slug]+=points
+        def play_out(match):
+            """Long match: no stages, only games until one player is through."""
+            nonlocal next_game
+            match["rules"]=candidates_rules(rounds,match["round"])
+            while True:
+                decision=candidates_decision(match,config,match["games"])
+                match["wins"],match["decided_by"]=decision["wins"],decision["decided_by"]
+                if decision["winner"]:
+                    match["status"]="COMPLETED"
+                    return decision["winner"]
+                spec=candidates_game(match,config,len(match["games"]))
+                match["stage"]=spec["stage"]
+                entry=rows.get(spec["id"])
+                if entry is None:
+                    next_game=next_game or spec
+                    match["next_game"]=spec
+                    return None
+                record(match,spec,entry)
         for round_number in range(1,len(slots).bit_length()):
             matches=[]
             upcoming=[]
@@ -357,7 +397,10 @@ class CupManager:
                         match["status"]="BYE"
                     else:
                         match["status"]="PENDING"
-                        for stage in range(len(STAGES)):
+                        long_match=config["preset"]=="candidates"
+                        if long_match:
+                            winner=play_out(match)
+                        for stage in () if long_match else range(len(STAGES)):
                             descriptor=STAGES[stage]
                             phase_games=[]
                             missing=False
@@ -371,22 +414,8 @@ class CupManager:
                                     match["stage"]=descriptor["key"]
                                     missing=True
                                     break
-                                expected_ids.add(spec["id"])
-                                self._verify_game(state,spec,entry,force=force)
+                                record(match,spec,entry)
                                 phase_games.append(entry)
-                                games_count+=1
-                                match["games"].append({
-                                    "id":spec["id"], "stage":spec["stage"],
-                                    "white":spec["white"],"black":spec["black"],
-                                    "result":entry["result"],
-                                    "source":entry["source"],"pgn":entry["pgn"],
-                                    "bid_proof":entry.get("bid_proof"),
-                                    "color_draw":entry.get("color_draw"),
-                                    "finished_utc":entry["finished_utc"],
-                                })
-                                scored=_format_result(entry["result"],spec["white"],spec["black"])
-                                for slug,points in scored.items():
-                                    match["score"][slug]+=points
                             if missing:
                                 break
                             if stage==len(STAGES)-1:
@@ -872,7 +901,7 @@ class CupManager:
                 "source_warning":("Projeção sintética sem jogo UCI/PGN/Elo"
                                   if cfg["execution_mode"]=="fast_statistical" else
                                   "Motor Rodent IV: fidelidade histórica não comprovada"),
-                "presets_version":RULES_VERSION,
+                "presets_version":cfg["rules_version"],
                 "recent":[{
                     "id":r["id"],"round":r["round"],"stage":r["stage"],
                     "white":r["white"],"black":r["black"],"result":r["result"],
@@ -901,7 +930,8 @@ class CupManager:
                     "schema":SCHEMA,
                     "cup":self.detail(ident),
                     "completed_games":list(rows.values()),
-                    "source":SOURCE_URL,
+                    "source":(CANDIDATES_SOURCE if state["config"]["preset"]=="candidates"
+                              else SOURCE_URL),
                 },ensure_ascii=False,indent=2,allow_nan=False).encode("utf-8"),
                         "application/json; charset=utf-8")
             if fmt!="pgn":

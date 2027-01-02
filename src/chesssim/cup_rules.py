@@ -17,6 +17,20 @@ FIDE_CUP_2025 = "https://calendar.fide.com/event_files/2644/WorldCup2025Regulati
 FIDE_TITLE_LIST = "https://museum.fide.com/champions"
 FIDE_SPLIT_TITLES = "https://worldchesschampionship2023.fide.com/chess-champions"
 RULES_VERSION = "fide-world-cup-2025-4.7+chesssim-sealed-bid-v1"
+# 1974 Candidates: the first to 3, 4 and 5 wins in the three rounds, draws not
+# counting. The limits of 20 games (then lots) and 24 games are documented; the
+# 16 of the first matches follows the same progression. Ten players need an
+# extra round, played under the rules of the quarterfinals.
+CANDIDATES_SOURCE = "https://en.wikipedia.org/wiki/World_Chess_Championship_1975"
+CANDIDATES_VERSION = "fide-candidates-1974+chesssim-v1"
+CANDIDATES_STAGE = "candidates_match"
+CANDIDATES_MAX_PLAYERS = 16
+# From the final backwards.
+CANDIDATES_ROUNDS = ({"wins": 5, "max_games": 24}, {"wins": 4, "max_games": 20},
+                     {"wins": 3, "max_games": 16})
+# Clock of the 1972 title match: 40 moves in 2h30, then 16 moves per hour.
+CANDIDATES_CLOCK = [9000, 0]
+CANDIDATES_CONTROL = {"first_moves": 40, "next_moves": 16, "next_seconds": 3600}
 CLASSICAL = (
     "steinitz", "lasker", "capablanca", "alekhine", "euwe", "botvinnik",
     "smyslov", "tal", "petrosian", "spassky", "fischer", "karpov",
@@ -36,7 +50,7 @@ COUNTRY_FILTERS = {
         "source": "https://ratings.fide.com/profile/2100010",
     },
 }
-PRESETS = ("standard", "world_champions", "women", "custom")
+PRESETS = ("standard", "world_champions", "women", "custom", "candidates")
 METHODS = ("engine_full", "fast_statistical")
 STAGES = (
     {"key": "classical", "label": "2 partidas clássicas", "games": 2,
@@ -102,6 +116,10 @@ def presets() -> dict:
                   "byes": "one explicit BYE per round",
                   "source": "curated_women_roster_not_womens_world_title"},
         "custom": {"participants": [], "format": "knockout"},
+        "candidates": {"participants": [p.slug for p in load_roster()],
+                       "format": "knockout", "source": CANDIDATES_SOURCE,
+                       "rounds_from_final": [dict(r) for r in CANDIDATES_ROUNDS],
+                       "max_players": CANDIDATES_MAX_PLAYERS},
         "country_filters": COUNTRY_FILTERS,
     }
 
@@ -157,6 +175,8 @@ def normalize(raw: Any, *, allow_retired: bool = False) -> dict:
         raise CupInput("Copa eliminatória exige de 2 a 64 jogadores")
     if preset == "standard" and not 2 <= len(participants) <= 64:
         raise CupInput("Copa Standard exige de 2 a 64 jogadores")
+    if preset == "candidates" and len(participants) > CANDIDATES_MAX_PLAYERS:
+        raise CupInput(f"O Candidatos aceita de 2 a {CANDIDATES_MAX_PLAYERS} jogadores")
     seed = _int(raw.get("seed", 20251107), "Semente", 0, 2**31-1)
     depth = _int(raw.get("depth", 6), "Profundidade", 1, 16)
     method = raw.get("execution_mode", "engine_full")
@@ -196,7 +216,8 @@ def normalize(raw: Any, *, allow_retired: bool = False) -> dict:
             "policy": "chesssim-deterministic-sealed-bid-v1",
             "fide_reference": FIDE_CUP_2025,
         },
-        "rules_version": RULES_VERSION, **personality, **rating, **variation,
+        "rules_version": CANDIDATES_VERSION if preset == "candidates" else RULES_VERSION,
+        **personality, **rating, **variation,
     }
 
 
@@ -291,6 +312,57 @@ def stage_game(match: dict, config: dict, stage: int, game_index: int) -> dict:
             },
         })
     return base
+
+
+def candidates_rules(rounds: int, round_number: int) -> dict:
+    """Wins needed and game limit, counted back from the final."""
+    return dict(CANDIDATES_ROUNDS[min(rounds - round_number, len(CANDIDATES_ROUNDS) - 1)])
+
+
+def candidates_game(match: dict, config: dict, index: int) -> dict:
+    """Game ``index`` of a long match: one color draw, then alternate colors."""
+    if type(index) is not int or not 0 <= index < match["rules"]["max_games"]:
+        raise CupInput("Número de partida inválido")
+    a, b = match["players"]
+    color_sha = checksum(["candidates-color-draw-v1", config["seed"], match["id"]])
+    first = (a, b)[int(color_sha[:16], 16) % 2]
+    second = b if first == a else a
+    return {
+        "id": f"{match['id']}-c{index+1:02d}", "round": match["round"],
+        "match_id": match["id"], "stage": CANDIDATES_STAGE,
+        "stage_index": 0, "game_index": index,
+        "white": second if index % 2 else first, "black": first if index % 2 else second,
+        "clock": CANDIDATES_CLOCK.copy(), "extra_after_40": 0,
+        "control": dict(CANDIDATES_CONTROL), "bid_proof": None,
+        "color_draw": {"policy": "single-seeded-match-lottery-v1",
+                       "sha256": color_sha, "first_white": first},
+    }
+
+
+def candidates_decision(match: dict, config: dict, results: list[dict]) -> dict:
+    """Wins so far and, once settled, the winner and why.
+
+    The match ends at the target, when the other player can no longer catch up,
+    or at the game limit: the leader goes through and a tie is drawn by lots.
+    """
+    a, b = match["players"]
+    target, limit = match["rules"]["wins"], match["rules"]["max_games"]
+    wins = {a: 0, b: 0}
+    for row in results:
+        if row["result"] != "1/2-1/2":
+            wins[row["white"] if row["result"] == "1-0" else row["black"]] += 1
+    left = limit - len(results)
+    leader = a if wins[a] >= wins[b] else b
+    lead = abs(wins[a] - wins[b])
+    decision = {"wins": wins, "winner": None, "decided_by": None}
+    if wins[leader] >= target:
+        decision.update(winner=leader, decided_by="wins")
+    elif lead > left:
+        decision.update(winner=leader, decided_by="lead")
+    elif left == 0:
+        lot = int(checksum(["candidates-lot-v1", config["seed"], match["id"]])[:16], 16) % 2
+        decision.update(winner=(a, b)[lot], decided_by="lot")
+    return decision
 
 
 def sealed_bid(config: dict, match_id: str, a: str, b: str) -> dict:
