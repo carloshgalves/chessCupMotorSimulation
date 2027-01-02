@@ -28,10 +28,14 @@ NODE_CAP = 5_000_000
 # Second family: 64 engines calculated once from every measured position. They
 # are experimental, with their own registry, bundle and version.
 CALIBRATED = "calibrated"
-CALIBRATED_VERSION = "calibrated-historical-v1"
+CALIBRATED_VERSION = "calibrated-historical-v2"
+# Finished events stay verifiable against the budgets they were played with.
+CALIBRATED_PREVIOUS = ("calibrated-historical-v1",)
 CALIBRATED_NODE_CAP = 10_000_000
 MODES = (MODE, CALIBRATED)
 VERSIONS = {MODE: VERSION, CALIBRATED: CALIBRATED_VERSION}
+KNOWN_VERSIONS = {MODE: (VERSION,), CALIBRATED: (CALIBRATED_VERSION, *CALIBRATED_PREVIOUS)}
+ALL_VERSIONS = frozenset(v for versions in KNOWN_VERSIONS.values() for v in versions)
 NODE_CEILINGS = {MODE: NODE_CAP, CALIBRATED: CALIBRATED_NODE_CAP}
 LEGACY_SLUGS = frozenset(("fischer", "tal", "karpov", "kasparov"))
 BOOKS = {
@@ -52,6 +56,15 @@ def resource_mode(resources):
     return mode
 
 
+def resource_version(resources):
+    """Version of a recorded snapshot; old homologated ones may omit it."""
+    mode = resource_mode(resources)
+    version = resources.get("version", VERSIONS[mode])
+    if version not in KNOWN_VERSIONS[mode]:
+        raise ValueError("Versão dos motores inválida")
+    return version
+
+
 def asset_node_cap(asset, ceiling=NODE_CAP):
     cap = asset.get("uci_node_cap", NODE_CAP)
     if type(cap) is not int or not 10_000 <= cap <= ceiling:
@@ -62,7 +75,7 @@ def asset_node_cap(asset, ceiling=NODE_CAP):
 def node_caps(resources, slugs):
     """Validate frozen per-player budgets, including legacy uniform snapshots."""
     mode = resource_mode(resources)
-    registry = _registry(mode)
+    registry = _registry(mode, resource_version(resources))
     expected = {slug: asset_node_cap(registry[slug], NODE_CEILINGS[mode]) for slug in slugs}
     recorded = resources.get("node_caps")
     if recorded is None:
@@ -96,7 +109,7 @@ def asset_phase_recipes(asset, ceiling=NODE_CAP):
 def phase_recipes(resources, slugs):
     """Validate recorded per-phase budgets against the frozen registry."""
     mode = resource_mode(resources)
-    registry = _registry(mode)
+    registry = _registry(mode, resource_version(resources))
     expected = {s: asset_phase_recipes(registry[s], NODE_CEILINGS[mode]) for s in slugs}
     recorded = resources.get("phase_recipes") or {}
     if any(recorded.get(s) != v for s, v in expected.items()):
@@ -216,7 +229,7 @@ def assets():
 _checked = (None, None)
 
 
-def _registry(mode=MODE):
+def _registry(mode=MODE, version=None):
     """The checked registry, read again only when its file changes.
 
     Every saved game is validated against it, so parsing it each time made
@@ -224,7 +237,7 @@ def _registry(mode=MODE):
     """
     if mode == CALIBRATED:
         from .calibrated_runtime import registry
-        return registry()
+        return registry(version)
     global _checked
     stat = files("chesssim.data").joinpath("qualified_game_assets.json").stat()
     key = (assets, stat.st_ino, stat.st_size, stat.st_mtime_ns)
@@ -295,13 +308,13 @@ def validate_mode(raw, slugs, *, real=True):
         {"personality_mode": "legacy"} if "personality_mode" in raw else {})
 
 
-def expected_book(slug, mode=MODE):
-    return (_registry(CALIBRATED)[slug]["historical_book_digest"], "digest") if mode == CALIBRATED else BOOKS[slug]
+def expected_book(slug, mode=MODE, version=None):
+    return (_registry(CALIBRATED, version)[slug]["historical_book_digest"], "digest") if mode == CALIBRATED else BOOKS[slug]
 
 
-def expected_profile(slug, mode=MODE):
+def expected_profile(slug, mode=MODE, version=None):
     key = "profile" if mode == CALIBRATED else PROFILE_KEYS[slug]
-    return _registry(mode)[slug]["hashes"][key]
+    return _registry(mode, version)[slug]["hashes"][key]
 
 
 def book_digest(book, slug, mode=MODE):
@@ -475,7 +488,7 @@ def resolve(root, slugs, mode=MODE):
 def headers(game, white, black, resources, seed, number):
     caps = node_caps(resources, (white, black))
     game.headers.update({
-        "PersonalityMode": VERSIONS[resource_mode(resources)], "WhiteBookSHA256": resources["book_sha256"][white],
+        "PersonalityMode": resource_version(resources), "WhiteBookSHA256": resources["book_sha256"][white],
         "BlackBookSHA256": resources["book_sha256"][black],
         "ProductDepthWhite": str(resources["depths"][white]),
         "ProductDepthBlack": str(resources["depths"][black]),
@@ -500,15 +513,16 @@ def headers(game, white, black, resources, seed, number):
 def verify_headers(game, white, black, resources, seed, number):
     import chess.pgn
     mode = resources.get("personality_mode")
-    if mode not in MODES or resources.get("version") != VERSIONS[mode]:
+    if mode not in MODES or resources.get("version") not in KNOWN_VERSIONS[mode]:
         raise ValueError("Snapshot homologado inválido")
-    registry = _registry(mode)
+    version = resources["version"]
+    registry = _registry(mode, version)
     node_caps(resources, (white, black))
     for slug in (white, black):
         asset = registry[slug]
         if (resources["engine_sha256"] != asset["hashes"]["rodent"]
-                or resources["profile_sha256"][slug] != expected_profile(slug, mode)
-                or resources["book_sha256"][slug] != expected_book(slug, mode)[0]
+                or resources["profile_sha256"][slug] != expected_profile(slug, mode, version)
+                or resources["book_sha256"][slug] != expected_book(slug, mode, version)[0]
                 or resources["depths"][slug] != asset["depth"]):
             raise ValueError("Snapshot homologado divergente")
     expected = chess.pgn.Game()

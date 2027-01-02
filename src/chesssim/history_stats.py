@@ -22,7 +22,7 @@ import chess.pgn
 
 from .catalog import load_roster
 from .peak_windows import CLOCK_PRESETS
-from .qualified_runtime import MODES, VERSIONS, verify_headers
+from .qualified_runtime import MODES, ALL_VERSIONS, verify_headers
 from .endgame import proven_outcome
 from .game_diversity import mainline_identity
 from .history_games import (
@@ -258,7 +258,7 @@ def _arena_games(root: Path, names: dict[str, str], slug: str,
                                 if summary.get("qualified_resources") != resources:
                                     raise InvalidCatalogue("Recursos homologados divergentes")
                                 verify_headers(game, white, black, resources, config["seed"], idx)
-                            elif game.headers.get("PersonalityMode") in VERSIONS.values():
+                            elif game.headers.get("PersonalityMode") in ALL_VERSIONS:
                                 raise InvalidCatalogue("Modo homologado não declarado na sessão")
                             result = meta.get("result") if status == "COMPLETED" else None
                             _validated_result(game, white, black, names, status, result, meta)

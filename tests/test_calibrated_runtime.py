@@ -153,3 +153,26 @@ def test_the_installer_refuses_a_different_engine(tmp_path):
     with pytest.raises(ValueError):
         calibrated.prepare(tmp_path)
     assert [p.name for p in tmp_path.iterdir()] == ["rodent-iv-plain.exe"]
+
+
+def test_correction_keeps_the_first_version_verifiable():
+    first = calibrated.registry("calibrated-historical-v1")
+    current = calibrated.registry()
+    changed = {s for s in current if current[s] != first[s]}
+    assert changed == {"caruana", "chiburdanidze", "ding-liren", "karjakin",
+                       "kasparov", "portisch", "sindarov"}
+    for slug in changed:
+        # Only budgets and estimates move: style and repertoire stay.
+        for key in ("profile_base64", "historical_book_digest", "period", "alias"):
+            assert current[slug][key] == first[slug][key]
+
+    def snapshot(version, asset):
+        return {"personality_mode": "calibrated", "version": version,
+                "node_caps": {"caruana": asset["uci_node_cap"]},
+                "phase_recipes": {"caruana": asset["phase_recipes"]}}
+    old = snapshot("calibrated-historical-v1", first["caruana"])
+    assert qualified.phase_recipes(old, ("caruana",))["caruana"] == first["caruana"]["phase_recipes"]
+    for bad in (snapshot("calibrated-historical-v2", first["caruana"]),
+                snapshot("calibrated-historical-v9", first["caruana"])):
+        with pytest.raises(ValueError):
+            qualified.phase_recipes(bad, ("caruana",))

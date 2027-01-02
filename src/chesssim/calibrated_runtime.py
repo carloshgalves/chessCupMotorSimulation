@@ -29,7 +29,9 @@ from .opening_books import SCHEMA as BOOK_SCHEMA, position_token
 
 SCHEMA = "chesssim-calibrated-game-assets-v1"
 OPENINGS_SCHEMA = "chesssim-calibrated-openings-v1"
-REGISTRY = "calibrated_game_assets.json"
+# The first file is frozen: it proves the events played before the correction.
+REGISTRIES = {"calibrated-historical-v1": "calibrated_game_assets.json",
+              "calibrated-historical-v2": "calibrated_game_assets_v2.json"}
 OPENINGS = "calibrated_openings.json"
 STATUS = "EXPERIMENTAL_CALCULATED"
 MAX_PLIES = 16
@@ -40,7 +42,7 @@ ERA_MIN_SHARE = 0.08
 # The pinned Rodent build aborts with more than 99 registered personalities.
 MAX_PERSONALITIES = 99
 
-_checked = (None, None)
+_checked = {}
 
 
 def _data(name):
@@ -63,19 +65,20 @@ def check_asset(slug, asset):
         raise ValueError("Motor calculado inválido: " + slug)
 
 
-def registry():
+def registry(version=None):
     """Checked registry, read again only when its file changes. Read-only."""
-    global _checked
-    stat = _data(REGISTRY).stat()
+    from .qualified_runtime import CALIBRATED_VERSION
+    name = REGISTRIES[version or CALIBRATED_VERSION]
+    stat = _data(name).stat()
     key = (stat.st_ino, stat.st_size, stat.st_mtime_ns)
-    if _checked[0] != key:
-        doc = json.loads(_data(REGISTRY).read_text(encoding="utf-8"))
+    if name not in _checked or _checked[name][0] != key:
+        doc = json.loads(_data(name).read_text(encoding="utf-8"))
         if doc["schema"] != SCHEMA or set(doc["players"]) - {p.slug for p in load_roster()}:
             raise ValueError("Registro da nova calibração inválido")
         for slug, asset in doc["players"].items():
             check_asset(slug, asset)
-        _checked = (key, doc["players"])
-    return _checked[1]
+        _checked[name] = (key, doc["players"])
+    return _checked[name][1]
 
 
 def alias(slug, profile_sha256):

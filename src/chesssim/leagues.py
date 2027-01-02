@@ -21,7 +21,7 @@ from .catalog import RETIRED_PLAYERS, find_player, load_roster
 from .endgame import MAX_PLIES, proven_outcome
 from .game_slots import GameSlots, Session
 from .matches import _play_one, _atomic_text, file_hash, validate
-from .qualified_runtime import MODE, MODES, RETIRED, VERSIONS, is_retired, new_event, resolve as resolve_qualified, unavailable, validate_mode, verify_headers, verify_openings
+from .qualified_runtime import MODE, MODES, RETIRED, ALL_VERSIONS, is_retired, new_event, resolve as resolve_qualified, unavailable, validate_mode, verify_headers, verify_openings
 from .peak_windows import CLOCK_PRESETS
 from . import swiss
 
@@ -585,7 +585,7 @@ class LeagueManager:
                     if state["config"].get("personality_mode") in MODES:
                         verify_headers(game, match["white"], match["black"], resources,
                                        state["config"]["seed"], match["round"])
-                    elif game.headers.get("PersonalityMode") in VERSIONS.values():
+                    elif game.headers.get("PersonalityMode") in ALL_VERSIONS:
                         raise ValueError("PGN homologado não pertence à liga legado")
                     position = game.end().board()
                     if entry["termination"] == "TimeForfeit":

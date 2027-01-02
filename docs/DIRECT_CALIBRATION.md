@@ -33,7 +33,7 @@ o lance jogado perde em relação ao melhor lance indicado pelo Stockfish. Menor
    mais fracos do que o previsto. O limite é de 10 milhões de nós por lance.
 
 Os valores usados, os erros e o número de posições de cada jogador estão em
-`src/chesssim/data/calibrated_game_assets.json`. `measured` é o nível medido, `se` o
+`src/chesssim/data/calibrated_game_assets_v2.json`. `measured` é o nível medido, `se` o
 erro, `used` o nível adotado, `expected` o que o motor deve mostrar.
 
 ## Aberturas
@@ -50,6 +50,25 @@ Nenhuma camada usa um lance posterior ao auge. Um erro grave (12 pontos ou mais)
 menos de três vezes sai do repertório, para o acaso de uma partida não virar hábito.
 Só entram partidas da partição `fit`. O mantenedor excluiu a estrutura Taimanov da
 Siciliana do repertório de Anderssen.
+
+## Correção depois da primeira liga (versão 2)
+
+A primeira liga teve 4.032 partidas. A força de cada motor foi estimada por máxima
+verosimilhança e ficou muito perto da prevista (correlação 0,99): os orçamentos fazem o
+que se esperava. O que sobra é o erro da medição do próprio jogador, que usou uma
+amostra de posições.
+
+Para os 35 jogadores com auge a partir de 1970 existe uma segunda fonte: o rating real
+no melhor ano. A relação entre rating, ano e força na liga foi ajustada sem o próprio
+jogador e combinada com a medição, cada uma com o peso da sua precisão. Só mudou o motor
+cuja correção chega a 40 pontos com as duas margens de erro testadas para o rating (40 e
+60). A regra é igual para todos, para cima e para baixo: subiram Caruana, Chiburdanidze,
+Kasparov, Karjakin, Portisch e Ding Liren; desceu Sindarov. Estilo e aberturas não
+mudaram. Sem o termo do ano, as correções de Portisch e Sindarov ficam abaixo de 40:
+são as menos seguras.
+
+A versão 1 fica congelada em `calibrated_game_assets.json`, para que as competições já
+jogadas continuem verificáveis.
 
 ## Limites
 

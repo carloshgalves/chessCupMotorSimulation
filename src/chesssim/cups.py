@@ -25,7 +25,7 @@ from .cup_variety import POLICY, MAX_ATTEMPTS, RETRIES_PER_RUN, opening_seed, co
 from .game_diversity import mainline_identity
 from .game_slots import GameSlots, Session
 from .matches import _atomic_text, file_hash
-from .qualified_runtime import MODE, MODES, RETIRED, VERSIONS, is_retired, new_event, resolve as resolve_qualified, unavailable, verify_headers
+from .qualified_runtime import MODE, MODES, RETIRED, ALL_VERSIONS, is_retired, new_event, resolve as resolve_qualified, unavailable, verify_headers
 
 SCHEMA = "chesssim-cup-v1"
 RECEIPT_SCHEMA = "chesssim-cup-game-v1"
@@ -294,7 +294,7 @@ class CupManager:
             raise ValueError("Cabeçalhos ou trajetória de PGN inválidos")
         if cfg.get("personality_mode") in MODES:
             verify_headers(pg, spec["white"], spec["black"], snapshot, effective_seed, spec["round"])
-        elif pg.headers.get("PersonalityMode") in VERSIONS.values():
+        elif pg.headers.get("PersonalityMode") in ALL_VERSIONS:
             raise ValueError("PGN homologado não pertence à Copa legado")
         if spec.get("color_draw") and (
                 pg.headers.get("ColorDrawSHA256") !=
